@@ -12,7 +12,7 @@ import DetalleJornada from '../../components/asistencia/DetalleJornada'
 import CalendarioAsistencia from '../../components/asistencia/CalendarioAsistencia'
 import { CurvaPresencia, LoQueConviene } from '../../components/asistencia/HoyPulso'
 import viaSaludando from '../../assets/imagenes/via_saludando.png'
-import { ahora, relojDemo, fechaLarga, hhmm, minutosAhora, aMin, duracion, sumarDias, esDiaLaboral } from '../../data/asistenciaData'
+import { ahora, relojDemo, fechaLarga, hhmm, minutosAhora, aMin, duracion, sumarDias, esDiaLaboral, rostroPorAprobar } from '../../data/asistenciaData'
 
 /* ── HOY ───────────────────────────────────────────────────────────────────
    La pantalla con la que RR.HH. empieza la mañana (propuesta Q del lienzo de diseño). Responde, en
@@ -72,6 +72,7 @@ export default function Hoy() {
   const at = useAsistencia()
   const { currentUser } = useUser()
   const navigate = useNavigate()
+  const rostrosPorAprobar = at.personas.filter(p => rostroPorAprobar(p.bio, at.ajustesGenerales)).length
   const reloj = useReloj()
   const [filtro, setFiltro] = useState(FILTRO_VACIO)
   const [pestana, setPestana] = useState('sinMarcar')
@@ -212,6 +213,13 @@ export default function Hoy() {
       titulo: `${plural(rechazosHoy.length, 'marcación rechazada', 'marcaciones rechazadas')} hoy`,
       detalle: [['rostro', 'por rostro'], ['geocerca', 'fuera de la geocerca']].map(([k, t]) => [rechazosHoy.filter(m => m.rechazada === k).length, t]).filter(([n]) => n).map(([n, t]) => `${n} ${t}`).join(', '),
       ir: () => navigate('/asistencia/registro?ver=mes&tema=rechazos&lista=1'),
+    },
+    /* Aprobación del rostro (10 dic 2026): los rostros nuevos que esperan a RR.HH. */
+    rostrosPorAprobar > 0 && {
+      tono: 'azul', Icono: ScanFace, accion: 'Revisar',
+      titulo: `${plural(rostrosPorAprobar, 'rostro', 'rostros')} por aprobar`,
+      detalle: 'Confirme que el rostro registrado es de esa persona',
+      ir: () => navigate('/asistencia/configuracion?ver=asignaciones&mostrar=por-aprobar'),
     },
     faltas.length > 0 && {
       tono: 'violeta', Icono: Inbox, accion: 'Justificar',

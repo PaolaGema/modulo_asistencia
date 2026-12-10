@@ -7,7 +7,7 @@ import {
   HORARIOS_SEED, POLITICAS_SEED, GEOCERCAS_SEED, CENTROS_RESPALDO, asignacionesSeed, biometriaSeed,
   unidadDe, marcasSembradas, recomputar, exigencias, hoyISO, sumarDias, minutosAhora, distanciaM,
   horasExtraSeed, esAutorizada, aMin, incluyeDia, solicitudesSeed, historialDemo, TIPOS_SOLICITUD, SUBTIPOS_PERMISO,
-  reglasDe, horarioConPermisos, DIAS_LIBRES_SEED, diaLibreEn, alSegundo, MOTIVOS_JUSTIFICACION, relojDemo, horarioDelDia, MARCACION_EMPRESA, reglasMarcacion, hhmm,
+  reglasDe, horarioConPermisos, DIAS_LIBRES_SEED, diaLibreEn, alSegundo, MOTIVOS_JUSTIFICACION, relojDemo, horarioDelDia, MARCACION_EMPRESA, reglasMarcacion, hhmm, APROBAR_ROSTRO, rostroPorAprobar, MOTIVOS_RECHAZO_ROSTRO,
 } from '../data/asistenciaData'
 import { cambiosDe, ranurasDelDia } from '../utils/correccion'
 import { miFichaDe } from '../data/miFicha'
@@ -84,6 +84,7 @@ export function AsistenciaProvider({ children }) {
     avisarDesde: 5, plazoJustificar: 2,
     ...generalesGuardados,
     marcacion: { ...MARCACION_EMPRESA, ...(generalesGuardados.marcacion || {}) },
+    aprobarRostro: { ...APROBAR_ROSTRO, ...(generalesGuardados.aprobarRostro || {}) },
   }), [generalesGuardados])
   /* Quién ya recibió sus justificaciones de ejemplo. */
   const [justSembradas, setJustSembradas] = useLocalStorage('at_just_demo', false)
@@ -96,6 +97,23 @@ export function AsistenciaProvider({ children }) {
     if (!asignaciones) setAsignaciones(asignacionesSeed(personasBase, centros))
     if (!biometria) setBiometria(biometriaSeed(personasBase))
   }, [personasBase, centros, asignaciones, biometria, setAsignaciones, setBiometria])
+
+  /* TRES ROSTROS POR APROBAR DE EJEMPLO (10 dic 2026): para probar la aprobación apenas se prende. Uno de
+     hoy y normal, uno de ayer y uno de hace dos días desde un teléfono nuevo, fuera de su lugar y que se
+     parece poco a la foto de su ficha. Solo se ven con la aprobación prendida. */
+  const [rostrosSembrados, setRostrosSembrados] = useLocalStorage('at_rostros_demo', false)
+  useEffect(() => {
+    if (rostrosSembrados || !biometria || !personasBase.length) return
+    const listos = personasBase.filter(p => biometria[p.id]?.enrolado && biometria[p.id]?.consentimiento).slice(3, 6)
+    if (listos.length < 3) return
+    const demo = [
+      { fecha: hoyISO(), hora: '08:27', parecido: 0.93, telefono: 'mismo', dentro: true },
+      { fecha: sumarDias(hoyISO(), -1), hora: '08:41', parecido: 0.88, telefono: 'mismo', dentro: true },
+      { fecha: sumarDias(hoyISO(), -2), hora: '08:51', parecido: 0.41, telefono: 'nuevo', dentro: false, foto: 'https://randomuser.me/api/portraits/men/86.jpg' },
+    ]
+    setBiometria(prev => ({ ...prev, ...Object.fromEntries(listos.map((p, i) => [p.id, { ...prev[p.id], enrolado: demo[i].fecha, porAprobar: demo[i] }])) }))
+    setRostrosSembrados(true)
+  }, [rostrosSembrados, biometria, personasBase, setBiometria, setRostrosSembrados])
 
   const horarioPorId = useMemo(() => new Map(horarios.map(h => [h.id, h])), [horarios])
   const politicaPorId = useMemo(() => new Map(politicas.map(p => [p.id, p])), [politicas])
@@ -271,11 +289,13 @@ export function AsistenciaProvider({ children }) {
       lat: lat ?? null, lng: lng ?? null, distancia: dist, lugarId: cerca?.l.id || p.lugar?.id || null,
       dentro: ex.geocerca ? dist != null && dist <= (p.politica?.radio || geo?.radio || 150) : null,
       score: ex.rostro ? score ?? null : null, origen: 'app', remoto: ex.remotoHoy, nueva: true,
+      /* Su rostro todavía espera a RR.HH.: la marca vale, pero queda por confirmar. */
+      ...(ex.rostro && rostroPorAprobar(p.bio, ajustesGenerales) ? { porConfirmar: true } : {}),
     }
     setMarcasExtra(prev => [...prev, m])
     setTic(Date.now())
     return m
-  }, [setMarcasExtra, exigenciasDe])
+  }, [setMarcasExtra, exigenciasDe, ajustesGenerales])
 
   const marcaManual = useCallback(({ personaId, fecha, tipo, min, motivo }) => {
     setMarcasExtra(prev => [...prev, {
@@ -329,6 +349,20 @@ export function AsistenciaProvider({ children }) {
   const quitarAsignacion = useCallback(ids => setAsignaciones(prev => { const n = { ...(prev || {}) }; ids.forEach(id => delete n[id]); return n }), [setAsignaciones])
   const setGeocerca = useCallback((id, geo) => setGeocercas(prev => ({ ...prev, [id]: geo })), [setGeocercas])
   const actualizarBio = useCallback((pid, datos) => setBiometria(prev => ({ ...(prev || {}), [pid]: { ...((prev || {})[pid] || {}), ...datos } })), [setBiometria])
+  /* RR.HH. DECIDE SOBRE UN ROSTRO NUEVO. Aprobar: se borran las fotos, queda la huella y sus marcas «Por
+     confirmar» quedan normales. Rechazar: se borra el rostro y lo registra de nuevo al marcar; si «No es la
+     persona», lo que marcó desde que lo registró pasa a «Por revisar». */
+  const resolverRostro = useCallback((pid, { aprobar, motivo, texto, por }) => {
+    const desde = (biometria || {})[pid]?.porAprobar?.fecha
+    if (aprobar) actualizarBio(pid, { porAprobar: null, rechazado: null, aprobado: { fecha: hoyISO(), por } })
+    else actualizarBio(pid, { porAprobar: null, enrolado: null, aprobado: null, pedidoRegistro: null, rechazado: { motivo, texto: motivo === 'otro' ? texto : MOTIVOS_RECHAZO_ROSTRO[motivo].app, fecha: hoyISO(), por } })
+    setMarcasExtra(prev => prev.map(m => {
+      if (m.personaId !== pid || !m.porConfirmar) return m
+      const { porConfirmar, ...resto } = m // eslint-disable-line no-unused-vars
+      return !aprobar && motivo === 'persona' && (!desde || m.fecha >= desde) ? { ...resto, porRevisar: 'rostro' } : resto
+    }))
+    setTic(Date.now())
+  }, [biometria, actualizarBio, setMarcasExtra])
 
   /* LA DEMO DEL VIERNES: la persona de la sesión ya marcó su entrada y su descanso hoy, como
      cualquiera a las 16:10. Solo con el reloj de demo y una vez (la marca la deja `cargarDemoAsistencia`). */
@@ -475,7 +509,7 @@ export function AsistenciaProvider({ children }) {
     hoy, tic, lugares, lugarPorId, centros, personas, personaPorId, yo,
     horarios, setHorarios, horarioPorId, politicas, setPoliticas, politicaPorId, politicaDefecto,
     asignaciones: asignaciones || {}, asignar, quitarAsignacion, geocercas, setGeocerca,
-    biometria: biometria || {}, actualizarBio, ajustesGenerales, setAjustesGenerales,
+    biometria: biometria || {}, actualizarBio, resolverRostro, ajustesGenerales, setAjustesGenerales,
     marcasDe, jornadaDe, simularDia, horarioDe, permisosPorHorasDe, diasLibres, setDiasLibres, diaLibreDe, justificacionDe, justificadasDe, incidencias,
     marcar, marcaManual, ajustar, anular, justificar, descartar, marcasExtra,
     solicitudes: solicitudes || [], crearSolicitud, responderSolicitud, cancelarSolicitud, exigenciasDe,

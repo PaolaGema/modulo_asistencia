@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useAsistencia } from '../../context/AsistenciaContext'
 import ConfirmarMarca from '../asistencia/ConfirmarMarca'
-import { ahora, hhmm, duracion, accionDelMomento, ETIQUETA_MARCA, saldoVacaciones, DIAS_LARGOS, diaISO, fechaCorta } from '../../data/asistenciaData'
+import { ahora, hhmm, duracion, accionDelMomento, ETIQUETA_MARCA, saldoVacaciones, DIAS_LARGOS, diaISO, fechaCorta, rostroPorAprobar, rostroBloquea } from '../../data/asistenciaData'
 import { avatarUrl } from '../../utils/calendarEvents'
 import { EVENTOS_INICIO, diaCorto } from '../../data/eventosInicio'
 import { useMisPedidos } from '../../hooks/useMisPedidos'
@@ -54,14 +54,16 @@ function HoyCompacto({ onMarcar }) {
   const acc = accionDelMomento(j, h, hoy.getHours() * 60 + hoy.getMinutes())
   /* Un día libre entero de la empresa (su cumpleaños): no hay nada que marcar. */
   const libreHoy = j.justificacion?.diaLibre ? j.justificacion : null
-  const siguiente = yo.asig && !libreHoy ? acc.principal : null
+  /* Su rostro espera a RR.HH. y la empresa eligió «No puede marcar»: sin botón, y la línea dice por qué. */
+  const bloqueado = rostroBloquea(yo.bio, at.ajustesGenerales) && at.exigenciasDe(yo, at.hoy).rostro
+  const siguiente = yo.asig && !libreHoy && !bloqueado ? acc.principal : null
   const [pedido, setPedido] = useState(null)
   const marco = typeof document !== 'undefined' ? document.getElementById('marco-telefono') : null
   const turno = !h ? 'Sin horario asignado' : h.modo === 'fijo' ? `Turno ${h.entrada}–${h.salida}` : `Turno flexible · ${duracion(h.meta)}`
   /* Con permiso por horas en la mañana, la franja lo dice en vez de «Sin marcar». */
   const permisoIni = h?.permisoHoras?.inicio && j.entrada == null ? `${h.permisoHoras.inicio.label} hasta ${hhmm(h.permisoHoras.inicio.hasta)}` : null
   const tardeLibre = h?.permisoHoras?.fin?.diaLibre && j.entrada == null ? `${h.permisoHoras.fin.label} · tarde libre desde ${hhmm(h.permisoHoras.fin.desde)}` : null
-  const detalle = !h ? 'Todavía no puede marcar' : libreHoy ? `${libreHoy.tipo} · día libre` : permisoIni ? permisoIni : tardeLibre ? tardeLibre
+  const detalle = !h || (bloqueado && j.entrada == null) ? 'Todavía no puede marcar' : libreHoy ? `${libreHoy.tipo} · día libre` : permisoIni ? permisoIni : tardeLibre ? tardeLibre
     : j.salida != null ? `Salió ${hhmm(j.salida)} · ${duracion(j.trabajado)}`
       : j.enPausa ? 'En descanso'
         : j.entrada != null ? `Entró ${hhmm(j.entrada)} · ${duracion(j.trabajado)}`
@@ -96,7 +98,7 @@ function HoyCompacto({ onMarcar }) {
           }}>
             {siguiente === 'entrada' || siguiente === 'salida' ? <ScanFace size={12} /> : <Coffee size={12} />} {ETIQUETA_MARCA[siguiente]}
           </button>
-        ) : h && yo.asig && !libreHoy && (
+        ) : h && yo.asig && !libreHoy && !bloqueado && (
           <button type="button" onClick={() => onMarcar(null)} style={{
             display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0, border: 'none', cursor: 'pointer',
             background: 'rgba(255,255,255,.1)', color: '#fff', borderRadius: 99, padding: '7px 11px', fontFamily: 'inherit', fontSize: 8.6, fontWeight: 600, whiteSpace: 'nowrap',
@@ -145,14 +147,24 @@ function HoyCompacto({ onMarcar }) {
 function avisoDeInicio(at) {
   const yo = at.yo
   if (!yo?.asig) return { tipo: 'horario' }
-  if (at.exigenciasDe(yo, at.hoy).rostro && !yo.bio?.enrolado) return { tipo: 'rostro', deNuevo: !!yo.bio?.pedidoRegistro }
+  const ex = at.exigenciasDe(yo, at.hoy)
+  /* Aprobación del rostro (10 dic 2026): rechazado (con el motivo de RR.HH.) o en revisión. */
+  if (ex.rostro && !yo.bio?.enrolado && yo.bio?.rechazado) return { tipo: 'rechazado', motivo: yo.bio.rechazado.texto }
+  if (ex.rostro && !yo.bio?.enrolado) return { tipo: 'rostro', deNuevo: !!yo.bio?.pedidoRegistro }
+  if (ex.rostro && rostroPorAprobar(yo.bio, at.ajustesGenerales)) return { tipo: 'revision', espera: rostroBloquea(yo.bio, at.ajustesGenerales) }
   return null
 }
 function LineaAviso({ aviso, onAbrir }) {
   const horario = aviso.tipo === 'horario'
-  const [bg, fg, borde] = horario ? ['#FFF4DE', '#9A5B06', '#F5D9A3'] : ['#F0EAFE', '#6B3FD0', '#D9CCFB']
-  const titulo = horario ? 'RR.HH. aún no le asignó horario' : aviso.deNuevo ? 'Registre su rostro de nuevo' : 'Registre su rostro'
-  const sub = horario ? 'Cuando lo haga, aquí aparece «Marcar entrada»' : aviso.deNuevo ? 'RR.HH. lo pidió · se hace al marcar' : 'Se hace al marcar · tres fotos, menos de un minuto'
+  const { tipo } = aviso
+  /* En revisión: azul si puede marcar, ámbar si espera (como «sin horario»). Rechazado: rojo, con el motivo. */
+  const [bg, fg, borde] = horario || (tipo === 'revision' && aviso.espera) ? ['#FFF4DE', '#9A5B06', '#F5D9A3']
+    : tipo === 'revision' ? ['#E8F0FE', '#1D4ED8', '#C7D7FB']
+      : tipo === 'rechazado' ? ['#FDECEA', '#B42318', '#F6C9C4'] : ['#F0EAFE', '#6B3FD0', '#D9CCFB']
+  const titulo = horario ? 'RR.HH. aún no le asignó horario' : tipo === 'revision' ? (aviso.espera ? 'RR.HH. revisa su rostro' : 'Su rostro está en revisión')
+    : tipo === 'rechazado' || aviso.deNuevo ? 'Registre su rostro de nuevo' : 'Registre su rostro'
+  const sub = horario ? 'Cuando lo haga, aquí aparece «Marcar entrada»' : tipo === 'revision' ? (aviso.espera ? 'Cuando lo apruebe, aquí aparece «Marcar entrada»' : 'RR.HH. lo confirma · puede marcar')
+    : tipo === 'rechazado' ? `RR.HH.: ${aviso.motivo}` : aviso.deNuevo ? 'RR.HH. lo pidió · se hace al marcar' : 'Se hace al marcar · tres fotos, menos de un minuto'
   const Tag = onAbrir ? 'button' : 'div'
   return (
     <Tag {...(onAbrir ? { type: 'button', onClick: onAbrir } : {})} style={{

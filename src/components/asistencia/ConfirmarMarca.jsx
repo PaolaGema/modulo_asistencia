@@ -1,6 +1,6 @@
 import { Clock, MapPin, ScanFace, House, Coffee, ArrowRight } from 'lucide-react'
 import { useAsistencia } from '../../context/AsistenciaContext'
-import { ahora as relojAhora, aMin, hhmm, duracion, accionDelMomento } from '../../data/asistenciaData'
+import { ahora as relojAhora, aMin, hhmm, duracion, accionDelMomento, rostroBloquea } from '../../data/asistenciaData'
 import './asistencia.css'
 
 /* ── ¿MARCAR? — LA VENTANA ANTES DE ESCANEAR (propuesta V2 del lienzo, «la hora manda») ──
@@ -56,6 +56,8 @@ export default function ConfirmarMarca({ tipo, onCancelar, onConfirmar }) {
   /* SIN ROSTRO REGISTRADO (la primera vez, o porque RR.HH. lo borró): la ventana lo anticipa y el botón dice
      lo que va a pasar, así las tres fotos no aparecen de sorpresa. */
   const registrar = ex.rostro && !yo.bio?.enrolado
+  /* Su rostro espera a RR.HH. y la empresa eligió «No puede marcar» (aprobación del rostro, 10 dic 2026). */
+  const bloqueado = ex.rostro && rostroBloquea(yo.bio, at.ajustesGenerales)
   const accion = registrar ? <><ScanFace size="1.2em" /> Registrar mi rostro</>
     : ex.rostro ? <><ScanFace size="1.2em" /> Escanear rostro</> : <><ArrowRight size="1.2em" /> Marcar ahora</>
 
@@ -71,11 +73,19 @@ export default function ConfirmarMarca({ tipo, onCancelar, onConfirmar }) {
         {registrar && (
           <span className="at-v2-rostro">
             <ScanFace size="1.3em" />
-            <span><b>{yo.bio?.pedidoRegistro ? 'Antes, registre su rostro de nuevo' : 'Antes, registre su rostro'}</b>Tres fotos: derecha, izquierda y de frente. Toma menos de un minuto.</span>
+            <span><b>{yo.bio?.pedidoRegistro || yo.bio?.rechazado ? 'Antes, registre su rostro de nuevo' : 'Antes, registre su rostro'}</b>{yo.bio?.rechazado ? `RR.HH.: ${yo.bio.rechazado.texto}. ` : ''}Tres fotos: derecha, izquierda y de frente. Toma menos de un minuto.</span>
+          </span>
+        )}
+        {bloqueado && (
+          <span className="at-v2-rostro at-v2-espera">
+            <ScanFace size="1.3em" />
+            <span><b>RR.HH. todavía revisa su rostro</b>Podrá marcar cuando lo apruebe. Le avisamos en la app.</span>
           </span>
         )}
         <div className="at-v2-botones">
-          {e.antes ? (
+          {bloqueado ? (
+            <button type="button" className="prin" onClick={onCancelar} autoFocus>Entendido</button>
+          ) : e.antes ? (
             <>
               <button type="button" className="prin" onClick={() => onConfirmar('pausa_inicio')} autoFocus><Coffee size="1.2em" /> Mejor, iniciar su descanso</button>
               <button type="button" className="sec" onClick={() => onConfirmar('salida')}>Sí, terminar jornada</button>
@@ -85,7 +95,7 @@ export default function ConfirmarMarca({ tipo, onCancelar, onConfirmar }) {
               {e.prin ? <><ScanFace size="1.2em" /> {e.prin}</> : tipo === 'salida' && acc.temprano ? 'Sí, terminar jornada' : accion}
             </button>
           )}
-          <button type="button" className="cancelar" onClick={onCancelar}>Cancelar</button>
+          {!bloqueado && <button type="button" className="cancelar" onClick={onCancelar}>Cancelar</button>}
         </div>
       </div>
     </div>

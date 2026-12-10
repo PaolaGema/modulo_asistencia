@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight, Palmtree, FileText } from 'lucide-react'
 import { useAsistencia } from '../../context/AsistenciaContext'
 import { useOnboardingData } from '../../context/OnboardingDataContext'
 import BarraVolver from './BarraVolver'
+import { CapaCel } from './PanelCel'
+import { DosCol, RotuloDer, VacioDer } from './webDos'
+import { useAncho } from '../../hooks/useAncho'
 import YaPedido from './YaPedido'
 import { ocupadosDe, nombreOcupado, TONO_OCUPADO } from '../../utils/ocupados'
 import { useDiasElegidos } from '../../hooks/useDiasElegidos'
@@ -48,7 +50,12 @@ const fechaCompleta = (s, conAnio = true) => `${DIAS_LARGOS[diaISO(s)]} ${aFecha
 
 /* `volverA` es el texto de la barra de arriba; `onListo`, a dónde lleva el botón de la confirmación
    (desde Mis solicitudes vuelve a la lista, no al inicio). */
-export default function SolicitarVacacionPhone({ onVolver, volverA = 'Inicio', onListo, listoTexto = 'Volver al inicio' }) {
+/* `web` (opción P2 de «Colaborador web · Propuestas», 13 nov 2026): en su página web, con la ventana ancha, el
+   calendario a la izquierda y la papeleta a la derecha, armándose mientras se eligen los días; «Solicitar» va
+   bajo la papeleta y desaparece el paso «Continuar». Con la ventana angosta, los dos pasos del teléfono. */
+export default function SolicitarVacacionPhone({ onVolver, volverA = 'Inicio', onListo, listoTexto = 'Volver al inicio', web = false }) {
+  const ancho = useAncho()
+  const dos = web && ancho
   const at = useAsistencia()
   const yo = at.yo
   const h = yo.horario
@@ -64,8 +71,6 @@ export default function SolicitarVacacionPhone({ onVolver, volverA = 'Inicio', o
   const [viendo, setViendo] = useState(null)
   const [enviada, setEnviada] = useState(null)
   const { empresa } = useOnboardingData()
-  /* La hoja de revisión y la papeleta suben sobre todo el teléfono, no solo sobre el formulario. */
-  const marco = typeof document !== 'undefined' ? document.getElementById('marco-telefono') : null
 
   const saldo = saldoVacaciones(yo, at.solicitudes, at.hoy)
   /* Los días que ya están pedidos o aprobados no se pueden volver a pedir. */
@@ -83,8 +88,8 @@ export default function SolicitarVacacionPhone({ onVolver, volverA = 'Inicio', o
   if (enviada) {
     return (
       <>
-        <Enviada {...enviada} onVer={() => setViendo(enviada)} onVolver={onListo || onVolver} listoTexto={listoTexto} />
-        {viendo && marco && createPortal(<VerPapeleta papeleta={viendo} onCerrar={() => setViendo(null)} />, marco)}
+        <div style={dos ? { maxWidth: 320, margin: '0 auto' } : undefined}><Enviada {...enviada} onVer={() => setViendo(enviada)} onVolver={onListo || onVolver} listoTexto={listoTexto} /></div>
+        {viendo && <CapaCel onCerrar={() => setViendo(null)}><VerPapeleta papeleta={viendo} onCerrar={() => setViendo(null)} /></CapaCel>}
       </>
     )
   }
@@ -140,7 +145,7 @@ export default function SolicitarVacacionPhone({ onVolver, volverA = 'Inicio', o
   /* PASO 2 DE 2 · EL DOCUMENTO: una pantalla con la papeleta tal como llega a RR.HH., el motivo opcional
      (que aparece en la papeleta al escribirlo) y el botón «Solicitar» fijo al pie. «‹ Fechas» vuelve
      al calendario sin perder nada. */
-  if (revisar && papeleta) {
+  if (revisar && papeleta && !dos) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, color: C.texto, minHeight: '100%' }}>
         <BarraVolver texto="Fechas" onVolver={() => { setRevisar(false); arriba() }} conTema />
@@ -166,7 +171,7 @@ export default function SolicitarVacacionPhone({ onVolver, volverA = 'Inicio', o
       : sueltos ? 'Otro toque quita un día. El aro verde es el día en que vuelve a trabajar.'
         : `Vuelve a trabajar el ${fechaCompleta(regreso)}. Puede sumar otros días.`
 
-  return (
+  const fechas = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, color: C.texto }}>
       <BarraVolver texto={volverA} onVolver={onVolver} conTema />
 
@@ -202,11 +207,12 @@ export default function SolicitarVacacionPhone({ onVolver, volverA = 'Inicio', o
             <span style={{ fontSize: 7.4, color: C.mute }}>{desde ? 'Le quedarán disponibles' : 'Puede pedir'}</span>
             <b style={{ fontSize: 10.4, fontWeight: 700, letterSpacing: '-.01em', whiteSpace: 'nowrap' }}>{dias(desde ? saldo.disponible - n : saldo.disponible)}</b>
           </span>
-          {/* Paso 1 de 2: elegir las fechas. Solicitar es después de ver la papeleta. */}
-          <button type="button" disabled={!listo} onClick={() => { setRevisar(true); arriba() }}
+          {/* Paso 1 de 2: elegir las fechas. Solicitar es después de ver la papeleta. En la web ancha no hay
+              paso 2: la papeleta está al lado. */}
+          {!dos && <button type="button" disabled={!listo} onClick={() => { setRevisar(true); arriba() }}
             style={{ ...BOTON, padding: '0 18px', flexShrink: 0, ...(listo ? { boxShadow: '0 8px 16px -10px rgba(0,184,118,.9)' } : { background: C.off, color: C.suave, cursor: 'default' }) }}>
             Continuar
-          </button>
+          </button>}
         </div>
         <BarraSaldo libres={saldo.disponible - (desde ? n : 0)} esta={desde ? n : 0} reservados={saldo.pedidos} total={saldo.saldo} />
         </div>
@@ -214,6 +220,25 @@ export default function SolicitarVacacionPhone({ onVolver, volverA = 'Inicio', o
       <YaPedido ocupados={ocup} celdas={celdas} />
 
     </div>
+  )
+  if (!dos) return fechas
+  return (
+    <DosCol anchoIzq={290} izq={fechas} der={(
+      <>
+        <RotuloDer>Así queda su papeleta</RotuloDer>
+        {papeleta
+          ? <Papeleta p={papeleta} />
+          : <VacioDer Icono={FileText} titulo="Elija sus días en el calendario" texto="Aquí se arma su papeleta de vacación con los datos de su expediente, lista para enviar a RR.HH." />}
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 3, marginTop: 2 }}>
+          <span style={{ fontSize: 7.6, color: C.mute }}>Motivo (opcional)</span>
+          <input value={comentario} onChange={e => setComentario(e.target.value)} placeholder="Ej.: viaje familiar"
+            style={{ border: 'none', borderBottom: `1px solid ${C.campo}`, background: 'none', padding: '3px 0 5px', fontFamily: 'inherit', fontSize: 9, color: C.texto, outline: 'none' }} />
+        </label>
+        <button type="button" disabled={!listo} onClick={solicitar}
+          style={{ ...BOTON, width: '100%', height: 34, ...(listo ? { boxShadow: '0 8px 16px -10px rgba(0,184,118,.9)' } : { background: C.off, color: C.suave, cursor: 'default' }) }}>Solicitar</button>
+        <span style={{ fontSize: 7.4, color: C.mute, textAlign: 'center' }}>Se envía a RR.HH. para su aprobación.</span>
+      </>
+    )} />
   )
 }
 

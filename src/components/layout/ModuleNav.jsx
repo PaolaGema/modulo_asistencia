@@ -262,6 +262,7 @@ const asistenciaNav = (cuentas = {}) => [
     { label: 'Configuración', path: '/asistencia/configuracion', icon: Settings, subs: [
       { label: 'Horarios', ver: 'horarios' },
       { label: 'Modalidades', ver: 'modalidades' },
+      { label: 'Rostro', ver: 'rostro' },
       { label: 'Avisos al colaborador', ver: 'avisos' },
       { label: 'Lugares y geocercas', ver: 'lugares' },
       { label: 'Asignaciones', ver: 'asignaciones' },

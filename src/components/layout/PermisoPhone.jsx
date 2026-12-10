@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Clock, House, Paperclip } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Clock, FileText, House, Paperclip } from 'lucide-react'
 import { useAsistencia } from '../../context/AsistenciaContext'
 import { useOnboardingData } from '../../context/OnboardingDataContext'
 import BarraVolver from './BarraVolver'
+import { DosCol, RotuloDer, VacioDer } from './webDos'
+import { useAncho } from '../../hooks/useAncho'
 import YaPedido from './YaPedido'
 import { ocupadosDe, nombreOcupado, TONO_OCUPADO } from '../../utils/ocupados'
 import HoraCel from './HoraCel'
@@ -49,7 +51,11 @@ function finDe(desde, info, h) {
 
 /* `inicial`: { tipo, desde } para llegar con el pedido ya armado (el día de cumpleaños desde Mis beneficios):
    se salta «¿Qué necesita?» y el «volver» de las fechas sale de vuelta a donde se abrió. */
-export default function SolicitarPermisoPhone({ onVolver, volverA = 'Inicio', onListo, listoTexto = 'Volver al inicio', inicial }) {
+/* `web` (opción P2, 13 nov 2026): en su página web, con la ventana ancha, el calendario a la izquierda y la hoja
+   del permiso a la derecha, armándose mientras se elige; «Solicitar» va bajo la hoja, sin el paso «Continuar». */
+export default function SolicitarPermisoPhone({ onVolver, volverA = 'Inicio', onListo, listoTexto = 'Volver al inicio', inicial, web = false }) {
+  const ancho = useAncho()
+  const dos = web && ancho
   const at = useAsistencia()
   const yo = at.yo
   const h = yo.horario
@@ -111,7 +117,7 @@ export default function SolicitarPermisoPhone({ onVolver, volverA = 'Inicio', on
   if (enviada) {
     const nombre = (yo.name || '').split(' ')[0]
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 9, minHeight: '100%', color: C.texto }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 9, minHeight: '100%', color: C.texto, ...(dos ? { maxWidth: 320, width: '100%', margin: '0 auto' } : {}) }}>
         <div style={{ marginTop: 6, borderRadius: 18, padding: '18px 12px 15px', background: C.viaje, border: `1px solid ${C.viajeBorde}`, color: C.viajeTxt, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, textAlign: 'center' }}>
           <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: '50%', background: C.carta, color: C.avion, display: 'grid', placeItems: 'center', marginBottom: 7, boxShadow: '0 6px 14px -8px rgba(0,184,118,.7)' }}><info.Icono size={15} /></span>
           <b style={{ fontSize: 14, fontWeight: 700, letterSpacing: '-.01em' }}>¡Listo{nombre ? `, ${nombre}` : ''}!</b>
@@ -152,7 +158,7 @@ export default function SolicitarPermisoPhone({ onVolver, volverA = 'Inicio', on
         </div>
       </>
     )
-    return (
+    const lista = (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, color: C.texto }}>
         <BarraVolver texto={volverA} onVolver={onVolver} conTema />
         <b style={{ fontSize: 12.5, fontWeight: 600, letterSpacing: '-.01em', margin: '-2px 2px 0' }}>¿Qué necesita?</b>
@@ -162,10 +168,12 @@ export default function SolicitarPermisoPhone({ onVolver, volverA = 'Inicio', on
         {grupo('Licencia', SUBTIPOS_PERMISO.filter(s => s.licencia))}
       </div>
     )
+    if (!dos) return lista
+    return <DosCol anchoIzq={290} izq={lista} der={<><RotuloDer>Así queda su papeleta</RotuloDer><VacioDer Icono={FileText} titulo="Elija qué necesita" texto="Después marque los días en el calendario y aquí se arma la papeleta para RR.HH." /></>} />
   }
 
   /* ── PASO 3 · REVISAR ── */
-  if (paso === 'revisar') {
+  if (paso === 'revisar' && !dos) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, color: C.texto, minHeight: '100%' }}>
         <BarraVolver texto="Fechas" onVolver={() => ir('fechas')} conTema />
@@ -192,7 +200,7 @@ export default function SolicitarPermisoPhone({ onVolver, volverA = 'Inicio', on
     : !desde ? (info.dias ? `Toque el primer día: la ley da ${info.linea}.` : 'Toque cada día que necesita, o arrastre sobre varios. Otro toque lo desmarca.')
     : info.dias ? `Vuelve a trabajar el ${largo(regreso).toLowerCase()}.`
       : 'Toque otro día para sumarlo, o uno marcado para quitarlo.'
-  return (
+  const fechas = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, color: C.texto }}>
       <BarraVolver texto={inicial ? volverA : '¿Qué necesita?'} onVolver={inicial ? onVolver : () => ir('tipo')} conTema />
       <div style={{ background: C.vCarta, border: `1px solid ${C.vBorde}`, borderRadius: 22, boxShadow: 'var(--in-sombra)', padding: '9px 10px 10px', display: 'flex', flexDirection: 'column', gap: 9 }}>
@@ -254,14 +262,36 @@ export default function SolicitarPermisoPhone({ onVolver, volverA = 'Inicio', on
               <b style={{ fontSize: 10.4, fontWeight: 700, letterSpacing: '-.01em', whiteSpace: 'nowrap' }}>{desde ? dias(n) : '—'}</b>
             </>}
           </span>
-          <button type="button" disabled={!listo} onClick={() => ir('revisar')}
+          {!dos && <button type="button" disabled={!listo} onClick={() => ir('revisar')}
             style={{ ...BOTON, padding: '0 18px', flexShrink: 0, ...(listo ? { boxShadow: '0 8px 16px -10px rgba(0,184,118,.9)' } : { background: 'var(--in-boton-off)', color: C.suave, cursor: 'default' }) }}>
             Continuar
-          </button>
+          </button>}
         </div>
       </div>
       <YaPedido ocupados={ocupados} celdas={celdas} />
     </div>
+  )
+  if (!dos) return fechas
+  const hoja = desde && <Hoja numero={numeroPermiso(at)} sucursal={at.lugarPorId.get(yo.sucursalId)?.nombre || yo.sedeNombre} yo={yo} empresa={empresa} sub={sub} licencia={licencia} desde={desde} fin={fin} dias={sueltos ? elegidos : null} n={n} regreso={regreso}
+    porHoras={conHoras} corridos={corridos} horaDesde={horaDesde} horaHasta={horaHasta} respaldo={respaldo} info={info} motivo={motivo.trim()} />
+  return <DosCol anchoIzq={290} izq={fechas} der={<PieWeb hoja={hoja} motivo={motivo} setMotivo={setMotivo} ejemplo={EJEMPLO[tipo] || 'el motivo'} listo={listo} onSolicitar={enviar} />} />
+}
+
+/* La columna derecha de la página web de un pedido (opción P2): la hoja que se arma sola, el motivo y «Solicitar». */
+function PieWeb({ hoja, motivo, setMotivo, ejemplo, listo, onSolicitar }) {
+  return (
+    <>
+      <RotuloDer>Así queda su papeleta</RotuloDer>
+      {hoja || <VacioDer Icono={FileText} titulo="Marque los días en el calendario" texto="Aquí se arma la papeleta con los datos de su expediente, lista para enviar a RR.HH." />}
+      <label style={{ display: 'flex', flexDirection: 'column', gap: 3, marginTop: 2 }}>
+        <span style={{ fontSize: 7.6, color: C.mute }}>Motivo (opcional)</span>
+        <input value={motivo} onChange={e => setMotivo(e.target.value)} placeholder={`Ej.: ${ejemplo}`}
+          style={{ border: 'none', borderBottom: '1px solid var(--in-campo)', background: 'none', padding: '3px 0 5px', fontFamily: 'inherit', fontSize: 9, color: C.texto, outline: 'none' }} />
+      </label>
+      <button type="button" disabled={!listo} onClick={onSolicitar}
+        style={{ ...BOTON, width: '100%', height: 34, ...(listo ? { boxShadow: '0 8px 16px -10px rgba(0,184,118,.9)' } : { background: 'var(--in-boton-off)', color: C.suave, cursor: 'default' }) }}>Solicitar</button>
+      <span style={{ fontSize: 7.4, color: C.mute, textAlign: 'center' }}>Se envía a RR.HH. para su aprobación.</span>
+    </>
   )
 }
 
@@ -411,7 +441,9 @@ export function Hoja({ numero, sucursal, yo, empresa, sub, licencia, desde, fin,
 const EJEMPLO_REMOTO = 'espero un técnico en casa'
 const numeroRemoto = at => `${at.hoy.slice(0, 4)}-${String(at.solicitudes.filter(s => s.tipo === 'remoto').length + 1).padStart(4, '0')}`
 
-export function SolicitarRemotoPhone({ onVolver, volverA = '¿Qué necesita?', onListo, listoTexto = 'Ver mis solicitudes' }) {
+export function SolicitarRemotoPhone({ onVolver, volverA = '¿Qué necesita?', onListo, listoTexto = 'Ver mis solicitudes', web = false }) {
+  const ancho = useAncho()
+  const dos = web && ancho
   const at = useAsistencia()
   const yo = at.yo
   const h = yo.horario
@@ -464,7 +496,7 @@ export function SolicitarRemotoPhone({ onVolver, volverA = '¿Qué necesita?', o
   if (enviada) {
     const nombre = (yo.name || '').split(' ')[0]
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 9, minHeight: '100%', color: C.texto }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 9, minHeight: '100%', color: C.texto, ...(dos ? { maxWidth: 320, width: '100%', margin: '0 auto' } : {}) }}>
         <div style={{ marginTop: 6, borderRadius: 18, padding: '18px 12px 15px', background: C.viaje, border: `1px solid ${C.viajeBorde}`, color: C.viajeTxt, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, textAlign: 'center' }}>
           <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: '50%', background: C.carta, color: C.avion, display: 'grid', placeItems: 'center', marginBottom: 7, boxShadow: '0 6px 14px -8px rgba(0,184,118,.7)' }}><House size={15} /></span>
           <b style={{ fontSize: 14, fontWeight: 700, letterSpacing: '-.01em' }}>¡Listo{nombre ? `, ${nombre}` : ''}!</b>
@@ -476,7 +508,7 @@ export function SolicitarRemotoPhone({ onVolver, volverA = '¿Qué necesita?', o
     )
   }
 
-  if (paso === 'revisar') {
+  if (paso === 'revisar' && !dos) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, color: C.texto, minHeight: '100%' }}>
         <BarraVolver texto="Fechas" onVolver={() => ir('fechas')} conTema />
@@ -500,7 +532,7 @@ export function SolicitarRemotoPhone({ onVolver, volverA = '¿Qué necesita?', o
   const ayuda = choque ? `Entre esos días está su ${nombreOcupado(choque).toLowerCase()}. Elija otros días.`
     : !desde ? 'Toque cada día, o arrastre sobre varios. Otro toque lo desmarca.'
       : 'Toque otro día para sumarlo, o uno marcado para quitarlo.'
-  return (
+  const fechas = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, color: C.texto }}>
       <BarraVolver texto={volverA} onVolver={onVolver} conTema />
       <div style={{ background: C.vCarta, border: `1px solid ${C.vBorde}`, borderRadius: 22, boxShadow: 'var(--in-sombra)', padding: '9px 10px 10px', display: 'flex', flexDirection: 'column', gap: 9 }}>
@@ -524,13 +556,16 @@ export function SolicitarRemotoPhone({ onVolver, volverA = '¿Qué necesita?', o
             <span style={{ fontSize: 7.4, color: C.mute }}>Desde casa</span>
             <b style={{ fontSize: 10.4, fontWeight: 700, letterSpacing: '-.01em', whiteSpace: 'nowrap' }}>{desde ? dias(n) : '—'}</b>
           </span>
-          <button type="button" disabled={!listo} onClick={() => ir('revisar')}
+          {!dos && <button type="button" disabled={!listo} onClick={() => ir('revisar')}
             style={{ ...BOTON, padding: '0 18px', flexShrink: 0, ...(listo ? { boxShadow: '0 8px 16px -10px rgba(0,184,118,.9)' } : { background: 'var(--in-boton-off)', color: C.suave, cursor: 'default' }) }}>
             Continuar
-          </button>
+          </button>}
         </div>
       </div>
       <YaPedido ocupados={ocupados} celdas={celdas} />
     </div>
   )
+  if (!dos) return fechas
+  const hoja = desde && <Hoja numero={numeroRemoto(at)} sucursal={at.lugarPorId.get(yo.sucursalId)?.nombre || yo.sedeNombre} yo={yo} empresa={empresa} documento="trabajo remoto" filasPedido={filas} />
+  return <DosCol anchoIzq={290} izq={fechas} der={<PieWeb hoja={hoja} motivo={motivo} setMotivo={setMotivo} ejemplo={EJEMPLO_REMOTO} listo={listo} onSolicitar={enviar} />} />
 }

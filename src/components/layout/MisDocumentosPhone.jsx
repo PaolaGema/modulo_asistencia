@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import {
   Upload, FileText, FileImage, Clock, ScrollText, CheckCircle2, MessageSquarePlus, FolderOpen, Folder, Check,
   IdCard, GraduationCap, Package, Paperclip, Inbox, Search, ChevronRight, Plus, X, History, Flag, Award, Megaphone, Download,
@@ -8,6 +7,9 @@ import {
   Copy, Users,
 } from 'lucide-react'
 import BarraVolver from './BarraVolver'
+import { CapaCel } from './PanelCel'
+import { DosCol, VacioDer } from './webDos'
+import { useAncho } from '../../hooks/useAncho'
 import { useMisDocumentos, textoMotivo } from '../../hooks/useMisDocumentos'
 import { useMisPedidos } from '../../hooks/useMisPedidos'
 import { useAsistencia } from '../../context/AsistenciaContext'
@@ -147,8 +149,12 @@ function Cabecera({ titulo, sub, children }) {
 const arriba = () => document.querySelector('.phone-scroll')?.scrollTo(0, 0)
 
 /* `inicio`: pantallas que se abren ya apiladas encima de la portada (el buscador de Zona HR lleva directo a una carpeta o a un documento). */
-export default function MisDocumentosPhone({ currentUser, onVolver, inicio, onPerfilDocs }) {
+/* `web` (opción B, 13 nov 2026): con la ventana ancha, las carpetas a la izquierda y lo que tiene la elegida a la
+   derecha (sin nada elegido, Papeletas). Abrir un archivo lo muestra a la derecha, en el lugar de la lista. */
+export default function MisDocumentosPhone({ currentUser, onVolver, inicio, onPerfilDocs, web = false }) {
   const md = useMisDocumentos(currentUser.name, 'app')
+  const ancho = useAncho()
+  const dos = web && ancho
   const pedidos = useMisPedidos(currentUser.name)
   // Las papeletas: vacaciones y permisos que RR.HH. ya aprobó.
   const papeletas = pedidos.todos.filter(p => p.origen === 'asistencia' && ['vacaciones', 'permiso'].includes(p.tipo) && p.estado === 'ok')
@@ -194,7 +200,7 @@ export default function MisDocumentosPhone({ currentUser, onVolver, inicio, onPe
     if (x.p === 'leer') return md.recibidos.find(y => y.emitido.id === x.id)?.nombre || 'Documento'
     return { contratos: 'Contratos', contrato: 'Contrato', pendientes: 'Por entregar', papeletas: 'Papeletas', detalle: 'Papeleta' }[x.p] || 'Volver'
   }
-  const atras = <BarraVolver texto={nombreDe(debajo)} onVolver={pila.length > 1 ? volver : onVolver} />
+  const atras = dos && pila.length <= 2 ? null : <BarraVolver texto={nombreDe(debajo)} onVolver={pila.length > 1 ? volver : onVolver} />
   const leer = id => ir({ p: 'leer', id })
   const subido = (subtipo, err) => {
     if (err) return
@@ -202,16 +208,18 @@ export default function MisDocumentosPhone({ currentUser, onVolver, inicio, onPe
     cambiar({ p: 'carpeta', id: subtipo.tipoId })
   }
 
+  /* Con dos columnas, lo de la derecha: lo abierto, o Papeletas mientras no se eligió otra carpeta. */
+  const enPantalla = dos && actual.p === 'inicio' ? { p: 'papeletas' } : actual
   let pantalla
-  switch (actual.p) {
-    case 'carpeta': pantalla = <CarpetaPhone md={md} tipoId={actual.id} atras={atras} ir={ir} onAviso={setAviso} perfil={perfil} />; break
-    case 'archivo': pantalla = <ArchivoPhone md={md} docId={actual.id} atras={atras} onAviso={setAviso} perfil={perfil} />; break
-    case 'ver': pantalla = <VerPhone md={md} docId={actual.id} atras={atras} perfil={perfil} />; break
+  switch (enPantalla.p) {
+    case 'carpeta': pantalla = <CarpetaPhone md={md} tipoId={enPantalla.id} atras={atras} ir={ir} onAviso={setAviso} perfil={perfil} />; break
+    case 'archivo': pantalla = <ArchivoPhone md={md} docId={enPantalla.id} atras={atras} onAviso={setAviso} perfil={perfil} />; break
+    case 'ver': pantalla = <VerPhone md={md} docId={enPantalla.id} atras={atras} perfil={perfil} />; break
     case 'contratos': pantalla = <ContratosPhone md={md} atras={atras} ir={ir} />; break
-    case 'contrato': pantalla = <ContratoPhone md={md} id={actual.id} atras={atras} ir={ir} />; break
-    case 'recibidos': pantalla = <RecibidosPhone md={md} cat={actual.cat} atras={atras} onLeer={leer} onPedir={() => ir({ p: 'elegir', tipo: 'certificacion' })} />; break
+    case 'contrato': pantalla = <ContratoPhone md={md} id={enPantalla.id} atras={atras} ir={ir} />; break
+    case 'recibidos': pantalla = <RecibidosPhone md={md} cat={enPantalla.cat} atras={atras} onLeer={leer} onPedir={() => ir({ p: 'elegir', tipo: 'certificacion' })} />; break
     case 'leer': {
-      const r = md.recibidos.find(x => x.emitido.id === actual.id)
+      const r = md.recibidos.find(x => x.emitido.id === enPantalla.id)
       pantalla = r
         ? <LeerPhone r={r} atras={atras}
           onReportar={() => ir({ p: 'revisar', tipo: 'correccion', clave: r.emitido.id })} />
@@ -220,15 +228,25 @@ export default function MisDocumentosPhone({ currentUser, onVolver, inicio, onPe
     }
     case 'pendientes': pantalla = <PendientesPhone md={md} atras={atras} onSubido={setAviso} />; break
     case 'papeletas': pantalla = <PapeletasPhone papeletas={papeletas} atras={atras} ir={ir} />; break
-    case 'detalle': pantalla = <DetallePedido nombre={currentUser.name} id={actual.id} md={md} atras={atras} onLeer={leer} onAviso={setAviso} onCancelada={volver} />; break
-    case 'subir': pantalla = <SubirPhone md={md} tipoId={actual.id} atras={atras} onSubido={subido} />; break
-    case 'elegir': pantalla = <ElegirDocumento md={md} tipo={actual.tipo} atras={atras} onElegir={clave => ir({ p: 'revisar', tipo: actual.tipo, clave })} />; break
+    case 'detalle': pantalla = <DetallePedido nombre={currentUser.name} id={enPantalla.id} md={md} atras={atras} onLeer={leer} onAviso={setAviso} onCancelada={volver} />; break
+    case 'subir': pantalla = <SubirPhone md={md} tipoId={enPantalla.id} atras={atras} onSubido={subido} />; break
+    case 'elegir': pantalla = <ElegirDocumento md={md} tipo={enPantalla.tipo} atras={atras} onElegir={clave => ir({ p: 'revisar', tipo: enPantalla.tipo, clave })} />; break
     // Al enviar vuelve a donde se pidió: si pasó por «elegir», salta también esa pantalla.
     case 'revisar':
-      pantalla = <RevisarDocumento md={md} tipo={actual.tipo} clave={actual.clave} atras={atras}
+      pantalla = <RevisarDocumento md={md} tipo={enPantalla.tipo} clave={enPantalla.clave} atras={atras}
         onEnviada={() => { setAviso(avisoSolicitud); setPila(s => s.slice(0, s[s.length - 2]?.p === 'elegir' ? -2 : -1)); arriba() }} />
       break
     default: pantalla = <InicioPhone md={md} papeletas={papeletas} nuevas={nuevas} atras={atras} ir={ir} onPerfilDocs={onPerfilDocs} />
+  }
+  if (dos) {
+    const abrir = x => { setPila([{ p: 'inicio' }, x]); arriba() }
+    return (
+      <div>
+        <DosCol izq={<InicioPhone md={md} papeletas={papeletas} nuevas={nuevas} atras={<BarraVolver texto="Zona HR" onVolver={onVolver} />} ir={abrir} onPerfilDocs={onPerfilDocs} />}
+          der={<div style={{ paddingTop: pila.length <= 2 ? 30 : 0 }}>{pantalla}</div>} />
+        <Aviso texto={aviso} />
+      </div>
+    )
   }
 
   return (
@@ -1077,14 +1095,24 @@ function Mapa({ color }) {
    permisos o anticipos, y el colaborador sigue todo en un solo lugar. Desde Mis documentos se
    pide con un atajo; el seguimiento se hace aquí. */
 
-/* `inicio`, igual que en Mis documentos: el buscador de Zona HR abre directo un pedido o «¿Qué necesita?». */
-export function MisSolicitudesPhone({ currentUser, onVolver, inicio }) {
+/* `inicio`, igual que en Mis documentos: el buscador de Zona HR abre directo un pedido o «¿Qué necesita?».
+   `web` (opción B, 13 nov 2026): con la ventana ancha, la lista a la izquierda y lo elegido a la derecha —el
+   detalle, «¿Qué necesita?», un formulario—. Sin nada elegido, a la derecha va la primera solicitud.
+   `onPedir` (opción P2): la vacación, el permiso y el trabajo remoto se piden en su propia página web. */
+const EN_PAGINA = ['vacacion', 'permiso', 'remoto']
+export function MisSolicitudesPhone({ currentUser, onVolver, inicio, web = false, onPedir }) {
   const [filtro, setFiltro] = useState({ tipo: null, estado: null })
   const md = useMisDocumentos(currentUser.name, 'app')
+  const { todos } = useMisPedidos(currentUser.name)
+  const ancho = useAncho()
+  const dos = web && ancho
   const [pila, setPila] = useState(() => [{ p: 'lista' }, ...(inicio || [])])
   const [aviso, setAviso] = useState(null)
-  const actual = pila[pila.length - 1]
-  const ir = x => { setPila(s => [...s, x]); arriba() }
+  const enLista = pila[pila.length - 1]
+  // A la derecha, sin nada abierto: la primera solicitud (las que esperan van primero).
+  const primera = todos.find(x => x.estado === 'pendiente') || todos[0]
+  const actual = dos && enLista.p === 'lista' && primera ? { p: 'detalle', id: primera.id } : enLista
+  const ir = x => { if (onPedir && EN_PAGINA.includes(x.p)) return onPedir(x.p); setPila(s => [...s, x]); arriba() }
   const volver = () => { setPila(s => (s.length > 1 ? s.slice(0, -1) : s)); arriba() }
 
   useEffect(() => {
@@ -1102,7 +1130,8 @@ export function MisSolicitudesPhone({ currentUser, onVolver, inicio }) {
     )
   }
 
-  const atras = <BarraVolver conTema texto={pila.length < 2 ? 'Zona HR' : pila[pila.length - 2].p === 'nueva' ? '¿Qué necesita?' : pila[pila.length - 2].p === 'elegir' ? DOCUMENTO_PEDIDO[pila[pila.length - 2].tipo].nombre : 'Mis solicitudes'} onVolver={pila.length > 1 ? volver : onVolver} />
+  /* Con dos columnas, lo que se abre directo desde la lista no lleva «‹ Mis solicitudes»: la lista está al lado. */
+  const atras = dos && pila.length <= 2 ? null : <BarraVolver conTema texto={pila.length < 2 ? 'Zona HR' : pila[pila.length - 2].p === 'nueva' ? '¿Qué necesita?' : pila[pila.length - 2].p === 'elegir' ? DOCUMENTO_PEDIDO[pila[pila.length - 2].tipo].nombre : 'Mis solicitudes'} onVolver={pila.length > 1 ? volver : onVolver} />
   let pantalla
   if (actual.p === 'leer') {
     const r = md.recibidos.find(x => x.emitido.id === actual.id)
@@ -1131,6 +1160,19 @@ export function MisSolicitudesPhone({ currentUser, onVolver, inicio }) {
     pantalla = <DetallePedido nombre={currentUser.name} id={actual.id} md={md} atras={atras} onLeer={id => ir({ p: 'leer', id })} onAviso={setAviso} onCancelada={volver} />
   } else {
     pantalla = <ListaSolicitudes nombre={currentUser.name} filtro={filtro} setFiltro={setFiltro} atras={atras} onNueva={() => ir({ p: 'nueva' })} onAbrir={id => ir({ p: 'detalle', id })} />
+  }
+  if (dos) {
+    const lista = <ListaSolicitudes nombre={currentUser.name} filtro={filtro} setFiltro={setFiltro} elegido={actual.p === 'detalle' ? actual.id : null}
+      atras={<BarraVolver conTema texto="Zona HR" onVolver={onVolver} />}
+      onNueva={() => { setPila([{ p: 'lista' }, { p: 'nueva' }]); arriba() }} onAbrir={id => { setPila([{ p: 'lista' }, { p: 'detalle', id }]); arriba() }} />
+    return (
+      <div>
+        <DosCol izq={lista} der={actual.p === 'lista'
+          ? <VacioDer Icono={MessageSquarePlus} titulo="Aquí verá el detalle" texto="Elija una solicitud de la lista, o pida algo nuevo con el +." />
+          : <div style={{ display: 'flex', flexDirection: 'column', gap: 7, paddingTop: actual.p === 'detalle' && pila.length <= 2 ? 30 : 0 }}>{pantalla}</div>} />
+        <Aviso texto={aviso} />
+      </div>
+    )
   }
   return (
     <div>
@@ -1416,7 +1458,7 @@ const subtituloDe = (p, hoy) => {
 /* FILTROS: dos desplegables lado a lado, «Tipo» y «Estado» (opción B del lienzo). Cada opción dice
    cuántas hay con el otro filtro ya puesto, así se ve antes de tocar si hay, por ejemplo, vacaciones
    aprobadas. Con un filtro puesto se muestran todas las resueltas, sin cortar en tres. */
-function ListaSolicitudes({ nombre, filtro, setFiltro, atras, onNueva, onAbrir }) {
+function ListaSolicitudes({ nombre, filtro, setFiltro, atras, onNueva, onAbrir, elegido }) {
   const { todos } = useMisPedidos(nombre)
   const at = useAsistencia()
   const [todasResueltas, setTodasResueltas] = useState(false)
@@ -1484,9 +1526,9 @@ function ListaSolicitudes({ nombre, filtro, setFiltro, atras, onNueva, onAbrir }
                 No hay solicitudes con estos filtros.
               </div>
             )}
-            {enCurso.map(p => <TarjetaPedido key={p.id} p={p} hoy={at.hoy} onAbrir={() => onAbrir(p.id)} />)}
+            {enCurso.map(p => <TarjetaPedido key={p.id} p={p} hoy={at.hoy} elegida={elegido === p.id} onAbrir={() => onAbrir(p.id)} />)}
             {!!resueltas.length && filtro.estado !== 'ok' && filtro.estado !== 'no' && filtro.estado !== 'cancelada' && <span style={ROTULO_SOL}>Resueltas</span>}
-            {visibles.map(p => <TarjetaPedido key={p.id} p={p} hoy={at.hoy} onAbrir={() => onAbrir(p.id)} />)}
+            {visibles.map(p => <TarjetaPedido key={p.id} p={p} hoy={at.hoy} elegida={elegido === p.id} onAbrir={() => onAbrir(p.id)} />)}
             {!filtrando && resueltas.length > 3 && (
               <button type="button" onClick={() => setTodasResueltas(v => !v)} style={{ alignSelf: 'center', border: 'none', background: 'none', fontFamily: 'inherit', fontSize: 7.4, fontWeight: 700, color: 'var(--tx-verde)', cursor: 'pointer', padding: 4 }}>
                 {todasResueltas ? 'Ver menos' : `Ver las ${resueltas.length} resueltas`}
@@ -1587,13 +1629,15 @@ const ETIQUETA_ESTADO = {
 const textoEstado = p => p.estado === 'pendiente' ? (p.origen === 'documentos' ? 'En RR.HH.' : 'Por aprobar')
   : p.estado === 'ok' ? (p.origen === 'documentos' ? 'Lista' : 'Aprobada') : p.estado === 'no' ? 'No aprobada' : 'Cancelada'
 
-function TarjetaPedido({ p, hoy, onAbrir }) {
+function TarjetaPedido({ p, hoy, onAbrir, elegida = false }) {
   const tipo = tipoDe(p)[2]
   const etiqueta = p.tipo === 'permiso' && p.corto !== 'permiso' ? `${tipo} · ${p.corto}` : tipo
   return (
     <button type="button" onClick={onAbrir} style={{
       display: 'block', width: '100%', boxSizing: 'border-box', textAlign: 'left', border: 'none', cursor: 'pointer',
-      background: 'var(--in-carta)', borderRadius: 15, padding: '9px 10px', boxShadow: SOMBRA, fontFamily: 'inherit', opacity: p.estado === 'cancelada' ? 0.75 : 1,
+      background: 'var(--in-carta)', borderRadius: 15, padding: '9px 10px', fontFamily: 'inherit', opacity: p.estado === 'cancelada' ? 0.75 : 1,
+      /* La que se está viendo al lado (web, opción B): el aro navy de lo elegido, como los filtros abiertos. */
+      boxShadow: elegida ? '0 0 0 1.5px var(--in-texto), ' + SOMBRA : SOMBRA,
     }}>
       <span style={{ display: 'grid', gridTemplateColumns: '30px 1fr 10px', alignItems: 'center', gap: 9 }}>
         <Aro Icono={tipoDe(p)[0]} />
@@ -1618,7 +1662,6 @@ function DetallePedido({ nombre, id, md, atras, onLeer, onAviso, onCancelada }) 
   const { empresa } = useOnboardingData()
   const [cancelando, setCancelando] = useState(false)
   const [viendo, setViendo] = useState(null)
-  const marco = typeof document !== 'undefined' ? document.getElementById('marco-telefono') : null
   const p = todos.find(x => x.id === id)
   if (!p) return <div>{atras}</div>
 
@@ -1700,8 +1743,9 @@ function DetallePedido({ nombre, id, md, atras, onLeer, onAviso, onCancelada }) 
           Cancelar solicitud
         </button>
       )}
-      {viendo && marco && createPortal(<VerPapeleta papeleta={viendo} onCerrar={() => setViendo(null)} />, marco)}
-      {cancelando && marco && createPortal(<ConfirmarCancelar p={p} onSi={cancelar} onNo={() => setCancelando(false)} />, marco)}
+      {/* En el celular, dentro del marco; en la web, al centro de la página (`CapaCel`). */}
+      {viendo && <CapaCel onCerrar={() => setViendo(null)}><VerPapeleta papeleta={viendo} onCerrar={() => setViendo(null)} /></CapaCel>}
+      {cancelando && <CapaCel suelta onCerrar={() => setCancelando(false)}><ConfirmarCancelar p={p} onSi={cancelar} onNo={() => setCancelando(false)} /></CapaCel>}
     </div>
   )
 }
@@ -1725,7 +1769,7 @@ function ConfirmarCancelar({ p, onSi, onNo }) {
   return (
     <div style={{ position: 'absolute', inset: 0, zIndex: 40, display: 'grid', placeItems: 'center', padding: 16, fontFamily: 'Poppins, sans-serif' }}>
       <div onClick={onNo} style={{ position: 'absolute', inset: 0, background: 'rgba(12,45,64,.42)' }} />
-      <div role="alertdialog" aria-label={titulo} style={{ position: 'relative', width: '100%', background: 'var(--in-carta)', borderRadius: 18, padding: '16px 13px 13px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 9, textAlign: 'center', color: 'var(--in-texto)', boxShadow: '0 24px 50px -20px rgba(12,45,64,.7)' }}>
+      <div role="alertdialog" aria-label={titulo} style={{ position: 'relative', width: '100%', maxWidth: 248, background: 'var(--in-carta)', borderRadius: 18, padding: '16px 13px 13px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 9, textAlign: 'center', color: 'var(--in-texto)', boxShadow: '0 24px 50px -20px rgba(12,45,64,.7)' }}>
         <span style={{ width: 38, height: 38, borderRadius: '50%', display: 'grid', placeItems: 'center', background: 'var(--in-rojo-bg)', color: '#D92D20', boxShadow: '0 0 0 5px #FEF5F4' }}>
           <CalendarX size={17} strokeWidth={1.9} />
         </span>

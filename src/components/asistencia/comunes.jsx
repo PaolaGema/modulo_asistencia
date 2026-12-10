@@ -70,6 +70,9 @@ export function Verificacion({ marca, compacto }) {
       </span>,
     )
   }
+  /* Marcó mientras su rostro esperaba a RR.HH. (aprobación del rostro, 10 dic 2026). */
+  if (marca.porConfirmar) piezas.push(<span key="c" className="dc-chip dc-chip-sm dc-t-azul" title="Su rostro todavía espera la aprobación de RR.HH.">Por confirmar</span>)
+  if (marca.porRevisar === 'rostro') piezas.push(<span key="v" className="dc-chip dc-chip-sm dc-t-rojo" title="RR.HH. rechazó su rostro: no era la persona">Por revisar · rostro</span>)
   if (marca.remoto) piezas.push(<span key="g" className="dc-chip dc-chip-sm dc-t-azul"><House size={11} aria-hidden="true" /> Remoto</span>)
   else if (marca.dentro != null) {
     const Ico = marca.dentro ? MapPinCheck : MapPinX

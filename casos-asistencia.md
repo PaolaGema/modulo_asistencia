@@ -2,8 +2,8 @@ Souly HR · Módulo de asistencia · Casos para desarrollo
 
 # Casos de Asistencia
 
-- **Versión del módulo:** 1.3
-- **Fecha:** 11 de noviembre de 2026
+- **Versión del módulo:** 1.4
+- **Fecha:** 10 de diciembre de 2026
 - **Documento del módulo:** modulo-asistencia.html
 
 Cada situación real del módulo en una ficha, para construirla igual que en el prototipo. La ficha dice la situación («Dado que · Cuando · Entonces»), los datos de entrada, lo que calcula el sistema, cómo verlo en la maqueta, dónde está en el código del prototipo y las capturas de la web de RR.HH. y del celular. Las reglas no se repiten aquí: cada ficha nombra las suyas (BR‑ASI) y su pantalla (W‑ASI) del documento del módulo.
@@ -470,3 +470,67 @@ Cada situación real del módulo en una ficha, para construirla igual que en el 
 - **En el código:** `pages/asistencia/Configuracion.jsx › Asignaciones` (`.at-sel-filtros`), `components/asistencia/ModalAsignar.jsx` (título).
 - **Qué mirar:** ya no hay barra navy pegada abajo de la pantalla; sin nadie elegido no aparece nada junto a los filtros.
 - ![Web · cuatro elegidos: la acción junto a los filtros](public/assets/casos/35-seleccion.png)
+
+## 10 · RR.HH. aprueba el rostro
+
+Los ejemplos de esta parte usan el reloj de la demo (el último viernes antes de hoy; en las capturas, el **viernes 4 de diciembre** a las 08:27) y los tres rostros de ejemplo que la demo deja esperando: **Sofía Ramírez** (hoy, 93 %), **Luciana Paredes** (ayer, 88 %) y **Tomás Ibáñez** (hace dos días, 41 %, desde un teléfono nuevo y fuera de su lugar).
+
+### CASO-ASI-36 · La empresa elige qué pasa con un rostro nuevo
+
+- **Reglas:** BR‑ASI‑063, BR‑ASI‑064 · RF‑ASI‑100, RF‑ASI‑101 · W‑ASI‑25
+- **Situación:** **Dado que** RR.HH. abre Configuración › Rostro · **Cuando** elige una de las tres respuestas a «¿Qué pasa cuando alguien registra su rostro?» · **Entonces** el teléfono de al lado cambia al instante y, para guardarlo, se confirma en la ventana con el teléfono de lo que verá el colaborador
+- **Datos:** la demo empieza en «RR.HH. lo revisa y puede marcar», con 3 esperando.
+- **Calcula:** `solo   → aprobarRostro = { on: false }`
+  `marca  → { on: true, mientras: 'marca' }  · sus marcas llevan porConfirmar`
+  `espera → { on: true, mientras: 'espera' } · rostroBloquea(bio) = true: sin botón de marcar`
+  `al pasar a «solo» → resolverRostro(aprobar) para cada uno de los que esperan`
+- **Para probarlo:** Asistencia › Configuración › Rostro › elegir «RR.HH. lo revisa y espera».
+- **En el código:** `pages/asistencia/Configuracion.jsx › AprobacionRostro` (`MODOS_ROSTRO`, `TEL_MODO`), `components/asistencia/ConfirmarRostro.jsx`, `data/asistenciaData.js › APROBAR_ROSTRO, rostroPorAprobar, rostroBloquea`.
+- **Qué mirar:** la píldora «3 esperan · Revisar» de la cabecera no aparece con «Queda activo enseguida» ni si nadie espera. La ventana no pide escribir nada; «Cancelar» y Escape no cambian nada. Una empresa nueva empezaría en «Queda activo enseguida» (ABIERTA‑ASI‑16).
+- ![Web · Configuración › Rostro: una pregunta, tres respuestas y el teléfono](public/assets/casos/36-config.png)
+- ![Web · Confirmar el cambio con lo que verá el colaborador](public/assets/casos/36-confirmar.png)
+
+### CASO-ASI-37 · RR.HH. aprueba el rostro de Sofía
+
+- **Reglas:** BR‑ASI‑063, BR‑ASI‑064 · RF‑ASI‑102, RF‑ASI‑103 · W‑ASI‑26
+- **Situación:** **Dado que** Sofía registró su rostro hoy y se parece 93 % a su ficha · **Cuando** RR.HH. entra por «3 rostros por aprobar» de Hoy, toca «Revisar», «Sí, es Sofía · Aprobar» y confirma · **Entonces** sus marcas «Por confirmar» quedan normales, las tres fotos se borran, la columna dice «Registrado» y su app «RR.HH. aprobó su rostro»
+- **Datos:** Sofía Ramírez · Pasante Comercial · Sucursal Sopocachi · registró hoy 08:27 desde su teléfono de siempre, en su lugar · parecido 0,93 con el mínimo en 0,78.
+- **Calcula:** `parecido ≥ umbral → verde «Se parece 93 % a la foto de su ficha»`
+  `aprobar → bio.porAprobar = null · bio.aprobado = { fecha, por: «Juan» } · se quita porConfirmar de sus marcas`
+- **Para probarlo:** Asistencia › Hoy › «3 rostros por aprobar» › Revisar (o Configuración › Asignaciones › «Rostro por aprobar») › Sofía › Revisar.
+- **En el código:** `pages/asistencia/Hoy.jsx` (`rostrosPorAprobar`), `pages/asistencia/Configuracion.jsx › Asignaciones` (`?mostrar=por-aprobar`), `components/asistencia/RevisarRostro.jsx`, `context/AsistenciaContext.jsx › resolverRostro`.
+- **Qué mirar:** la lista dice «hoy», «ayer» o «desde el 2 dic». Al pasar el mouse por «Registrado» después de aprobar: quién lo aprobó y cuándo. La demo siembra estos tres una sola vez (`at_rostros_demo`); «Cargar la demo» los vuelve a sembrar.
+- ![Web · Hoy: 3 rostros por aprobar, primero de la lista](public/assets/casos/37-hoy.png)
+- ![Web · Asignaciones filtrada en Rostro por aprobar](public/assets/casos/37-lista.png)
+- ![Web · Revisar: ficha contra las tres tomas, parecido en verde](public/assets/casos/37-revisar.png)
+- ![Web · Confirmar: así lo verá Sofía](public/assets/casos/37-confirmar.png)
+
+### CASO-ASI-38 · RR.HH. rechaza el rostro de Tomás
+
+- **Reglas:** BR‑ASI‑063, BR‑ASI‑064 · RF‑ASI‑103 · W‑ASI‑26
+- **Situación:** **Dado que** Tomás registró un rostro que se parece 41 % a su ficha, desde un teléfono nuevo y fuera de su lugar · **Cuando** RR.HH. toca «Rechazar», deja «No es la persona» y confirma · **Entonces** el rostro se borra, sus marcas desde que lo registró pasan a «Por revisar · rostro», la columna dice «Rechazado · debe repetirlo» y su Inicio «Registre su rostro de nuevo · RR.HH.: No coincide con su foto de la ficha»
+- **Datos:** Tomás Ibáñez · Analista de Procesos · Depósito Central · registró el 2 dic 08:51 · parecido 0,41 · teléfono nuevo · fuera de su lugar.
+- **Calcula:** `parecido < umbral → rojo «el mínimo es 78 %, revíselo con cuidado»`
+  `teléfono nuevo o fuera de su lugar → esos datos en ámbar`
+  `rechazar → enrolado = null · rechazado = { motivo, texto, fecha, por } · motivo «persona» → sus marcas porRevisar: 'rostro'`
+  `motivo «otro» sin texto → «Sí, rechazar» apagado`
+- **Para probarlo:** Configuración › Asignaciones › «Rostro por aprobar» › Tomás › Revisar › Rechazar.
+- **En el código:** `components/asistencia/RevisarRostro.jsx`, `components/asistencia/ConfirmarRostro.jsx`, `data/asistenciaData.js › MOTIVOS_RECHAZO_ROSTRO`, `components/asistencia/comunes.jsx › Verificacion` (chips «Por confirmar» y «Por revisar · rostro»).
+- **Qué mirar:** el teléfono de la ventana cambia el motivo al elegir otro; con «Otro motivo» muestra lo que se escribe. Tomás vuelve a registrar su rostro la próxima vez que marque.
+- ![Web · Revisar: parecido en rojo, teléfono nuevo y fuera de su lugar](public/assets/casos/38-revisar.png)
+- ![Web · Rechazar con motivo: así lo verá Tomás](public/assets/casos/38-confirmar.png)
+- ![Web · La fila después: Rechazado · debe repetirlo](public/assets/casos/38-fila.png)
+
+### CASO-ASI-39 · Carlos registra su rostro y espera la revisión
+
+- **Reglas:** BR‑ASI‑061, BR‑ASI‑063 · RF‑ASI‑104 · W‑ASI‑21
+- **Situación:** **Dado que** la empresa eligió «RR.HH. lo revisa y puede marcar» y a Carlos le borraron el rostro · **Cuando** lo registra en tres tomas · **Entonces** ve «Su rostro está en revisión» con sus tres fotos y tres pasos, puede seguir con su entrada, y en Inicio queda la línea azul «Su rostro está en revisión · RR.HH. lo confirma · puede marcar»
+- **Datos:** Carlos Mendoza Ríos · viernes 4 dic a las 08:27, antes de su entrada.
+- **Calcula:** `registro con aprobación prendida → bio.porAprobar = { fecha, hora, … }`
+  `marca mientras espera → la marca lleva porConfirmar: true (chip «Por confirmar» en el Libro)`
+  `con «espera» → «Entendido» en vez de «Seguir con mi entrada», y en Inicio la línea ámbar sin botón`
+- **Para probarlo:** borrar el rostro de Carlos (caso 33), entrar como él › Inicio › «Registre su rostro de nuevo» › «Registrar mi rostro».
+- **En el código:** `components/asistencia/Marcador.jsx › Flujo` (paso `registrado`, `.at-rr-envio`), `components/layout/InicioPhone.jsx › avisoDeInicio` (`revision`, `rechazado`), `components/asistencia/ConfirmarMarca.jsx` (`bloqueado`).
+- **Qué mirar:** al aprobarlo RR.HH., la línea se va y la entrada pierde el «Por confirmar». En los textos se dice siempre «rostro», nunca «cara».
+- ![Celular · Su rostro está en revisión](public/assets/casos/39-en-revision.png)
+- ![Celular · Inicio con la línea azul](public/assets/casos/39-inicio-cel.png)

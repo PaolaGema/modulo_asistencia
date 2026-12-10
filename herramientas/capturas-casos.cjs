@@ -47,6 +47,7 @@ const DIAS = [
   await p.goto(URL + '/asistencia'); await espera(1500)
   await p.evaluate(async () => { const m = await import('/src/data/asistenciaData.js'); m.cargarDemoAsistencia() })
   await p.goto(URL + '/asistencia'); await espera(3000)
+  const relojDemo = JSON.parse(await p.evaluate(() => localStorage.getItem('onb_demo_at_reloj')))
 
   /* Los datos que hacen falta para ubicar cada solicitud. */
   const datos = await p.evaluate(() => {
@@ -273,6 +274,60 @@ const DIAS = [
       await tel.getByText('Pedir horas extra para mi equipo').click(); await espera(800)
       await tel.getByRole('button', { name: /Natalia/ }).click(); await tel.getByRole('button', { name: /Bruno/ }).click(); await espera(300)
       await foto(tel, '26-jefe-cel')
+    })
+  }
+  /* ── 10 · RR.HH. aprueba el rostro (1.4, 10 dic 2026). Va antes que el 9, con el reloj de la demo:
+     los tres rostros de ejemplo (Sofía hoy, Luciana ayer, Tomás hace dos días) se siembran con esa fecha. ── */
+  if (!solo || solo.some(s => /^3[6-9]/.test(s))) {
+    await p.evaluate(r => localStorage.setItem('onb_demo_at_reloj', JSON.stringify(r)), { ...relojDemo, hora: '08:27' })
+    const porAprobar = async () => { await p.goto(URL + '/asistencia/configuracion?ver=asignaciones&mostrar=por-aprobar'); await espera(2200) }
+    const dlg = () => p.locator('.at-ct')
+    await intentar('36-config', async () => {
+      await p.goto(URL + '/asistencia/configuracion?ver=rostro'); await espera(2200)
+      await foto(p.locator('.at-ar'), '36-config')
+      await p.getByRole('radio', { name: /lo revisa y espera/ }).click(); await espera(500)
+      await foto(dlg(), '36-confirmar')
+      await cerrar()
+    })
+    await intentar('37-hoy', async () => {
+      await p.goto(URL + '/asistencia'); await espera(2500)
+      const it = p.getByText(/rostros? por aprobar/).first()
+      await it.scrollIntoViewIfNeeded()
+      await foto(it.locator('xpath=ancestor::*[self::section or contains(@class,"at-card")][1]'), '37-hoy')
+    })
+    await intentar('37-aprobar', async () => {
+      await porAprobar()
+      await foto(p.locator('table').first().locator('xpath=..'), '37-lista')
+      await p.locator('tr', { hasText: 'Sofía' }).locator('.at-rr-btn').click(); await espera(600)
+      await foto(modal(), '37-revisar')
+      await p.getByRole('button', { name: /Aprobar/ }).click(); await espera(500)
+      await foto(dlg(), '37-confirmar')
+      await p.getByRole('button', { name: 'Sí, aprobar' }).click(); await espera(700)
+    })
+    await intentar('38-rechazar', async () => {
+      await porAprobar()
+      await p.locator('tr', { hasText: 'Tomás' }).locator('.at-rr-btn').click(); await espera(600)
+      await foto(modal(), '38-revisar')
+      await p.getByRole('button', { name: /Rechazar/ }).click(); await espera(500)
+      await foto(dlg(), '38-confirmar')
+      await p.getByRole('button', { name: 'Sí, rechazar' }).click(); await espera(700)
+      await p.goto(URL + '/asistencia/configuracion?ver=asignaciones'); await espera(2000)
+      await p.getByPlaceholder('Buscar colaborador…').fill('tomás'); await espera(600)
+      await foto(p.locator('tr', { hasText: 'Tomás' }).first(), '38-fila')
+    })
+    await intentar('39-en-revision', async () => {
+      await p.goto(URL + '/asistencia/configuracion?ver=asignaciones'); await espera(2000)
+      await p.getByPlaceholder('Buscar colaborador…').fill('carlo'); await espera(600)
+      await p.locator('tr', { hasText: 'Carlos Mendoza' }).locator('button').last().click(); await espera(400)
+      await p.getByText('Pedir que registre su rostro de nuevo').click(); await espera(400)
+      await p.locator('input').last().fill('BORRAR'); await espera(200)
+      await p.getByRole('button', { name: 'Borrar su rostro' }).click(); await espera(600)
+      await comoCarlos(); await inicioCel()
+      await tel.getByText('Registre su rostro de nuevo').click(); await espera(600)
+      await tel.getByRole('button', { name: /Registrar mi rostro/ }).click(); await espera(9500)
+      await foto(tel, '39-en-revision')
+      await comoCarlos(); await inicioCel()
+      await foto(tel, '39-inicio-cel')
     })
   }
   /* ── 9 · El rostro y el horario (1.3, 11 nov 2026): a las 08:27, antes de su entrada. ── */

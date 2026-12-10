@@ -328,6 +328,26 @@ export const biometriaSeed = personas => Object.fromEntries(personas.map(p => {
   }]
 }))
 
+/* APROBACIÓN DEL ROSTRO (10 dic 2026, propuestas «Aprobar el rostro»: configuración B, ventana B,
+   pantalla final B). Cada empresa decide en Configuración › Rostro si RR.HH. aprueba cada rostro nuevo y qué pasa
+   mientras tanto: `mientras` = 'marca' (marca igual y sus marcas quedan «Por confirmar») o 'espera' (no
+   marca hasta que lo aprueben). En la demo viene prendida, con tres rostros de ejemplo por aprobar (ver
+   AsistenciaContext); para una empresa real conviene que arranque apagada. Los que ya estaban registrados al prenderlo quedan
+   aprobados: solo se revisa lo que se registra después.
+   En la ficha biométrica: `porAprobar` = { fecha, hora, parecido, telefono: 'mismo'|'nuevo', dentro, foto? }
+   (las tres fotos se guardan solo hasta que RR.HH. decide), `rechazado` = { motivo, texto, fecha, por },
+   `aprobado` = { fecha, por }. */
+export const APROBAR_ROSTRO = { on: true, mientras: 'marca' }
+export const MOTIVOS_RECHAZO_ROSTRO = {
+  persona: { label: 'No es la persona', sub: 'Sus marcas desde que lo registró pasan a «Por revisar».', app: 'No coincide con su foto de la ficha' },
+  fotos: { label: 'Las fotos no se ven bien', sub: 'Poca luz, rostro tapado o cortado.', app: 'Las fotos no se ven bien' },
+  otro: { label: 'Otro motivo', sub: 'Lo escribe usted; lo verá en su app.', app: null },
+}
+/* ¿Su rostro espera que RR.HH. lo apruebe? Solo cuenta con la aprobación prendida. */
+export const rostroPorAprobar = (bio, ajustes) => !!(ajustes?.aprobarRostro?.on && bio?.enrolado && bio?.porAprobar)
+/* Mientras espera, ¿puede marcar? */
+export const rostroBloquea = (bio, ajustes) => rostroPorAprobar(bio, ajustes) && ajustes.aprobarRostro.mientras === 'espera'
+
 /* Vacaciones aprobadas (vienen del módulo de Vacaciones): justifican el día. */
 export const vacacionesDemo = () => {
   const h = hoyISO()

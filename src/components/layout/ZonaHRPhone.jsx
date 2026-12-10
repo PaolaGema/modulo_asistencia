@@ -8,6 +8,7 @@ import { useTheme } from '../../context/ThemeContext'
 import { useMisPedidos } from '../../hooks/useMisPedidos'
 import { useAsistencia } from '../../context/AsistenciaContext'
 import { saldoVacaciones } from '../../data/asistenciaData'
+import { useAncho } from '../../hooks/useAncho'
 
 /* ── ZONA HR (lienzo «Zona HR, sin alejarse de los círculos», C3) ──
    Lanzador de módulos del colaborador. Se mantienen los círculos con borde menta y el orden de siempre;
@@ -39,10 +40,14 @@ const SOMBRA = 'var(--in-sombra)'
 const BOTON_REDONDO = { position: 'relative', width: 29, height: 29, borderRadius: '50%', border: 'none', background: 'var(--in-carta)', display: 'grid', placeItems: 'center', boxShadow: 'var(--in-sombra)', cursor: 'pointer', padding: 0, flexShrink: 0 }
 
 /* `conOnboarding`: sin una incorporación asignada (ni en curso ni terminada) el módulo no se muestra.
-   `web`: la misma Zona HR en Mi espacio de la web, a seis columnas y sin el botón de luna (la web lo tiene arriba). */
+   `web`: la misma Zona HR en Mi espacio de la web, sin el botón de luna (la web lo tiene arriba). Con la ventana
+   ancha (opción B, 13 nov 2026), los módulos a cuatro columnas y a la derecha «Lo que espera»: lo que en el
+   teléfono son solo los numeritos ámbar, dicho con su nombre. Angosta, a seis columnas como antes. */
 export default function ZonaHRPhone({ currentUser, onNavegar, conOnboarding = true, web = false }) {
   const { theme, toggleTheme } = useTheme()
   const { pendientes, md } = useMisPedidos(currentUser.name)
+  const ancho = useAncho()
+  const dos = web && ancho
   const [q, setQ] = useState('')
   const [enfocado, setEnfocado] = useState(false)
   const campo = useRef(null)
@@ -83,7 +88,9 @@ export default function ZonaHRPhone({ currentUser, onNavegar, conOnboarding = tr
         )}
       </label>
 
-      {modulos.length > 0 && <div style={{ display: 'grid', gridTemplateColumns: `repeat(${web ? 6 : 3}, 1fr)`, gap: 6 }}>
+      <div style={dos ? { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 210px', gap: 12, alignItems: 'start' } : { display: 'contents' }}>
+      <div style={dos ? { display: 'flex', flexDirection: 'column', gap: 7, minWidth: 0 } : { display: 'contents' }}>
+      {modulos.length > 0 && <div style={{ display: 'grid', gridTemplateColumns: `repeat(${dos ? 4 : web ? 6 : 3}, 1fr)`, gap: 6 }}>
         {modulos.map(m => {
           const n = m.pendientes ? cuantos[m.pendientes] : 0
           return (
@@ -104,6 +111,46 @@ export default function ZonaHRPhone({ currentUser, onNavegar, conOnboarding = tr
       </div>}
 
       {palabras.length > 0 && <ResultadosHR q={q} palabras={palabras} hayModulos={modulos.length > 0} currentUser={currentUser} onNavegar={onNavegar} />}
+      </div>
+      {dos && <LoQueEspera pendientes={pendientes} porHacer={md?.porHacer || []} onNavegar={onNavegar} />}
+      </div>
+    </div>
+  )
+}
+
+/* ── LO QUE ESPERA (Zona HR web, opción B): las solicitudes que RR.HH. todavía no responde y los documentos que
+   le faltan entregar, con las tarjetas de Mis solicitudes. Tocar una abre su detalle. */
+function LoQueEspera({ pendientes, porHacer, onNavegar }) {
+  const fila = (clave, Icono, titulo, linea, estado, ir) => (
+    <button key={clave} type="button" onClick={ir} style={{
+      display: 'grid', gridTemplateColumns: '26px 1fr 9px', alignItems: 'center', gap: 7, width: '100%', padding: '8px 9px', border: 'none', borderRadius: 13,
+      background: 'var(--in-carta)', boxShadow: SOMBRA, fontFamily: 'inherit', textAlign: 'left', color: 'var(--in-texto)', cursor: 'pointer',
+    }}>
+      <span style={{ width: 26, height: 26, borderRadius: '50%', boxShadow: 'inset 0 0 0 1.4px #00E091', display: 'grid', placeItems: 'center' }}><Icono size={11} strokeWidth={1.8} /></span>
+      <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        <b style={{ fontSize: 8.4, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{titulo}</b>
+        {linea && <span style={{ fontSize: 6.8, color: 'var(--in-mute)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{linea}</span>}
+        {estado && <em style={{ fontStyle: 'normal', fontSize: 6, fontWeight: 700, borderRadius: 99, padding: '2px 7px', marginTop: 3, width: 'fit-content', color: ETIQUETA[estado.estado][0], background: ETIQUETA[estado.estado][1] }}>{textoEstado(estado)}</em>}
+      </span>
+      <ChevronRight size={9} style={{ color: 'var(--in-suave)' }} />
+    </button>
+  )
+  const visibles = pendientes.slice(0, 4)
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+      <span style={{ fontSize: 8.3, fontWeight: 600, letterSpacing: '.02em', textTransform: 'uppercase', margin: '0 2px' }}>Lo que espera</span>
+      {!pendientes.length && !porHacer.length && (
+        <div style={{ background: 'var(--in-carta)', borderRadius: 13, boxShadow: SOMBRA, padding: '14px 10px', textAlign: 'center', fontSize: 7.4, color: 'var(--in-mute)', lineHeight: 1.5 }}>
+          Nada pendiente. Lo que pida a RR.HH. aparecerá aquí mientras espera respuesta.
+        </div>
+      )}
+      {porHacer.length > 0 && fila('docs', FileText, `${porHacer.length} ${porHacer.length === 1 ? 'documento' : 'documentos'} por entregar`, 'Mis documentos', null, () => onNavegar('documentos', [{ p: 'pendientes' }]))}
+      {visibles.map(p => fila(p.id, Inbox, p.titulo, p.detalle, p, () => onNavegar('solicitudes', [{ p: 'detalle', id: p.id }])))}
+      {pendientes.length > visibles.length && (
+        <button type="button" onClick={() => onNavegar('solicitudes')} style={{ alignSelf: 'center', border: 'none', background: 'none', padding: 4, fontFamily: 'inherit', fontSize: 7.6, fontWeight: 700, color: 'var(--in-acento-txt)', cursor: 'pointer' }}>
+          Ver las {pendientes.length} solicitudes →
+        </button>
+      )}
     </div>
   )
 }

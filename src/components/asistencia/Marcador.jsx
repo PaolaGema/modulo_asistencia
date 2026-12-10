@@ -18,6 +18,8 @@ import { useOnboardingData } from '../../context/OnboardingDataContext'
 import { ranurasDelDia, efectoDeCambios, pideRespaldo, preguntaDe, NOMBRE_MARCA } from '../../utils/correccion'
 import { useLineaTarde } from '../../hooks/useLineaTarde'
 import BarraVolver from '../layout/BarraVolver'
+import { DosCol } from '../layout/webDos'
+import { useAncho } from '../../hooks/useAncho'
 import FechaCel from '../layout/FechaCel'
 import HoraCel from '../layout/HoraCel'
 
@@ -44,7 +46,11 @@ function useHora() {
 
 /* `telefono`: la versión del celular (lienzo «Cómo cambia la tarjeta al marcar», M1 sin la línea de color
    arriba). La página de escritorio sigue con la tarjeta K1. `volverA` es el texto de la barra de volver. */
-export default function Marcador({ onVolver, iniciar = null, telefono = false, volverA = 'Zona HR' }) {
+/* `web` (opción B, 13 nov 2026): en Mi asistencia de la web, con la ventana ancha, el reloj y la semana a la
+   izquierda y el mes a la derecha; corregir una marcación o pedir horas extra se abren a la derecha. */
+export default function Marcador({ onVolver, iniciar = null, telefono = false, volverA = 'Zona HR', web = false }) {
+  const ancho = useAncho()
+  const dos = telefono && web && ancho
   const at = useAsistencia()
   const yo = at.yo
   const t = useHora()
@@ -149,12 +155,15 @@ export default function Marcador({ onVolver, iniciar = null, telefono = false, v
       <ConfirmarMarca tipo={hoja} onCancelar={() => setHoja(null)} onConfirmar={t => { setFlujo({ tipo: t }); setHoja(null) }} />
     </div>, enTelefono || document.body)
 
-  if (telefono && corregir) return <CorregirMarcaCel fecha={corregir.fecha} abrir={corregir.abrir} onVolver={() => setCorregir(null)} onEnviada={() => { setCorregir(null); setVerMes(false); setAvisoExtra('Pidió corregir una marcación. RR.HH. le responderá.') }} />
-  if (telefono && verMes) return <MesCel onVolver={() => setVerMes(false)} onCorregir={fecha => setCorregir({ fecha })} />
-  if (telefono && verExtraEquipo) return <PedirExtraCel equipo onVolver={() => setVerExtraEquipo(false)} onEnviada={n => { setVerExtraEquipo(false); setAvisoExtra(`Pidió horas extra para ${n === 1 ? '1 persona' : `${n} personas`}. RR.HH. le responderá.`) }} />
-  if (telefono && verExtra) return <PedirExtraCel onVolver={() => setVerExtra(false)} onEnviada={() => { setVerExtra(false); setAvisoExtra('Pidió horas extra. RR.HH. le responderá.') }} />
+  /* Lo que en el teléfono reemplaza a la pantalla; en la web ancha va en la columna derecha, en lugar del mes. */
+  const encima = corregir ? <CorregirMarcaCel fecha={corregir.fecha} abrir={corregir.abrir} volverA={dos ? 'Mi mes' : 'Mi asistencia'} onVolver={() => setCorregir(null)} onEnviada={() => { setCorregir(null); setVerMes(false); setAvisoExtra('Pidió corregir una marcación. RR.HH. le responderá.') }} />
+    : verExtraEquipo ? <PedirExtraCel equipo volverA={dos ? 'Mi mes' : 'Mi asistencia'} onVolver={() => setVerExtraEquipo(false)} onEnviada={n => { setVerExtraEquipo(false); setAvisoExtra(`Pidió horas extra para ${n === 1 ? '1 persona' : `${n} personas`}. RR.HH. le responderá.`) }} />
+      : verExtra ? <PedirExtraCel volverA={dos ? 'Mi mes' : 'Mi asistencia'} onVolver={() => setVerExtra(false)} onEnviada={() => { setVerExtra(false); setAvisoExtra('Pidió horas extra. RR.HH. le responderá.') }} />
+        : null
+  if (telefono && !dos && encima) return encima
+  if (telefono && !dos && verMes) return <MesCel onVolver={() => setVerMes(false)} onCorregir={fecha => setCorregir({ fecha })} />
   if (telefono) {
-    return (
+    const principal = (
       <div ref={raiz} style={{ display: 'flex', flexDirection: 'column', gap: 8, fontFamily: 'Poppins, sans-serif', color: 'var(--in-texto)' }}>
         {onVolver && <BarraVolver texto={volverA} onVolver={onVolver} conTema />}
         <span style={{ fontSize: 7, color: 'var(--in-mute)', margin: '-6px 2px -6px' }}>{fechaLarga(at.hoy).replace(/^./, c => c.toUpperCase())}</span>
@@ -189,10 +198,12 @@ export default function Marcador({ onVolver, iniciar = null, telefono = false, v
         {/* La misma línea ámbar del Inicio: si la entrada de hoy quedó tarde, corregirla está a un toque. */}
         {telefono && !tarde.ver && textoPermiso(hoyH, j) && <LineaPermiso texto={textoPermiso(hoyH, j)} />}
         {telefono && tarde.ver && <LineaTarde tardanza={tarde.tardanza} onCorregir={() => setCorregir({ fecha: at.hoy, abrir: 'entrada' })} onCerrar={tarde.cerrar} />}
-        {yo.horario && <SemanaCel onMes={() => setVerMes(true)} onCorregir={fecha => setCorregir({ fecha })} />}
+        {yo.horario && <SemanaCel onMes={dos ? null : () => setVerMes(true)} onCorregir={fecha => setCorregir({ fecha })} />}
         {ventana}
       </div>
     )
+    if (!dos) return principal
+    return <DosCol anchoIzq={280} izq={principal} der={encima || (yo.horario ? <MesCel embebido onCorregir={fecha => setCorregir({ fecha })} /> : null)} />
   }
 
   return (
@@ -379,7 +390,7 @@ function SemanaCel({ onMes, onCorregir }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', margin: '4px 2px -2px' }}>
         {/* El rótulo y el enlace del Inicio («ACCIONES RÁPIDAS», «Ver más →»). */}
         <span style={{ fontSize: 8.3, fontWeight: 600, letterSpacing: '.02em', textTransform: 'uppercase', color: 'var(--in-texto)' }}>Esta semana</span>
-        <button type="button" onClick={onMes} style={{ border: 'none', background: 'none', padding: 0, fontFamily: 'inherit', fontSize: 8.4, fontWeight: 600, color: 'var(--in-acento-txt)', cursor: 'pointer' }}>Ver el mes →</button>
+        {onMes && <button type="button" onClick={onMes} style={{ border: 'none', background: 'none', padding: 0, fontFamily: 'inherit', fontSize: 8.4, fontWeight: 600, color: 'var(--in-acento-txt)', cursor: 'pointer' }}>Ver el mes →</button>}
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4 }}>
         {dias.map(({ fecha, j, laboral }) => {
@@ -751,7 +762,8 @@ const ETIQ_DIA = { verde: ['var(--tn-verde)', 'var(--tx-verde)', '#00B876'], amb
 /* ── EL MES (desde «Ver el mes»): el calendario con cada día pintado por cómo le fue —verde a tiempo,
    ámbar tarde, rojo ausente, azul o violeta justificado— y las cifras del mes. Tocar un día muestra
    sus marcas, igual que en la semana. Se puede ir a los meses anteriores. */
-function MesCel({ onVolver, onCorregir }) {
+/* `embebido`: el mes en la columna derecha de Mi asistencia web (opción B), sin «‹ Mi asistencia». */
+function MesCel({ onVolver, onCorregir, embebido = false }) {
   const at = useAsistencia()
   const yo = at.yo
   const [ym, setYm] = useState(mesDe(at.hoy))
@@ -774,7 +786,7 @@ function MesCel({ onVolver, onCorregir }) {
   )
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontFamily: 'Poppins, sans-serif', color: 'var(--in-texto)' }}>
-      <BarraVolver texto="Mi asistencia" onVolver={onVolver} conTema />
+      {embebido ? <div style={{ height: 26 }} /> : <BarraVolver texto="Mi asistencia" onVolver={onVolver} conTema />}
       <b style={{ fontSize: 12.5, fontWeight: 600, letterSpacing: '-.01em', margin: '-6px 2px 0' }}>Mi mes</b>
       <div style={{ ...TARJETA_CEL, display: 'grid', gap: 7 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -947,8 +959,8 @@ function DiasPasados() {
    derecha, el de la izquierda y el de frente (arriba y abajo). Cada tramo se llena en menta con su toma. */
 const TOMA_MS = 2400
 const TOMAS = [
-  { titulo: 'Mire un poco a su derecha', sub: 'Despacio. El teléfono quieto, a la altura de la cara.' },
-  { titulo: 'Ahora, un poco a su izquierda', sub: 'Despacio. El teléfono quieto, a la altura de la cara.' },
+  { titulo: 'Mire un poco a su derecha', sub: 'Despacio. El teléfono quieto, a la altura del rostro.' },
+  { titulo: 'Ahora, un poco a su izquierda', sub: 'Despacio. El teléfono quieto, a la altura del rostro.' },
   { titulo: 'Ahora mire al frente', sub: 'Quieto un segundo, con buena luz.' },
 ]
 const SEGUIR = { entrada: 'entrada', salida: 'salida', pausa_inicio: 'pausa', pausa_fin: 'vuelta' }
@@ -968,6 +980,12 @@ function Flujo({ tipo, onCerrar }) {
   const radio = yo.politica?.radio || geo?.radio || 150
   const necesitaConsent = ex.rostro && !yo.bio?.consentimiento
   const enrolando = ex.rostro && !yo.bio?.enrolado
+  /* APROBACIÓN DEL ROSTRO (10 dic 2026 · pantalla final B): si la empresa la pide, al terminar se ven sus
+     tres fotos y los pasos —tomó sus fotos ✓ → RR.HH. confirma → listo—. Si eligió «No puede marcar»,
+     no sigue con la marca. */
+  const ar = at.ajustesGenerales.aprobarRostro
+  const aprueba = !!ar?.on
+  const espera = aprueba && ar.mientras === 'espera'
   /* REGISTRO DEL ROSTRO (propuesta A · aro que se completa): la primera vez, antes de marcar, tres tomas
      guiadas —derecha, izquierda y frente— y una pantalla que dice que quedó registrado. */
   const [paso, setPaso] = useState(necesitaConsent ? 'consent' : enrolando ? 'registro' : 'ubicacion')
@@ -1005,7 +1023,13 @@ function Flujo({ tipo, onCerrar }) {
     if (paso !== 'registro') return
     const tm = tomas < 3
       ? setTimeout(() => setTomas(t => t + 1), TOMA_MS)
-      : setTimeout(() => { at.actualizarBio(yo.id, { enrolado: hoyISO(), pedidoRegistro: null }); setPaso('registrado') }, 900)
+      : setTimeout(() => {
+        /* Con la aprobación del rostro prendida, queda «Por aprobar» hasta que RR.HH. lo revise. */
+        const hora = ahora()
+        at.actualizarBio(yo.id, { enrolado: hoyISO(), pedidoRegistro: null, rechazado: null, aprobado: null,
+          porAprobar: aprueba ? { fecha: hoyISO(), hora: hhmm(hora.getHours() * 60 + hora.getMinutes()), parecido: +(0.86 + Math.random() * 0.09).toFixed(2), telefono: 'mismo', dentro: true } : null })
+        setPaso('registrado')
+      }, 900)
     return () => clearTimeout(tm)
   }, [paso, tomas]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -1028,8 +1052,8 @@ function Flujo({ tipo, onCerrar }) {
   const IconoTipo = tipo === 'entrada' ? LogIn : tipo === 'salida' ? LogOut : Coffee
   const lugar = yo.lugar?.nombre || 'su lugar'
   const enc = paso === 'registro' ? TOMAS[Math.min(tomas, 2)]
-    : paso === 'registrado' ? { titulo: 'Su rostro quedó registrado', sub: 'Desde ahora lo reconocemos al marcar.' }
-    : paso === 'consent' ? { titulo: 'Antes de usar su rostro', sub: 'Lo que pasa con su cara y su ubicación.' }
+    : paso === 'registrado' ? (aprueba ? { titulo: 'Su rostro está en revisión', sub: 'RR.HH. confirma que es usted. Le avisamos cuando esté aprobado.' } : { titulo: 'Su rostro quedó registrado', sub: 'Desde ahora lo reconocemos al marcar.' })
+    : paso === 'consent' ? { titulo: 'Antes de usar su rostro', sub: 'Lo que pasa con su rostro y su ubicación.' }
     : paso === 'fuera' ? { titulo: 'Está fuera de su lugar', sub: `A ${pos?.distancia} m de ${lugar} · se puede hasta ${radio} m` }
       : paso === 'ubicacion' ? (ex.remotoHoy ? { titulo: pos ? 'Ubicación lista' : 'Buscando su ubicación', sub: 'Hoy es día remoto: vale cualquier lugar.' }
         : pos ? { titulo: 'Está en su lugar', sub: `${lugar} · a ${pos.distancia} m` } : { titulo: 'Buscando su ubicación', sub: `${lugar} · hasta ${radio} m` })
@@ -1050,18 +1074,18 @@ function Flujo({ tipo, onCerrar }) {
       {enc && (
         <div className="at-flujo-enc">
           {paso === 'registro' || paso === 'registrado'
-            ? <span className="at-flujo-ceja"><ScanFace size="1.1em" /> REGISTRO DE SU ROSTRO · {paso === 'registrado' ? 'LISTO' : `${Math.min(tomas + 1, 3)} DE 3`}</span>
+            ? <span className="at-flujo-ceja"><ScanFace size="1.1em" /> REGISTRO DE SU ROSTRO · {paso === 'registrado' ? (aprueba ? 'ENVIADO' : 'LISTO') : `${Math.min(tomas + 1, 3)} DE 3`}</span>
             : <span className="at-flujo-ceja"><IconoTipo size="1.1em" /> {TIPOS_MARCA[tipo].label.toUpperCase()}{paso !== 'listo' && paso !== 'consent' ? ` · ${Math.min(idx + 1, pasos.length)} DE ${pasos.length}` : ''}</span>}
           <h2>{enc.titulo}</h2>
           {enc.sub && <p>{enc.sub}</p>}
         </div>
       )}
 
-      <div className={`at-flujo-cuerpo${paso === 'listo' || paso === 'registrado' ? ' fin' : ''}`}>
+      <div className={`at-flujo-cuerpo${paso === 'listo' || (paso === 'registrado' && !aprueba) ? ' fin' : ''}${paso === 'registrado' && aprueba ? ' at-rr-fin' : ''}`}>
         {paso === 'consent' && (
           <>
             <ul className="at-consent">
-              <li>Su teléfono convierte su cara en un código numérico. <b>La empresa nunca compara fotos</b>, compara ese código.</li>
+              <li>Su teléfono convierte su rostro en un código numérico. <b>La empresa nunca compara fotos</b>, compara ese código.</li>
               <li>En cada marcación se envía una <b>selfie reducida</b> como evidencia. Se borra a los {at.ajustesGenerales.retencionSelfies} días.</li>
               <li>También se guarda <b>dónde marcó</b>, solo en el momento de marcar.</li>
               <li>Puede pedir que se borre su rostro cuando quiera, desde RR.HH.</li>
@@ -1095,7 +1119,25 @@ function Flujo({ tipo, onCerrar }) {
           </>
         )}
 
-        {paso === 'registrado' && (
+        {paso === 'registrado' && aprueba && (
+          <>
+            <div className="at-rr-envio">
+            <div className="at-rr-trio" aria-hidden="true">
+              {['der', 'izq', 'fre'].map(k => <span key={k} className={`toma-${k}`}>{fotoDe(yo) || avatarUrl(yo.name, 160) ? <img src={fotoDe(yo) || avatarUrl(yo.name, 160)} alt="" /> : null}</span>)}
+            </div>
+            <ol className="at-rr-pasitos">
+              <li className="ok"><i><Check size="1em" strokeWidth={3.5} /></i><span><b>Tomó sus tres fotos</b>Hoy, {hhmm(ahora().getHours() * 60 + ahora().getMinutes())}</span></li>
+              <li className="ahora"><i>2</i><span><b>RR.HH. confirma que es usted</b>Le avisamos en la app</span></li>
+              <li><i>3</i><span><b>Listo para marcar con su rostro</b>{espera ? 'Recién entonces podrá marcar' : 'Mientras tanto, sus marcas quedan por confirmar'}</span></li>
+            </ol>
+            </div>
+            {espera
+              ? <button type="button" className="at-flujo-btn" onClick={onCerrar} style={{ marginTop: '.6em' }} autoFocus>Entendido</button>
+              : <button type="button" className="at-flujo-btn" onClick={() => setPaso('ubicacion')} style={{ marginTop: '.6em' }} autoFocus>Seguir con mi {SEGUIR[tipo] || 'marca'}</button>}
+          </>
+        )}
+
+        {paso === 'registrado' && !aprueba && (
           <>
             <span className="at-flujo-ok"><Check size="2.6em" strokeWidth={3} /></span>
             <div className="at-registro-hechas">

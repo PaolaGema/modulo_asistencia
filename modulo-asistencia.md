@@ -2,7 +2,7 @@ Souly HR · Módulo de asistencia · Documentación de producto
 
 # Módulo de asistencia
 
-> **Módulo de asistencia — versión en Markdown.** Reúne completo el documento de producto `public/modulo-asistencia.html` (versión 1.3, 11 de noviembre de 2026): glosario, contexto, integraciones, funcionalidades por rol, las reglas de negocio con sus escenarios, modelo de datos, roadmap, flujos, pantallas, historias de usuario, el anexo de decisiones y el anexo «El módulo en el prototipo, hoy». Se apoya en el análisis de RR.HH. (`REQUERIMIENTOS_ASISTENCIA.md`, 27 requerimientos) y en la arquitectura del backend (`ASISTENCIA_ARQUITECTURA.md`).
+> **Módulo de asistencia — versión en Markdown.** Reúne completo el documento de producto `public/modulo-asistencia.html` (versión 1.4, 10 de diciembre de 2026): glosario, contexto, integraciones, funcionalidades por rol, las reglas de negocio con sus escenarios, modelo de datos, roadmap, flujos, pantallas, historias de usuario, el anexo de decisiones y el anexo «El módulo en el prototipo, hoy». Se apoya en el análisis de RR.HH. (`REQUERIMIENTOS_ASISTENCIA.md`, 27 requerimientos) y en la arquitectura del backend (`ASISTENCIA_ARQUITECTURA.md`).
 
 ## Índice
 
@@ -24,8 +24,8 @@ Souly HR · Módulo de asistencia · Documentación de producto
 
 La asistencia deja de ser una planilla que se arma a fin de mes y pasa a ser *un registro que se escribe solo, al segundo, con la prueba de cada marca, y que RR.HH. y la persona leen con los mismos números*. Este documento define qué es el módulo, qué reglas cumple, qué tiene que hacer el producto y cómo se opera.
 
-- **Versión:** 1.3
-- **Fecha:** 11 de noviembre de 2026
+- **Versión:** 1.4
+- **Fecha:** 10 de diciembre de 2026
 - **Autoría:** Paola Gema — Diseñadora UX
 - **Revisa y aprueba:** Por definir
 - **Estado:** Borrador
@@ -34,12 +34,12 @@ La asistencia deja de ser una planilla que se arma a fin de mes y pasa a ser *un
 | --- | --- |
 | roles con su vista | 3 |
 | estados de un día | 13 |
-| reglas de negocio | 62 |
-| requisitos funcionales | 99 |
-| historias de usuario | 20 |
-| pruebas para QA (documento aparte) | 150 |
+| reglas de negocio | 64 |
+| requisitos funcionales | 104 |
+| historias de usuario | 21 |
+| pruebas para QA (documento aparte) | 163 |
 | pantallas | 23 |
-| decisiones abiertas | 12 |
+| decisiones abiertas | 14 |
 
 > **El módulo, de un vistazo.** Asistencia tiene tres capas sobre un solo dato, la **marcación**. Arriba, la **configuración**: horarios (cuándo, cada día con su entrada, su salida, hasta dos descansos y sus tolerancias), modalidades (qué se pide al marcar según se trabaje presencial, híbrido o remoto), lugares con su geocerca (dónde, tomados de Organización) y asignaciones (a quién le toca qué, y en qué lugares puede marcar). En el medio, el **cálculo del día**: de las marcas válidas salen la entrada, la salida, lo trabajado, la tardanza, las alertas del descanso, las horas extra autorizadas y el estado. Abajo, lo que se hace con eso: **Hoy** lo mira en vivo, el **Libro** lo consulta por día, semana, mes, en calendario y por tema —faltas, retrasos, salidas sin marcar—, **Solicitudes** lo corrige y el **resumen para planillas** lo lleva, en un formato fijo, al sistema de sueldos de la empresa. El colaborador marca desde el celular y ve los mismos números en Mi asistencia.
 
@@ -224,7 +224,7 @@ La pantalla con la que RR.HH. empieza la mañana. Contesta, en orden: ¿cómo va
 
 - **Saludo** con el nombre y una línea: «El **N %** de tu gente ya está trabajando: llegaron X de Y», cuántos todavía no marcan y si eso es normal para ese día a esa hora —el promedio de las cuatro semanas anteriores—. Botones **«Ver a los N que faltan»** y **«Marcación manual»**.
 - **Tres cifras** que filtran la lista: **Sin marcar** («Lo normal a esta hora: N»), **Llegaron tarde** (puntualidad del día contra la de hace una semana) y **Ausencias justificadas** (por motivo).
-- **«Requiere tu atención»**, hasta cinco cosas en orden de gravedad: lugares que no abrieron, lugares bajo su mínimo, marcaciones rechazadas hoy, faltas sin justificar de los últimos 10 días, solicitudes de horas extra, gente fuera de horario y jornadas sin salida. Cada una con su botón: «Ver quiénes», «Revisar», «Justificar», «Responder», «Completar».
+- **«Requiere tu atención»**, hasta cinco cosas en orden de gravedad: lugares que no abrieron, lugares bajo su mínimo, marcaciones rechazadas hoy, faltas sin justificar de los últimos 10 días, solicitudes de horas extra, **rostros por aprobar** (azul, «Confirme que el rostro registrado es de esa persona», lleva a Asignaciones con el filtro «Rostro por aprobar»), gente fuera de horario y jornadas sin salida. Cada una con su botón: «Ver quiénes», «Revisar», «Justificar», «Responder», «Completar».
 - **Colaboradores**: el estado en una lista desplegable junto al buscador, con su punto de color y su número —No han llegado, Llegaron tarde, Trabajando, Aún no les toca, Vacaciones y permisos y Todos—; la barra del día de cada uno. Un clic abre el detalle de la jornada.
 - **Al costado**: el reloj y cuánto va de la jornada; la curva de presencia; el calendario del módulo; **Lugares en riesgo** con su medidor contra el mínimo; **Justificadas hoy** por motivo y quién vuelve mañana; y **Mañana**, con lo ya aprobado y el lugar que quedaría bajo su mínimo.
 - **Marcación manual**: se elige a la persona y se abre su día para «Agregar marcación», con motivo obligatorio.
@@ -440,7 +440,7 @@ Cuándo trabaja cada quien.
   - **Presencial**: «Pedir el rostro» y «Estar en su lugar» (dentro de la geocerca; si no, la marcación se rechaza).
   - **Híbrido**: «Pedir el rostro» y «Estar en su lugar los días de oficina»; los otros días marca desde donde esté.
   - **Remoto**: «Pedir el rostro»; marca desde donde esté, la ubicación se guarda pero no bloquea.
-- **Parecido mínimo del rostro**, para todos los que marcan con rostro: de 60 % a 95 % (78 % por defecto).
+- El **parecido mínimo del rostro** y la privacidad pasaron a **Configuración › Rostro** (10 dic 2026).
 - El horario flexible nunca pide estar en el lugar.
 - Las direcciones viejas (`?ver=politicas`) abren Modalidades. En Asignaciones y en la ficha del colaborador ya no se elige una política.
 
@@ -452,6 +452,26 @@ Cuándo trabaja cada quien.
 | RF‑ASI‑085 | Lo que se pide al marcar depende de la modalidad del colaborador | Oblig. | Con «Estar en su lugar» apagado para Presencial, una marca fuera de la geocerca no se rechaza |
 | RF‑ASI‑086 | Cada horario tiene sus tolerancias de entrada, descanso y salida | Oblig. | Con 15 min en el horario Tienda, quien entra 08:44 a un horario de 08:30 no llega tarde |
 | RF‑ASI‑087 | Un colaborador puede marcar en varios lugares | Import. | Con Sopocachi y El Prado, una marca dentro de la geocerca de El Prado se acepta y el día dice «Sucursal El Prado» |
+
+### 3.11 bis Configuración › Rostro (nueva en la 1.4)
+
+Una sección propia en el menú de Configuración, después de Modalidades: **todo lo del rostro, para toda la empresa**. Antes el parecido y la privacidad estaban dentro de Modalidades.
+
+- **Parecido mínimo**: de 60 % a 95 % (78 % por defecto), para todos los que marcan con rostro.
+- **Aprobación del rostro** — «Para que nadie registre un rostro que no es el suyo». Una sola pregunta, **«¿Qué pasa cuando alguien registra su rostro?»**, con tres respuestas grandes:
+  - **Queda activo enseguida** · «Puede marcar en el momento. Nadie lo revisa.» (como era hasta la 1.3).
+  - **RR.HH. lo revisa y puede marcar** · «Sus marcas quedan «Por confirmar».»
+  - **RR.HH. lo revisa y espera** · «No marca hasta que se apruebe. Más seguro.»
+- Al lado, **«Así lo ve el colaborador»**: un teléfono con su Inicio que cambia en vivo con la respuesta (con botón «Marcar entrada» y línea azul; sin botón, «Todavía no puede marcar» y línea ámbar; o el Inicio de siempre).
+- En la cabecera de la tarjeta, una **píldora con las caras de los que esperan**, «3 esperan» y **«Revisar»**, que abre Asignaciones con el filtro «Rostro por aprobar». No aparece si nadie espera o si no se revisa.
+- Cambiar la respuesta **se confirma** en la ventana centrada con un teléfono chico arriba —lo que verá el colaborador— y qué cambia para toda la empresa. Pasar a «Queda activo enseguida» **aprueba a los que esperaban**.
+- **Privacidad del rostro**: igual que antes (huella en números, selfies que se borran a los N días).
+- En la maqueta empieza **prendida** («RR.HH. lo revisa y puede marcar») para mostrar ejemplos; en una empresa real empezaría en «Queda activo enseguida» —ABIERTA‑ASI‑16—.
+
+| Código | Requisito | Prioridad | Criterio |
+| --- | --- | --- | --- |
+| RF‑ASI‑100 | Cada empresa elige si RR.HH. aprueba el rostro y si mientras tanto se puede marcar | Oblig. | Con «RR.HH. lo revisa y espera», quien acaba de registrar su rostro no ve «Marcar entrada» |
+| RF‑ASI‑101 | Cambiar la aprobación del rostro se confirma mostrando lo que verá el colaborador | Import. | Elegir otra respuesta abre la ventana con el teléfono; «Cancelar» o Escape no cambian nada |
 
 ### 3.12 Configuración › Avisos al colaborador
 
@@ -485,6 +505,9 @@ Qué le avisa la app a cada persona cuando su día sale con una alerta, y cuánt
 
 - Una fila por colaborador con su horario, lugar, modalidad y **su rostro** (Registrado · Sin registrar · Sin consentimiento · **Debe registrarlo de nuevo** · Pidió registrarlo otra vez); una lista desplegable **Todos · Sin horario · Sin rostro**, con su número. «Debe registrarlo de nuevo» es para quien RR.HH. le borró el rostro: al pasar el mouse dice quién lo pidió y cuándo, y se va cuando lo registra.
 - **Tocar la fila no la selecciona**: para elegir personas se usa solo la casilla (11 nov 2026).
+- **Rostro por aprobar** (1.4, con la aprobación prendida): la columna Rostro dice **«Por aprobar · hoy / ayer / desde el 2 dic»** en azul, con el botón **«Revisar»** en la fila (y en el menú ⋯); la lista desplegable suma la opción «Rostro por aprobar» con su número, y `?mostrar=por-aprobar` la abre ya filtrada. Un rostro rechazado dice **«Rechazado · debe repetirlo»** en rojo; al pasar el mouse por uno aprobado, quién lo aprobó y cuándo.
+- **Revisar el rostro**: una ventana con la **foto de su ficha** a la izquierda y las **tres tomas** que registró (derecha, izquierda, frente) a la derecha. Arriba, cuánto se parece a su ficha: verde si llega al parecido mínimo («Se parece 93 % a la foto de su ficha»), rojo si no («… el mínimo es 78 %, revíselo con cuidado»), gris si no tiene foto en su ficha. Abajo, **cuándo, desde qué teléfono y dónde**, en ámbar si algo llama la atención («Un teléfono nuevo», «Fuera de su lugar»). Botones **«Rechazar»** y **«Sí, es Sofía · Aprobar»**.
+- **Aprobar** y **rechazar** se confirman en la ventana centrada con el teléfono de lo que verá la persona: «RR.HH. aprobó su rostro · Ya marca con él» (verde) o «Registre su rostro de nuevo · RR.HH.: (motivo)» (rojo). Rechazar pide el **motivo**: «No es la persona» (sus marcas desde que lo registró pasan a «Por revisar»), «Las fotos no se ven bien» u «Otro motivo», que se escribe; el botón rojo no se activa sin él.
 - Menú ⋯ de cada fila: «Asignar horario y lugar» si no tiene horario o **«Cambiar horario y lugar»** si ya tiene (el botón y la ventana dicen lo mismo según a quiénes se eligió). Con personas elegidas, al lado de los filtros aparece «N seleccionados ×» y el botón; ya no hay barra abajo de la pantalla, «Pedir que registre su rostro de nuevo» o «Aprobar el nuevo registro», que borran el rostro guardado y **piden confirmación** (Ronda 24 · B1): la misma ventana centrada que eliminar, con su cara y su rostro tachado, qué pasa en tres pasos —se borra, le llega un aviso, lo registra al marcar— y escribir **BORRAR**.
 - Buscador, filtros de lugar y unidad y «Todos · Sin horario · Sin rostro» en una sola fila. Para asignar una unidad o una sucursal entera de una vez, se filtra y se marca la casilla de la cabecera de la tabla.
 - **Asignar horario y lugar** (Ronda 25 bis, pensado para 50 horarios, 30 lugares y muchos colaboradores a la vez): arriba, a quiénes (sus caras y cuántos). **1 · Horario** en una lista desplegable con buscador y filtros (Fijos, Flexibles, Con sábado, Con domingo), los más usados primero, cada uno con su color, sus horas, su semana en barritas y cuántos lo tienen; debajo, la semana del elegido en grande con su descanso, horas a la semana y tolerancia. **2 · Dónde marca y cómo**: el lugar con buscador, **«También puede marcar en»** para quien rota entre sucursales (supervisores, técnicos, reemplazos: puede marcar en cualquiera y cuenta el más cercano; el detalle del día dice en cuál marcó y la tabla muestra «+1»), y la modalidad en tres tarjetas (y los días de oficina si es híbrido). **3 · Desde**: hoy, el lunes u otra fecha. A la derecha, **«Así quedan»**: cuántos cambian, cuántos ya lo tenían y cuántos son nuevos, agrupado por el horario de antes, «Ver los N, uno por uno» y una frase con lo que queda; a los que cambian se les cierra su asignación y se abre esta, en un solo paso.
@@ -496,10 +519,12 @@ Qué le avisa la app a cada persona cuando su día sale con una alerta, y cuánt
 | RF‑ASI‑054 | **Retirado:** ya no hay políticas | — | — |
 | RF‑ASI‑055 | El alta asigna desde la fecha de ingreso | Import. | Ingresa el 10: aparece en Hoy desde el 10 |
 | RF‑ASI‑099 | En Asignaciones solo la casilla selecciona, y la acción dice «Asignar» o «Cambiar» según la persona | Import. | Carlos tiene horario: su menú dice «Cambiar horario y lugar»; al marcar 4 casillas, junto a los filtros aparece «4 seleccionados ×» y el botón |
+| RF‑ASI‑102 | RR.HH. revisa cada rostro nuevo comparándolo con la foto de su ficha | Oblig. | «Revisar» muestra la ficha, las tres tomas, el parecido, el teléfono y el lugar |
+| RF‑ASI‑103 | Aprobar o rechazar un rostro se confirma, y rechazar pide un motivo que la persona ve | Oblig. | «Otro motivo» sin texto: «Sí, rechazar» apagado; con «No es la persona», sus marcas pasan a «Por revisar» |
 
-### 3.15 Configuración › Biometría y privacidad (unida a Asignaciones y Modalidades)
+### 3.15 Configuración › Biometría y privacidad (unida a Asignaciones y, desde la 1.4, a Rostro)
 
-**Ya no es una sección aparte** (3 nov 2026): la tabla de quién aceptó el consentimiento y registró su rostro es la columna **«Rostro»** de Asignaciones, y la privacidad está en **Modalidades**.
+**Ya no es una sección aparte** (3 nov 2026): la tabla de quién aceptó el consentimiento y registró su rostro es la columna **«Rostro»** de Asignaciones, y la privacidad está en **Rostro** (antes en Modalidades).
 
 - **Registrar el rostro** es hacerlo una vez desde la app, después de aceptar el consentimiento; al marcar, la app compara la selfie con ese rostro.
 - En Modalidades: cuántos registraron su rostro y cuántos no aceptaron el consentimiento, con «Ver en Asignaciones»; y **Privacidad del rostro**: el sistema no guarda la foto sino una huella en números, la selfie de cada marca es solo evidencia y **se borra a los N días** (30 a 365; 90 por defecto). Consentimiento vigente: versión 2026‑08‑v1.
@@ -530,7 +555,9 @@ Lo que la persona hace y ve desde su celular y desde Mi espacio en la web.
 - Un toque **no marca**: abre una ventana que dice qué va a marcar y a qué hora, y cómo le queda («Llega 12 min tarde», «Le faltan 2 h de jornada»). Recién **«Escanear rostro»** empieza.
 - **Sin rostro registrado** (la primera vez, o porque RR.HH. lo borró): Inicio muestra la línea violeta **«Registre su rostro»** o **«Registre su rostro de nuevo · RR.HH. lo pidió»**, que abre la ventana de marcar. La ventana avisa «Antes, registre su rostro · tres fotos» y el botón dice **«Registrar mi rostro»**.
 - **Sin horario asignado**: la franja dice «Sin horario asignado · Todavía no puede marcar», sin botón, y la línea ámbar **«RR.HH. aún no le asignó horario · Cuando lo haga, aquí aparece «Marcar entrada»»**.
-- Estas dos líneas van antes que la tardanza, el permiso y las solicitudes y las reemplazan: Inicio muestra una sola línea.
+- **Rostro en revisión** (1.4, con la aprobación prendida): al terminar el registro, la pantalla dice **«Su rostro está en revisión»** con sus tres fotos y tres pasos (Registró su rostro · RR.HH. lo revisa · Le avisamos). Después, Inicio muestra la línea azul **«Su rostro está en revisión · RR.HH. lo confirma · puede marcar»** y sus marcas quedan **«Por confirmar»**; si la empresa eligió que espere, la línea es ámbar, **«RR.HH. revisa su rostro · Cuando lo apruebe, podrá marcar»**, la franja dice «Todavía no puede marcar» y no hay botón.
+- **Rostro rechazado**: la línea roja **«Registre su rostro de nuevo · RR.HH.: (motivo)»**; la próxima marca vuelve a pedir el registro.
+- Estas líneas van antes que la tardanza, el permiso y las solicitudes y las reemplazan: Inicio muestra una sola línea.
 - **Ubicación**: busca dónde está y dice «Está en su lugar · a 24 m»; fuera de la geocerca, «Está fuera de su lugar», con «Volver a intentar». En remoto: «Hoy es día remoto: vale cualquier lugar».
 - **Registro del rostro** (la primera vez, después del **consentimiento** y antes de la ubicación): tres tomas guiadas —«Mire un poco a su derecha», «Ahora, un poco a su izquierda», «Ahora mire al frente»— con un **aro de tres tramos** alrededor del óvalo: las flechas laten del lado hacia donde girar y el tramo se llena en menta cuando sale la toma; abajo, Derecha · Izquierda · Frente con su check. Cada toma sale sola, sin botón. Al terminar, «Su rostro quedó registrado» y **«Seguir con mi entrada»**. Si cierra antes, no queda nada registrado.
 - **Rostro**: «Mire la cámara».
@@ -546,6 +573,7 @@ Lo que la persona hace y ve desde su celular y desde Mi espacio en la web.
 | RF‑ASI‑096 | El rostro se registra en tres tomas guiadas antes de la primera marca | Oblig. | Derecha, izquierda y frente con el aro; si cierra a la mitad, no queda registrado |
 | RF‑ASI‑097 | Quien no tiene rostro registrado lo sabe antes de marcar | Oblig. | Inicio: «Registre su rostro de nuevo · RR.HH. lo pidió»; la ventana: «Registrar mi rostro» |
 | RF‑ASI‑098 | Quien no tiene horario no puede marcar y se le dice por qué | Oblig. | Sin botón de marcar y la línea «RR.HH. aún no le asignó horario» |
+| RF‑ASI‑104 | Quien espera la aprobación de su rostro lo sabe en Inicio, y sus marcas dicen «Por confirmar» | Oblig. | Registra su rostro: «Su rostro está en revisión»; su entrada en el Libro: chip «Por confirmar» |
 
 > **En la maqueta:** la ubicación y el rostro se simulan; el rostro siempre coincide en el celular. Marcar sin conexión todavía no existe —ABIERTA‑ASI‑08—.
 
@@ -947,6 +975,106 @@ Sin horario asignado no se sabe si la persona llega tarde, cuánto le falta ni q
 - **Requisitos:** RF‑ASI‑098
 - **Historia de usuario:** HU‑ASI‑18
 - **Pantalla:** W‑ASI‑21 Marcar desde el celular; W‑ASI‑20 Asignaciones
+- **Diseño:** Prototipado
+
+#### 4.63 · BR-ASI-063 · RR.HH. aprueba cada rostro nuevo (si la empresa lo elige)
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASI-063
+- **Grupo:** La marcación
+- **Qué gobierna:** Biometría
+- **Antes:** Nueva (1.4) · pedido de RR.HH.: «¿qué tal si se registra un rostro que no es de la empresa?»
+- **Estado:** Borrador
+
+*Descripción general*
+
+Cualquiera podía registrar como suyo el rostro de otra persona la primera vez y, desde ahí, marcar por ella. Con la aprobación prendida, cada rostro nuevo —o registrado de nuevo— **espera a que RR.HH. lo compare con la foto de la ficha**. Cada empresa elige en Configuración › Rostro una de tres respuestas: **queda activo enseguida** (nadie revisa), **RR.HH. lo revisa y puede marcar** (sus marcas quedan «Por confirmar») o **RR.HH. lo revisa y espera** (no marca hasta que se apruebe).
+
+**2. Escenarios ágiles de ejecución**
+
+*Registra su rostro y puede marcar*
+
+- **Dado que** la empresa eligió «RR.HH. lo revisa y puede marcar»
+- **Cuando** Carlos registra su rostro y marca su entrada
+- **Entonces** ve «Su rostro está en revisión», su entrada queda con el chip «Por confirmar» y en Hoy aparece «1 rostro por aprobar»
+
+*Registra su rostro y espera*
+
+- **Dado que** la empresa eligió «RR.HH. lo revisa y espera»
+- **Cuando** Carlos registra su rostro
+- **Entonces** Inicio dice «Todavía no puede marcar», sin botón, con la línea ámbar «RR.HH. revisa su rostro»
+
+*RR.HH. lo aprueba*
+
+- **Dado que** Sofía espera con un parecido de 93 %
+- **Cuando** RR.HH. toca «Revisar», «Sí, es Sofía · Aprobar» y confirma
+- **Entonces** sus marcas «Por confirmar» quedan normales, las tres fotos se borran, la columna Rostro dice «Registrado» y su app «RR.HH. aprobó su rostro»
+
+*RR.HH. lo rechaza*
+
+- **Dado que** Tomás espera con un parecido de 41 %, desde un teléfono nuevo y fuera de su lugar
+- **Cuando** RR.HH. elige «No es la persona» y confirma
+- **Entonces** el rostro se borra, sus marcas desde que lo registró pasan a «Por revisar · rostro», la columna dice «Rechazado · debe repetirlo» y su Inicio «Registre su rostro de nuevo · RR.HH.: No coincide con su foto de la ficha»
+
+**3. Condiciones y excepciones**
+
+- Los que ya tenían su rostro cuando se prende la aprobación quedan aprobados: solo se revisa lo nuevo.
+- Pasar a «Queda activo enseguida» aprueba a los que esperaban.
+- Sin foto en la ficha, la revisión lo dice en gris («revise las tomas con cuidado»): se decide igual.
+- Las tres fotos se guardan solo hasta que RR.HH. decide; después queda la huella en números.
+- En la maqueta el parecido y el teléfono vienen de ejemplo; en producto los calcula el servidor.
+
+**4. Trazabilidad**
+
+- **Ticket:** Pendiente
+- **Requisitos:** RF‑ASI‑100, RF‑ASI‑102, RF‑ASI‑103, RF‑ASI‑104
+- **Historia de usuario:** HU‑ASI‑21, HU‑ASI‑18
+- **Pantalla:** W‑ASI‑25 Configuración › Rostro; W‑ASI‑20 Asignaciones (Revisar); W‑ASI‑21 Marcar desde el celular
+- **Diseño:** Prototipado
+
+#### 4.64 · BR-ASI-064 · Las decisiones sobre el rostro se confirman mostrando lo que verá la persona
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASI-064
+- **Grupo:** Configuración
+- **Qué gobierna:** Confirmaciones
+- **Antes:** Nueva (1.4)
+- **Estado:** Borrador
+
+*Descripción general*
+
+Cambiar la aprobación del rostro, aprobar uno o rechazarlo cambia lo que vive el colaborador en su app. Por eso se confirma en la **ventana centrada de confirmar** del producto (la de «¿Borrar el rostro?»), con **un teléfono chico arriba** que muestra su Inicio tal como queda después. No se escribe ninguna palabra: todo se puede deshacer. Botón verde para cambiar y aprobar, rojo para rechazar.
+
+**2. Escenarios ágiles de ejecución**
+
+*Cambia la configuración*
+
+- **Dado que** la empresa está en «RR.HH. lo revisa y puede marcar» y 3 esperan
+- **Cuando** RR.HH. elige «Queda activo enseguida»
+- **Entonces** ve «¿Activar los rostros enseguida?», el teléfono con «Marcar entrada» y «Los 3 que esperan quedan aprobados y sus marcas, normales»; con «Cancelar» nada cambia
+
+*Rechaza con otro motivo*
+
+- **Dado que** RR.HH. rechaza a Luciana con «Otro motivo»
+- **Cuando** escribe «Tenía lentes oscuros»
+- **Entonces** el teléfono muestra «RR.HH.: Tenía lentes oscuros» mientras escribe, y recién ahí se activa «Sí, rechazar»
+
+**3. Condiciones y excepciones**
+
+- Escape o tocar afuera cierran sin hacer nada.
+
+**4. Trazabilidad**
+
+- **Ticket:** Pendiente
+- **Requisitos:** RF‑ASI‑101, RF‑ASI‑103
+- **Historia de usuario:** HU‑ASI‑21
+- **Pantalla:** W‑ASI‑25 Configuración › Rostro; W‑ASI‑20 Asignaciones (Revisar)
 - **Diseño:** Prototipado
 
 #### 4.7 · BR-ASI-007 · Marcar pide confirmar antes de escanear
@@ -3059,6 +3187,8 @@ La maqueta es la referencia de pantallas y comportamiento; este documento, la de
 | ABIERTA‑ASI‑13 | Si alguien no logra registrar su rostro después de 3 intentos: ¿marca sin rostro y RR.HH. lo revisa (recomendada) o no puede marcar? | Nueva (1.3) |
 | ABIERTA‑ASI‑14 | ¿El colaborador puede pedir registrar su rostro de nuevo desde su Perfil (recomendada), o se quita «Pidió registrarlo otra vez», que hoy nunca aparece? | Nueva (1.3) |
 | ABIERTA‑ASI‑15 | Columnas Horario y Rostro de Asignaciones: como están, solo ✓ y ✗, o ✓ o ✗ con el dato al lado (recomendada) | Nueva (1.3) |
+| ABIERTA‑ASI‑16 | En una empresa nueva, ¿la aprobación del rostro empieza en «Queda activo enseguida» (recomendada) o en «RR.HH. lo revisa y puede marcar»? | Nueva (1.4) |
+| ABIERTA‑ASI‑17 | ¿Se avisa a RR.HH. por correo o notificación cuando hay rostros esperando, o basta con Hoy y la píldora de Configuración? | Nueva (1.4) |
 
 ## 07 · Flujos de usuario
 
@@ -3183,6 +3313,8 @@ La maqueta es la referencia de pantallas y comportamiento; este documento, la de
 | W‑ASI‑18 | Configuración › Lugares y geocercas | /asistencia/configuracion?ver=lugares |
 | W‑ASI‑19 | Configuración › Asignaciones | /asistencia/configuracion?ver=asignaciones |
 | W‑ASI‑20 | Configuración › Asignaciones (columna Rostro) y Modalidades (privacidad) | /asistencia/configuracion?ver=asignaciones |
+| W‑ASI‑25 | Configuración › Rostro: parecido mínimo, aprobación del rostro y privacidad | /asistencia/configuracion?ver=rostro |
+| W‑ASI‑26 | Asignaciones › Rostro por aprobar y la ventana «Revisar» | /asistencia/configuracion?ver=asignaciones&mostrar=por-aprobar |
 | W‑ASI‑23 | Revisar en lote (correcciones de marcación) | /asistencia/solicitudes?ver=correcciones&lote=1 |
 
 ### Para El colaborador
@@ -3221,6 +3353,7 @@ La maqueta es la referencia de pantallas y comportamiento; este documento, la de
 | HU‑ASI‑14 | **Como** Recursos Humanos, **quiero** dibujar la geocerca de cada lugar **para** que se marque desde ahí | Lugares de Organización · Punto y radio en el mapa |
 | HU‑ASI‑15 | **Como** Recursos Humanos, **quiero** asignar horario, lugar y modalidad a muchas personas a la vez | Filtrar y marcar todos · Varios lugares · Así quedan antes de confirmar · La nueva reemplaza · También en el alta |
 | HU‑ASI‑16 | **Como** Recursos Humanos, **quiero** cuidar los datos biométricos **para** cumplir con la privacidad | Consentimiento · Selfies que se borran · Registrar el rostro de nuevo escribiendo BORRAR |
+| HU‑ASI‑21 | **Como** Recursos Humanos, **quiero** aprobar el rostro que registra cada colaborador **para** que nadie registre uno que no es suyo | Se elige por empresa · Ficha contra las tres tomas · Parecido, teléfono y lugar · Rechazar con motivo · La persona lo ve en su app |
 
 ### Para El líder de área
 
@@ -3242,11 +3375,11 @@ La maqueta es la referencia de pantallas y comportamiento; este documento, la de
 
 ## 10 · Pruebas para QA
 
-Las pruebas del módulo están en un documento aparte, para que QA las vaya marcando: **[Pruebas de Asistencia](pruebas-asistencia.html)** (fuente: `pruebas-asistencia.md`). Son **150 casos** en dos partes —**RR.HH. en la web** (122) y **el colaborador en el celular** (28)—, cada uno con sus pasos, el resultado esperado, el requisito (RF‑ASI) y la regla de negocio (BR‑ASI) que prueba. **Todos los requisitos vigentes y todas las reglas vigentes tienen al menos una prueba** (las reglas retiradas —013, 027 y 047— no se prueban); los que dependen del servidor (la hora, el vector del rostro, el borrado de las selfies) están en «Servidor y seguridad», para probarlos con desarrollo. En la página se marca **✓ Pasa**, **✗ Falla** o **— No se pudo**, con una nota, y se exportan los resultados en CSV.
+Las pruebas del módulo están en un documento aparte, para que QA las vaya marcando: **[Pruebas de Asistencia](pruebas-asistencia.html)** (fuente: `pruebas-asistencia.md`). Son **163 casos** en dos partes —**RR.HH. en la web** (132) y **el colaborador en el celular** (31)—, cada uno con sus pasos, el resultado esperado, el requisito (RF‑ASI) y la regla de negocio (BR‑ASI) que prueba. **Todos los requisitos vigentes y todas las reglas vigentes tienen al menos una prueba** (las reglas retiradas —013, 027 y 047— no se prueban); los que dependen del servidor (la hora, el vector del rostro, el borrado de las selfies) están en «Servidor y seguridad», para probarlos con desarrollo. En la página se marca **✓ Pasa**, **✗ Falla** o **— No se pudo**, con una nota, y se exportan los resultados en CSV.
 
 Se mantienen junto con este documento: cuando cambia una regla o una pantalla, cambia su prueba. Para regenerar la página: `node herramientas/doc-pruebas.cjs pruebas-asistencia.md public/pruebas-asistencia.html`.
 
-Para desarrollo, cada situación real del módulo está en fichas con capturas: **[Casos de Asistencia](casos-asistencia.html)** (fuente: `casos-asistencia.md`). Son **35 casos** —la marcación, el cálculo del día, corregir sin borrar, justificaciones y solicitudes, horas extra, configuración, lo que ve la persona y el rostro y el horario—, cada uno con la situación, los datos de la demo, el cálculo, cómo verlo en la maqueta, dónde está en el código del prototipo y las capturas de la web y del celular. Las capturas se rehacen con `node herramientas/capturas-casos.cjs` y la página con `node herramientas/doc-casos.cjs casos-asistencia.md public/casos-asistencia.html`.
+Para desarrollo, cada situación real del módulo está en fichas con capturas: **[Casos de Asistencia](casos-asistencia.html)** (fuente: `casos-asistencia.md`). Son **39 casos** —la marcación, el cálculo del día, corregir sin borrar, justificaciones y solicitudes, horas extra, configuración, lo que ve la persona y el rostro y el horario—, cada uno con la situación, los datos de la demo, el cálculo, cómo verlo en la maqueta, dónde está en el código del prototipo y las capturas de la web y del celular. Las capturas se rehacen con `node herramientas/capturas-casos.cjs` y la página con `node herramientas/doc-casos.cjs casos-asistencia.md public/casos-asistencia.html`.
 
 ## Cómo se mantiene este documento
 
@@ -3259,6 +3392,7 @@ Para desarrollo, cada situación real del módulo está en fichas con capturas: 
 
 | Versión | Fecha | Qué cambió |
 | --- | --- | --- |
+| **1.4** | 10 dic 2026 | **RR.HH. aprueba el rostro.** Nueva sección **Configuración › Rostro** (parecido mínimo, aprobación y privacidad, que salen de Modalidades). Cada empresa elige qué pasa cuando alguien registra su rostro: **queda activo enseguida, RR.HH. lo revisa y puede marcar, o RR.HH. lo revisa y espera** (BR‑ASI‑063), con un teléfono en vivo de lo que verá el colaborador. En Asignaciones, **«Rostro por aprobar»** y la ventana **Revisar**: foto de la ficha contra las tres tomas, parecido, teléfono y lugar; aprobar o **rechazar con motivo**. Hoy avisa «N rostros por aprobar». El colaborador ve «Su rostro está en revisión» y sus marcas quedan «Por confirmar», o «Registre su rostro de nuevo» con el motivo. Las decisiones se confirman en la ventana centrada **con el teléfono** de lo que verá la persona (BR‑ASI‑064). En los textos se dice siempre **rostro**, nunca «cara». |
 | **1.3** | 11 nov 2026 | **El rostro y el horario, sin sorpresas.** **Registro del rostro en tres tomas** —derecha, izquierda y frente— con un aro que se completa alrededor del óvalo, y la pantalla «Su rostro quedó registrado» (BR‑ASI‑061). Quien no tiene rostro registrado **lo sabe antes de marcar**: una línea en Inicio y «Registrar mi rostro» en la ventana. Quien **no tiene horario** no marca y se le dice por qué (BR‑ASI‑062). **Asignaciones**: la columna Rostro distingue «Debe registrarlo de nuevo» (RR.HH. lo borró) de «Sin registrar»; tocar la fila ya no selecciona; «Asignar» o «Cambiar horario y lugar» según la persona; con personas elegidas, la acción va junto a los filtros y no en una barra abajo. Tres decisiones abiertas nuevas (ABIERTA‑ASI‑13 a 15). |
 | **1.2** | 5 nov 2026 | **Pedir y aprobar más claro.** **Días sueltos** en vacaciones, permisos, licencia médica y trabajo remoto: un toque marca, otro desmarca (BR‑ASI‑060). **Horas extra**: «Revisar» con su papeleta y su día; **el jefe pide** para su equipo y la persona acepta (BR‑ASI‑059); la tabla pasa a **Solicitante · Para**. **Correcciones en lote** desde su propia pantalla. **Lugares** sin ubicación se avisan y se ubican desde Asistencia. **El descanso** se escribe libre, sin atajos de 1 h. El celular y el PDF dicen los mismos «días a tiempo». **Mi asistencia web** es la pantalla del celular. **Días libres** sale del menú por ahora. Las ventanas de revisar hablan de usted. Nuevo documento **Casos de Asistencia** para desarrollo. |
 | **1.1** | 3 nov 2026 | **El módulo más simple y pensado en grande** (rondas 13 a 25 bis de propuestas). **Sin cierre de mes**: lo que pedía el #27 lo cumple el **resumen para planillas** al exportar el Mes; ningún mes se bloquea. **Los temas del Libro** —faltas, retrasos y descansos, salidas sin marcar, marcaciones rechazadas y fuera de horario— pasan de páginas aparte a un **filtro** de la Semana y el Mes, en cuadritos o en lista; el Libro queda sin submenú. **El reporte en PDF** de cada persona. **Solicitudes** con la papeleta a la vista, aprobar escribiendo **APROBAR**, «Pendiente» en vez de «Por responder», «Dejar pendiente» y «Fecha de solicitud». **Horarios** con un renglón por día (domingo trabajado, martes libre, sábado corto), hasta **dos descansos** por día, sus **tolerancias**, el flexible con meta por día y cuándo puede marcar, la tabla primero y las tarjetas después, el reloj de Souly para las horas, y duplicar y eliminar con confirmación. **Las políticas se retiran**: las tolerancias son del horario, lo que se pide al marcar va en **Modalidades** (presencial, híbrido, remoto) con un parecido mínimo para toda la empresa, el descanso sin marcar siempre se resta y la tardanza va siempre al segundo. **Biometría** se une a Asignaciones (columna Rostro, borrar el rostro escribiendo BORRAR) y a Modalidades (privacidad). **Varios lugares** por persona para quien rota. **Asignar** pensado para 50 horarios y muchos colaboradores, con «Así quedan». El **alta del colaborador** queda con la asignación y «Vacaciones y permisos». Hoy, el Libro y Solicitudes con **listas desplegables** en vez de pestañas; **«descanso»** en vez de «pausa» y **«colaborador»** en las tablas. |
@@ -3334,6 +3468,22 @@ Sin horario no hay contra qué medir: no se sabe si llegó tarde, cuánto le fal
 
 La barra navy pegada abajo de la pantalla quedaba lejos de la tabla, tapaba filas y aparecía con solo tocar una fila, aunque no se buscara asignar nada. Ahora solo la casilla selecciona, y la acción aparece arriba, donde ya se filtra a quiénes, con «Asignar» o «Cambiar» según si ya tienen horario.
 
+#### Por qué RR.HH. aprueba el rostro, y por qué cada empresa elige
+
+RR.HH. preguntó: «¿qué tal si se registra un rostro que no es de la empresa?». Con el registro libre, un compañero podía registrar su propia cara en la cuenta de otro y marcar por él todo el mes. Comparar con la foto de la ficha lo corta de raíz. Pero no todas las empresas quieren ese trabajo extra: por eso se elige, y «Queda activo enseguida» sigue siendo como antes.
+
+#### Por qué una sola pregunta con tres respuestas
+
+La primera versión tenía dos preguntas («¿RR.HH. revisa?» y «Mientras lo revisan, ¿puede marcar?») y la segunda se apagaba con la primera en «No». Eran una sola decisión con tres caminos. Tres respuestas que dicen qué vive el colaborador, con su teléfono al lado, se entienden sin leer la ayuda. Se eligió entre tres variantes (una pregunta, interruptor compacto y tres tarjetas con teléfono).
+
+#### Por qué mientras lo revisan puede marcar «Por confirmar»
+
+Si espera, quien entra a trabajar el lunes a las 8 no puede marcar hasta que RR.HH. revise, y ese día queda sin registro. Marcar «Por confirmar» guarda la hora y deja la última palabra a RR.HH.: si el rostro era de otro, esas marcas pasan a «Por revisar». Las empresas que prefieren lo más seguro eligen «espera».
+
+#### Por qué las confirmaciones del rostro muestran un teléfono
+
+Las primeras ventanas eran la de los formularios (cabecera navy), y no se leían como una pregunta. Ahora son la ventana de confirmar del producto, y en lugar de un ícono muestran lo que va a ver la persona: así RR.HH. sabe qué provoca antes de tocar «Sí». Se eligió entre tres opciones (ícono, antes → después y teléfono).
+
 ## Anexo · El módulo en el prototipo, hoy
 
 *Cómo está construido el módulo de asistencia en el prototipo al 3 de noviembre de 2026 (versión 1.1), y en qué se aparta de este documento. Todo sale del código de este repositorio.*
@@ -3349,7 +3499,7 @@ La barra navy pegada abajo de la pantalla quedaba lejos de la tabla, tapaba fila
 | `/asistencia/registro/:tema` | `LibroTema.jsx` | Solo redirige a `?ver=mes&tema=…&lista=1`; `/asistencia/incidencias` lleva a Faltas |
 | `/asistencia/solicitudes` | `Solicitudes.jsx`, `components/asistencia/RevisarSolicitud.jsx` | Solicitudes por tipo, revisar (con la papeleta y APROBAR) y saldos |
 | `/asistencia/solicitudes?ver=horas-extra` | `HorasExtra.jsx` | Horas extra (la vieja `/asistencia/horas-extra` redirige aquí) |
-| `/asistencia/configuracion` | `Configuracion.jsx`, `MapaGeocerca.jsx`, `components/asistencia/ModalAsignar.jsx`, `SelectorHorario.jsx`, `CampoHora.jsx`, `ConfirmarEliminar.jsx` | Las cinco partes de la configuración: Horarios, Modalidades, Avisos, Lugares y Asignaciones; `?ver=politicas` abre Modalidades y `?ver=biometria`, Asignaciones; `/asistencia/cierre` vuelve a Hoy |
+| `/asistencia/configuracion` | `Configuracion.jsx`, `MapaGeocerca.jsx`, `components/asistencia/ModalAsignar.jsx`, `SelectorHorario.jsx`, `CampoHora.jsx`, `ConfirmarEliminar.jsx`, `RevisarRostro.jsx`, `ConfirmarRostro.jsx` | Las cinco partes de la configuración: Horarios, Modalidades, Avisos, Lugares y Asignaciones; `?ver=politicas` abre Modalidades y `?ver=biometria`, Asignaciones; `/asistencia/cierre` vuelve a Hoy |
 | alta de un colaborador | `components/personas/AsignacionAsistencia.jsx` | La asignación desde el alta (con `SelectorHorario`) |
 | `/mi-espacio/mi-asistencia` | `pages/colaborador/MiAsistencia.jsx`, `components/asistencia/Marcador.jsx` | Mi asistencia en la web |
 | celular | `Marcador.jsx`, `ConfirmarMarca.jsx`, `layout/InicioPhone.jsx`, `layout/AvisoPhone.jsx` | Marcar, su semana, su mes, pedir horas extra, corregir y los avisos |
@@ -3365,6 +3515,7 @@ La barra navy pegada abajo de la pantalla quedaba lejos de la tabla, tapaba fila
 
 - **No hay roles**: ninguna pantalla mira el rol; el nombre del usuario se guarda como autor de cada corrección. Quien no es administrador va a Mi asistencia.
 - **La ubicación y el rostro se simulan** en el celular; el rostro siempre coincide. No se guarda la selfie.
+- **Los rostros por aprobar de ejemplo** (Sofía 93 %, Luciana 88 %, Tomás 41 % desde un teléfono nuevo y fuera de su lugar) se siembran una vez (`at_rostros_demo`); el parecido de un registro nuevo no se calcula.
 - **El aviso con «Agregar motivo»** solo se configura; en el celular no hay todavía cómo mandar una justificación, y el plazo no vence —ABIERTA‑ASI‑06—. Las justificaciones de ejemplo vienen sembradas.
 - **«Trabajo remoto»** aparece en «¿Qué necesita?» como «Pronto».
 - **Pedir horas extra** desde el celular no pide el proyecto.

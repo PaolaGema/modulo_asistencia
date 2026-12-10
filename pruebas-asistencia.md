@@ -2,8 +2,8 @@ Souly HR · Módulo de asistencia · Pruebas para QA
 
 # Pruebas de Asistencia
 
-- **Versión del módulo:** 1.3
-- **Fecha:** 11 de noviembre de 2026
+- **Versión del módulo:** 1.4
+- **Fecha:** 10 de diciembre de 2026
 - **Documento del módulo:** modulo-asistencia.html
 
 El plan de pruebas del módulo, para quien lo testea. Cada caso dice qué se prueba, qué requisito (RF) y qué regla de negocio (BR) prueba, los pasos y lo que tiene que pasar. Se mantiene junto con el resto del documento: cuando cambia una regla o una pantalla, cambia su prueba.
@@ -143,9 +143,19 @@ El plan de pruebas del módulo, para quien lo testea. Cada caso dice qué se pru
 
 | ID | Qué se prueba | Pasos | Resultado esperado | Requisito y regla | Resultado |
 | --- | --- | --- | --- | --- | --- |
-| QA‑ASI‑77 | Modalidades | Configuración › Modalidades | Tarjetas Presencial, Híbrido y Remoto con cuántos colaboradores y sus interruptores; el parecido mínimo del rostro (60–95 %) y la privacidad (días de las selfies) | RF‑ASI‑047, 085 |   |
+| QA‑ASI‑77 | Modalidades | Configuración › Modalidades | Tarjetas Presencial, Híbrido y Remoto con cuántos colaboradores y sus interruptores; el parecido mínimo y la privacidad ya **no** están aquí (están en Rostro) | RF‑ASI‑085 |   |
 | QA‑ASI‑78 | Lo que pide al marcar | Apagar «Estar en su lugar» en Presencial; marcar desde el celular fuera de la geocerca | La marca se acepta; con el interruptor prendido, se rechaza | RF‑ASI‑085 |   |
 | QA‑ASI‑79 | Dirección vieja | Entrar a `?ver=politicas` y a `?ver=biometria` | Abren Modalidades y Asignaciones | — |   |
+
+## 8 bis · Configuración › Rostro
+
+| ID | Qué se prueba | Pasos | Resultado esperado | Requisito y regla | Resultado |
+| --- | --- | --- | --- | --- | --- |
+| QA‑ASI‑151 | La sección Rostro | Configuración › menú › «Rostro» (después de Modalidades) | Tres tarjetas: Parecido mínimo (60–95 %), Aprobación del rostro y Privacidad del rostro | RF‑ASI‑047, RF‑ASI‑100 |   |
+| QA‑ASI‑152 | Una pregunta, tres respuestas | En «Aprobación del rostro», tocar cada respuesta (y cancelar) | «¿Qué pasa cuando alguien registra su rostro?» con Queda activo enseguida, RR.HH. lo revisa y puede marcar, RR.HH. lo revisa y espera; la elegida en verde con su círculo lleno | RF‑ASI‑100 · BR‑ASI‑063 |   |
+| QA‑ASI‑153 | La ventana de confirmar | Elegir «RR.HH. lo revisa y espera» | Ventana centrada con un teléfono chico sin botón y la línea ámbar, «¿Revisar cada rostro antes de marcar?», qué cambia para toda la empresa, «Sí, cambiar» (verde) y «Cancelar». Escape y «Cancelar» no cambian nada; no pide escribir nada | RF‑ASI‑101 · BR‑ASI‑064 |   |
+| QA‑ASI‑154 | El teléfono en vivo | Confirmar cada respuesta y mirar «Así lo ve el colaborador» | Activo enseguida: «Marcar entrada» sin línea. Revisa y marca: botón y línea azul «Su rostro está en revisión». Revisa y espera: «Todavía no puede marcar», sin botón, línea ámbar | RF‑ASI‑100 |   |
+| QA‑ASI‑155 | Los que esperan | Con la demo (3 esperando), mirar la cabecera de la tarjeta; tocar «Revisar». Después pasar a «Queda activo enseguida» y confirmar | Píldora con 3 caras, «3 esperan» y «Revisar», que abre Asignaciones filtrada en «Rostro por aprobar». La ventana dice «Los 3 que esperan quedan aprobados…»; al confirmar, la píldora desaparece y en Asignaciones ya no hay rostros por aprobar | RF‑ASI‑100 · BR‑ASI‑063 |   |
 
 ## 9 · Configuración › Asignaciones
 
@@ -157,6 +167,11 @@ El plan de pruebas del módulo, para quien lo testea. Cada caso dice qué se pru
 | QA‑ASI‑83 | Borrar el rostro | ⋯ › «Pedir que registre su rostro de nuevo» | Ventana centrada con su cara y el rostro tachado, los tres pasos y escribir BORRAR; el botón se enciende solo con la palabra. Al borrar, la columna Rostro dice «Debe registrarlo de nuevo» (violeta) y al pasar el mouse, quién lo pidió y cuándo | RF‑ASI‑058 · BR‑ASI‑055 |   |
 | QA‑ASI‑147 | Tocar la fila no selecciona | Asignaciones › tocar el nombre de Carlos (no la casilla) | No se marca la fila ni aparece el botón; solo la casilla selecciona. Al marcar casillas, a la derecha de los filtros aparece «N seleccionados», la × para quitar la selección y el botón | RF‑ASI‑099 |   |
 | QA‑ASI‑148 | Asignar o cambiar | ⋯ de alguien con horario y de alguien «Sin horario»; después elegir a los dos con la casilla | Con horario dice «Cambiar horario y lugar»; sin horario, «Asignar horario y lugar». El botón junto a los filtros y la ventana dicen «Asignar» si alguno de los elegidos no tiene horario y «Cambiar» si todos tienen | RF‑ASI‑053 · RF‑ASI‑099 |   |
+| QA‑ASI‑156 | Rostro por aprobar | Asignaciones › lista desplegable › «Rostro por aprobar» (o entrar a `?mostrar=por-aprobar`) | Sofía «Por aprobar · hoy», Luciana «· ayer» y Tomás «· desde el …» en azul, cada uno con el botón «Revisar». Con la aprobación apagada, la opción no aparece | RF‑ASI‑102 |   |
+| QA‑ASI‑157 | Revisar el rostro | Revisar a Sofía y a Tomás | Foto de la ficha a la izquierda y las tres tomas a la derecha. Sofía: «Se parece 93 %…» en verde. Tomás: «Se parece 41 %… el mínimo es 78 %» en rojo, «Un teléfono nuevo» y «Fuera de su lugar» en ámbar | RF‑ASI‑102 · BR‑ASI‑063 |   |
+| QA‑ASI‑158 | Aprobar | Sofía › «Sí, es Sofía · Aprobar» › «Sí, aprobar» | Ventana con el teléfono «RR.HH. aprobó su rostro · Ya marca con él». Al confirmar, sale de la lista (quedan 2) y su columna dice «Registrado»; al pasar el mouse, quién lo aprobó y cuándo | RF‑ASI‑103 · BR‑ASI‑063, BR‑ASI‑064 |   |
+| QA‑ASI‑159 | Rechazar con motivo | Tomás › «Rechazar»; probar los tres motivos; con «Otro motivo», dejar el texto vacío y después escribir «Tenía lentes oscuros» | El teléfono de la ventana muestra «Registre su rostro de nuevo · RR.HH.: (motivo)» y cambia con cada motivo y con lo escrito; con «Otro motivo» vacío, «Sí, rechazar» está apagado. Al confirmar: «Rechazado · debe repetirlo» en rojo | RF‑ASI‑103 · BR‑ASI‑063, BR‑ASI‑064 |   |
+| QA‑ASI‑163 | Hoy avisa | Asistencia › Hoy, con rostros esperando | En «Requiere tu atención», «3 rostros por aprobar · Confirme que el rostro registrado es de esa persona» con «Revisar», que abre Asignaciones filtrada | RF‑ASI‑003, RF‑ASI‑102 |   |
 
 ## 10 · Configuración › Avisos al colaborador y Lugares
 
@@ -214,6 +229,9 @@ Estos casos no se ven solo con la pantalla: se prueban con desarrollo, mirando l
 | QA‑ASI‑109 | Primera vez: consentimiento y rostro | Como un colaborador sin rostro registrado, Inicio › marcar la entrada | Primero «Antes de usar su rostro» con qué pasa con su cara; al aceptar, «Registro de su rostro · 1 de 3»: el aro alrededor del óvalo con flechas a la derecha, luego a la izquierda y al final de frente; cada tramo se llena en menta y el pie marca Derecha · Izquierda · Frente. Después «Su rostro quedó registrado» y «Seguir con mi entrada» lleva a la ubicación. Si cierra con la X a la mitad, la próxima vez vuelve a pedir el registro | RF‑ASI‑056 · RF‑ASI‑096 · BR‑ASI‑006 · BR‑ASI‑061 |   |
 | QA‑ASI‑149 | Aviso de rostro borrado | Borrar el rostro de Carlos en Asignaciones; entrar como él › Inicio | Debajo de la franja, una sola línea violeta «Registre su rostro de nuevo · RR.HH. lo pidió · se hace al marcar» (no aparecen otras líneas). Al tocarla o al tocar «Marcar entrada», la ventana dice «Antes, registre su rostro de nuevo · tres fotos» y el botón «Registrar mi rostro». Después de las tres fotos la línea desaparece y en Asignaciones queda «Registrado» | RF‑ASI‑058 · RF‑ASI‑097 · BR‑ASI‑061 |   |
 | QA‑ASI‑150 | Sin horario | Entrar como alguien sin horario asignado › Inicio | La franja dice «Sin horario asignado · Todavía no puede marcar», sin botón; debajo, la línea ámbar «RR.HH. aún no le asignó horario · Cuando lo haga, aquí aparece «Marcar entrada»». Al asignarle horario desde Asignaciones, aparece el botón | RF‑ASI‑098 · BR‑ASI‑062 |   |
+| QA‑ASI‑160 | Registra y queda en revisión | Con «RR.HH. lo revisa y puede marcar», borrar el rostro de Carlos; como él › Inicio › registrar su rostro | Al terminar: «Su rostro está en revisión», sus tres fotos y tres pasos, «Seguir con mi entrada». En Inicio, la línea azul «Su rostro está en revisión · RR.HH. lo confirma · puede marcar». Su entrada aparece en el Libro con el chip «Por confirmar» | RF‑ASI‑104 · BR‑ASI‑063 |   |
+| QA‑ASI‑161 | Espera sin marcar | Igual, con «RR.HH. lo revisa y espera» | Al terminar el registro, «Entendido» en vez de seguir. En Inicio: «Todavía no puede marcar», sin botón, línea ámbar «RR.HH. revisa su rostro · Cuando lo apruebe, podrá marcar»; si abre la ventana de marcar, solo «Entendido» | RF‑ASI‑100, RF‑ASI‑104 · BR‑ASI‑063 |   |
+| QA‑ASI‑162 | Le rechazan el rostro | RR.HH. rechaza el rostro de Carlos con «Las fotos no se ven bien»; como él › Inicio | Línea roja «Registre su rostro de nuevo · RR.HH.: Las fotos no se ven bien»; la próxima marca pide registrar el rostro. En ningún texto dice «cara» | RF‑ASI‑103 · BR‑ASI‑063 |   |
 | QA‑ASI‑110 | Marcar la entrada | Inicio › botón de entrada | Ventana «Va a marcar su entrada» con si llega a tiempo o tarde; pide rostro y ubicación según su modalidad; después dice «Entrada registrada»; si cancela en esa ventana, no queda ninguna marca | RF‑ASI‑060 · BR‑ASI‑007 |   |
 | QA‑ASI‑111 | Fuera de su lugar | Marcar lejos de la geocerca (modalidad presencial) | «Está fuera de su lugar»: la marca se rechaza y RR.HH. la ve en el Libro › Marcaciones rechazadas con la distancia | RF‑ASI‑061 · BR‑ASI‑003 |   |
 | QA‑ASI‑112 | Varios lugares | Con «También puede marcar en» (QA‑ASI‑82), marcar en el segundo lugar | Se acepta; el día dice dónde marcó | RF‑ASI‑087 · BR‑ASI‑004 |   |

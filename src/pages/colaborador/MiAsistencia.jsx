@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import Marcador from '../../components/asistencia/Marcador'
+import { EnWeb } from './EnWeb'
 
 /* ── MI ASISTENCIA, EN LA WEB ──────────────────────────────────────────────
    La misma pantalla del celular, agrandada, como Zona HR (Mi espacio web = la barra del celular, 5 nov
    2026). Antes era una página propia de escritorio, con el marcador a la izquierda y el mes a la derecha:
    quedó vieja cuando Mi espacio pasó a usar las piezas del teléfono. Una sola versión sirve para las dos
-   puertas: lo que cambia en el celular, cambia aquí. */
+   puertas: lo que cambia en el celular, cambia aquí. Con la ventana ancha (opción B, 13 nov 2026), el reloj y la
+   semana a la izquierda y el mes a la derecha. */
 
 export default function MiAsistencia() {
   const navigate = useNavigate()
@@ -17,12 +19,10 @@ export default function MiAsistencia() {
   useEffect(() => { if (params.get('marcar')) setParams({}, { replace: true }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="content-scroll">
-      <div style={{ zoom: 1.6, maxWidth: 720, margin: '0 auto' }}>
-        <div className="at-cel">
-          <Marcador iniciar={marcar} telefono volverA="Zona HR" onVolver={() => navigate('/mi-espacio/zona-hr')} />
-        </div>
+    <EnWeb>
+      <div className="at-cel">
+        <Marcador web iniciar={marcar} telefono volverA="Zona HR" onVolver={() => navigate('/mi-espacio/zona-hr')} />
       </div>
-    </div>
+    </EnWeb>
   )
 }

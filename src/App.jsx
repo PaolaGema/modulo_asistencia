@@ -23,7 +23,7 @@ import { Anuncios, Reconocimientos, Eventos, MensajesProgramados } from './pages
 import CanalesGrupos from './pages/comunicacion/CanalesGrupos'
 import ZonaHR from './pages/colaborador/ZonaHR'
 import Perfil from './pages/colaborador/Perfil'
-import MisDocumentos, { MisSolicitudes } from './pages/colaborador/MisDocumentos'
+import { MisSolicitudesWeb, MisDocumentosWeb, OrganigramaWeb, SolicitarWeb } from './pages/colaborador/EnWeb'
 import Colaboradores from './pages/personas/Colaboradores'
 import ColaboradorNuevo from './pages/personas/ColaboradorNuevo'
 import ClientesExternos from './pages/personas/ClientesExternos'
@@ -116,8 +116,12 @@ export default function App() {
             <Route path="chats" element={<Chats />} />
             <Route path="zona-hr" element={<ZonaHR />} />
             {/* Cuelga de Zona HR, que es desde donde se abre: así el menú la deja encendida. */}
-            <Route path="zona-hr/documentos" element={<MisDocumentos />} />
-            <Route path="zona-hr/solicitudes" element={<MisSolicitudes />} />
+            <Route path="zona-hr/documentos" element={<MisDocumentosWeb />} />
+            <Route path="zona-hr/solicitudes" element={<MisSolicitudesWeb />} />
+            {/* El organigrama de la persona, como en el teléfono; el de la empresa sigue en Organización. */}
+            <Route path="zona-hr/organigrama" element={<OrganigramaWeb />} />
+            {/* Pedir vacación, permiso o trabajo remoto: su propia página, con la papeleta al lado (opción P2). */}
+            <Route path="solicitar/:tipo" element={<SolicitarWeb />} />
             <Route path="perfil" element={<Perfil />} />
           </Route>
 

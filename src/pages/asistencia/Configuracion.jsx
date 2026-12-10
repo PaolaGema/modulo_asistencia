@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Plus, Pencil, Trash2, Clock, ScanFace, MapPin, MapPinOff, Building2, Warehouse, Users, AlertTriangle,
   ShieldCheck, House, Laptop, ArrowUpRight, Timer, CalendarClock, RotateCcw, Check, Copy, Coffee, BellRing, Smartphone,
-  LayoutGrid, Table2, X,
+  LayoutGrid, Table2, X, UserCheck, Eye, Zap, Lock,
 } from 'lucide-react'
 import { useAsistencia } from '../../context/AsistenciaContext'
 import { Cabecera, Modal, Vacio, MenuAcciones } from '../../components/documentacion/comunes'
@@ -15,8 +15,10 @@ import MapaGeocerca from '../../components/asistencia/MapaGeocerca'
 import CampoHora from '../../components/asistencia/CampoHora'
 import ConfirmarEliminar from '../../components/asistencia/ConfirmarEliminar'
 import ModalAsignar from '../../components/asistencia/ModalAsignar'
+import ConfirmarRostro from '../../components/asistencia/ConfirmarRostro'
+import RevisarRostro from '../../components/asistencia/RevisarRostro'
 import Avatar from '../../components/personas/Avatar'
-import { MODALIDADES, DIAS_CORTOS, reglasDe, franjaPausa, aMin, hhmm, duracion, minutosProgramados, fechaCorta, horarioDeDia, otrosDias, minutosSemana, franjasPausa, hoyISO } from '../../data/asistenciaData'
+import { MODALIDADES, DIAS_CORTOS, reglasDe, franjaPausa, aMin, hhmm, duracion, minutosProgramados, fechaCorta, horarioDeDia, otrosDias, minutosSemana, franjasPausa, hoyISO, sumarDias, rostroPorAprobar, ahora as relojAhora } from '../../data/asistenciaData'
 
 /* ── CONFIGURACIÓN DE ASISTENCIA ───────────────────────────────────────────
    Cinco partes, en el orden en que se arma el módulo la primera vez: los HORARIOS (cuándo), las
@@ -28,7 +30,7 @@ import { MODALIDADES, DIAS_CORTOS, reglasDe, franjaPausa, aMin, hhmm, duracion, 
 
 /* «Días libres» sale del menú por ahora (5 nov 2026): se retoma otro día. La página sigue en
    DiasLibres.jsx y las reglas sembradas (el cumpleaños) siguen aplicándose. */
-const SECCIONES = ['horarios', 'modalidades', 'avisos', 'lugares', 'asignaciones']
+const SECCIONES = ['horarios', 'modalidades', 'rostro', 'avisos', 'lugares', 'asignaciones']
 const COLORES = ['#00B876', '#3B82F6', '#F59E0B', '#8B5CF6', '#EC4899', '#14B8A6', '#EF4444', '#0C2D40']
 
 export default function Configuracion() {
@@ -41,6 +43,7 @@ export default function Configuracion() {
     'dias-libres': ['Días libres', 'Los que da la empresa además de los feriados, como el cumpleaños o el aniversario. Ese día no se espera marca y no cuenta como falta.'],
     horarios: ['Horarios', 'Cuándo trabaja cada quien. Un horario fijo calcula tardanzas y horas extra; uno flexible sólo pide cumplir la meta del día.'],
     modalidades: ['Modalidades', 'Qué se le pide al colaborador al marcar, según cómo trabaja: presencial, híbrido o remoto.'],
+    rostro: ['Rostro', 'Cuánto tiene que parecerse la selfie al rostro registrado, si RR.HH. aprueba cada rostro nuevo y cuánto tiempo se guardan las selfies. Vale para toda la empresa.'],
     avisos: ['Avisos al colaborador', 'Qué le avisa la app a cada persona cuando su día sale con una alerta, y cuánto tiempo tiene para mandar su motivo.'],
     lugares: ['Lugares de marcación', 'Las sucursales y los centros de trabajo de Organización, con la geocerca dentro de la cual se puede marcar.'],
     asignaciones: ['Asignaciones', 'Qué horario, qué lugar y qué modalidad tiene cada colaborador, y si registró su rostro. Para asignar a toda una unidad o sucursal, fíltrela y marque la casilla de arriba de la tabla.'],
@@ -52,6 +55,7 @@ export default function Configuracion() {
 
       {ver === 'horarios' && <Horarios />}
       {ver === 'modalidades' && <Reglas />}
+      {ver === 'rostro' && <Rostro />}
       {ver === 'avisos' && <Avisos />}
       {ver === 'lugares' && <Lugares />}
       {ver === 'asignaciones' && <Asignaciones />}
@@ -493,8 +497,8 @@ function TarjetaDescanso({ pos, fila, k, color, onCambio, onQuitar, onCerrar }) 
 
 /* ── MODALIDADES ───────────────────────────────────────────────────────────
    Antes eran «Políticas de marcación»: una lista de reglas para asignar a cada persona. Ahora es una sola página,
-   más sencilla: qué se le pide al marcar, según cómo trabaja —presencial, remoto o híbrido—, y el
-   parecido mínimo del rostro. Las tolerancias, qué pasa si no marca el descanso y el redondeo son de
+   más sencilla: qué se le pide al marcar, según cómo trabaja —presencial, remoto o híbrido—. Lo del
+   rostro (parecido mínimo, aprobación, privacidad) está en su propia sección, Rostro. Las tolerancias, qué pasa si no marca el descanso y el redondeo son de
    cada horario. */
 const MODOS = [
   { k: 'presencial', Icono: MapPin, titulo: 'Presencial', sub: 'Marca en su sucursal o centro de trabajo.', lugar: 'Estar en su lugar', lugarTxt: 'Dentro de la geocerca de su lugar. Si no, la marcación se rechaza.' },
@@ -526,6 +530,26 @@ function Reglas() {
         ))}
       </div>
 
+      <div className="at-aviso-linea" style={{ alignItems: 'flex-start', lineHeight: 1.5 }}>
+        <Timer size={14} style={{ flexShrink: 0, marginTop: 3 }} />
+        <span>Las <b>tolerancias</b> de entrada, descanso y salida están en cada horario. El horario flexible nunca pide estar en el lugar. {' '}
+          <button type="button" onClick={() => setParams({ ver: 'horarios' }, { replace: true })} style={{ border: 'none', background: 'none', padding: 0, font: 'inherit', fontWeight: 600, color: 'var(--text-heading)', textDecoration: 'underline', cursor: 'pointer' }}>Ir a Horarios</button>
+        </span>
+      </div>
+    </>
+  )
+}
+
+/* ── ROSTRO (10 dic 2026) ──
+   Antes vivía al pie de Modalidades, pero no depende de cómo trabaja cada quien: es de toda la empresa.
+   Se separó en su propia sección para que cada nombre del menú diga lo que hay adentro. */
+function Rostro() {
+  const at = useAsistencia()
+  const g = at.ajustesGenerales
+  const m = g.marcacion
+  const [, setParams] = useSearchParams()
+  return (
+    <>
       <section className="at-card at-regla-parecido">
         <div className="at-regla-cab">
           <span className="ico"><ScanFace size={18} /></span>
@@ -540,6 +564,8 @@ function Reglas() {
         <p className="at-ayuda" style={{ margin: 0 }}>Con {Math.round(m.umbral * 100)} %, una selfie con poca luz suele pasar; una con el rostro tapado se rechaza y queda en el Libro como marcación rechazada. Nunca baja de 60 %: con menos, el rostro deja de comprobarse.</p>
       </section>
 
+      <AprobacionRostro onRevisar={() => setParams({ ver: 'asignaciones', mostrar: 'por-aprobar' }, { replace: true })} />
+
       <section className="at-card at-regla-parecido">
         <div className="at-regla-cab">
           <span className="ico"><ShieldCheck size={18} /></span>
@@ -549,14 +575,105 @@ function Reglas() {
         <input type="range" className="at-rango" min="30" max="365" step="15" value={g.retencionSelfies} onChange={e => at.setAjustesGenerales({ ...g, retencionSelfies: Number(e.target.value) })} aria-label="Días que se guardan las selfies" />
         <div className="at-regla-ext"><span>Borrar las selfies después de {g.retencionSelfies} días</span><span>Consentimiento vigente: versión 2026-08-v1</span></div>
       </section>
-
-      <div className="at-aviso-linea" style={{ alignItems: 'flex-start', lineHeight: 1.5 }}>
-        <Timer size={14} style={{ flexShrink: 0, marginTop: 3 }} />
-        <span>Las <b>tolerancias</b> de entrada, descanso y salida están en cada horario. El horario flexible nunca pide estar en el lugar. {' '}
-          <button type="button" onClick={() => setParams({ ver: 'horarios' }, { replace: true })} style={{ border: 'none', background: 'none', padding: 0, font: 'inherit', fontWeight: 600, color: 'var(--text-heading)', textDecoration: 'underline', cursor: 'pointer' }}>Ir a Horarios</button>
-        </span>
-      </div>
     </>
+  )
+}
+
+/* ── APROBACIÓN DEL ROSTRO (10 dic 2026 · propuesta A de «Aprobación del rostro · Más propuestas») ──
+   Una sola pregunta con tres respuestas —«¿revisa?» y «¿puede marcar?» eran una misma decisión con tres
+   caminos— y, al lado, el Inicio del colaborador cambiando en vivo según lo que se elija: RR.HH. ve lo que
+   va a ver su gente. Los que esperan su revisión, en una píldora con sus caras en la cabecera. Cambiar la
+   respuesta cambia lo que vive cada colaborador: se confirma antes. */
+const MODOS_ROSTRO = [
+  { v: 'solo', Icono: Zap, t: 'Queda activo enseguida', sub: 'Puede marcar en el momento. Nadie lo revisa.', pregunta: '¿Activar los rostros enseguida?', ajuste: { on: false } },
+  { v: 'marca', Icono: Eye, t: 'RR.HH. lo revisa y puede marcar', sub: 'Sus marcas quedan «Por confirmar».', pregunta: '¿Revisar cada rostro y dejar marcar?', ajuste: { on: true, mientras: 'marca' } },
+  { v: 'espera', Icono: Lock, t: 'RR.HH. lo revisa y espera', sub: 'No marca hasta que se apruebe. Más seguro.', pregunta: '¿Revisar cada rostro antes de marcar?', ajuste: { on: true, mientras: 'espera' } },
+]
+/* El Inicio del colaborador que acaba de registrar su rostro, según cada respuesta (para la confirmación). */
+const TEL_MODO = {
+  solo: { marcar: true, linea: null },
+  marca: { marcar: true, linea: { tono: 'azul', titulo: 'Su rostro está en revisión', texto: 'RR.HH. lo confirma · puede marcar' } },
+  espera: { marcar: false, linea: { tono: 'amb', titulo: 'RR.HH. revisa su rostro', texto: 'Cuando lo apruebe, podrá marcar' } },
+}
+function AprobacionRostro({ onRevisar }) {
+  const at = useAsistencia()
+  const g = at.ajustesGenerales
+  const ar = g.aprobarRostro
+  const actual = !ar.on ? 'solo' : ar.mientras === 'espera' ? 'espera' : 'marca'
+  const esperan = at.personas.filter(p => rostroPorAprobar(p.bio, g))
+  const [cambio, setCambio] = useState(null) // la respuesta elegida, antes de confirmarla
+  const h = relojAhora()
+  const hora = hhmm(h.getHours() * 60 + h.getMinutes())
+  const n = esperan.length
+
+  /* Qué pasa para toda la empresa al pasar de la respuesta actual a la elegida. */
+  const efecto = !cambio ? null
+    : cambio === 'solo' ? [n ? `Los ${n} que esperan quedan aprobados y sus marcas, normales.` : null, 'Cada rostro nuevo sirve para marcar en el momento, apenas se registra.'].filter(Boolean)
+      : [
+          actual === 'solo' ? 'Los rostros que ya están quedan aprobados.' : null,
+          cambio === 'espera' ? 'Cada rostro nuevo espera a RR.HH. y, mientras, no marca.' : 'Cada rostro nuevo espera a RR.HH. y, mientras, marca «Por confirmar».',
+          actual !== 'solo' && n ? `Ya vale para los ${n} que esperan.` : null,
+        ].filter(Boolean)
+
+  return (
+    <section className="at-card at-ar">
+      <div className="at-ar-cab">
+        <span className="ico"><UserCheck size={18} /></span>
+        <div><b>Aprobación del rostro</b><small>Para que nadie registre un rostro que no es el suyo.</small></div>
+        {ar.on && n > 0 && (
+          <span className="at-ar-pild">
+            <span className="caras" aria-hidden="true">
+              {esperan.slice(0, 3).map(p => <Avatar key={p.id} persona={p} size={24} />)}
+              {n > 3 && <i>+{n - 3}</i>}
+            </span>
+            {n} {n === 1 ? 'espera' : 'esperan'}
+            <button type="button" onClick={onRevisar}>Revisar</button>
+          </span>
+        )}
+      </div>
+
+      <div className="at-ar-cuerpo">
+        <div className="at-ar-preg">
+          <span className="q">¿Qué pasa cuando alguien registra su rostro?</span>
+          <div className="at-ar-resps una" role="radiogroup" aria-label="Qué pasa cuando alguien registra su rostro">
+            {MODOS_ROSTRO.map(({ v, Icono, t, sub }) => (
+              <button key={v} type="button" role="radio" aria-checked={actual === v} className={actual === v ? 'on' : ''} onClick={() => actual !== v && setCambio(v)}>
+                <span className="e"><Icono size={17} /></span><span><b>{t}</b><small>{sub}</small></span><span className="radio" aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* La vista en vivo: el Inicio del celular, con las mismas piezas (franja navy y la línea de estado). */}
+        <div className="at-ar-vista" aria-label="Así lo ve el colaborador">
+          <span className="at-rotulo-mini">Así lo ve el colaborador</span>
+          <div className="at-ar-tel"><div className="at-ar-pan">
+            <div className="banda">
+              <span><small>Hoy</small><b>{hora}</b><small className="w">{actual === 'espera' ? 'Todavía no puede marcar' : 'Sin marcar'}</small></span>
+              {actual !== 'espera' && <span className="bm"><ScanFace size={10} /> Marcar entrada</span>}
+            </div>
+            {actual !== 'solo' && (
+              <div key={actual} className={`lin${actual === 'espera' ? ' amb' : ''}`}>
+                <i><ScanFace size={11} /></i>
+                <span><b>{actual === 'espera' ? 'RR.HH. revisa su rostro' : 'Su rostro está en revisión'}</b>{actual === 'espera' ? 'Cuando lo apruebe, podrá marcar' : 'RR.HH. lo confirma · puede marcar'}</span>
+              </div>
+            )}
+            <div className="rel" /><div className="rel" />
+          </div></div>
+          <small className="pie">{actual === 'solo' ? 'Registra su rostro y marca enseguida' : 'Después de registrar su rostro'}</small>
+        </div>
+      </div>
+
+      {cambio && (
+        <ConfirmarRostro tel={TEL_MODO[cambio]} titulo={MODOS_ROSTRO.find(x => x.v === cambio).pregunta} accion="Sí, cambiar" onCerrar={() => setCambio(null)}
+          onConfirmar={() => {
+            if (cambio === 'solo') esperan.forEach(p => at.resolverRostro(p.id, { aprobar: true, por: at.yo?.name?.split(' ')[0] || 'RR.HH.' }))
+            at.setAjustesGenerales({ ...g, aprobarRostro: { ...ar, ...MODOS_ROSTRO.find(x => x.v === cambio).ajuste } }); setCambio(null)
+          }}>
+          <p className="at-elim-txt">Para toda la empresa. {efecto.join(' ')}</p>
+        </ConfirmarRostro>
+      )}
+    </section>
   )
 }
 
@@ -688,8 +805,14 @@ function Asignaciones() {
   const at = useAsistencia()
   const [filtro, setFiltro] = useState(FILTRO_VACIO)
   const [busca, setBusca] = useState('')
-  /* Qué mostrar: todos, los que no tienen horario o los que no registraron su rostro. */
-  const [mostrar, setMostrar] = useState('')
+  /* Qué mostrar: todos, los que no tienen horario, los rostros por aprobar o los que no registraron su rostro.
+     «Revisar en Asignaciones» (Modalidades y la línea de Hoy) llega con ?mostrar=por-aprobar. */
+  const [params] = useSearchParams()
+  const [mostrar, setMostrar] = useState(() => (params.get('mostrar') === 'por-aprobar' ? 'por-aprobar' : ''))
+  const [revisar, setRevisar] = useState(null)
+  const g = at.ajustesGenerales
+  const porAprobar = p => rostroPorAprobar(p.bio, g)
+  const cuantosPorAprobar = at.personas.filter(porAprobar).length
   const soloSin = mostrar === 'horario'
   const [sel, setSel] = useState(() => new Set())
   const [pag, setPag] = useState(1)
@@ -698,7 +821,7 @@ function Asignaciones() {
   const [confirmar, setConfirmar] = useState(null)
   const sinRostro = p => !p.bio?.enrolado || !!p.bio?.reenrolar
   const texto = busca.trim().toLowerCase()
-  const lista = filtrar(at.personas, filtro).filter(p => (!soloSin || !p.asig) && (!soloRostro || sinRostro(p)) && (!texto || `${p.name} ${p.cargo} ${p.unidad}`.toLowerCase().includes(texto)))
+  const lista = filtrar(at.personas, filtro).filter(p => (!soloSin || !p.asig) && (!soloRostro || sinRostro(p)) && (mostrar !== 'por-aprobar' || porAprobar(p)) && (!texto || `${p.name} ${p.cargo} ${p.unidad}`.toLowerCase().includes(texto)))
   const paginas = Math.max(1, Math.ceil(lista.length / POR_PAGINA))
   const pagina = Math.min(pag, paginas)
   const todos = lista.length > 0 && lista.every(p => sel.has(p.id))
@@ -715,6 +838,7 @@ function Asignaciones() {
             opciones={[
               { valor: '', etiqueta: 'Todos', lateral: String(at.personas.length), separada: true },
               { valor: 'horario', etiqueta: 'Sin horario', punto: '#F5B04F', lateral: String(sinCuenta), apagada: !sinCuenta },
+              ...(g.aprobarRostro.on ? [{ valor: 'por-aprobar', etiqueta: 'Rostro por aprobar', punto: '#3B82F6', lateral: String(cuantosPorAprobar), apagada: !cuantosPorAprobar }] : []),
               { valor: 'rostro', etiqueta: 'Sin rostro', punto: '#94A3B8', lateral: String(at.personas.filter(sinRostro).length), apagada: !at.personas.filter(sinRostro).length },
             ]}
             contenido={o => (
@@ -757,14 +881,19 @@ function Asignaciones() {
                   <td>{(() => {
                     const b = p.bio || {}
                     if (!b.consentimiento) return <span className="at-pl t-ambar" title="Todavía no aceptó que se use su rostro"><i aria-hidden="true" />Sin consentimiento</span>
+                    /* Aprobación del rostro: espera a RR.HH., o RR.HH. lo rechazó y debe repetirlo. */
+                    if (porAprobar(p)) return <span className="at-pl t-azul" title={`Lo registró el ${fechaCorta(b.porAprobar.fecha)} a las ${b.porAprobar.hora}`}><i aria-hidden="true" />Por aprobar · {b.porAprobar.fecha === hoyISO() ? 'hoy' : b.porAprobar.fecha === sumarDias(hoyISO(), -1) ? 'ayer' : `desde el ${fechaCorta(b.porAprobar.fecha)}`}</span>
+                    if (!b.enrolado && b.rechazado) return <span className="at-pl t-rojo" title={`Lo rechazó ${b.rechazado.por} el ${fechaCorta(b.rechazado.fecha)}: ${b.rechazado.texto} · todavía no lo registró de nuevo`}><i aria-hidden="true" />Rechazado · debe repetirlo</span>
                     if (b.reenrolar) return <span className="at-pl t-violeta"><i aria-hidden="true" />Pidió registrarlo otra vez</span>
                     /* RR.HH. borró su rostro: no es lo mismo que alguien que nunca lo registró. */
                     if (!b.enrolado && b.pedidoRegistro) return <span className="at-pl t-violeta" title={`Lo pidió ${b.pedidoRegistro.por} el ${fechaCorta(b.pedidoRegistro.fecha)} · todavía no marcó`}><i aria-hidden="true" />Debe registrarlo de nuevo</span>
-                    if (b.enrolado) return <span className="at-pl t-verde" title={`Aceptó el consentimiento el ${fechaCorta(b.consentimiento.aceptado)} y registró su rostro el ${fechaCorta(b.enrolado)}`}><i aria-hidden="true" />Registrado</span>
+                    if (b.enrolado) return <span className="at-pl t-verde" title={`Aceptó el consentimiento el ${fechaCorta(b.consentimiento.aceptado)} y registró su rostro el ${fechaCorta(b.enrolado)}${b.aprobado ? ` · lo aprobó ${b.aprobado.por} el ${fechaCorta(b.aprobado.fecha)}` : ''}`}><i aria-hidden="true" />Registrado</span>
                     return <span className="at-pl t-gris" title="Lo registra desde la app la primera vez que marca"><i aria-hidden="true" />Sin registrar</span>
                   })()}</td>
-                  <td style={{ textAlign: 'right' }} onClick={e => e.stopPropagation()}>
+                  <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }} onClick={e => e.stopPropagation()}>
+                    {porAprobar(p) && <button type="button" className="at-btn-ok at-rr-btn" onClick={() => setRevisar(p)}><ScanFace size={14} /> Revisar</button>}
                     <MenuAcciones items={[
+                      porAprobar(p) && { label: 'Revisar su rostro', Icono: ScanFace, onClick: () => setRevisar(p) },
                       { label: p.asig ? 'Cambiar horario y lugar' : 'Asignar horario y lugar', Icono: CalendarClock, onClick: () => { setSel(new Set([p.id])); setAsignar(true) } },
                       p.bio?.reenrolar && { label: 'Aprobar el nuevo registro', Icono: Check, onClick: () => setConfirmar({ p, tipo: 'aprobar' }) },
                       p.bio?.enrolado && !p.bio?.reenrolar && { label: 'Pedir que registre su rostro de nuevo', Icono: RotateCcw, onClick: () => setConfirmar({ p, tipo: 'pedir' }) },
@@ -776,8 +905,9 @@ function Asignaciones() {
           </table>
           <Paginacion page={pagina} setPage={setPag} total={lista.length} perPage={POR_PAGINA} nombre="colaboradores" nombreUno="colaborador" />
         </div>
-      ) : <div className="dc-tarjeta"><Vacio Icono={Users} titulo={soloSin ? 'Todos tienen horario' : 'Nadie coincide'} texto={soloSin ? 'No queda nadie sin asignar con estos filtros.' : 'Pruebe con otros filtros.'} /></div>}
+      ) : <div className="dc-tarjeta"><Vacio Icono={Users} titulo={soloSin ? 'Todos tienen horario' : mostrar === 'por-aprobar' ? 'No hay rostros por aprobar' : 'Nadie coincide'} texto={mostrar === 'por-aprobar' ? 'Todos los rostros nuevos ya fueron revisados.' : soloSin ? 'No queda nadie sin asignar con estos filtros.' : 'Pruebe con otros filtros.'} /></div>}
 
+      {revisar && <RevisarRostro persona={at.personas.find(x => x.id === revisar.id) || revisar} onCerrar={() => setRevisar(null)} />}
       {asignar && <ModalAsignar ids={[...sel]} onCerrar={() => setAsignar(false)} onListo={() => { setAsignar(false); setSel(new Set()) }} />}
       {/* Borrar un rostro tiene consecuencias: se confirma. */}
       {confirmar && (

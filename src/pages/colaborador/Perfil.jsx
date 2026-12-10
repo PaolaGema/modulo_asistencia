@@ -1,5 +1,5 @@
 import { Fragment, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Network, Settings, Gift, Sparkles, Plus, FileText, ArrowLeft } from 'lucide-react'
 import { useUser } from '../../context/UserContext'
 import { useOnboardingData } from '../../context/OnboardingDataContext'
@@ -11,6 +11,7 @@ import { useUnsavedChanges } from '../../context/UnsavedChangesContext'
 import MiFichaWeb, { Preferencias, SeccionMiFicha, EditarPerfil } from '../../components/personas/MiFichaWeb'
 import ConfiguracionWeb from '../../components/personas/ConfiguracionWeb'
 import { pestanasCon, preferenciasVisibles } from '../../data/miFichaLectura'
+import { useAncho } from '../../hooks/useAncho'
 
 /* MI PERFIL — LA FICHA PROPIA, NO UN FORMULARIO.
    Es la misma pantalla que el colaborador tiene en el teléfono: se entra a mirarse, no a
@@ -71,8 +72,12 @@ export default function Perfil() {
   const { currentUser } = useUser()
   const { organigrama: org } = useOnboardingData()
   const navigate = useNavigate()
+  const { state } = useLocation()
   const { guardNavigate } = useUnsavedChanges()
   const [sinFoto, setSinFoto] = useState(false)
+  /* Con la ventana ancha (opción B de «Colaborador web · Propuestas», 13 nov 2026): la tarjeta de la persona a la
+     izquierda, fija, y la ficha a la derecha; antes la tarjeta empujaba la ficha debajo del pliegue. */
+  const ancho = useAncho()
 
   /* El usuario de la demo y la ficha del directorio son dos cosas distintas —uno es con quién
      estás mirando, la otra es la persona— y no todos los perfiles de la demo existen en el
@@ -89,12 +94,11 @@ export default function Perfil() {
   const sedes = ficha ? sedesDe(ficha, org) : null
   const sede = sedes?.[0] || null
   const tiempo = antiguedad(fechaIngreso(ficha?.ingreso || miFicha?.ingreso))
-  const gestiona = currentUser.role === 'admin' || currentUser.role === 'manager'
 
   /* QUÉ PANTALLA SE VE: el perfil, una sección de Mi ficha o Configuración. Como en el teléfono,
      cada una ocupa la página entera y vuelve al perfil. Se recuerda por usuario: al cambiar de
      persona en la demo la página no se vuelve a montar, y la de antes no debe quedar abierta. */
-  const [abierta, setAbierta] = useState({ id: currentUser.id, vista: 'inicio' })
+  const [abierta, setAbierta] = useState({ id: currentUser.id, vista: state?.vista || 'inicio' })
   const scroll = useRef(null)
   const abrir = vista => { setAbierta({ id: currentUser.id, vista }); scroll.current?.scrollTo(0, 0) }
   const vista = abierta.id === currentUser.id ? abierta.vista : 'inicio'
@@ -141,14 +145,16 @@ export default function Perfil() {
   }
 
   return (
-    <div ref={scroll} className="content-scroll" style={{ maxWidth: 720, margin: '0 auto', width: '100%', gap: 26 }}>
+    <div ref={scroll} className="content-scroll" style={ancho
+      ? { maxWidth: 1100, margin: '0 auto', width: '100%', display: 'grid', gridTemplateColumns: '340px minmax(0, 1fr)', gap: 26, alignItems: 'start' }
+      : { maxWidth: 720, margin: '0 auto', width: '100%', gap: 26 }}>
 
       {/* LA TARJETA DE LA PERSONA, COMO EN EL TELÉFONO (opción B2 de Perfil, llevada a la web con la opción A
           de «Mi espacio web · Propuestas», 5 nov 2026): sin franja de color. Una tarjeta blanca destacada con
           los dos círculos menta translúcidos en la esquina, la foto con aro menta, el cargo y la antigüedad
           como texto gris y dos píldoras: Organigrama (blanca) y Configuración (menta).
           El cargo, el área y la sucursal siguen saliendo del puesto en el organigrama. */}
-      <div style={{ position: 'relative', overflow: 'hidden', background: 'var(--in-carta)', borderRadius: 28, boxShadow: 'var(--in-sombra)', padding: '30px 24px 26px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', color: 'var(--in-texto)' }}>
+      <div style={{ position: ancho ? 'sticky' : 'relative', top: 0, overflow: 'hidden', background: 'var(--in-carta)', borderRadius: 28, boxShadow: 'var(--in-sombra)', padding: '30px 24px 26px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', color: 'var(--in-texto)' }}>
         <span aria-hidden="true" style={{ position: 'absolute', right: -60, top: -70, width: 230, height: 230, borderRadius: '50%', background: 'var(--in-acento-bg)' }} />
         <span aria-hidden="true" style={{ position: 'absolute', right: -40, top: 90, width: 120, height: 120, borderRadius: '50%', background: 'var(--in-acento-bg)' }} />
         <div style={{
@@ -173,11 +179,11 @@ export default function Perfil() {
             {[sede ? sede.ciudad : miFicha?.sucursal, tiempo].filter(Boolean).join(' · ')}
           </p>
         )}
-        <div style={{ position: 'relative', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 22, width: '100%', maxWidth: 440 }}>
-          <button type="button" onClick={() => gestiona ? navigate('/organizacion/organigrama') : null} style={{
+        <div style={{ position: 'relative', display: 'grid', gridTemplateColumns: ancho ? '1fr' : '1fr 1fr', gap: 12, marginTop: 22, width: '100%', maxWidth: 440 }}>
+          <button type="button" onClick={() => navigate('/mi-espacio/zona-hr/organigrama', { state: { desde: 'perfil' } })} style={{
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: 46, borderRadius: 99, border: 'none',
             background: 'var(--in-carta)', boxShadow: 'var(--in-sombra)', color: 'var(--in-texto)', fontFamily: 'inherit', fontSize: 14, fontWeight: 600,
-            cursor: gestiona ? 'pointer' : 'default',
+            cursor: 'pointer',
           }}>
             <Network size={16} /> Organigrama
           </button>
@@ -194,6 +200,7 @@ export default function Perfil() {
           abre en su pantalla. Las preferencias reemplazan a «Wishlist»: son los mismos regalos y
           experiencias que RR.HH. registra en Información Personal, y se editan en Configuración.
           Quien no tiene ficha de ejemplo sigue viendo las secciones vacías, que dicen lo que falta. */}
+      <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 26 }}>
       {miFicha ? (
         <>
           <MiFichaWeb ficha={miFicha} onAbrir={abrir} />
@@ -236,6 +243,7 @@ export default function Perfil() {
       </div>
 
       <div style={{ height: 8 }} />
+      </div>
     </div>
   )
 }
