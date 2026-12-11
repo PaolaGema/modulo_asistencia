@@ -50,7 +50,7 @@ const miEspacioItems = cuentaZona => [
   { label: 'Inicio', path: '/mi-espacio/mi-dia', icon: Home },
   { label: 'Onboarding', path: '/mi-espacio/mi-onboarding', icon: Route },
   // «Chat», no «Comunicación» (10 dic 2026): aquí solo están las conversaciones; Comunicación es el
-  // módulo de RR.HH. (anuncios, canales y grupos). Adentro se elige el estilo Slack o WhatsApp.
+  // módulo de RR.HH. (anuncios, canales y grupos). Adentro, estilo Slack.
   { label: 'Chat', path: '/mi-espacio/chats', icon: MessageCircle },
   { label: 'Zona HR', path: '/mi-espacio/zona-hr', icon: LayoutGrid, cuenta: cuentaZona, tambien: ['/mi-espacio/mi-asistencia', '/mi-espacio/calendario'] },
   { label: 'Perfil', path: '/mi-espacio/perfil', icon: User },
