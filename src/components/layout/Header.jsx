@@ -10,7 +10,7 @@ const pageHeaders = {
   '/mi-espacio/mi-dia': { title: 'Mi día' },
   '/mi-espacio/mi-onboarding': { title: 'Mi Onboarding' },
   '/mi-espacio/acompanados': { title: 'Mis acompañados' },
-  '/mi-espacio/chats': { title: 'Mis chats' },
+  '/mi-espacio/chats': { title: 'Chat' },
   '/mi-espacio/calendario': { title: 'Mi calendario' },
   '/mi-espacio/zona-hr': { title: 'Zona HR' },
   '/mi-espacio/perfil': { title: 'Mi perfil' },

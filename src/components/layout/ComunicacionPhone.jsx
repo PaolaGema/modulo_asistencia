@@ -218,7 +218,7 @@ function Elegir({ equipo, personas, area, grupo, onVolver, onElegir, onGrupo, on
   )
   return (
     <div style={{ fontFamily: 'Poppins, sans-serif', color: C.texto, paddingBottom: grupo ? 44 : 0 }}>
-      <BarraVolver conTema texto={grupo ? 'Nuevo chat' : 'Comunicación'} onVolver={onVolver} />
+      <BarraVolver conTema texto={grupo ? 'Nuevo chat' : 'Chat'} onVolver={onVolver} />
       <div style={{ display: 'grid', marginBottom: 8 }}>
         <b style={TITULO}>{grupo ? 'Nuevo grupo' : 'Nuevo chat'}</b>
         <small style={{ fontSize: 8.2, color: C.mute }}>{grupo ? 'Póngale un nombre y elija a las personas' : 'Su equipo primero; busque a cualquiera de la empresa'}</small>
@@ -336,7 +336,7 @@ export default function ComunicacionPhone({ currentUser }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100%', fontFamily: 'Poppins, sans-serif', color: C.texto }}>
       <div style={{ display: 'grid', marginBottom: 8 }}>
-        <b style={TITULO}>Comunicación</b>
+        <b style={TITULO}>Chat</b>
         <small style={{ fontSize: 8.2, color: C.mute }}>{totalSinLeer ? `${totalSinLeer} ${totalSinLeer === 1 ? 'chat sin leer' : 'chats sin leer'}` : 'Está al día'}</small>
       </div>
       <div style={CAMPO}>

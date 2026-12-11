@@ -381,7 +381,7 @@ export default function Layout() {
               {[
                 { icon: Home, label: 'Inicio', key: 'inicio' },
                 ...(enOnboarding ? [{ icon: Route, label: 'Onboarding', key: 'onboarding' }] : []),
-                { icon: MessageCircle, label: 'Comunicación', key: 'chat' },
+                { icon: MessageCircle, label: 'Chat', key: 'chat' },
                 { icon: LayoutGrid, label: 'Zona HR', key: 'hr' },
                 { icon: User, label: 'Perfil', key: 'perfil' },
               ].map(tab => {
