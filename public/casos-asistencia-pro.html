@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casos de Asistencia Pro · Souly HR</title>
+<style>
+:root { --marca:#0C2D40; --menta:#00E091; --verde:#0A7F55; --verde-bg:#E6F9F1; --gris:#62788A; --gris-bg:#EEF2F5; --papel:#EDF1F3; --hoja:#FFFFFF; --tinta:#0F1A20; --regla:#E4EAED; --suave:#F6F8FA;
+  --display:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow","Helvetica Neue",sans-serif; --mono:"Cascadia Mono",Consolas,ui-monospace,monospace; --texto:"Segoe UI",system-ui,-apple-system,sans-serif; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --hoja:#152530; --papel:#0E1A22; --tinta:#E6EEF2; --regla:#24343F; --suave:#1B2D38; --gris:#93A7B5; --gris-bg:#22333E; --verde-bg:#0F3A2C; --verde:#4FD39E; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--papel); color: var(--tinta); font-family: var(--texto); font-size: 14px; line-height: 1.55; }
+header.cab { background: var(--marca); color: #fff; padding: 28px max(16px, calc((100vw - 1180px) / 2)) 22px; }
+.eyebrow { margin: 0; font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--menta); }
+h1 { margin: 6px 0 4px; font-family: var(--display); font-size: 34px; letter-spacing: -.01em; }
+.meta { display: flex; gap: 16px; flex-wrap: wrap; color: #B7CBD8; font-size: 13px; } .meta a { color: var(--menta); }
+.lead { color: #DCE7EE; max-width: 80ch; margin: 10px 0 0; }
+.barra-sup { position: sticky; top: 0; z-index: 5; background: var(--hoja); border-bottom: 1px solid var(--regla); padding: 10px max(16px, calc((100vw - 1180px) / 2)); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.buscar-w { flex: 1; min-width: 220px; display: flex; align-items: center; gap: 8px; height: 38px; border: 1px solid var(--regla); border-radius: 10px; padding: 0 12px; background: var(--hoja); color: var(--gris); }
+.buscar-w:focus-within { border-color: #00B876; box-shadow: 0 0 0 3px var(--verde-bg); }
+.buscar-w input { border: none; outline: none; background: none; font: inherit; color: var(--tinta); flex: 1; min-width: 0; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--regla); background: var(--hoja); color: var(--gris); border-radius: 99px; padding: 5px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; }
+.chip b { color: var(--tinta); margin-left: 4px; }
+.chip:hover { border-color: var(--gris); }
+main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 60px; display: grid; gap: 16px; }
+details.antes { background: var(--hoja); border: 1px solid var(--regla); border-radius: 14px; padding: 4px 16px; }
+details.antes summary { cursor: pointer; font-weight: 700; padding: 10px 0; } details.antes ul { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 6px; }
+code { font-family: var(--mono); font-size: 12.5px; background: var(--gris-bg); border-radius: 5px; padding: 1px 5px; overflow-wrap: anywhere; }
+.grupo-t { font-family: var(--display); font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: var(--verde); margin: 14px 0 0; padding-bottom: 6px; border-bottom: 2px solid var(--regla); scroll-margin-top: 70px; }
+.caso { background: var(--hoja); border: 1px solid var(--regla); border-radius: 14px; overflow: hidden; scroll-margin-top: 70px; }
+.ficha-cab { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--regla); background: var(--suave); }
+.ficha-cab .id { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--gris); }
+.ficha-cab h3 { margin: 0; font-size: 16px; flex: 1; min-width: 220px; }
+.reglas { display: flex; gap: 4px; flex-wrap: wrap; font-size: 0; }
+.ref { font-family: var(--mono); font-size: 11px; background: var(--gris-bg); color: var(--gris); border-radius: 99px; padding: 1px 8px; white-space: nowrap; }
+.reglas .ref { font-size: 11px; }
+.ficha-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 18px; padding: 14px 16px 16px; }
+.par { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 8px; font-size: 13.5px; padding: 7px 0; border-bottom: 1px dashed var(--regla); }
+.par:last-child { border-bottom: 0; }
+.par > span { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--gris); font-weight: 700; padding-top: 2px; }
+.par b.g { color: var(--verde); }
+pre.calc { margin: 0; font-family: var(--mono); font-size: 12.5px; background: var(--gris-bg); border-radius: 8px; padding: 8px 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.capturas { display: grid; gap: 10px; align-items: start; }
+.capturas.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.capturas.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+figure { margin: 0; }
+figure img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--regla); background: var(--suave); }
+figcaption { font-size: 12px; color: var(--gris); margin-top: 5px; }
+.sin-captura { margin: 0; color: var(--gris); background: var(--suave); border: 1px dashed var(--regla); border-radius: 10px; padding: 24px; text-align: center; }
+.vacio { text-align: center; color: var(--gris); padding: 30px; }
+@media (max-width: 900px) { .ficha-cuerpo { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .par { grid-template-columns: 1fr; gap: 2px; } h1 { font-size: 28px; } .capturas.n3 { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<header class="cab">
+  <p class="eyebrow">Souly HR · Casos para desarrollo</p>
+  <h1>Casos de Asistencia Pro</h1>
+  <div class="meta"><span>Versión del módulo: 1.0</span><span>Fecha: 15 de diciembre de 2026</span><span>Documento del módulo: <a href="modulo-asistencia-pro.html">modulo-asistencia-pro.html</a></span><span>24 casos</span></div>
+  <p class="lead">Cada situación real de Asistencia Pro en una ficha, para construirla igual que en el prototipo. La ficha dice la situación («Dado que · Cuando · Entonces»), los datos, lo que calcula el sistema, cómo verlo en la maqueta, dónde está en el código del prototipo y las capturas de la web de RR.HH. y del teléfono. Las reglas no se repiten aquí: cada ficha nombra las suyas (BR‑ASP) y su pantalla (W‑ASP) del documento del módulo.</p>
+</header>
+<div class="barra-sup">
+  <label class="buscar-w"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="buscar" type="search" placeholder="Buscar un caso, una regla (BR‑ASP‑012) o una persona…" aria-label="Buscar un caso"></label>
+  <nav class="chips" aria-label="Grupos"><a class="chip" href="#1-el-modulo">El módulo<b>1</b></a><a class="chip" href="#2-planificar">Planificar<b>2</b></a><a class="chip" href="#3-capturar">Capturar<b>3</b></a><a class="chip" href="#4-el-motor">El motor<b>5</b></a><a class="chip" href="#5-justificar">Justificar<b>6</b></a><a class="chip" href="#6-liquidar">Liquidar<b>5</b></a><a class="chip" href="#7-el-colaborador">El colaborador<b>2</b></a></nav>
+</div>
+<main>
+<details class="antes" open><summary>Antes de empezar</summary><ul><li><b>Dónde:</b> el prototipo publicado (Vercel) o <code>npm run dev</code>, con <b>Asistencia Pro</b> elegida en Configuración › Módulos. Las pantallas de RR.HH. se ven como <b>Juan Pérez Gómez · Administrador HR</b>; las del teléfono, como <b>Carlos Mendoza Ríos</b> (menú lateral › «Ver la demo como» › Colaborador Mobile — Tecnología).</li><li><b>Datos:</b> los de la demo de Pro, que nacen solos: 70 colaboradores en Oriente, Occidente y Valles; marcaciones de cada día desde el 1 de septiembre de 2026 hasta ayer, generadas siempre iguales para la misma persona y fecha; unas 30 solicitudes. Las capturas son del 15 de diciembre de 2026.</li><li><b>Cómo se leen los tiempos:</b> todo se calcula <b>al segundo</b>. Atraso y abandono se muestran mm:ss; horas extra y tiempos, hh:mm.</li><li><b>Los casos del motor</b> (sección 4) son los cinco casos reales del relevamiento de SALAR, con el horario administrativo de 48 h. Se prueban con <code>node herramientas/probar-motor-pro.mjs</code>.</li><li><b>Las capturas:</b> salen de la maqueta con <code>node herramientas/capturas-casos-pro.cjs</code> (necesita <code>npm run dev</code>; otro puerto con <code>URL=</code>). Cuando cambia una pantalla, se corre de nuevo y se regenera esta página con <code>node herramientas/doc-casos.cjs casos-asistencia-pro.md public/casos-asistencia-pro.html</code>.</li><li><b>«En el código»</b> apunta al prototipo (React). No es el backend: sirve para ver la regla escrita y comparar resultados.</li></ul></details>
+<h2 class="grupo-t" id="1-el-modulo">1 · El módulo</h2>
+<article class="caso" id="" data-texto=" caso-asp-01 · la empresa elige asistencia pro br‑asp‑030 · w‑asp‑18, w‑asp‑01 **dado que** la empresa usa asistencia · **cuando** rr.hh. elige asistencia pro en configuración › módulos y confirma · **entonces** el riel muestra solo «asistencia pro», las direcciones de asistencia llevan a pro y el colaborador marca en pro. de fábrica, `moduloasistencia = 'normal'`. configuración › módulos › tarjeta asistencia pro › confirmar. `context/configcontext.jsx`, `pages/configuracion/modulos.jsx`, `components/layout/layout.jsx` (redirige), `hooks/useprocolaborador.js` (el colaborador). la ventana de confirmar avisa que no se borra nada; inicio de pro muestra la cadena de cinco pasos. moduloasistencia === 'pro' → riel con asistencia pro; /asistencia → /asistencia-pro nada se borra: cada módulo guarda con sus llaves (pro: ap_*)">
+  <header class="ficha-cab"><span class="id"></span><h3>CASO-ASP-01 · La empresa elige Asistencia Pro</h3><div class="reglas"><span class="ref">BR‑ASP‑030</span> · <span class="ref">W‑ASP‑18</span>, <span class="ref">W‑ASP‑01</span></div></header>
+  <div class="ficha-cuerpo">
+    <div class="datos">
+      <div class="par"><span>Situación</span><div><b class="g">Dado que</b> la empresa usa Asistencia · <b class="g">Cuando</b> RR.HH. elige Asistencia Pro en Configuración › Módulos y confirma · <b class="g">Entonces</b> el riel muestra solo «Asistencia Pro», las direcciones de Asistencia llevan a Pro y el colaborador marca en Pro.</div></div>
+      <div class="par"><span>Datos</span><div>de fábrica, <code>moduloAsistencia = 'normal'</code>.</div></div>
+      <div class="par"><span>Calcula</span><div><pre class="calc">moduloAsistencia === 'pro' → riel con Asistencia Pro; /asistencia → /asistencia-pro
+nada se borra: cada módulo guarda con sus llaves (Pro: ap_*)</pre></div></div>
+      <div class="par"><span>Para probarlo</span><div>Configuración › Módulos › tarjeta Asistencia Pro › confirmar.</div></div>
+      <div class="par"><span>En el código</span><div><code>context/ConfigContext.jsx</code>, <code>pages/configuracion/Modulos.jsx</code>, <code>components/layout/Layout.jsx</code> (redirige), <code>hooks/useProColaborador.js</code> (el colaborador).</div></div>
+      <div class="par"><span>Qué mirar</span><div>la ventana de confirmar avisa que no se borra nada; Inicio de Pro muestra la cadena de cinco pasos.</div></div>
+    </div>
+    <div class="imgs"><div class="capturas n2"><figure><a href="assets/casos-pro/01-modulos.png" target="_blank" rel="noopener"><img src="assets/casos-pro/01-modulos.png" alt="Web · Configuración › Módulos" loading="lazy"></a><figcaption>Web · Configuración › Módulos</figcaption></figure><figure><a href="assets/casos-pro/02-inicio.png" target="_blank" rel="noopener"><img src="assets/casos-pro/02-inicio.png" alt="Web · Asistencia Pro › Inicio" loading="lazy"></a><figcaption>Web · Asistencia Pro › Inicio</figcaption></figure></div></div>
+  </div>
+</article>
+<h2 class="grupo-t" id="2-planificar">2 · Planificar</h2>
+<article class="caso" id="" data-texto=" caso-asp-02 · un día con dos jornadas br‑asp‑003, br‑asp‑009 · w‑asp‑03 **dado que** el administrativo trabaja mañana y tarde · **cuando** se arma su horario · **entonces** cada día de lunes a viernes tiene h1 08:00–12:00 y h2 13:00–17:30, cada una con su ventana y su valor de falta, y el sábado una sola jornada 08:00–13:30. administrativo 48 h (`h-adm48`) · ventana 180 min antes y después · la última salida del día busca hasta 300 min después · falta 0,5 por jornada; el sábado, 1. planificar › horarios › administrativo 48 h. `pages/asistenciapro/horarioeditor.jsx`, `data/asistenciapro/semilla.js › horarios_fabrica`, `data/asistenciapro/motor.js › jornadasdeldia()`. la cabecera arriba (tolerancias, tiempos muertos, detección de falta) y el detalle de lunes a domingo abajo. horas por semana = (4 + 4,5) × 5 + 5,5 = 48 h">
+  <header class="ficha-cab"><span class="id"></span><h3>CASO-ASP-02 · Un día con dos jornadas</h3><div class="reglas"><span class="ref">BR‑ASP‑003</span>, <span class="ref">BR‑ASP‑009</span> · <span class="ref">W‑ASP‑03</span></div></header>
+  <div class="ficha-cuerpo">
+    <div class="datos">
+      <div class="par"><span>Situación</span><div><b class="g">Dado que</b> el administrativo trabaja mañana y tarde · <b class="g">Cuando</b> se arma su horario · <b class="g">Entonces</b> cada día de lunes a viernes tiene H1 08:00–12:00 y H2 13:00–17:30, cada una con su ventana y su valor de falta, y el sábado una sola jornada 08:00–13:30.</div></div>
+      <div class="par"><span>Datos</span><div>Administrativo 48 h (<code>h-adm48</code>) · ventana 180 min antes y después · la última salida del día busca hasta 300 min después · falta 0,5 por jornada; el sábado, 1.</div></div>
+      <div class="par"><span>Calcula</span><div><pre class="calc">horas por semana = (4 + 4,5) × 5 + 5,5 = 48 h</pre></div></div>
+      <div class="par"><span>Para probarlo</span><div>Planificar › Horarios › Administrativo 48 h.</div></div>
+      <div class="par"><span>En el código</span><div><code>pages/asistenciaPro/HorarioEditor.jsx</code>, <code>data/asistenciaPro/semilla.js › HORARIOS_FABRICA</code>, <code>data/asistenciaPro/motor.js › jornadasDelDia()</code>.</div></div>
+      <div class="par"><span>Qué mirar</span><div>la cabecera arriba (tolerancias, tiempos muertos, detección de falta) y el detalle de lunes a domingo abajo.</div></div>
+    </div>
+    <div class="imgs"><div class="capturas n1"><figure><a href="assets/casos-pro/03-horario.png" target="_blank" rel="noopener"><img src="assets/casos-pro/03-horario.png" alt="Web · Editar horario Administrativo 48 h" loading="lazy"></a><figcaption>Web · Editar horario Administrativo 48 h</figcaption></figure></div></div>
+  </div>
+</article>
+<article class="caso" id="" data-texto=" caso-asp-03 · qué horario manda un día br‑asp‑001, br‑asp‑002 · w‑asp‑05 **dado que** un colaborador está en un grupo · **cuando** rr.hh. le reprograma un día o se le aprueba un cambio de horario · **entonces** ese día manda lo reprogramado o el cambio, sobre su horario individual y el del grupo. orden: cambio aprobado › reprogramación › individual › grupo vigente en la fecha. planificar › programación; tocar una celda › reprogramar. `context/asistenciaprocontext.jsx › programacionde()`, `pages/asistenciapro/programacion.jsx`. lo reprogramado en violeta; el día libre dice «libre». programacionde(colab, fecha) → { horario, origen: cambio | reprogramado | individual | grupo, libre }">
+  <header class="ficha-cab"><span class="id"></span><h3>CASO-ASP-03 · Qué horario manda un día</h3><div class="reglas"><span class="ref">BR‑ASP‑001</span>, <span class="ref">BR‑ASP‑002</span> · <span class="ref">W‑ASP‑05</span></div></header>
+  <div class="ficha-cuerpo">
+    <div class="datos">
+      <div class="par"><span>Situación</span><div><b class="g">Dado que</b> un colaborador está en un grupo · <b class="g">Cuando</b> RR.HH. le reprograma un día o se le aprueba un cambio de horario · <b class="g">Entonces</b> ese día manda lo reprogramado o el cambio, sobre su horario individual y el del grupo.</div></div>
+      <div class="par"><span>Datos</span><div>orden: cambio aprobado › reprogramación › individual › grupo vigente en la fecha.</div></div>
+      <div class="par"><span>Calcula</span><div><pre class="calc">programacionDe(colab, fecha) → { horario, origen: cambio | reprogramado | individual | grupo, libre }</pre></div></div>
+      <div class="par"><span>Para probarlo</span><div>Planificar › Programación; tocar una celda › Reprogramar.</div></div>
+      <div class="par"><span>En el código</span><div><code>context/AsistenciaProContext.jsx › programacionDe()</code>, <code>pages/asistenciaPro/Programacion.jsx</code>.</div></div>
+      <div class="par"><span>Qué mirar</span><div>lo reprogramado en violeta; el día libre dice «Libre».</div></div>
+    </div>
+    <div class="imgs"><div class="capturas n1"><figure><a href="assets/casos-pro/04-programacion.png" target="_blank" rel="noopener"><img src="assets/casos-pro/04-programacion.png" alt="Web · Programación de la semana" loading="lazy"></a><figcaption>Web · Programación de la semana</figcaption></figure></div></div>
+  </div>
+</article>
+<h2 class="grupo-t" id="3-capturar">3 · Capturar</h2>
+<article class="caso" id="" data-texto=" caso-asp-04 · anular una marcación sin borrarla br‑asp‑006, br‑asp‑027 · w‑asp‑06 **dado que** alguien marcó por un compañero · **cuando** rr.hh. anula esa marcación con su motivo · **entonces** queda en la lista como «anulada», el motor la ignora al volver a procesar y se puede restaurar. cualquier marcación vigente de la última semana. capturar › marcaciones › menú de una fila › anular. `pages/asistenciapro/marcaciones.jsx › anular`, `context/asistenciaprocontext.jsx › anularmarcacion()`. sin motivo el botón no se activa; después, la ventana de confirmar. anulada = { motivo, por, cuando } → no entra en marcacionesde() fecha en período cerrado → anular y restaurar apagados">
+  <header class="ficha-cab"><span class="id"></span><h3>CASO-ASP-04 · Anular una marcación sin borrarla</h3><div class="reglas"><span class="ref">BR‑ASP‑006</span>, <span class="ref">BR‑ASP‑027</span> · <span class="ref">W‑ASP‑06</span></div></header>
+  <div class="ficha-cuerpo">
+    <div class="datos">
+      <div class="par"><span>Situación</span><div><b class="g">Dado que</b> alguien marcó por un compañero · <b class="g">Cuando</b> RR.HH. anula esa marcación con su motivo · <b class="g">Entonces</b> queda en la lista como «Anulada», el motor la ignora al volver a procesar y se puede restaurar.</div></div>
+      <div class="par"><span>Datos</span><div>cualquier marcación vigente de la última semana.</div></div>
+      <div class="par"><span>Calcula</span><div><pre class="calc">anulada = { motivo, por, cuando } → no entra en marcacionesDe()
+fecha en período cerrado → Anular y Restaurar apagados</pre></div></div>
+      <div class="par"><span>Para probarlo</span><div>Capturar › Marcaciones › menú de una fila › Anular.</div></div>
+      <div class="par"><span>En el código</span><div><code>pages/asistenciaPro/Marcaciones.jsx › Anular</code>, <code>context/AsistenciaProContext.jsx › anularMarcacion()</code>.</div></div>
+      <div class="par"><span>Qué mirar</span><div>sin motivo el botón no se activa; después, la ventana de confirmar.</div></div>
+    </div>
+    <div class="imgs"><div class="capturas n2"><figure><a href="assets/casos-pro/10-marcaciones.png" target="_blank" rel="noopener"><img src="assets/casos-pro/10-marcaciones.png" alt="Web · Marcaciones" loading="lazy"></a><figcaption>Web · Marcaciones</figcaption></figure><figure><a href="assets/casos-pro/11-anular.png" target="_blank" rel="noopener"><img src="assets/casos-pro/11-anular.png" alt="Web · Anular marcación" loading="lazy"></a><figcaption>Web · Anular marcación</figcaption></figure></div></div>
+  </div>
+</article>
+<article class="caso" id="" data-texto=" caso-asp-05 · importar un excel revisándolo antes br‑asp‑008 · w‑asp‑06 **dado que** un biométrico sin conexión dejó sus marcas en un excel · **cuando** rr.hh. lo carga · **entonces** ve cada fila con su resultado y solo importa las válidas. tres columnas: código del colaborador, fecha (dd/mm/aaaa) y hora (hh:mm o hh:mm:ss). el ejemplo trae 6 filas listas y 1 con error. marcaciones › importar excel › cargar un ejemplo. `pages/asistenciapro/marcaciones.jsx › importar`. «6 listas · 1 con error» y el botón «importar 6». error = código inexistente | fecha no válida | hora no válida | fecha futura | período cerrado importa solo las filas sin error, con origen excel">
+  <header class="ficha-cab"><span class="id"></span><h3>CASO-ASP-05 · Importar un Excel revisándolo antes</h3><div class="reglas"><span class="ref">BR‑ASP‑008</span> · <span class="ref">W‑ASP‑06</span></div></header>
+  <div class="ficha-cuerpo">
+    <div class="datos">
+      <div class="par"><span>Situación</span><div><b class="g">Dado que</b> un biométrico sin conexión dejó sus marcas en un Excel · <b class="g">Cuando</b> RR.HH. lo carga · <b class="g">Entonces</b> ve cada fila con su resultado y solo importa las válidas.</div></div>
+      <div class="par"><span>Datos</span><div>tres columnas: código del colaborador, fecha (dd/mm/aaaa) y hora (hh:mm o hh:mm:ss). El ejemplo trae 6 filas listas y 1 con error.</div></div>
+      <div class="par"><span>Calcula</span><div><pre class="calc">error = código inexistente | fecha no válida | hora no válida | fecha futura | período cerrado
+importa solo las filas sin error, con origen Excel</pre></div></div>
+      <div class="par"><span>Para probarlo</span><div>Marcaciones › Importar Excel › Cargar un ejemplo.</div></div>
+      <div class="par"><span>En el código</span><div><code>pages/asistenciaPro/Marcaciones.jsx › Importar</code>.</div></div>
+      <div class="par"><span>Qué mirar</span><div>«6 listas · 1 con error» y el botón «Importar 6».</div></div>
+    </div>
+    <div class="imgs"><div class="capturas n1"><figure><a href="assets/casos-pro/12-excel.png" target="_blank" rel="noopener"><img src="assets/casos-pro/12-excel.png" alt="Web · Importar marcaciones desde Excel" loading="lazy"></a><figcaption>Web · Importar marcaciones desde Excel</figcaption></figure></div></div>
+  </div>
+</article>
+<article class="caso" id="" data-texto=" caso-asp-06 · la marca de la app llega a rr.hh. br‑asp‑005 · w‑asp‑06, w‑asp‑22 **dado que** carlos marca su entrada desde el teléfono · **cuando** rr.hh. abre marcaciones · **entonces** la ve con la hora al segundo, origen «app» y el marcador virtual de occidente. carlos mendoza ríos · occidente · sucursal sopocachi. como carlos, inicio › entrada; como juan, marcaciones › buscar «carlos». `context/asistenciaprocontext.jsx › marcarapp()`, `components/asistenciapro/marcadorpro.jsx`. la búsqueda llega hasta hoy, así se ve la marca del día. marcarapp(colab) → { ts = ahora al segundo, origen: 'app', marcadorid: 'mv-' + regional }">
+  <header class="ficha-cab"><span class="id"></span><h3>CASO-ASP-06 · La marca de la app llega a RR.HH.</h3><div class="reglas"><span class="ref">BR‑ASP‑005</span> · <span class="ref">W‑ASP‑06</span>, <span class="ref">W‑ASP‑22</span></div></header>
+  <div class="ficha-cuerpo">
+    <div class="datos">
+      <div class="par"><span>Situación</span><div><b class="g">Dado que</b> Carlos marca su entrada desde el teléfono · <b class="g">Cuando</b> RR.HH. abre Marcaciones · <b class="g">Entonces</b> la ve con la hora al segundo, origen «App» y el marcador virtual de Occidente.</div></div>
+      <div class="par"><span>Datos</span><div>Carlos Mendoza Ríos · Occidente · Sucursal Sopocachi.</div></div>
+      <div class="par"><span>Calcula</span><div><pre class="calc">marcarApp(colab) → { ts = ahora al segundo, origen: 'app', marcadorId: 'mv-' + regional }</pre></div></div>
+      <div class="par"><span>Para probarlo</span><div>como Carlos, Inicio › Entrada; como Juan, Marcaciones › buscar «Carlos».</div></div>
+      <div class="par"><span>En el código</span><div><code>context/AsistenciaProContext.jsx › marcarApp()</code>, <code>components/asistenciaPro/MarcadorPro.jsx</code>.</div></div>
+      <div class="par"><span>Qué mirar</span><div>la búsqueda llega hasta hoy, así se ve la marca del día.</div></div>
+    </div>
+    <div class="imgs"><div class="capturas n1"><figure><a href="assets/casos-pro/34-marcaciones-app.png" target="_blank" rel="noopener"><img src="assets/casos-pro/34-marcaciones-app.png" alt="Web · Marcaciones de Carlos, origen App" loading="lazy"></a><figcaption>Web · Marcaciones de Carlos, origen App</figcaption></figure></div></div>
+  </div>
+</article>
+<h2 class="grupo-t" id="4-el-motor">4 · El motor</h2>
+<article class="caso" id="" data-texto=" caso-asp-07 · la salida de la mañana no se la queda la tarde br‑asp‑009, br‑asp‑010, br‑asp‑011 **dado que** el horario es 08:00–12:00 y 13:00–17:30 · **cuando** marca 07:49:19, 12:01:21, 13:01:45 y 17:42:20 · **entonces** 12:01:21 es la salida de la mañana (a 1 min de las 12:00) y no la entrada de la tarde (a 59 min de las 13:00), aunque cae en las dos ventanas. viernes 2 oct 2026 · relevamiento de salar. `node herramientas/probar-motor-pro.mjs` (línea del 2026‑10‑02). `data/asistenciapro/motor.js › emparejar()` y `calcularjornada()`. «esperado: atraso 01:45 · he 00:12». pares por cercanía: (sal h1, 12:01:21) d = 81 s · (ent h2, 13:01:45) d = 105 s · … h2: atraso = 13:01:45 − 13:00:00 = 01:45 h2: he = ⌊(17:42:20 − 17:30:00)/60⌋ = 12 min → 00:12">
+  <header class="ficha-cab"><span class="id"></span><h3>CASO-ASP-07 · La salida de la mañana no se la queda la tarde</h3><div class="reglas"><span class="ref">BR‑ASP‑009</span>, <span class="ref">BR‑ASP‑010</span>, <span class="ref">BR‑ASP‑011</span></div></header>
+  <div class="ficha-cuerpo">
+    <div class="datos">
+      <div class="par"><span>Situación</span><div><b class="g">Dado que</b> el horario es 08:00–12:00 y 13:00–17:30 · <b class="g">Cuando</b> marca 07:49:19, 12:01:21, 13:01:45 y 17:42:20 · <b class="g">Entonces</b> 12:01:21 es la salida de la mañana (a 1 min de las 12:00) y no la entrada de la tarde (a 59 min de las 13:00), aunque cae en las dos ventanas.</div></div>
+      <div class="par"><span>Datos</span><div>viernes 2 oct 2026 · relevamiento de SALAR.</div></div>
+      <div class="par"><span>Calcula</span><div><pre class="calc">pares por cercanía: (sal H1, 12:01:21) d = 81 s · (ent H2, 13:01:45) d = 105 s · …
+H2: atraso = 13:01:45 − 13:00:00 = 01:45
+H2: HE = ⌊(17:42:20 − 17:30:00)/60⌋ = 12 min → 00:12</pre></div></div>
+      <div class="par"><span>Para probarlo</span><div><code>node herramientas/probar-motor-pro.mjs</code> (línea del 2026‑10‑02).</div></div>
+      <div class="par"><span>En el código</span><div><code>data/asistenciaPro/motor.js › emparejar()</code> y <code>calcularJornada()</code>.</div></div>
+      <div class="par"><span>Qué mirar</span><div>«esperado: Atraso 01:45 · HE 00:12».</div></div>
+    </div>
+    <div class="imgs"><p class="sin-captura">Sin captura: lo decide el servidor.</p></div>
+  </div>
+</article>
+<article class="caso" id="" data-texto=" caso-asp-08 · he potencial de un sábado largo br‑asp‑011 **dado que** el sábado es de 08:00 a 13:30 · **cuando** marca 06:49:56 y 17:29:08 · **entonces** la he potencial es 05:09, que se pagará solo si se pide y se aprueba. sábado 3 oct 2026 · relevamiento de salar · tiempos muertos 0. `node herramientas/probar-motor-pro.mjs` (línea del 2026‑10‑03). `data/asistenciapro/motor.js › calcularjornada()`. la última salida del día busca hasta 300 min después de las 13:30; por eso entra la de las 17:29. antes = ⌊(08:00:00 − 06:49:56)/60⌋ = 70 min después = ⌊(17:29:08 − 13:30:00)/60⌋ = 239 min he potencial = 309 min = 05:09">
+  <header class="ficha-cab"><span class="id"></span><h3>CASO-ASP-08 · HE potencial de un sábado largo</h3><div class="reglas"><span class="ref">BR‑ASP‑011</span></div></header>
+  <div class="ficha-cuerpo">
+    <div class="datos">
+      <div class="par"><span>Situación</span><div><b class="g">Dado que</b> el sábado es de 08:00 a 13:30 · <b class="g">Cuando</b> marca 06:49:56 y 17:29:08 · <b class="g">Entonces</b> la HE potencial es 05:09, que se pagará solo si se pide y se aprueba.</div></div>
+      <div class="par"><span>Datos</span><div>sábado 3 oct 2026 · relevamiento de SALAR · tiempos muertos 0.</div></div>
+      <div class="par"><span>Calcula</span><div><pre class="calc">antes = ⌊(08:00:00 − 06:49:56)/60⌋ = 70 min
+después = ⌊(17:29:08 − 13:30:00)/60⌋ = 239 min
+HE potencial = 309 min = 05:09</pre></div></div>
+      <div class="par"><span>Para probarlo</span><div><code>node herramientas/probar-motor-pro.mjs</code> (línea del 2026‑10‑03).</div></div>
+      <div class="par"><span>En el código</span><div><code>data/asistenciaPro/motor.js › calcularJornada()</code>.</div></div>
+      <div class="par"><span>Qué mirar</span><div>la última salida del día busca hasta 300 min después de las 13:30; por eso entra la de las 17:29.</div></div>
+    </div>
+    <div class="imgs"><p class="sin-captura">Sin captura: lo decide el servidor.</p></div>
+  </div>
+</article>
+<article class="caso" id="" data-texto=" caso-asp-09 · salió antes: abandono br‑asp‑010, br‑asp‑011 **dado que** la mañana termina a las 12:00 · **cuando** marca 07:46:59 y 11:53:26 · **entonces** el abandono es 06:34 y la he potencial por la llegada anticipada, 00:13. miércoles 7 oct 2026 · relevamiento de salar · tolerancia de adelanto 0. `node herramientas/probar-motor-pro.mjs` (línea del 2026‑10‑07). `data/asistenciapro/motor.js › calcularjornada()`. al segundo; la tolerancia del horario lo dejaría en 0 si no se pasa. abandono = 12:00:00 − 11:53:26 = 394 s = 06:34 he = ⌊(08:00:00 − 07:46:59)/60⌋ = 13 min = 00:13">
+  <header class="ficha-cab"><span class="id"></span><h3>CASO-ASP-09 · Salió antes: abandono</h3><div class="reglas"><span class="ref">BR‑ASP‑010</span>, <span class="ref">BR‑ASP‑011</span></div></header>
+  <div class="ficha-cuerpo">
+    <div class="datos">
+      <div class="par"><span>Situación</span><div><b class="g">Dado que</b> la mañana termina a las 12:00 · <b class="g">Cuando</b> marca 07:46:59 y 11:53:26 · <b class="g">Entonces</b> el abandono es 06:34 y la HE potencial por la llegada anticipada, 00:13.</div></div>
+      <div class="par"><span>Datos</span><div>miércoles 7 oct 2026 · relevamiento de SALAR · tolerancia de adelanto 0.</div></div>
+      <div class="par"><span>Calcula</span><div><pre class="calc">abandono = 12:00:00 − 11:53:26 = 394 s = 06:34
+HE = ⌊(08:00:00 − 07:46:59)/60⌋ = 13 min = 00:13</pre></div></div>
+      <div class="par"><span>Para probarlo</span><div><code>node herramientas/probar-motor-pro.mjs</code> (línea del 2026‑10‑07).</div></div>
+      <div class="par"><span>En el código</span><div><code>data/asistenciaPro/motor.js › calcularJornada()</code>.</div></div>
+      <div class="par"><span>Qué mirar</span><div>al segundo; la tolerancia del horario lo dejaría en 0 si no se pasa.</div></div>
+    </div>
+    <div class="imgs"><p class="sin-captura">Sin captura: lo decide el servidor.</p></div>
+  </div>
+</article>
+<article class="caso" id="" data-texto=" caso-asp-10 · una tarde larga br‑asp‑011 **dado que** la tarde termina a las 17:30 · **cuando** marca 07:50:00, 12:01:00, 12:47:50 y 21:17:24 · **entonces** la he potencial de la tarde es 03:59. martes 13 oct 2026 · relevamiento de salar. `node herramientas/probar-motor-pro.mjs` (línea del 2026‑10‑13). `data/asistenciapro/motor.js`. llegar antes de la tarde también suma. h2: antes = ⌊(13:00:00 − 12:47:50)/60⌋ = 12 min h2: después = ⌊(21:17:24 − 17:30:00)/60⌋ = 227 min he potencial h2 = 239 min = 03:59">
+  <header class="ficha-cab"><span class="id"></span><h3>CASO-ASP-10 · Una tarde larga</h3><div class="reglas"><span class="ref">BR‑ASP‑011</span></div></header>
+  <div class="ficha-cuerpo">
+    <div class="datos">
+      <div class="par"><span>Situación</span><div><b class="g">Dado que</b> la tarde termina a las 17:30 · <b class="g">Cuando</b> marca 07:50:00, 12:01:00, 12:47:50 y 21:17:24 · <b class="g">Entonces</b> la HE potencial de la tarde es 03:59.</div></div>
+      <div class="par"><span>Datos</span><div>martes 13 oct 2026 · relevamiento de SALAR.</div></div>
+      <div class="par"><span>Calcula</span><div><pre class="calc">H2: antes = ⌊(13:00:00 − 12:47:50)/60⌋ = 12 min
+H2: después = ⌊(21:17:24 − 17:30:00)/60⌋ = 227 min
+HE potencial H2 = 239 min = 03:59</pre></div></div>
+      <div class="par"><span>Para probarlo</span><div><code>node herramientas/probar-motor-pro.mjs</code> (línea del 2026‑10‑13).</div></div>
+      <div class="par"><span>En el código</span><div><code>data/asistenciaPro/motor.js</code>.</div></div>
+      <div class="par"><span>Qué mirar</span><div>llegar antes de la tarde también suma.</div></div>
+    </div>
+    <div class="imgs"><p class="sin-captura">Sin captura: lo decide el servidor.</p></div>
+  </div>
+</article>
+<article class="caso" id="" data-texto=" caso-asp-11 · solo marcó la entrada de la mañana br‑asp‑013 **dado que** el día tiene dos jornadas y la falta se detecta con una marcación faltante · **cuando** solo marca 07:55 · **entonces** la mañana y la tarde suman 0,5 de falta cada una. lunes 5 oct 2026 · valor de falta 0,5 por jornada · parámetro «sin marcación» = falta. `node herramientas/probar-motor-pro.mjs` (última línea). `data/asistenciapro/motor.js › calcularjornada()` (modo de falta). con «media» o «cuarto» en parámetros, el valor baja a la mitad o a un cuarto. h1: falta la salida → falta 0,5 h2: sin marcas → falta 0,5">
+  <header class="ficha-cab"><span class="id"></span><h3>CASO-ASP-11 · Solo marcó la entrada de la mañana</h3><div class="reglas"><span class="ref">BR‑ASP‑013</span></div></header>
+  <div class="ficha-cuerpo">
+    <div class="datos">
+      <div class="par"><span>Situación</span><div><b class="g">Dado que</b> el día tiene dos jornadas y la falta se detecta con una marcación faltante · <b class="g">Cuando</b> solo marca 07:55 · <b class="g">Entonces</b> la mañana y la tarde suman 0,5 de falta cada una.</div></div>
+      <div class="par"><span>Datos</span><div>lunes 5 oct 2026 · valor de falta 0,5 por jornada · parámetro «sin marcación» = falta.</div></div>
+      <div class="par"><span>Calcula</span><div><pre class="calc">H1: falta la salida → falta 0,5
+H2: sin marcas → falta 0,5</pre></div></div>
+      <div class="par"><span>Para probarlo</span><div><code>node herramientas/probar-motor-pro.mjs</code> (última línea).</div></div>
+      <div class="par"><span>En el código</span><div><code>data/asistenciaPro/motor.js › calcularJornada()</code> (modo de falta).</div></div>
+      <div class="par"><span>Qué mirar</span><div>con «media» o «cuarto» en Parámetros, el valor baja a la mitad o a un cuarto.</div></div>
+    </div>
+    <div class="imgs"><p class="sin-captura">Sin captura: lo decide el servidor.</p></div>
+  </div>
+</article>
+<h2 class="grupo-t" id="5-justificar">5 · Justificar</h2>
+<article class="caso" id="" data-texto=" caso-asp-12 · una bandeja para los cinco tipos br‑asp‑017 · w‑asp‑07 **dado que** hay permisos, vacaciones, he, compensaciones y cambios pendientes · **cuando** rr.hh. abre por aprobar · **entonces** ve todo junto, de lo más viejo a lo más nuevo, y lo que pasó el plazo de recordatorio contado aparte. recordatorio = 3 días (parámetros › solicitudes). justificar › por aprobar. `pages/asistenciapro/bandeja.jsx`, `solicitudescomunes.jsx`, `data/asistenciapro/textos.js › diasesperando()`. la cifra «con recordatorio» en ámbar; cada fila abre el detalle para aprobar o rechazar con motivo. con recordatorio = pendientes con días esperando ≥ 3">
+  <header class="ficha-cab"><span class="id"></span><h3>CASO-ASP-12 · Una bandeja para los cinco tipos</h3><div class="reglas"><span class="ref">BR‑ASP‑017</span> · <span class="ref">W‑ASP‑07</span></div></header>
+  <div class="ficha-cuerpo">
+    <div class="datos">
+      <div class="par"><span>Situación</span><div><b class="g">Dado que</b> hay permisos, vacaciones, HE, compensaciones y cambios pendientes · <b class="g">Cuando</b> RR.HH. abre Por aprobar · <b class="g">Entonces</b> ve todo junto, de lo más viejo a lo más nuevo, y lo que pasó el plazo de recordatorio contado aparte.</div></div>
+      <div class="par"><span>Datos</span><div>recordatorio = 3 días (Parámetros › Solicitudes).</div></div>
+      <div class="par"><span>Calcula</span><div><pre class="calc">con recordatorio = pendientes con días esperando ≥ 3</pre></div></div>
+      <div class="par"><span>Para probarlo</span><div>Justificar › Por aprobar.</div></div>
+      <div class="par"><span>En el código</span><div><code>pages/asistenciaPro/Bandeja.jsx</code>, <code>solicitudesComunes.jsx</code>, <code>data/asistenciaPro/textos.js › diasEsperando()</code>.</div></div>
+      <div class="par"><span>Qué mirar</span><div>la cifra «Con recordatorio» en ámbar; cada fila abre el detalle para aprobar o rechazar con motivo.</div></div>
+    </div>
+    <div class="imgs"><div class="capturas n1"><figure><a href="assets/casos-pro/13-bandeja.png" target="_blank" rel="noopener"><img src="assets/casos-pro/13-bandeja.png" alt="Web · Por aprobar" loading="lazy"></a><figcaption>Web · Por aprobar</figcaption></figure></div></div>
+  </div>
+</article>
+<article class="caso" id="" data-texto=" caso-asp-13 · una baja médica sin certificado br‑asp‑018 · w‑asp‑08 **dado que** el motivo «baja médica (cns)» pide adjunto · **cuando** rr.hh. lo registra para diego sin adjunto · **entonces** la ventana lo avisa y no deja enviar. diego morales · 1007919 · casa matriz equipetrol · licencia · baja médica (cns) · con goce, pide adjunto. permisos › registrar permiso › diego › baja médica. `pages/asistenciapro/permisos.jsx` (validaciones), `data/asistenciapro/solicitudes.js › motivos_fabrica`. debajo del motivo, «con goce de haber · pide adjunto». motivo.adjunto &amp;&amp; !adjunto → «pide un adjunto (certificado, boleta…)» también: se cruza con otro · período cerrado · más que maxdias · sin saldo por compensar">
+  <header class="ficha-cab"><span class="id"></span><h3>CASO-ASP-13 · Una baja médica sin certificado</h3><div class="reglas"><span class="ref">BR‑ASP‑018</span> · <span class="ref">W‑ASP‑08</span></div></header>
+  <div class="ficha-cuerpo">
+    <div class="datos">
+      <div class="par"><span>Situación</span><div><b class="g">Dado que</b> el motivo «Baja médica (CNS)» pide adjunto · <b class="g">Cuando</b> RR.HH. lo registra para Diego sin adjunto · <b class="g">Entonces</b> la ventana lo avisa y no deja enviar.</div></div>
+      <div class="par"><span>Datos</span><div>Diego Morales · 1007919 · Casa Matriz Equipetrol · Licencia · Baja médica (CNS) · con goce, pide adjunto.</div></div>
+      <div class="par"><span>Calcula</span><div><pre class="calc">motivo.adjunto &amp;&amp; !adjunto → «pide un adjunto (certificado, boleta…)»
+también: se cruza con otro · período cerrado · más que maxDias · sin saldo por compensar</pre></div></div>
+      <div class="par"><span>Para probarlo</span><div>Permisos › Registrar permiso › Diego › Baja médica.</div></div>
+      <div class="par"><span>En el código</span><div><code>pages/asistenciaPro/Permisos.jsx</code> (validaciones), <code>data/asistenciaPro/solicitudes.js › MOTIVOS_FABRICA</code>.</div></div>
+      <div class="par"><span>Qué mirar</span><div>debajo del motivo, «Con goce de haber · pide adjunto».</div></div>
+    </div>
+    <div class="imgs"><div class="capturas n1"><figure><a href="assets/casos-pro/14-permiso-adjunto.png" target="_blank" rel="noopener"><img src="assets/casos-pro/14-permiso-adjunto.png" alt="Web · Registrar permiso sin adjunto" loading="lazy"></a><figcaption>Web · Registrar permiso sin adjunto</figcaption></figure></div></div>
+  </div>
+</article>
+<article class="caso" id="" data-texto=" caso-asp-14 · la vacación programada br‑asp‑021 · w‑asp‑09 **dado que** martín planificó su vacación del 1 al 5 de marzo de 2027 · **cuando** rr.hh. abre la vacación programada · **entonces** la confirma para pedirla («confirmar y pedir») o la anula; si nadie la confirma, vence. martín solano · casa matriz equipetrol · 5 días · «plan anual.» · vencimiento de la programación: 30 días. justificar › vacaciones › la fila programada. `pages/asistenciapro/vacaciones.jsx`, `context/asistenciaprocontext.jsx › saldovacaciones()`, `data/asistenciapro/solicitudes.js › diasporantiguedad()`. el historial «pidió · martín solano» y los dos botones. programada → confirmar → pendiente → aprobado (descuenta del saldo por gestión) días por gestión: 15 (1–4 años) · 20 (5–9) · 30 (10 o más)">
+  <header class="ficha-cab"><span class="id"></span><h3>CASO-ASP-14 · La vacación programada</h3><div class="reglas"><span class="ref">BR‑ASP‑021</span> · <span class="ref">W‑ASP‑09</span></div></header>
+  <div class="ficha-cuerpo">
+    <div class="datos">
+      <div class="par"><span>Situación</span><div><b class="g">Dado que</b> Martín planificó su vacación del 1 al 5 de marzo de 2027 · <b class="g">Cuando</b> RR.HH. abre la vacación programada · <b class="g">Entonces</b> la confirma para pedirla («Confirmar y pedir») o la anula; si nadie la confirma, vence.</div></div>
+      <div class="par"><span>Datos</span><div>Martín Solano · Casa Matriz Equipetrol · 5 días · «Plan anual.» · vencimiento de la programación: 30 días.</div></div>
+      <div class="par"><span>Calcula</span><div><pre class="calc">programada → confirmar → pendiente → aprobado (descuenta del saldo por gestión)
+días por gestión: 15 (1–4 años) · 20 (5–9) · 30 (10 o más)</pre></div></div>
+      <div class="par"><span>Para probarlo</span><div>Justificar › Vacaciones › la fila programada.</div></div>
+      <div class="par"><span>En el código</span><div><code>pages/asistenciaPro/Vacaciones.jsx</code>, <code>context/AsistenciaProContext.jsx › saldoVacaciones()</code>, <code>data/asistenciaPro/solicitudes.js › diasPorAntiguedad()</code>.</div></div>
+      <div class="par"><span>Qué mirar</span><div>el historial «Pidió · Martín Solano» y los dos botones.</div></div>
+    </div>
+    <div class="imgs"><div class="capturas n2"><figure><a href="assets/casos-pro/15-vacaciones.png" target="_blank" rel="noopener"><img src="assets/casos-pro/15-vacaciones.png" alt="Web · Vacaciones" loading="lazy"></a><figcaption>Web · Vacaciones</figcaption></figure><figure><a href="assets/casos-pro/15-kardex.png" target="_blank" rel="noopener"><img src="assets/casos-pro/15-kardex.png" alt="Web · Vacación programada" loading="lazy"></a><figcaption>Web · Vacación programada</figcaption></figure></div></div>
+  </div>
+</article>
+<article class="caso" id="" data-texto=" caso-asp-15 · horas extra con respaldo br‑asp‑019 · w‑asp‑10 **dado que** diego marcó 07:42 · 12:02 · 12:51 · 17:34 el 14 de diciembre · **cuando** rr.hh. registra sus horas extra · **entonces** el sistema sugiere 00:31 y no deja guardar más de 00:41. diego morales · administrativo 48 h · margen de validación 10 min. horas extra › registrar horas extra › diego. `pages/asistenciapro/horasextra.jsx` (sugeridas y margen). «lo que muestran las marcaciones» y «usar las sugeridas». sugeridas = he potencial del día según el motor, con los segundos de cada marca = 00:31 máximo = 00:31 + 10 min = 00:41">
+  <header class="ficha-cab"><span class="id"></span><h3>CASO-ASP-15 · Horas extra con respaldo</h3><div class="reglas"><span class="ref">BR‑ASP‑019</span> · <span class="ref">W‑ASP‑10</span></div></header>
+  <div class="ficha-cuerpo">
+    <div class="datos">
+      <div class="par"><span>Situación</span><div><b class="g">Dado que</b> Diego marcó 07:42 · 12:02 · 12:51 · 17:34 el 14 de diciembre · <b class="g">Cuando</b> RR.HH. registra sus horas extra · <b class="g">Entonces</b> el sistema sugiere 00:31 y no deja guardar más de 00:41.</div></div>
+      <div class="par"><span>Datos</span><div>Diego Morales · Administrativo 48 h · margen de validación 10 min.</div></div>
+      <div class="par"><span>Calcula</span><div><pre class="calc">sugeridas = HE potencial del día según el motor, con los segundos de cada marca = 00:31
+máximo = 00:31 + 10 min = 00:41</pre></div></div>
+      <div class="par"><span>Para probarlo</span><div>Horas extra › Registrar horas extra › Diego.</div></div>
+      <div class="par"><span>En el código</span><div><code>pages/asistenciaPro/HorasExtra.jsx</code> (sugeridas y margen).</div></div>
+      <div class="par"><span>Qué mirar</span><div>«Lo que muestran las marcaciones» y «Usar las sugeridas».</div></div>
+    </div>
+    <div class="imgs"><div class="capturas n2"><figure><a href="assets/casos-pro/16-horas-extra.png" target="_blank" rel="noopener"><img src="assets/casos-pro/16-horas-extra.png" alt="Web · Horas extra" loading="lazy"></a><figcaption>Web · Horas extra</figcaption></figure><figure><a href="assets/casos-pro/16-he-sugeridas.png" target="_blank" rel="noopener"><img src="assets/casos-pro/16-he-sugeridas.png" alt="Web · Registrar horas extra con las sugeridas" loading="lazy"></a><figcaption>Web · Registrar horas extra con las sugeridas</figcaption></figure></div></div>
+  </div>
+</article>
+<article class="caso" id="" data-texto=" caso-asp-16 · trabajos por compensar br‑asp‑022 · w‑asp‑11 **dado que** alguien trabajó fuera de su horario y prefiere horas libres · **cuando** se aprueba su trabajo por compensar · **entonces** sus horas × el coeficiente del día suman a su saldo, que usa con un permiso «compensación de horas». coeficientes de fábrica: regular 1 · domingo 1 · feriado 1. justificar › trabajos por compensar. `pages/asistenciapro/compensaciones.jsx`, `context/asistenciaprocontext.jsx › saldocompensacion()`. el saldo de cada colaborador. saldo = σ compensaciones aprobadas (min × coef) − σ permisos «compensación de horas» permiso por día = 8 h por día">
+  <header class="ficha-cab"><span class="id"></span><h3>CASO-ASP-16 · Trabajos por compensar</h3><div class="reglas"><span class="ref">BR‑ASP‑022</span> · <span class="ref">W‑ASP‑11</span></div></header>
+  <div class="ficha-cuerpo">
+    <div class="datos">
+      <div class="par"><span>Situación</span><div><b class="g">Dado que</b> alguien trabajó fuera de su horario y prefiere horas libres · <b class="g">Cuando</b> se aprueba su trabajo por compensar · <b class="g">Entonces</b> sus horas × el coeficiente del día suman a su saldo, que usa con un permiso «Compensación de horas».</div></div>
+      <div class="par"><span>Datos</span><div>coeficientes de fábrica: regular 1 · domingo 1 · feriado 1.</div></div>
+      <div class="par"><span>Calcula</span><div><pre class="calc">saldo = Σ compensaciones aprobadas (min × coef) − Σ permisos «Compensación de horas»
+permiso por día = 8 h por día</pre></div></div>
+      <div class="par"><span>Para probarlo</span><div>Justificar › Trabajos por compensar.</div></div>
+      <div class="par"><span>En el código</span><div><code>pages/asistenciaPro/Compensaciones.jsx</code>, <code>context/AsistenciaProContext.jsx › saldoCompensacion()</code>.</div></div>
+      <div class="par"><span>Qué mirar</span><div>el saldo de cada colaborador.</div></div>
+    </div>
+    <div class="imgs"><div class="capturas n1"><figure><a href="assets/casos-pro/17-compensaciones.png" target="_blank" rel="noopener"><img src="assets/casos-pro/17-compensaciones.png" alt="Web · Trabajos por compensar" loading="lazy"></a><figcaption>Web · Trabajos por compensar</figcaption></figure></div></div>
+  </div>
+</article>
+<article class="caso" id="" data-texto=" caso-asp-17 · un cambio de horario aprobado br‑asp‑023, br‑asp‑001 · w‑asp‑12 **dado que** alguien pide trabajar una fecha con otro horario · **cuando** se aprueba · **entonces** ese día su programación y su cálculo usan el horario nuevo. horarios ofrecidos: activos y no restringidos (el turno noche no). justificar › cambios de horario. `pages/asistenciapro/cambios.jsx`, `context/asistenciaprocontext.jsx › programacionde()`. el horario de antes y el nuevo en cada fila. aprobado → programacionde(colab, fecha).origen = 'cambio'">
+  <header class="ficha-cab"><span class="id"></span><h3>CASO-ASP-17 · Un cambio de horario aprobado</h3><div class="reglas"><span class="ref">BR‑ASP‑023</span>, <span class="ref">BR‑ASP‑001</span> · <span class="ref">W‑ASP‑12</span></div></header>
+  <div class="ficha-cuerpo">
+    <div class="datos">
+      <div class="par"><span>Situación</span><div><b class="g">Dado que</b> alguien pide trabajar una fecha con otro horario · <b class="g">Cuando</b> se aprueba · <b class="g">Entonces</b> ese día su programación y su cálculo usan el horario nuevo.</div></div>
+      <div class="par"><span>Datos</span><div>horarios ofrecidos: activos y no restringidos (el turno noche no).</div></div>
+      <div class="par"><span>Calcula</span><div><pre class="calc">aprobado → programacionDe(colab, fecha).origen = 'cambio'</pre></div></div>
+      <div class="par"><span>Para probarlo</span><div>Justificar › Cambios de horario.</div></div>
+      <div class="par"><span>En el código</span><div><code>pages/asistenciaPro/Cambios.jsx</code>, <code>context/AsistenciaProContext.jsx › programacionDe()</code>.</div></div>
+      <div class="par"><span>Qué mirar</span><div>el horario de antes y el nuevo en cada fila.</div></div>
+    </div>
+    <div class="imgs"><div class="capturas n1"><figure><a href="assets/casos-pro/18-cambios.png" target="_blank" rel="noopener"><img src="assets/casos-pro/18-cambios.png" alt="Web · Cambios de horario" loading="lazy"></a><figcaption>Web · Cambios de horario</figcaption></figure></div></div>
+  </div>
+</article>
+<h2 class="grupo-t" id="6-liquidar">6 · Liquidar</h2>
+<article class="caso" id="" data-texto=" caso-asp-18 · procesar un período en una regional br‑asp‑026, br‑asp‑015 · w‑asp‑13 **dado que** noviembre 2026 · occidente está sin procesar · **cuando** rr.hh. toca «procesar» · **entonces** la ventana revisa horarios, marcadores y pendientes, y al confirmar el período queda «en revisión» con un colaborador por fila. noviembre 2026 = 01/10/2026 – 31/10/2026 · occidente · 19 colaboradores. liquidar › procesamiento › noviembre 2026 › occidente › procesar. `pages/asistenciapro/procesamiento.jsx`, `context/asistenciaprocontext.jsx › procesar()` y `resultadode()`. «antes de procesar» con sus marcas verdes; después, las cifras del período. por colaborador y jornada: cal = motor(horario del día, marcaciones vigentes, feriado, justificaciones) efe = cal (o el ajuste de rr.hh., si lo hay)">
+  <header class="ficha-cab"><span class="id"></span><h3>CASO-ASP-18 · Procesar un período en una regional</h3><div class="reglas"><span class="ref">BR‑ASP‑026</span>, <span class="ref">BR‑ASP‑015</span> · <span class="ref">W‑ASP‑13</span></div></header>
+  <div class="ficha-cuerpo">
+    <div class="datos">
+      <div class="par"><span>Situación</span><div><b class="g">Dado que</b> Noviembre 2026 · Occidente está sin procesar · <b class="g">Cuando</b> RR.HH. toca «Procesar» · <b class="g">Entonces</b> la ventana revisa horarios, marcadores y pendientes, y al confirmar el período queda «En revisión» con un colaborador por fila.</div></div>
+      <div class="par"><span>Datos</span><div>Noviembre 2026 = 01/10/2026 – 31/10/2026 · Occidente · 19 colaboradores.</div></div>
+      <div class="par"><span>Calcula</span><div><pre class="calc">por colaborador y jornada: CAL = motor(horario del día, marcaciones vigentes, feriado, justificaciones)
+EFE = CAL (o el ajuste de RR.HH., si lo hay)</pre></div></div>
+      <div class="par"><span>Para probarlo</span><div>Liquidar › Procesamiento › Noviembre 2026 › Occidente › Procesar.</div></div>
+      <div class="par"><span>En el código</span><div><code>pages/asistenciaPro/Procesamiento.jsx</code>, <code>context/AsistenciaProContext.jsx › procesar()</code> y <code>resultadoDe()</code>.</div></div>
+      <div class="par"><span>Qué mirar</span><div>«Antes de procesar» con sus marcas verdes; después, las cifras del período.</div></div>
+    </div>
+    <div class="imgs"><div class="capturas n3"><figure><a href="assets/casos-pro/05-procesar-confirmar.png" target="_blank" rel="noopener"><img src="assets/casos-pro/05-procesar-confirmar.png" alt="Web · Procesar asistencia" loading="lazy"></a><figcaption>Web · Procesar asistencia</figcaption></figure><figure><a href="assets/casos-pro/05-procesar.png" target="_blank" rel="noopener"><img src="assets/casos-pro/05-procesar.png" alt="Web · El período en revisión" loading="lazy"></a><figcaption>Web · El período en revisión</figcaption></figure><figure><a href="assets/casos-pro/20-parametros.png" target="_blank" rel="noopener"><img src="assets/casos-pro/20-parametros.png" alt="Web · Parámetros" loading="lazy"></a><figcaption>Web · Parámetros</figcaption></figure></div></div>
+  </div>
+</article>
+<article class="caso" id="" data-texto=" caso-asp-19 · las he pendientes no dejan procesar br‑asp‑020 · w‑asp‑13 **dado que** diciembre 2026 · oriente tiene 2 solicitudes de he pendientes · **cuando** rr.hh. toca «procesar» · **entonces** la ventana dice que hay que aprobarlas o rechazarlas antes y el botón es «ir a por aprobar». diciembre 2026 = 01/11/2026 – 30/11/2026 · oriente · 30 colaboradores · 3 marcadores. procesamiento › diciembre 2026 › oriente › procesar. `pages/asistenciapro/procesamiento.jsx` (la lista «antes de procesar», ítem `bloquea`). el ícono rojo en la línea de las he; las otras dos líneas en verde. he pendientes en el período y la regional &gt; 0 &amp;&amp; bloquearconhependientes → no procesa">
+  <header class="ficha-cab"><span class="id"></span><h3>CASO-ASP-19 · Las HE pendientes no dejan procesar</h3><div class="reglas"><span class="ref">BR‑ASP‑020</span> · <span class="ref">W‑ASP‑13</span></div></header>
+  <div class="ficha-cuerpo">
+    <div class="datos">
+      <div class="par"><span>Situación</span><div><b class="g">Dado que</b> Diciembre 2026 · Oriente tiene 2 solicitudes de HE pendientes · <b class="g">Cuando</b> RR.HH. toca «Procesar» · <b class="g">Entonces</b> la ventana dice que hay que aprobarlas o rechazarlas antes y el botón es «Ir a Por aprobar».</div></div>
+      <div class="par"><span>Datos</span><div>Diciembre 2026 = 01/11/2026 – 30/11/2026 · Oriente · 30 colaboradores · 3 marcadores.</div></div>
+      <div class="par"><span>Calcula</span><div><pre class="calc">HE pendientes en el período y la regional &gt; 0 &amp;&amp; bloquearConHePendientes → no procesa</pre></div></div>
+      <div class="par"><span>Para probarlo</span><div>Procesamiento › Diciembre 2026 › Oriente › Procesar.</div></div>
+      <div class="par"><span>En el código</span><div><code>pages/asistenciaPro/Procesamiento.jsx</code> (la lista «Antes de procesar», ítem <code>bloquea</code>).</div></div>
+      <div class="par"><span>Qué mirar</span><div>el ícono rojo en la línea de las HE; las otras dos líneas en verde.</div></div>
+    </div>
+    <div class="imgs"><div class="capturas n1"><figure><a href="assets/casos-pro/09-bloqueo-he.png" target="_blank" rel="noopener"><img src="assets/casos-pro/09-bloqueo-he.png" alt="Web · Procesar bloqueado por HE pendientes" loading="lazy"></a><figcaption>Web · Procesar bloqueado por HE pendientes</figcaption></figure></div></div>
+  </div>
+</article>
+<article class="caso" id="" data-texto=" caso-asp-20 · revisar con cal y efe br‑asp‑024, br‑asp‑025 · w‑asp‑14 **dado que** el período está en revisión · **cuando** rr.hh. abre a camila y toca la mañana del viernes 2 · **entonces** ve sus marcaciones del día y, por concepto, cal al lado de un campo efe; guardar un ajuste pide motivo y confirmación, y el ajuste se pinta en azul. camila herrera · 1015838 · ejecutiva comercial · comercial 40 h (09:00–13:00 y 14:30–18:30) · octubre: atraso 47:39, abandono 61:04, he potencial 14:36, trabajado 188:53 de 176:00. procesamiento › noviembre 2026 › occidente › camila herrera › tocar «vie. 2». `pages/asistenciapro/revisar.jsx › ajustarjornada`, `context/asistenciaprocontext.jsx › editarefe()`. «jue. 1» y «jue. 1 · h2» en dos filas; sábado y domingo «libre»; «1 de 19» y las flechas para pasar al siguiente. viernes 2 · h1: entrada 08:30:50, salida 13:01:19 → atraso 0 · abandono 0 · he pot. 00:30 efe nuevo ≠ cal → ajuste { valores, motivo, por, cuándo }; «ajustes» +1">
+  <header class="ficha-cab"><span class="id"></span><h3>CASO-ASP-20 · Revisar con CAL y EFE</h3><div class="reglas"><span class="ref">BR‑ASP‑024</span>, <span class="ref">BR‑ASP‑025</span> · <span class="ref">W‑ASP‑14</span></div></header>
+  <div class="ficha-cuerpo">
+    <div class="datos">
+      <div class="par"><span>Situación</span><div><b class="g">Dado que</b> el período está en revisión · <b class="g">Cuando</b> RR.HH. abre a Camila y toca la mañana del viernes 2 · <b class="g">Entonces</b> ve sus marcaciones del día y, por concepto, CAL al lado de un campo EFE; guardar un ajuste pide motivo y confirmación, y el ajuste se pinta en azul.</div></div>
+      <div class="par"><span>Datos</span><div>Camila Herrera · 1015838 · Ejecutiva Comercial · Comercial 40 h (09:00–13:00 y 14:30–18:30) · octubre: atraso 47:39, abandono 61:04, HE potencial 14:36, trabajado 188:53 de 176:00.</div></div>
+      <div class="par"><span>Calcula</span><div><pre class="calc">viernes 2 · H1: entrada 08:30:50, salida 13:01:19 → atraso 0 · abandono 0 · HE pot. 00:30
+EFE nuevo ≠ CAL → ajuste { valores, motivo, por, cuándo }; «Ajustes» +1</pre></div></div>
+      <div class="par"><span>Para probarlo</span><div>Procesamiento › Noviembre 2026 › Occidente › Camila Herrera › tocar «Vie. 2».</div></div>
+      <div class="par"><span>En el código</span><div><code>pages/asistenciaPro/Revisar.jsx › AjustarJornada</code>, <code>context/AsistenciaProContext.jsx › editarEfe()</code>.</div></div>
+      <div class="par"><span>Qué mirar</span><div>«Jue. 1» y «Jue. 1 · H2» en dos filas; sábado y domingo «Libre»; «1 de 19» y las flechas para pasar al siguiente.</div></div>
+    </div>
+    <div class="imgs"><div class="capturas n2"><figure><a href="assets/casos-pro/06-revisar.png" target="_blank" rel="noopener"><img src="assets/casos-pro/06-revisar.png" alt="Web · Revisar asistencia de Camila" loading="lazy"></a><figcaption>Web · Revisar asistencia de Camila</figcaption></figure><figure><a href="assets/casos-pro/07-ajustar.png" target="_blank" rel="noopener"><img src="assets/casos-pro/07-ajustar.png" alt="Web · Ajustar jornada" loading="lazy"></a><figcaption>Web · Ajustar jornada</figcaption></figure></div></div>
+  </div>
+</article>
+<article class="caso" id="" data-texto=" caso-asp-21 · cerrar el período br‑asp‑027, br‑asp‑028 · w‑asp‑13 **dado que** rr.hh. terminó de revisar noviembre 2026 · occidente · **cuando** lo cierra · **entonces** las fechas del período ya no admiten cambios y el resumen queda listo para la planilla; reabrir pide motivo. 19 colaboradores · faltas 9,5 días · atraso 823:26 · 0 ajustes. procesamiento › cerrar período; después, resumen para planilla y reabrir. `pages/asistenciapro/procesamiento.jsx › confirmarcierre`, `context/asistenciaprocontext.jsx › cerrar()` y `fechacerrada()`. «cerrado por juan pérez gómez el…» y los botones historial, resumen para planilla y reabrir. cerrar → resumen congelado { efe, cal, he aprobada, ajustes } por colaborador fechacerrada(fecha, regional) → registrar, anular, reprogramar, pedir y ajustar: apagados">
+  <header class="ficha-cab"><span class="id"></span><h3>CASO-ASP-21 · Cerrar el período</h3><div class="reglas"><span class="ref">BR‑ASP‑027</span>, <span class="ref">BR‑ASP‑028</span> · <span class="ref">W‑ASP‑13</span></div></header>
+  <div class="ficha-cuerpo">
+    <div class="datos">
+      <div class="par"><span>Situación</span><div><b class="g">Dado que</b> RR.HH. terminó de revisar Noviembre 2026 · Occidente · <b class="g">Cuando</b> lo cierra · <b class="g">Entonces</b> las fechas del período ya no admiten cambios y el resumen queda listo para la planilla; reabrir pide motivo.</div></div>
+      <div class="par"><span>Datos</span><div>19 colaboradores · faltas 9,5 días · atraso 823:26 · 0 ajustes.</div></div>
+      <div class="par"><span>Calcula</span><div><pre class="calc">cerrar → resumen congelado { EFE, CAL, HE aprobada, ajustes } por colaborador
+fechaCerrada(fecha, regional) → registrar, anular, reprogramar, pedir y ajustar: apagados</pre></div></div>
+      <div class="par"><span>Para probarlo</span><div>Procesamiento › Cerrar período; después, Resumen para planilla y Reabrir.</div></div>
+      <div class="par"><span>En el código</span><div><code>pages/asistenciaPro/Procesamiento.jsx › confirmarCierre</code>, <code>context/AsistenciaProContext.jsx › cerrar()</code> y <code>fechaCerrada()</code>.</div></div>
+      <div class="par"><span>Qué mirar</span><div>«Cerrado por Juan Pérez Gómez el…» y los botones Historial, Resumen para planilla y Reabrir.</div></div>
+    </div>
+    <div class="imgs"><div class="capturas n2"><figure><a href="assets/casos-pro/08-cerrar-confirmar.png" target="_blank" rel="noopener"><img src="assets/casos-pro/08-cerrar-confirmar.png" alt="Web · Cerrar período" loading="lazy"></a><figcaption>Web · Cerrar período</figcaption></figure><figure><a href="assets/casos-pro/08-cerrado.png" target="_blank" rel="noopener"><img src="assets/casos-pro/08-cerrado.png" alt="Web · Período cerrado" loading="lazy"></a><figcaption>Web · Período cerrado</figcaption></figure></div></div>
+  </div>
+</article>
+<article class="caso" id="" data-texto=" caso-asp-22 · reportes br‑asp‑010, br‑asp‑024 · w‑asp‑15 **dado que** rr.hh. quiere ver los atrasos del mes antes de cerrar · **cuando** abre reportes › atrasos · **entonces** ve por colaborador las veces, el total, el promedio y los tramos; marcaciones faltantes lista lo que hay que corregir; resultados por período muestra lo que va a planilla. tramos: hasta 5 · 6 a 15 · 16 a 30 · más de 30 min. liquidar › reportes. `pages/asistenciapro/reportes.jsx`. el filtro de fechas (últimos 7, últimos 30, un período o un rango) y «exportar». seguimiento (control, faltantes, atrasos, ausencias, he) = cal sobre el rango resultados por período = efe del período, con el estado de cada regional">
+  <header class="ficha-cab"><span class="id"></span><h3>CASO-ASP-22 · Reportes</h3><div class="reglas"><span class="ref">BR‑ASP‑010</span>, <span class="ref">BR‑ASP‑024</span> · <span class="ref">W‑ASP‑15</span></div></header>
+  <div class="ficha-cuerpo">
+    <div class="datos">
+      <div class="par"><span>Situación</span><div><b class="g">Dado que</b> RR.HH. quiere ver los atrasos del mes antes de cerrar · <b class="g">Cuando</b> abre Reportes › Atrasos · <b class="g">Entonces</b> ve por colaborador las veces, el total, el promedio y los tramos; Marcaciones faltantes lista lo que hay que corregir; Resultados por período muestra lo que va a planilla.</div></div>
+      <div class="par"><span>Datos</span><div>tramos: hasta 5 · 6 a 15 · 16 a 30 · más de 30 min.</div></div>
+      <div class="par"><span>Calcula</span><div><pre class="calc">seguimiento (control, faltantes, atrasos, ausencias, HE) = CAL sobre el rango
+Resultados por período = EFE del período, con el estado de cada regional</pre></div></div>
+      <div class="par"><span>Para probarlo</span><div>Liquidar › Reportes.</div></div>
+      <div class="par"><span>En el código</span><div><code>pages/asistenciaPro/Reportes.jsx</code>.</div></div>
+      <div class="par"><span>Qué mirar</span><div>el filtro de fechas (últimos 7, últimos 30, un período o un rango) y «Exportar».</div></div>
+    </div>
+    <div class="imgs"><div class="capturas n3"><figure><a href="assets/casos-pro/19-reportes-atrasos.png" target="_blank" rel="noopener"><img src="assets/casos-pro/19-reportes-atrasos.png" alt="Web · Reportes › Atrasos" loading="lazy"></a><figcaption>Web · Reportes › Atrasos</figcaption></figure><figure><a href="assets/casos-pro/19-reportes-faltantes.png" target="_blank" rel="noopener"><img src="assets/casos-pro/19-reportes-faltantes.png" alt="Web · Reportes › Marcaciones faltantes" loading="lazy"></a><figcaption>Web · Reportes › Marcaciones faltantes</figcaption></figure><figure><a href="assets/casos-pro/19-reportes-resultados.png" target="_blank" rel="noopener"><img src="assets/casos-pro/19-reportes-resultados.png" alt="Web · Reportes › Resultados por período" loading="lazy"></a><figcaption>Web · Reportes › Resultados por período</figcaption></figure></div></div>
+  </div>
+</article>
+<h2 class="grupo-t" id="7-el-colaborador">7 · El colaborador</h2>
+<article class="caso" id="" data-texto=" caso-asp-23 · un día partido en el teléfono br‑asp‑029, br‑asp‑005 · w‑asp‑19, w‑asp‑22 **dado que** carlos trabaja de 08:00 a 12:00 y de 13:00 a 17:30 · **cuando** marca desde el inicio · **entonces** el botón dice, en orden, entrada, salida de la mañana, entrada de la tarde y salida; entre las dos jornadas la franja dice «almuerzo · vuelve a las 13:00». carlos mendoza ríos · occidente · sucursal sopocachi · administrativo 48 h. como carlos, teléfono › inicio › entrada (cuatro veces). `data/asistenciapro/colaborador.js › diade()` y `siguientede()`, `components/asistenciapro/marcadorpro.jsx › hoycompactopro` y `flujopro`. la ventana «va a marcar…» con si llega a tiempo o tarde; el flujo recuerda la marca con la que empezó, aunque al guardarla cambie la que sigue. k = marcas de hoy; i = k (0 a 2n − 1); jornada = ⌊i/2⌋; tipo = i par ? entrada : salida i = 0 → «entrada» · i = 2n − 1 → «salida» · otras → «salida de la mañana», «entrada de la tarde»">
+  <header class="ficha-cab"><span class="id"></span><h3>CASO-ASP-23 · Un día partido en el teléfono</h3><div class="reglas"><span class="ref">BR‑ASP‑029</span>, <span class="ref">BR‑ASP‑005</span> · <span class="ref">W‑ASP‑19</span>, <span class="ref">W‑ASP‑22</span></div></header>
+  <div class="ficha-cuerpo">
+    <div class="datos">
+      <div class="par"><span>Situación</span><div><b class="g">Dado que</b> Carlos trabaja de 08:00 a 12:00 y de 13:00 a 17:30 · <b class="g">Cuando</b> marca desde el Inicio · <b class="g">Entonces</b> el botón dice, en orden, Entrada, Salida de la mañana, Entrada de la tarde y Salida; entre las dos jornadas la franja dice «Almuerzo · vuelve a las 13:00».</div></div>
+      <div class="par"><span>Datos</span><div>Carlos Mendoza Ríos · Occidente · Sucursal Sopocachi · Administrativo 48 h.</div></div>
+      <div class="par"><span>Calcula</span><div><pre class="calc">k = marcas de hoy; i = k (0 a 2n − 1); jornada = ⌊i/2⌋; tipo = i par ? entrada : salida
+i = 0 → «Entrada» · i = 2n − 1 → «Salida» · otras → «Salida de la mañana», «Entrada de la tarde»</pre></div></div>
+      <div class="par"><span>Para probarlo</span><div>como Carlos, teléfono › Inicio › Entrada (cuatro veces).</div></div>
+      <div class="par"><span>En el código</span><div><code>data/asistenciaPro/colaborador.js › diaDe()</code> y <code>siguienteDe()</code>, <code>components/asistenciaPro/MarcadorPro.jsx › HoyCompactoPro</code> y <code>FlujoPro</code>.</div></div>
+      <div class="par"><span>Qué mirar</span><div>la ventana «Va a marcar…» con si llega a tiempo o tarde; el flujo recuerda la marca con la que empezó, aunque al guardarla cambie la que sigue.</div></div>
+    </div>
+    <div class="imgs"><div class="capturas n3"><figure><a href="assets/casos-pro/21-cel-inicio.png" target="_blank" rel="noopener"><img src="assets/casos-pro/21-cel-inicio.png" alt="Teléfono · Inicio con dos jornadas" loading="lazy"></a><figcaption>Teléfono · Inicio con dos jornadas</figcaption></figure><figure><a href="assets/casos-pro/22-cel-confirmar.png" target="_blank" rel="noopener"><img src="assets/casos-pro/22-cel-confirmar.png" alt="Teléfono · Va a marcar su entrada" loading="lazy"></a><figcaption>Teléfono · Va a marcar su entrada</figcaption></figure><figure><a href="assets/casos-pro/23-cel-listo.png" target="_blank" rel="noopener"><img src="assets/casos-pro/23-cel-listo.png" alt="Teléfono · Salida registrada" loading="lazy"></a><figcaption>Teléfono · Salida registrada</figcaption></figure><figure><a href="assets/casos-pro/24-cel-almuerzo.png" target="_blank" rel="noopener"><img src="assets/casos-pro/24-cel-almuerzo.png" alt="Teléfono · Almuerzo: Entrada de la tarde" loading="lazy"></a><figcaption>Teléfono · Almuerzo: Entrada de la tarde</figcaption></figure></div></div>
+  </div>
+</article>
+<article class="caso" id="" data-texto=" caso-asp-24 · su semana, su mes y lo que pide br‑asp‑023, br‑asp‑022, br‑asp‑030 · w‑asp‑20, w‑asp‑21, w‑asp‑23, w‑asp‑24 **dado que** carlos abre mi asistencia · **cuando** toca un día que pasó, uno que viene y el «+» · **entonces** ve sus marcas por jornada, el horario que le toca con «pedir otro horario para ese día», y pide un cambio de horario y un trabajo por compensar que llegan a por aprobar y a sus solicitudes. el «+»: pedir horas extra, cambiar el horario de un día, trabajo por compensar (con su saldo) y corregir una marcación. como carlos, zona hr › mi asistencia; como juan, por aprobar. `components/asistenciapro/marcadorpro.jsx › semanapro`, `diapro`, `mespro`; `components/asistenciapro/pedidospro.jsx`; `data/asistenciapro/colaborador.js › pedidospro()`. en mis solicitudes, «trabajo por compensar» y «cambio de horario» con «por aprobar»; en la bandeja de rr.hh., las mismas con «hoy». día que pasó: por jornada, marca − hora programada → «n min antes / después» día que viene: programacionde() → jornadas «le toca» (y «cambio de horario aprobado» si origen = cambio) compensar: minutos × coeficiente del día (hábil, domingo o feriado)">
+  <header class="ficha-cab"><span class="id"></span><h3>CASO-ASP-24 · Su semana, su mes y lo que pide</h3><div class="reglas"><span class="ref">BR‑ASP‑023</span>, <span class="ref">BR‑ASP‑022</span>, <span class="ref">BR‑ASP‑030</span> · <span class="ref">W‑ASP‑20</span>, <span class="ref">W‑ASP‑21</span>, <span class="ref">W‑ASP‑23</span>, <span class="ref">W‑ASP‑24</span></div></header>
+  <div class="ficha-cuerpo">
+    <div class="datos">
+      <div class="par"><span>Situación</span><div><b class="g">Dado que</b> Carlos abre Mi asistencia · <b class="g">Cuando</b> toca un día que pasó, uno que viene y el «+» · <b class="g">Entonces</b> ve sus marcas por jornada, el horario que le toca con «Pedir otro horario para ese día», y pide un cambio de horario y un trabajo por compensar que llegan a Por aprobar y a sus solicitudes.</div></div>
+      <div class="par"><span>Datos</span><div>el «+»: Pedir horas extra, Cambiar el horario de un día, Trabajo por compensar (con su saldo) y Corregir una marcación.</div></div>
+      <div class="par"><span>Calcula</span><div><pre class="calc">día que pasó: por jornada, marca − hora programada → «N min antes / después»
+día que viene: programacionDe() → jornadas «le toca» (y «Cambio de horario aprobado» si origen = cambio)
+compensar: minutos × coeficiente del día (hábil, domingo o feriado)</pre></div></div>
+      <div class="par"><span>Para probarlo</span><div>como Carlos, Zona HR › Mi asistencia; como Juan, Por aprobar.</div></div>
+      <div class="par"><span>En el código</span><div><code>components/asistenciaPro/MarcadorPro.jsx › SemanaPro</code>, <code>DiaPro</code>, <code>MesPro</code>; <code>components/asistenciaPro/PedidosPro.jsx</code>; <code>data/asistenciaPro/colaborador.js › pedidosPro()</code>.</div></div>
+      <div class="par"><span>Qué mirar</span><div>en Mis solicitudes, «Trabajo por compensar» y «Cambio de horario» con «Por aprobar»; en la bandeja de RR.HH., las mismas con «Hoy».</div></div>
+    </div>
+    <div class="imgs"><div class="capturas n3"><figure><a href="assets/casos-pro/25-cel-mi-asistencia.png" target="_blank" rel="noopener"><img src="assets/casos-pro/25-cel-mi-asistencia.png" alt="Teléfono · Mi asistencia" loading="lazy"></a><figcaption>Teléfono · Mi asistencia</figcaption></figure><figure><a href="assets/casos-pro/26-cel-dia-pasado.png" target="_blank" rel="noopener"><img src="assets/casos-pro/26-cel-dia-pasado.png" alt="Teléfono · Un día que pasó, por jornada" loading="lazy"></a><figcaption>Teléfono · Un día que pasó, por jornada</figcaption></figure><figure><a href="assets/casos-pro/27-cel-dia-futuro.png" target="_blank" rel="noopener"><img src="assets/casos-pro/27-cel-dia-futuro.png" alt="Teléfono · Un día que viene: le toca" loading="lazy"></a><figcaption>Teléfono · Un día que viene: le toca</figcaption></figure><figure><a href="assets/casos-pro/28-cel-menu.png" target="_blank" rel="noopener"><img src="assets/casos-pro/28-cel-menu.png" alt="Teléfono · El «+»" loading="lazy"></a><figcaption>Teléfono · El «+»</figcaption></figure><figure><a href="assets/casos-pro/29-cel-cambio.png" target="_blank" rel="noopener"><img src="assets/casos-pro/29-cel-cambio.png" alt="Teléfono · Cambio de horario" loading="lazy"></a><figcaption>Teléfono · Cambio de horario</figcaption></figure><figure><a href="assets/casos-pro/30-cel-compensar.png" target="_blank" rel="noopener"><img src="assets/casos-pro/30-cel-compensar.png" alt="Teléfono · Trabajo por compensar" loading="lazy"></a><figcaption>Teléfono · Trabajo por compensar</figcaption></figure><figure><a href="assets/casos-pro/31-cel-mes.png" target="_blank" rel="noopener"><img src="assets/casos-pro/31-cel-mes.png" alt="Teléfono · Mi mes" loading="lazy"></a><figcaption>Teléfono · Mi mes</figcaption></figure><figure><a href="assets/casos-pro/32-cel-solicitudes.png" target="_blank" rel="noopener"><img src="assets/casos-pro/32-cel-solicitudes.png" alt="Teléfono · Mis solicitudes" loading="lazy"></a><figcaption>Teléfono · Mis solicitudes</figcaption></figure><figure><a href="assets/casos-pro/33-bandeja-carlos.png" target="_blank" rel="noopener"><img src="assets/casos-pro/33-bandeja-carlos.png" alt="Web · Por aprobar con lo de Carlos" loading="lazy"></a><figcaption>Web · Por aprobar con lo de Carlos</figcaption></figure></div></div>
+  </div>
+</article>
+<p class="vacio" id="vacio" hidden>Ningún caso coincide con la búsqueda.</p>
+</main>
+<script>
+const q = document.getElementById('buscar')
+q.addEventListener('input', () => {
+  const t = q.value.trim().toLowerCase().replace(/-/g, '‑')
+  let n = 0
+  document.querySelectorAll('.caso').forEach(c => { const ok = !t || c.dataset.texto.replace(/-/g, '‑').includes(t); c.hidden = !ok; if (ok) n++ })
+  document.querySelectorAll('.grupo-t').forEach(h => { let e = h.nextElementSibling, alguno = false; while (e && e.classList.contains('caso')) { if (!e.hidden) alguno = true; e = e.nextElementSibling } h.hidden = !alguno })
+  document.getElementById('vacio').hidden = n > 0
+})
+</script>
+</body>
+</html>

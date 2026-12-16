@@ -1,0 +1,1481 @@
+Souly HR · Módulo Asistencia Pro · Documentación de producto
+
+# Módulo Asistencia Pro
+
+> **Módulo Asistencia Pro — versión en Markdown.** Reúne completo el documento de producto `public/modulo-asistencia-pro.html` (versión 1.0, 15 de diciembre de 2026): glosario, contexto, integraciones, funcionalidades por rol, reglas de negocio con sus escenarios, modelo de datos, roadmap, flujos, pantallas, historias de usuario y los anexos. Los flujos y las reglas salen del relevamiento del módulo de asistencia de SALAR (informe del 12/12/2026), con el diseño y las palabras de SoulyHR. Asistencia Pro es un módulo aparte: no reemplaza ni toca el módulo Asistencia (`modulo-asistencia.md`).
+
+## Índice
+
+- [00 · Glosario](#00--glosario)
+- [01 · Contexto](#01--contexto)
+- [02 · Integraciones](#02--integraciones)
+- [03 · Funcionalidades](#03--funcionalidades)
+- [04 · Reglas de negocio](#04--reglas-de-negocio)
+- [05 · Modelo de datos](#05--modelo-de-datos)
+- [06 · Roadmap](#06--roadmap)
+- [07 · Flujos de usuario](#07--flujos-de-usuario)
+- [08 · Recursos visuales](#08--recursos-visuales)
+- [09 · Historias de usuario](#09--historias-de-usuario)
+- [10 · Pruebas para QA](#10--pruebas-para-qa)
+- [Cómo se mantiene este documento](#cómo-se-mantiene-este-documento)
+- [Historial de versiones](#historial-de-versiones)
+- [Anexo · Por qué decidimos así](#anexo--por-qué-decidimos-así)
+- [Anexo · El módulo en el prototipo, hoy](#anexo--el-módulo-en-el-prototipo-hoy)
+
+Asistencia Pro lleva la asistencia *del horario a la planilla*: lo que cada colaborador tenía que trabajar, lo que pasó de verdad y lo que se paga, con un motor que calcula cada jornada al segundo y una revisión donde RR.HH. corrige sin borrar lo que el sistema calculó. Este documento define qué es el módulo, qué reglas cumple y cómo se opera.
+
+- **Versión:** 1.0
+- **Fecha:** 15 de diciembre de 2026
+- **Autoría:** Paola Gema — Diseñadora UX
+- **Revisa y aprueba:** Por definir
+- **Estado:** Borrador
+
+| En este documento | Cantidad |
+| --- | --- |
+| roles con su vista | 2 |
+| pasos de la cadena | 5 |
+| reglas de negocio | 30 |
+| requisitos funcionales | 58 |
+| historias de usuario | 14 |
+| pruebas para QA (documento aparte) | 111 |
+| casos para desarrollo (documento aparte) | 24 |
+| pantallas | 24 |
+
+> **El módulo, de un vistazo.** Asistencia Pro es una cadena de cinco pasos. **Configurar**: las reglas de la empresa (faltas, atrasos, recargo nocturno), los períodos y los feriados. **Planificar**: los horarios —cada día con una o dos jornadas, H1 y H2—, los grupos que comparten horario y la programación de cada día. **Capturar**: las marcaciones, que entran por el biométrico, el marcador virtual (la app), el registro manual o un Excel, y nunca se borran: se anulan con motivo. **Justificar**: permisos, vacaciones, horas extra, trabajos por compensar y cambios de horario, todos con el mismo modelo de solicitud y una sola bandeja «Por aprobar». **Liquidar**: se procesa por período y regional, RR.HH. revisa cada jornada con lo que calculó el motor (**CAL**) al lado de lo que va a planilla (**EFE**), cierra y baja el resumen para planilla. El colaborador marca y pide desde Mi espacio, en el teléfono y en la web.
+
+## 00 · Glosario
+
+*Las palabras del módulo, con lo que significan en Souly. Se leen antes que nada porque todo lo demás las usa.*
+
+### 0.1 Horario, jornada y programación
+
+| Palabra | Qué es |
+| --- | --- |
+| **Horario** | Una plantilla de semana: para cada día, ninguna, una o dos **jornadas**, y en su cabecera las tolerancias, los tiempos muertos y cómo se detecta la falta. Se desactiva, no se borra |
+| **Jornada (H1 / H2)** | Un tramo de trabajo con su hora de inicio y de fin, su **ventana de marcación** y su **valor de falta**. Un día partido tiene dos: la mañana (H1) y la tarde (H2), con el almuerzo entre medio |
+| **Ventana de marcación** | Cuántos minutos antes y después de la hora programada se acepta una marcación como entrada o salida de esa jornada (de fábrica, 180) |
+| **Grupo** | Colaboradores que comparten horario (por ejemplo, «Administrativos Oriente»). Se le asigna un horario desde una fecha |
+| **Horario individual** | Un horario solo para una persona; manda sobre el de su grupo |
+| **Programación** | Lo que cada colaborador tiene que trabajar cada día. Sale del horario individual o del grupo; un **día reprogramado** por RR.HH. o un **cambio de horario aprobado** manda sobre los dos |
+
+### 0.2 Marcación y marcador
+
+| Palabra | Qué es |
+| --- | --- |
+| **Marcación** | Un momento registrado al segundo. No dice si es entrada o salida: eso lo decide el motor al emparejarla con la jornada |
+| **Marcador** | De dónde llega: un **biométrico** por sucursal o un **marcador virtual** por regional (la app del colaborador) |
+| **Origen** | Automático (biométrico), App (marcador virtual), Manual (RR.HH.) o Excel (carga masiva) |
+| **Anular** | Dejar una marcación sin efecto, con motivo. Sigue en la lista, tachada, y se puede restaurar |
+
+### 0.3 Lo que calcula el motor
+
+| Palabra | Qué es |
+| --- | --- |
+| **Falta** | El valor de la jornada sin marcación (de fábrica 0,5 por jornada; un día de una sola jornada vale 1) |
+| **Atraso** | Lo que la entrada pasó de la hora de inicio, al segundo (se muestra mm:ss) |
+| **Abandono** | Lo que la salida se adelantó a la hora de fin, al segundo |
+| **HE potencial** | Los minutos completos que llegó antes y que se quedó después, menos el tiempo muerto del horario. Es solo una posibilidad: para pagarse, la HE se pide y se aprueba |
+| **HE aprobada** | Lo aprobado, hasta lo que respaldan las marcaciones |
+| **Recargo nocturno** | Los minutos trabajados en el tramo nocturno (de fábrica, 20:00 a 06:00), en los horarios que lo llevan |
+| **TP / TEF** | Tiempo programado y tiempo trabajado efectivo de la jornada |
+
+### 0.4 La revisión y el período
+
+| Palabra | Qué es |
+| --- | --- |
+| **Período** | Lleva el nombre del mes de la planilla y cubre el mes anterior: «Noviembre 2026» = 01/10 al 31/10 |
+| **Regional** | Se procesa por regional (Oriente, Occidente, Valles), cada una a su ritmo |
+| **CAL** | Lo que calculó el motor. No se toca |
+| **EFE** | Lo que va a la planilla. Nace igual a CAL; RR.HH. lo ajusta con un motivo y el ajuste se ve en azul |
+| **Estados del proceso** | Sin procesar → En revisión ↔ Cerrado. Cerrar congela el período; reabrir pide motivo |
+
+### 0.5 Las solicitudes
+
+| Palabra | Qué es |
+| --- | --- |
+| **Solicitud** | Un permiso, una vacación, horas extra, un trabajo por compensar o un cambio de horario. Todas con los mismos estados: Pendiente, Aprobado, Rechazado, Anulado (y Programada o Vencida en la vacación planificada) |
+| **Motivo de permiso** | Decide si pide adjunto, si es con goce de haber y si gasta horas por compensar. Agrupados como en SALAR: Ajuste de asistencia, Beneficio, Licencia, Tolerancia y Compensación |
+| **Saldo de vacaciones** | Por gestión: cada año cumplido da 15, 20 o 30 días según la antigüedad; se gasta primero lo más viejo |
+| **Saldo por compensar** | Las horas de trabajos por compensar aprobados (× el coeficiente del día) menos las usadas con el permiso «Compensación de horas» |
+
+## 01 · Contexto
+
+*Por qué existe Asistencia Pro y qué resuelve.*
+
+### 1.1 ¿Qué es Asistencia Pro?
+
+Es la versión de asistencia para empresas que liquidan la planilla con la asistencia: muchas regionales, horarios partidos, turnos de noche, biométricos en cada sucursal y un cierre mensual que no puede moverse después. Toma los flujos del módulo de asistencia de SALAR, verificados con datos reales en el relevamiento del 12 de diciembre de 2026, y los lleva al diseño y las palabras de SoulyHR.
+
+### 1.2 Asistencia o Asistencia Pro, nunca las dos
+
+Cada empresa usa uno de los dos módulos. Se elige en **Configuración › Módulos**; de fábrica está **Asistencia**. Con Pro elegida, el riel muestra «Asistencia Pro» y el colaborador marca y pide en Pro; con Asistencia, todo sigue como antes. Cambiar de uno a otro no borra nada: cada módulo guarda sus datos aparte.
+
+### 1.3 El problema que resuelve
+
+- **Lo programado y lo efectivo no se ven juntos.** Sin la jornada programada al lado de la marcación, no se sabe si alguien llegó tarde, salió antes o se quedó.
+- **Las correcciones borran la prueba.** Si RR.HH. cambia una marca o un resultado, se pierde lo que pasó.
+- **Las horas extra se pagan sin respaldo.** Se paga lo que se pide, no lo que muestran las marcaciones.
+- **El cierre no cierra.** Un mes ya pagado se sigue tocando.
+
+### 1.4 Principios de diseño
+
+1. **Lo que calcula el sistema no se toca.** RR.HH. ajusta lo que va a planilla (EFE) y el cálculo (CAL) queda como respaldo.
+2. **Nada se borra.** Las marcaciones se anulan con motivo; las solicitudes se anulan; los horarios se desactivan.
+3. **Al segundo.** Atrasos y abandonos se guardan y se calculan en segundos.
+4. **Un solo modelo de solicitud.** Los cinco tipos se piden, se aprueban y se anulan igual, en una sola bandeja.
+5. **Lo cerrado no se mueve.** En un período cerrado no se registra, no se anula, no se reprograma y no se aprueba nada que caiga en esas fechas.
+6. **Con el diseño de la casa.** Las mismas cabeceras, tarjetas, tablas, chips y ventanas de Documentación y Remuneración; nada del aspecto de SALAR.
+
+### 1.5 A quién sirve
+
+| Perfil | Qué hace |
+| --- | --- |
+| **Recursos Humanos** | Configura, planifica, revisa marcaciones, aprueba solicitudes, procesa, ajusta, cierra y baja el resumen para planilla |
+| **Colaborador** | Marca desde la app, ve su día, su semana y su mes, y pide permisos, vacaciones, horas extra, trabajos por compensar, cambios de horario y correcciones |
+
+### 1.6 Alcance y límites
+
+- Entra: la cadena completa de configurar a liquidar, la marcación desde la app y las solicitudes del colaborador.
+- No entra todavía: la importación automática del resumen a Remuneración (hoy se baja como archivo), la aprobación por el líder desde su propia vista, el trabajo remoto y las horas extra para el equipo (son del módulo Asistencia).
+
+## 02 · Integraciones
+
+*De dónde toma Asistencia Pro lo que necesita y a quién le entrega.*
+
+### 2.1 Gestión de personas
+
+El directorio de colaboradores (nombre, código, cargo, sucursal, fecha de ingreso) sale de Gestión de personas. La antigüedad decide los días de vacación por gestión.
+
+### 2.2 Organización
+
+Las regionales y sus sucursales salen de Organización › Estructura física. Mientras la empresa no las cargue, se usan las tres de la demo (Oriente, Occidente y Valles) y cada sucursal cae en la suya por su ciudad.
+
+### 2.3 Mi espacio y la app del colaborador
+
+Con Pro elegida, el Inicio, Mi asistencia, «¿Qué necesita?» y Mis solicitudes del colaborador usan Pro. Las marcas de la app llegan con origen «App» y las solicitudes, a «Por aprobar».
+
+### 2.4 Configuración › Módulos
+
+Decide qué módulo de asistencia usa la empresa. Pide confirmación antes de cambiar y avisa que no se borra nada.
+
+### 2.5 Remuneración
+
+Al cerrar un período, su **resumen para planilla** (faltas, atraso, abandono, HE aprobadas, recargo nocturno, tiempo programado y trabajado por colaborador) se baja como archivo. Remuneración todavía no lo lee solo.
+
+## 03 · Funcionalidades
+
+*Cada pantalla, qué tiene y qué tiene que hacer, en el orden del menú.*
+
+### Para Recursos Humanos
+
+Las pantallas del menú de Asistencia Pro: Inicio; Planificar (Horarios, Grupos y asignación, Programación); Capturar (Marcaciones); Justificar (Por aprobar, Permisos, Vacaciones, Horas extra, Trabajos por compensar, Cambios de horario); Liquidar (Procesamiento, Reportes); y Configurar (Parámetros, Períodos y feriados).
+
+### 3.1 Inicio
+
+La cadena entera en una mirada: cinco tarjetas —Configurar, Planificar, Capturar, Justificar y Liquidar—, cada una con su cifra (períodos y feriados; horarios y grupos; marcadores y registradas a mano hoy; solicitudes por aprobar; regionales cerradas) y que lleva a su pantalla. Debajo, **Procesamiento por regional** del período elegido, con fechas, colaboradores, estado y último movimiento.
+
+| Código | Requisito | Prioridad | Criterio |
+| --- | --- | --- | --- |
+| RF‑ASP‑001 | Cada paso de la cadena lleva a su pantalla y muestra su cifra | Oblig. | «10 por aprobar» lleva a Por aprobar |
+| RF‑ASP‑002 | El estado de cada regional en el período elegido | Oblig. | Al cambiar de período, cambian los estados |
+
+### 3.2 Horarios
+
+El catálogo de horarios en una tabla (código, nombre, horas por semana, días, estado). El editor tiene la **cabecera** —tolerancia de atraso y de adelanto, tiempos muertos de HE de entrada y de salida, si programa feriados, si lleva recargo nocturno, si es restringido, cómo se detecta la falta (con una o con las dos marcaciones faltantes) y en qué regionales vale— y el **detalle** de lunes a domingo, cada día con ninguna, una o dos jornadas, su ventana de marcación y su valor de falta.
+
+| Código | Requisito | Prioridad | Criterio |
+| --- | --- | --- | --- |
+| RF‑ASP‑003 | Un día puede tener una jornada continua o dos (H1 y H2) | Oblig. | Administrativo 48 h: L–V 08:00–12:00 y 13:00–17:30 |
+| RF‑ASP‑004 | Una jornada cuyo fin es menor que su inicio termina al día siguiente | Oblig. | Turno noche 22:00–06:00 |
+| RF‑ASP‑005 | Un horario no se borra: se desactiva | Oblig. | Desactivado, no se ofrece pero los períodos pasados lo leen |
+| RF‑ASP‑006 | Un horario restringido no se ofrece en los cambios de horario | Import. | El turno noche no aparece al pedir un cambio |
+| RF‑ASP‑007 | Las horas por semana se calculan solas | Import. | 48 h para el administrativo |
+
+### 3.3 Grupos y asignación
+
+Los grupos con su regional, sus miembros y su historial de asignaciones (horario y desde cuándo). Cambiar el horario de un grupo agrega una asignación nueva desde una fecha: lo anterior queda para los períodos pasados. Cada colaborador puede tener además un **horario individual**, que manda sobre el del grupo, y volver al del grupo cuando haga falta.
+
+| Código | Requisito | Prioridad | Criterio |
+| --- | --- | --- | --- |
+| RF‑ASP‑008 | Asignar un horario a un grupo desde una fecha | Oblig. | Desde el 01/12, el grupo pasa a Comercial 40 h; octubre sigue con el anterior |
+| RF‑ASP‑009 | Un horario individual manda sobre el del grupo | Oblig. | Con individual, la programación muestra el individual |
+| RF‑ASP‑010 | Agregar y quitar miembros de un grupo | Oblig. | — |
+
+### 3.4 Programación
+
+Lo que cada colaborador tiene que trabajar, por semana: una fila por colaborador y una columna por día, con el horario de cada día. Un día se **reprograma** (otro horario o día libre) con su motivo; se ve en violeta y se puede volver a su horario. Un cambio de horario aprobado también se ve en la celda.
+
+| Código | Requisito | Prioridad | Criterio |
+| --- | --- | --- | --- |
+| RF‑ASP‑011 | Ver la programación por semana, con su origen (grupo, individual, reprogramado, cambio) | Oblig. | — |
+| RF‑ASP‑012 | Reprogramar un día con motivo obligatorio | Oblig. | Sin motivo no se guarda |
+| RF‑ASP‑013 | No se reprograma en un período cerrado | Oblig. | La acción queda apagada con «El período está cerrado» |
+
+### 3.5 Marcaciones
+
+Una sola lista con lo que llega por los cuatro caminos, con filtros de búsqueda, regional, origen, estado y fechas (de fábrica, la última semana hasta hoy). Cada marcación dice colaborador, sucursal, día, hora al segundo, tipo, origen, marcador y estado. Se puede **registrar a mano**, **importar un Excel** (revisa fila por fila antes de importar), **anular** con motivo y **restaurar**. La pestaña **Marcadores** lista los biométricos y los virtuales.
+
+| Código | Requisito | Prioridad | Criterio |
+| --- | --- | --- | --- |
+| RF‑ASP‑014 | Registrar una marcación a mano con motivo | Oblig. | Queda con origen «Manual» |
+| RF‑ASP‑015 | Importar marcaciones desde Excel, revisando cada fila antes | Oblig. | Una fila con colaborador desconocido se marca y no se importa |
+| RF‑ASP‑016 | Anular con motivo y restaurar | Oblig. | La anulada sigue en la lista con su motivo |
+| RF‑ASP‑017 | En un período cerrado no se registra ni se anula | Oblig. | Las acciones dicen «El período está cerrado» |
+| RF‑ASP‑018 | Las marcas de la app llegan con origen «App» y del marcador virtual de su regional | Oblig. | — |
+
+### 3.6 Por aprobar
+
+La bandeja única: todo lo pendiente de los cinco tipos, de lo más viejo a lo más nuevo, con el colaborador, el tipo, las fechas, el detalle y cuántos días lleva esperando. Lo que pasó el plazo de recordatorio (de fábrica, 3 días) se marca. Cada fila abre su detalle para **aprobar** o **rechazar** con motivo.
+
+| Código | Requisito | Prioridad | Criterio |
+| --- | --- | --- | --- |
+| RF‑ASP‑019 | Una sola bandeja con los cinco tipos | Oblig. | — |
+| RF‑ASP‑020 | Rechazar pide motivo | Oblig. | Sin motivo no se rechaza |
+| RF‑ASP‑021 | Lo que pasó el plazo de recordatorio se marca | Import. | Pendiente hace 4 días con plazo 3: marcado |
+| RF‑ASP‑022 | El menú muestra cuántas hay por aprobar | Import. | — |
+
+### 3.7 Permisos
+
+La lista de permisos y el catálogo de **motivos** (código, grupo, si pide adjunto, si es con goce, cuántas veces se usó). Un permiso es por fecha (uno o varios días) o por hora. Se registra para un colaborador enviándolo a aprobación o aprobándolo directamente.
+
+| Código | Requisito | Prioridad | Criterio |
+| --- | --- | --- | --- |
+| RF‑ASP‑023 | Un motivo con adjunto obligatorio no se guarda sin adjunto | Oblig. | Baja médica sin certificado: no se guarda |
+| RF‑ASP‑024 | No se pide un permiso que se cruce con otro permiso o una vacación | Oblig. | — |
+| RF‑ASP‑025 | No se pide en un período cerrado | Oblig. | — |
+| RF‑ASP‑026 | «Compensación de horas» gasta el saldo por compensar y no se pide sin saldo | Oblig. | Con 2 h de saldo, un permiso de 4 h no se guarda |
+
+### 3.8 Vacaciones
+
+Las solicitudes y la **programación** del año. Cada colaborador tiene su **kárdex**: las gestiones con lo ganado, lo tomado y el saldo, y lo pendiente aparte. Se cuentan días hábiles, sin domingos ni feriados. Una vacación programada se confirma para pedirse o vence a los 30 días.
+
+| Código | Requisito | Prioridad | Criterio |
+| --- | --- | --- | --- |
+| RF‑ASP‑027 | Días por gestión según antigüedad: 15 (1 a 4 años), 20 (5 a 9) y 30 (10 o más) | Oblig. | — |
+| RF‑ASP‑028 | Se gasta primero la gestión más vieja | Oblig. | — |
+| RF‑ASP‑029 | No se pide más que el saldo | Oblig. | — |
+| RF‑ASP‑030 | La vacación programada vence si no se confirma | Import. | — |
+
+### 3.9 Horas extra
+
+Las HE pedidas, con lo potencial y lo aprobado. Al registrarlas, la ventana muestra **lo que muestran las marcaciones** de ese día —el horario, a qué hora marcó y las HE sugeridas— y «Usar las sugeridas». Lo efectivo no puede pasar de lo sugerido más el margen de validación (de fábrica, 10 minutos).
+
+| Código | Requisito | Prioridad | Criterio |
+| --- | --- | --- | --- |
+| RF‑ASP‑031 | Sugerir las HE según las marcaciones del día | Oblig. | Marcó 07:42 · 12:02 · 12:51 · 17:34 → sugeridas 00:31 |
+| RF‑ASP‑032 | Lo efectivo no pasa de lo sugerido más el margen | Oblig. | — |
+| RF‑ASP‑033 | Con HE pendientes en el período, no se procesa | Oblig. | Ver BR‑ASP‑020 |
+
+### 3.10 Trabajos por compensar
+
+Horas trabajadas fuera del horario que se devuelven libres en vez de pagarse. Valen × el coeficiente del día (regular, domingo o feriado; de fábrica, 1) y suman al **saldo por compensar** de cada colaborador.
+
+| Código | Requisito | Prioridad | Criterio |
+| --- | --- | --- | --- |
+| RF‑ASP‑034 | Se registran después de trabajarlas | Oblig. | No se registra una fecha que viene |
+| RF‑ASP‑035 | El saldo es lo aprobado menos lo usado | Oblig. | — |
+
+### 3.11 Cambios de horario
+
+Un colaborador trabaja una fecha con otro horario. Pasa por aprobación (a diferencia de la reprogramación de RR.HH.); aprobado, reemplaza la programación de ese día y el procesamiento calcula con el horario nuevo. Los horarios restringidos no se ofrecen.
+
+| Código | Requisito | Prioridad | Criterio |
+| --- | --- | --- | --- |
+| RF‑ASP‑036 | Aprobado, reemplaza la programación del día | Oblig. | Programación muestra el horario nuevo |
+| RF‑ASP‑037 | Desde el teléfono, no se pide dos veces para el mismo día | Oblig. | — |
+
+### 3.12 Procesamiento
+
+Se elige período y regional. La tarjeta dice el estado y las acciones de cada uno: **Procesar**, **Volver a procesar**, **Cerrar período**, **Reabrir**, **Historial** y **Resumen para planilla**. Antes de procesar, la ventana revisa: que todos tengan horario, los marcadores de la regional, si hay HE pendientes (bloquea) y si hay otras solicitudes pendientes (avisa). Debajo, un colaborador por fila con sus totales EFE; tocar uno abre su revisión.
+
+| Código | Requisito | Prioridad | Criterio |
+| --- | --- | --- | --- |
+| RF‑ASP‑038 | Procesar por período y regional | Oblig. | — |
+| RF‑ASP‑039 | Volver a procesar conserva los ajustes de RR.HH. | Oblig. | — |
+| RF‑ASP‑040 | Cerrar congela el período | Oblig. | — |
+| RF‑ASP‑041 | Reabrir pide motivo y queda en el historial | Oblig. | — |
+| RF‑ASP‑042 | El resumen para planilla se baja del período cerrado | Oblig. | Una fila por colaborador con las columnas de BR‑ASP‑024 |
+| RF‑ASP‑043 | Las HE pendientes bloquean procesar y llevan a Por aprobar | Oblig. | Diciembre 2026 · Oriente con 2 HE pendientes |
+
+### 3.13 Revisar asistencia
+
+La revisión de un colaborador en el período: sus datos, seis cifras (faltas, atraso, abandono, horas extra, trabajado, ajustes) y una fila por jornada con **Entrada** y **Salida** (programada y efectiva), **Faltas**, **Atraso** y **Abandono** (CAL y EFE), **Horas extra** (potencial y aprobada), recargo nocturno, TP y TEF. Los días libres y los justificados se rotulan. Tocar una jornada abre **Ajustar jornada**: las marcaciones del día y, por concepto, CAL al lado de un campo EFE, con motivo obligatorio. Se pasa al colaborador anterior o siguiente sin volver.
+
+| Código | Requisito | Prioridad | Criterio |
+| --- | --- | --- | --- |
+| RF‑ASP‑044 | CAL y EFE lado a lado en cada resultado | Oblig. | — |
+| RF‑ASP‑045 | Ajustar EFE pide motivo y confirmación | Oblig. | — |
+| RF‑ASP‑046 | El ajuste se pinta en azul y guarda quién, cuándo y por qué | Oblig. | — |
+| RF‑ASP‑047 | Con el período cerrado, solo lectura | Oblig. | — |
+| RF‑ASP‑048 | La HE aprobada no pasa de la potencial | Oblig. | — |
+
+### 3.14 Reportes
+
+Seis pestañas, todo en pantalla antes de bajarlo, con los mismos filtros en el archivo: **Control de asistencia**, **Marcaciones faltantes**, **Atrasos** (por tramos: hasta 5, 6 a 15, 16 a 30 y más de 30 minutos), **Ausencias**, **Horas extra** y **Resultados por período** (lo que va a planilla, con «Atraso a disminuir»). Los cinco primeros se filtran por regional y fechas (últimos 7 días, últimos 30, un período o un rango).
+
+| Código | Requisito | Prioridad | Criterio |
+| --- | --- | --- | --- |
+| RF‑ASP‑049 | Los reportes de seguimiento calculan con CAL sobre un rango | Oblig. | — |
+| RF‑ASP‑050 | Resultados por período lee EFE y el estado de cada regional | Oblig. | — |
+| RF‑ASP‑051 | Marcaciones faltantes excluye lo cubierto por permiso y lleva a Marcaciones | Import. | — |
+
+### 3.15 Parámetros
+
+Cinco pestañas con los valores de fábrica observados en SALAR: **Generales** (sin marcación, minutos entre marcaciones, tolerancia de validación de HE, horas por semana, qué ve el colaborador), **Faltas** (multiplicadores con y sin licencia), **Atrasos** (modo, tolerancia, si la tolerancia cuenta todo), **Recargo nocturno** (tramo, límite por día) y **Solicitudes** (quién aprueba, recordatorio, bloqueo por HE pendientes, multiplicador de HE, coeficientes de compensación).
+
+| Código | Requisito | Prioridad | Criterio |
+| --- | --- | --- | --- |
+| RF‑ASP‑052 | Lo que cambia vale desde el próximo procesamiento; lo cerrado no se mueve | Oblig. | — |
+
+### 3.16 Períodos y feriados
+
+Los períodos con su nombre de planilla y sus fechas, y los feriados: **fijos** (se repiten cada año) y **ocasionales** (de fecha móvil o departamentales, que solo valen en su regional).
+
+| Código | Requisito | Prioridad | Criterio |
+| --- | --- | --- | --- |
+| RF‑ASP‑053 | Un feriado departamental vale solo en su regional | Oblig. | Aniversario de Santa Cruz: solo Oriente |
+
+### Para El colaborador
+
+Con Asistencia Pro elegida, lo que el colaborador ve en Mi espacio —teléfono y web— usa Pro. Las pantallas son las de siempre, copiadas y conectadas a Pro; lo nuevo es lo que Pro trae.
+
+### 3.17 Marcar
+
+En el Inicio, la franja «Hoy» con el turno (una o dos jornadas) y un botón con **la marca que sigue**: «Entrada», «Salida de la mañana», «Entrada de la tarde», «Salida». En Mi asistencia, la tarjeta de hoy con una etiqueta del momento («Mañana · 08:00 a 12:00», «Almuerzo · vuelve a las 13:00», «Día completo»), el reloj y el mismo botón. Un toque abre «Va a marcar…» con la hora, si llega a tiempo o tarde y dónde; después, ubicación, rostro y listo.
+
+| Código | Requisito | Prioridad | Criterio |
+| --- | --- | --- | --- |
+| RF‑ASP‑054 | El botón nombra la marca que sigue según las jornadas del día | Oblig. | Con dos jornadas y dos marcas: «Entrada de la tarde» |
+
+### 3.18 Su semana y su mes
+
+«Esta semana» con un punto por día y un resumen (trabajadas, días a tiempo, horas extra aprobadas). Tocar un día que pasó muestra sus marcas por jornada, con cuánto antes o después; uno que viene, el horario que le toca, el chip «Cambio de horario aprobado» si lo hay y «Pedir otro horario para ese día». «Ver el mes» pinta el calendario por cómo le fue cada día.
+
+| Código | Requisito | Prioridad | Criterio |
+| --- | --- | --- | --- |
+| RF‑ASP‑055 | Un día que viene dice qué le toca | Oblig. | Jueves: Mañana 08:00–12:00, Tarde 13:00–17:30 |
+
+### 3.19 Pedir
+
+Desde el «+» de Mi asistencia y desde «¿Qué necesita?»: horas extra, cambio de horario, trabajo por compensar (con su saldo) y corregir una marcación; vacación y permiso con las pantallas de siempre. Lo pedido aparece en Mis solicitudes con su estado y se puede cancelar mientras está pendiente.
+
+| Código | Requisito | Prioridad | Criterio |
+| --- | --- | --- | --- |
+| RF‑ASP‑056 | Corregir una marcación es un permiso «Olvido de marcación» | Oblig. | — |
+| RF‑ASP‑057 | El permiso suma «Compensación de horas» con el saldo | Oblig. | — |
+| RF‑ASP‑058 | Mis solicitudes muestra lo pedido en Pro y deja cancelar lo pendiente | Oblig. | — |
+
+## 04 · Reglas de negocio
+
+*Las condiciones que el sistema cumple siempre, en el orden de la cadena: se planifica, se marca, se calcula, se justifica, se revisa y se cierra. Cada una dice de dónde viene: la sección del informe de SALAR o «Nueva».*
+
+### Para Recursos Humanos
+
+Las condiciones del módulo por tema.
+
+### La programación
+
+*Qué tiene que trabajar cada colaborador cada día*
+
+#### 4.1 · BR-ASP-001 · Qué horario manda un día
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-001
+- **Grupo:** La programación
+- **Qué gobierna:** Programación
+- **Antes:** SALAR · Programación
+- **Estado:** Borrador
+
+*Descripción general*
+
+El horario de un día sale, en este orden: un **cambio de horario aprobado**, una **reprogramación** de RR.HH., el **horario individual** y el **horario del grupo** vigente en esa fecha.
+
+**2. Escenarios ágiles de ejecución**
+
+*Un cambio aprobado manda sobre el grupo*
+
+- **Dado que** Carlos está en Administrativos Occidente (Administrativo 48 h)
+- **Cuando** le aprueban un cambio a Comercial 40 h para el jueves 17
+- **Entonces** ese jueves su programación y su cálculo usan Comercial 40 h
+
+**3. Condiciones y excepciones**
+
+- Un día reprogramado como libre no tiene jornadas: no hay falta.
+
+#### 4.2 · BR-ASP-002 · La asignación de un grupo vale desde una fecha
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-002
+- **Grupo:** La programación
+- **Qué gobierna:** Grupos
+- **Antes:** SALAR · Grupos
+- **Estado:** Borrador
+
+*Descripción general*
+
+Cambiar el horario de un grupo agrega una asignación con su fecha de inicio; la anterior termina el día antes. Los períodos pasados siguen leyendo el horario de su momento.
+
+**2. Escenarios ágiles de ejecución**
+
+*Un cambio a mitad de año*
+
+- **Dado que** un grupo tiene Administrativo 48 h desde el 01/01
+- **Cuando** se le asigna Comercial 40 h desde el 01/12
+- **Entonces** octubre se procesa con el administrativo y diciembre con el comercial
+
+**3. Condiciones y excepciones**
+
+- La asignación anterior no se borra: queda en el historial del grupo con su fecha de fin.
+
+#### 4.3 · BR-ASP-003 · Un turno puede cruzar la medianoche
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-003
+- **Grupo:** La programación
+- **Qué gobierna:** Horarios
+- **Antes:** SALAR · Horarios
+- **Estado:** Borrador
+
+*Descripción general*
+
+Una jornada cuyo fin es menor o igual que su inicio termina al día siguiente. Sus marcaciones de la madrugada son de la víspera.
+
+**2. Escenarios ágiles de ejecución**
+
+*Turno noche*
+
+- **Dado que** el turno noche va de 22:00 a 06:00
+- **Cuando** alguien entra el lunes a las 21:55 y sale el martes a las 06:02
+- **Entonces** la jornada es la del lunes, sin atraso ni abandono
+
+**3. Condiciones y excepciones**
+
+- El recargo nocturno se calcula sobre ese tramo (BR‑ASP‑012).
+
+#### 4.4 · BR-ASP-004 · Un horario no se borra
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-004
+- **Grupo:** La programación
+- **Qué gobierna:** Horarios
+- **Antes:** Nueva
+- **Estado:** Borrador
+
+*Descripción general*
+
+Un horario se desactiva: deja de ofrecerse, pero los períodos que ya lo usaron lo siguen leyendo.
+
+**2. Escenarios ágiles de ejecución**
+
+*Desactivar un horario usado*
+
+- **Dado que** un horario se usó en octubre
+- **Cuando** RR.HH. lo desactiva
+- **Entonces** no se ofrece para asignar y la revisión de octubre sigue mostrándolo
+
+**3. Condiciones y excepciones**
+
+- Un horario restringido existe y se asigna, pero no se ofrece en los cambios de horario.
+
+### La marcación
+
+*Cómo entra un momento y qué hace que cuente*
+
+#### 4.5 · BR-ASP-005 · Cuatro caminos, una sola lista
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-005
+- **Grupo:** La marcación
+- **Qué gobierna:** Marcaciones
+- **Antes:** SALAR · Marcaciones
+- **Estado:** Borrador
+
+*Descripción general*
+
+Las marcaciones llegan por el biométrico (Automático), el marcador virtual (App), el registro manual (Manual) o un Excel (Excel). Todas quedan en la misma lista y valen igual para el motor.
+
+**2. Escenarios ágiles de ejecución**
+
+*Marca desde la app*
+
+- **Dado que** Carlos marca su entrada desde el teléfono
+- **Cuando** RR.HH. abre Marcaciones
+- **Entonces** la ve con origen «App» y el marcador virtual de Occidente
+
+**3. Condiciones y excepciones**
+
+- La hora la pone el servidor, al segundo.
+
+#### 4.6 · BR-ASP-006 · Una marcación no se borra: se anula
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-006
+- **Grupo:** La marcación
+- **Qué gobierna:** Marcaciones
+- **Antes:** SALAR · Marcaciones
+- **Estado:** Borrador
+
+*Descripción general*
+
+Anular pide motivo y confirmación. La anulada sigue en la lista con su motivo y quién la anuló, no cuenta para el motor y se puede restaurar.
+
+**2. Escenarios ágiles de ejecución**
+
+*Marcó dos veces por otra persona*
+
+- **Dado que** alguien marcó por un compañero
+- **Cuando** RR.HH. anula esa marcación con el motivo
+- **Entonces** queda «Anulada», el motor la ignora al volver a procesar y el historial explica el cambio
+
+**3. Condiciones y excepciones**
+
+- En un período cerrado no se anula ni se restaura (BR‑ASP‑027).
+
+#### 4.7 · BR-ASP-007 · Las marcaciones duplicadas no cuentan
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-007
+- **Grupo:** La marcación
+- **Qué gobierna:** Motor
+- **Antes:** SALAR · Parámetros generales
+- **Estado:** Borrador
+
+*Descripción general*
+
+Una marcación a menos de 3 minutos (parámetro «minutos entre marcaciones») de la anterior que quedó se ignora.
+
+**2. Escenarios ágiles de ejecución**
+
+*Dos toques seguidos*
+
+- **Dado que** alguien marca a las 07:58:10 y otra vez a las 07:59:40
+- **Cuando** se procesa el día
+- **Entonces** solo cuenta la de las 07:58:10
+
+**3. Condiciones y excepciones**
+
+- El parámetro se cambia en Parámetros › Generales.
+
+#### 4.8 · BR-ASP-008 · El Excel se revisa antes de importar
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-008
+- **Grupo:** La marcación
+- **Qué gobierna:** Marcaciones
+- **Antes:** SALAR · Carga de marcaciones
+- **Estado:** Borrador
+
+*Descripción general*
+
+La carga muestra cada fila con su resultado (se importa o por qué no) antes de confirmar. Solo entran las filas válidas.
+
+**2. Escenarios ágiles de ejecución**
+
+*Un código que no existe*
+
+- **Dado que** el Excel trae una fila con un código de colaborador desconocido
+- **Cuando** se revisa la carga
+- **Entonces** esa fila se marca y no se importa; las demás sí
+
+**3. Condiciones y excepciones**
+
+- Tampoco se importan las fechas futuras ni las de un período cerrado.
+
+### El cálculo de la jornada
+
+*Lo que hace el motor con lo programado y lo efectivo*
+
+#### 4.9 · BR-ASP-009 · La marcación más cercana a cada hora
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-009
+- **Grupo:** El cálculo de la jornada
+- **Qué gobierna:** Motor
+- **Antes:** SALAR · Informe §8, verificado con datos reales
+- **Estado:** Borrador
+
+*Descripción general*
+
+Cada entrada y cada salida programada busca, dentro de su ventana, la marcación más cercana. Los pares se asignan del más cercano al más lejano y cada marcación se usa una sola vez; dentro de una jornada la entrada va antes que la salida.
+
+**2. Escenarios ágiles de ejecución**
+
+*Dos jornadas, cuatro marcas*
+
+- **Dado que** el horario es 08:00–12:00 y 13:00–17:30
+- **Cuando** marca 07:49:19, 12:01:21, 13:01:45 y 17:42:20
+- **Entonces** la salida de la mañana es 12:01:21 (no se la queda la entrada de la tarde) y la tarde tiene atraso 01:45 y HE 00:12
+
+**3. Condiciones y excepciones**
+
+- La ventana es de 180 minutos antes y después; la última salida del día busca hasta 300 después.
+
+#### 4.10 · BR-ASP-010 · Atraso y abandono al segundo, con tolerancia
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-010
+- **Grupo:** El cálculo de la jornada
+- **Qué gobierna:** Motor
+- **Antes:** SALAR · Parámetros de atrasos
+- **Estado:** Borrador
+
+*Descripción general*
+
+El atraso es lo que la entrada pasó del inicio y el abandono, lo que la salida se adelantó al fin, en segundos. Dentro de la tolerancia del horario no cuenta; si se pasa, cuenta todo o solo el exceso, según el parámetro «la tolerancia cuenta».
+
+**2. Escenarios ágiles de ejecución**
+
+*Salió antes*
+
+- **Dado que** la jornada termina a las 12:00
+- **Cuando** marca su salida a las 11:53:26
+- **Entonces** el abandono es 06:34
+
+**3. Condiciones y excepciones**
+
+- Comercial 40 h tiene 5 minutos de tolerancia de atraso.
+
+#### 4.11 · BR-ASP-011 · La HE potencial
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-011
+- **Grupo:** El cálculo de la jornada
+- **Qué gobierna:** Motor
+- **Antes:** SALAR · Informe §8, verificado con datos reales
+- **Estado:** Borrador
+
+*Descripción general*
+
+La HE potencial suma los minutos completos que llegó antes y que se quedó después, menos el tiempo muerto del horario: ⌊(inicio − entrada − tm)/60⌋ + ⌊(salida − fin − tm)/60⌋. No se paga sola: hace falta una solicitud aprobada.
+
+**2. Escenarios ágiles de ejecución**
+
+*Sábado largo*
+
+- **Dado que** el sábado es de 08:00 a 13:30
+- **Cuando** marca 06:49:56 y 17:29:08
+- **Entonces** la HE potencial es 05:09
+
+**3. Condiciones y excepciones**
+
+- El tiempo muerto de entrada y de salida es de la cabecera del horario.
+
+#### 4.12 · BR-ASP-012 · Recargo nocturno
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-012
+- **Grupo:** El cálculo de la jornada
+- **Qué gobierna:** Motor
+- **Antes:** SALAR · Parámetros de recargo nocturno
+- **Estado:** Borrador
+
+*Descripción general*
+
+En los horarios que lo llevan, se suman los minutos trabajados dentro del tramo nocturno (de fábrica, 20:00 a 06:00), con un límite de horas por día.
+
+**2. Escenarios ágiles de ejecución**
+
+*Turno noche completo*
+
+- **Dado que** el turno noche lleva recargo
+- **Cuando** trabaja de 22:00 a 06:00
+- **Entonces** suma 8 horas de recargo nocturno
+
+**3. Condiciones y excepciones**
+
+- Se apaga para toda la empresa en Parámetros › Recargo nocturno.
+
+#### 4.13 · BR-ASP-013 · La jornada sin marcación es falta
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-013
+- **Grupo:** El cálculo de la jornada
+- **Qué gobierna:** Motor
+- **Antes:** SALAR · Parámetros generales
+- **Estado:** Borrador
+
+*Descripción general*
+
+Según el horario, la falta se detecta con **una** marcación faltante o con **las dos**. La jornada suma su valor de falta (0,5 por jornada de un día partido; 1 en un día de una sola). El parámetro «sin marcación» puede contarla entera, a la mitad, a un cuarto o como atraso.
+
+**2. Escenarios ágiles de ejecución**
+
+*Solo marcó la entrada de la mañana*
+
+- **Dado que** el día tiene dos jornadas y se detecta con una marcación faltante
+- **Cuando** solo marca 07:55
+- **Entonces** la mañana y la tarde suman 0,5 cada una
+
+**3. Condiciones y excepciones**
+
+- Un permiso o una vacación aprobados la justifican (BR‑ASP‑016).
+
+#### 4.14 · BR-ASP-014 · Feriados
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-014
+- **Grupo:** El cálculo de la jornada
+- **Qué gobierna:** Motor
+- **Antes:** SALAR · Feriados
+- **Estado:** Borrador
+
+*Descripción general*
+
+Un feriado no tiene jornadas, salvo en los horarios que «programan feriados». Un feriado departamental vale solo en su regional.
+
+**2. Escenarios ágiles de ejecución**
+
+*Aniversario de Santa Cruz*
+
+- **Dado que** el 24 de septiembre es feriado solo en Oriente
+- **Cuando** se procesa septiembre
+- **Entonces** en Oriente ese día no hay jornada y en Occidente sí
+
+**3. Condiciones y excepciones**
+
+- Los fijos se repiten cada año; los ocasionales tienen su fecha.
+
+#### 4.15 · BR-ASP-015 · El motor da siempre lo mismo
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-015
+- **Grupo:** El cálculo de la jornada
+- **Qué gobierna:** Motor
+- **Antes:** Nueva
+- **Estado:** Borrador
+
+*Descripción general*
+
+Mismas marcaciones, mismo horario y mismos parámetros dan el mismo resultado. Por eso se puede volver a procesar cuantas veces haga falta.
+
+**2. Escenarios ágiles de ejecución**
+
+*Volver a procesar*
+
+- **Dado que** un período está en revisión
+- **Cuando** se vuelve a procesar sin cambios
+- **Entonces** los resultados CAL son los mismos
+
+**3. Condiciones y excepciones**
+
+- Los cinco casos reales del informe se prueban con `node herramientas/probar-motor-pro.mjs`.
+
+### Las solicitudes
+
+*Lo que justifica, se paga o cambia la programación*
+
+#### 4.16 · BR-ASP-016 · Lo aprobado justifica al procesar
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-016
+- **Grupo:** Las solicitudes
+- **Qué gobierna:** Motor
+- **Antes:** SALAR · Informe §6
+- **Estado:** Borrador
+
+*Descripción general*
+
+Un permiso con goce o una vacación aprobados dejan en cero la falta, el atraso y el abandono de lo que cubren; la revisión rotula el día («Vacación», el motivo). Un permiso sin goce mantiene la falta (falta con licencia) y borra el atraso y el abandono.
+
+**2. Escenarios ágiles de ejecución**
+
+*Vacación aprobada*
+
+- **Dado que** alguien tiene una vacación aprobada del 21 al 23
+- **Cuando** se procesa el período
+- **Entonces** esos días no suman falta y en la revisión dicen «Vacación»
+
+**3. Condiciones y excepciones**
+
+- Lo pendiente no justifica: el procesamiento avisa cuántas quedan.
+
+#### 4.17 · BR-ASP-017 · Un solo modelo de solicitud
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-017
+- **Grupo:** Las solicitudes
+- **Qué gobierna:** Solicitudes
+- **Antes:** SALAR · mejora propuesta en el informe (Fase 3)
+- **Estado:** Borrador
+
+*Descripción general*
+
+Los cinco tipos usan los mismos estados (Pendiente, Aprobado, Rechazado, Anulado) y la misma forma de decidir, con motivo y con historial. Quien registra con permiso puede enviar a aprobación o aprobar directamente.
+
+**2. Escenarios ágiles de ejecución**
+
+*Rechazar*
+
+- **Dado que** hay una solicitud pendiente
+- **Cuando** RR.HH. la rechaza
+- **Entonces** tiene que escribir el motivo y el colaborador lo ve en Mis solicitudes
+
+**3. Condiciones y excepciones**
+
+- Quién aprueba (su jefe o RR.HH.) se elige en Parámetros › Solicitudes.
+
+#### 4.18 · BR-ASP-018 · Lo que no se puede pedir
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-018
+- **Grupo:** Las solicitudes
+- **Qué gobierna:** Solicitudes
+- **Antes:** SALAR · Permisos y vacaciones
+- **Estado:** Borrador
+
+*Descripción general*
+
+No se guarda una solicitud que se cruce con otra viva (permiso o vacación), que caiga en un período cerrado, a la que le falte un adjunto obligatorio o que no tenga saldo.
+
+**2. Escenarios ágiles de ejecución**
+
+*Baja médica sin certificado*
+
+- **Dado que** el motivo «Baja médica (CNS)» pide adjunto
+- **Cuando** RR.HH. registra el permiso sin adjunto
+- **Entonces** la ventana lo avisa y no se guarda
+
+**3. Condiciones y excepciones**
+
+- Un motivo con días máximos (matrimonio, duelo, nacimiento: 3) no se pide por más.
+
+#### 4.19 · BR-ASP-019 · Las HE se pagan con respaldo
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-019
+- **Grupo:** Las solicitudes
+- **Qué gobierna:** Horas extra
+- **Antes:** SALAR · Horas extra
+- **Estado:** Borrador
+
+*Descripción general*
+
+Al registrar HE, el sistema sugiere lo que muestran las marcaciones de ese día. Lo efectivo no pasa de lo sugerido más el margen de validación (10 minutos). Al procesar, la HE aprobada se llena solo hasta lo que respaldan las marcaciones.
+
+**2. Escenarios ágiles de ejecución**
+
+*Pide más de lo que marcó*
+
+- **Dado que** las marcaciones respaldan 00:31
+- **Cuando** se piden 02:00
+- **Entonces** no se puede guardar más de 00:41
+
+**3. Condiciones y excepciones**
+
+- El multiplicador de pago (de fábrica, 2) es de Parámetros › Solicitudes.
+
+#### 4.20 · BR-ASP-020 · Con HE pendientes no se procesa
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-020
+- **Grupo:** Las solicitudes
+- **Qué gobierna:** Procesamiento
+- **Antes:** SALAR · Procesamiento
+- **Estado:** Borrador
+
+*Descripción general*
+
+Si en el período y la regional hay solicitudes de horas extra pendientes, la ventana de procesar lo dice y el botón lleva a Por aprobar en vez de procesar.
+
+**2. Escenarios ágiles de ejecución**
+
+*Diciembre en Oriente*
+
+- **Dado que** Diciembre 2026 · Oriente tiene 2 HE pendientes
+- **Cuando** RR.HH. toca «Procesar»
+- **Entonces** ve «2 solicitudes de horas extra sin aprobar» y «Ir a Por aprobar»
+
+**3. Condiciones y excepciones**
+
+- Se desactiva en Parámetros › Solicitudes («Bloquear con HE pendientes»).
+
+#### 4.21 · BR-ASP-021 · Vacaciones por gestión
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-021
+- **Grupo:** Las solicitudes
+- **Qué gobierna:** Vacaciones
+- **Antes:** Ley General del Trabajo, art. 44 · DS 17288
+- **Estado:** Borrador
+
+*Descripción general*
+
+Cada año cumplido desde el ingreso da 15 días (1 a 4 años), 20 (5 a 9) o 30 (10 o más). Se cuentan días hábiles, sin domingos ni feriados, y se gasta primero la gestión más vieja.
+
+**2. Escenarios ágiles de ejecución**
+
+*Seis años de antigüedad*
+
+- **Dado que** alguien cumplió 6 años
+- **Cuando** se abre su kárdex
+- **Entonces** sus gestiones suman 15 × 4 + 20 × 2 días, menos lo tomado
+
+**3. Condiciones y excepciones**
+
+- Lo pendiente se muestra aparte y no descuenta hasta aprobarse.
+
+#### 4.22 · BR-ASP-022 · Compensar horas
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-022
+- **Grupo:** Las solicitudes
+- **Qué gobierna:** Trabajos por compensar
+- **Antes:** SALAR · Trabajos por compensar
+- **Estado:** Borrador
+
+*Descripción general*
+
+Un trabajo por compensar aprobado suma al saldo sus horas × el coeficiente del día (regular, domingo o feriado). El saldo se usa con un permiso de motivo «Compensación de horas»: por hora, las horas del permiso; por día, 8 horas por día.
+
+**2. Escenarios ágiles de ejecución**
+
+*Cuatro horas un domingo*
+
+- **Dado que** el coeficiente de domingo es 1,5
+- **Cuando** se aprueban 4 horas trabajadas un domingo
+- **Entonces** el saldo sube 6 horas
+
+**3. Condiciones y excepciones**
+
+- Se registran después de trabajarse, no antes.
+
+#### 4.23 · BR-ASP-023 · Cambio de horario
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-023
+- **Grupo:** Las solicitudes
+- **Qué gobierna:** Cambios de horario
+- **Antes:** SALAR · Cambios de horario
+- **Estado:** Borrador
+
+*Descripción general*
+
+Un cambio aprobado reemplaza la programación de esa fecha. Solo se ofrecen horarios activos y no restringidos. Desde el teléfono no se pide dos veces para el mismo día.
+
+**2. Escenarios ágiles de ejecución**
+
+*Pide trabajar el jueves con el comercial*
+
+- **Dado que** Carlos pide Comercial 40 h para el jueves 17
+- **Cuando** RR.HH. lo aprueba
+- **Entonces** Programación muestra Comercial 40 h ese día y su teléfono, «Cambio de horario aprobado»
+
+**3. Condiciones y excepciones**
+
+- La reprogramación de RR.HH. no pasa por aprobación (Programación).
+
+### La revisión y el cierre
+
+*Lo que va a planilla*
+
+#### 4.24 · BR-ASP-024 · CAL no se toca, EFE se ajusta con motivo
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-024
+- **Grupo:** La revisión y el cierre
+- **Qué gobierna:** Revisión
+- **Antes:** SALAR · Informe §8
+- **Estado:** Borrador
+
+*Descripción general*
+
+Al procesar, EFE nace igual a CAL. RR.HH. ajusta EFE (faltas, atraso, abandono, HE aprobadas) con motivo y confirmación; el ajuste se pinta en azul y guarda quién, cuándo y por qué. CAL queda siempre como respaldo.
+
+**2. Escenarios ágiles de ejecución**
+
+*Presentó certificado médico*
+
+- **Dado que** una jornada tiene falta 0,5 en CAL
+- **Cuando** RR.HH. pone 0 en EFE con el motivo «Presentó certificado médico»
+- **Entonces** la planilla lleva 0, la revisión muestra CAL 0,5 al lado y la cifra «Ajustes» sube
+
+**3. Condiciones y excepciones**
+
+- Sin motivo no se guarda el ajuste.
+
+#### 4.25 · BR-ASP-025 · Volver a procesar conserva los ajustes
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-025
+- **Grupo:** La revisión y el cierre
+- **Qué gobierna:** Procesamiento
+- **Antes:** SALAR · Procesamiento
+- **Estado:** Borrador
+
+*Descripción general*
+
+Procesar de nuevo recalcula CAL con lo que haya cambiado (una marcación anulada, un permiso aprobado) y conserva los EFE que RR.HH. ajustó.
+
+**2. Escenarios ágiles de ejecución**
+
+*Llegó un permiso tarde*
+
+- **Dado que** un período está en revisión con un ajuste hecho
+- **Cuando** se aprueba un permiso y se vuelve a procesar
+- **Entonces** el día del permiso queda justificado y el ajuste sigue
+
+**3. Condiciones y excepciones**
+
+- Todo procesamiento queda en el historial del período.
+
+#### 4.26 · BR-ASP-026 · Período por regional
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-026
+- **Grupo:** La revisión y el cierre
+- **Qué gobierna:** Procesamiento
+- **Antes:** SALAR · Períodos
+- **Estado:** Borrador
+
+*Descripción general*
+
+Un período lleva el nombre del mes de la planilla y cubre el mes anterior. Cada regional lo procesa, lo revisa y lo cierra por su lado: Sin procesar → En revisión ↔ Cerrado.
+
+**2. Escenarios ágiles de ejecución**
+
+*Noviembre 2026*
+
+- **Dado que** el período «Noviembre 2026» cubre del 01/10 al 31/10
+- **Cuando** Occidente lo cierra
+- **Entonces** Oriente y Valles siguen en su estado
+
+**3. Condiciones y excepciones**
+
+- Reabrir pide motivo (BR‑ASP‑028).
+
+#### 4.27 · BR-ASP-027 · Lo cerrado no se mueve
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-027
+- **Grupo:** La revisión y el cierre
+- **Qué gobierna:** Todo el módulo
+- **Antes:** SALAR · Cierre
+- **Estado:** Borrador
+
+*Descripción general*
+
+En las fechas de un período cerrado no se registran, anulan ni restauran marcaciones, no se reprograma, no se piden solicitudes y la revisión es de solo lectura.
+
+**2. Escenarios ágiles de ejecución**
+
+*Anular en octubre cerrado*
+
+- **Dado que** Noviembre 2026 · Occidente está cerrado
+- **Cuando** RR.HH. intenta anular una marca del 15 de octubre
+- **Entonces** la acción está apagada: «El período está cerrado»
+
+**3. Condiciones y excepciones**
+
+- Cambiar parámetros no mueve lo cerrado.
+
+#### 4.28 · BR-ASP-028 · Reabrir con motivo
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-028
+- **Grupo:** La revisión y el cierre
+- **Qué gobierna:** Procesamiento
+- **Antes:** SALAR · Cierre
+- **Estado:** Borrador
+
+*Descripción general*
+
+Un período cerrado vuelve a revisión con un motivo escrito y una confirmación. Queda en el historial quién, cuándo y por qué.
+
+**2. Escenarios ágiles de ejecución**
+
+*Una marcación mal cargada*
+
+- **Dado que** se descubre una marcación mal cargada en un período cerrado
+- **Cuando** RR.HH. lo reabre con el motivo
+- **Entonces** el período vuelve a «En revisión» y el historial lo muestra
+
+**3. Condiciones y excepciones**
+
+- El resumen para planilla solo se baja con el período cerrado.
+
+### Para El colaborador
+
+Lo que el colaborador ve y pide, con Asistencia Pro elegida.
+
+### Marcar y pedir
+
+*Las reglas de la app*
+
+#### 4.29 · BR-ASP-029 · El botón es la marca que sigue
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-029
+- **Grupo:** Marcar y pedir
+- **Qué gobierna:** App del colaborador
+- **Antes:** Nueva · propuesta A1
+- **Estado:** Borrador
+
+*Descripción general*
+
+Con k marcas hoy y n jornadas, la marca que sigue es la número k + 1: par = entrada, impar = salida. La primera dice «Marcar entrada», la última «Marcar salida» y las del medio nombran la jornada («Marcar salida de la mañana», «Marcar entrada de la tarde»). Entre jornadas, la etiqueta dice «Almuerzo · vuelve a las 13:00». Con el día completo, el botón desaparece y la etiqueta dice «Día completo».
+
+**2. Escenarios ágiles de ejecución**
+
+*El día partido*
+
+- **Dado que** Carlos trabaja de 08:00 a 12:00 y de 13:00 a 17:30
+- **Cuando** ya marcó la entrada y la salida de la mañana
+- **Entonces** el botón dice «Marcar entrada de la tarde» y la etiqueta, «Almuerzo · vuelve a las 13:00»
+
+**3. Condiciones y excepciones**
+
+- Con vacación o permiso de día entero aprobado, no marca: «Hoy: vacación · no marca».
+
+#### 4.30 · BR-ASP-030 · Lo del colaborador sigue al módulo elegido
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-030
+- **Grupo:** Marcar y pedir
+- **Qué gobierna:** App del colaborador
+- **Antes:** Nueva
+- **Estado:** Borrador
+
+*Descripción general*
+
+Con Asistencia Pro elegida, marcar, Mi asistencia, «¿Qué necesita?» y Mis solicitudes usan Pro; con Asistencia, todo sigue como antes. Quien no está en el directorio ve «Su usuario no está en el directorio de colaboradores».
+
+**2. Escenarios ágiles de ejecución**
+
+*Cambiar de módulo*
+
+- **Dado que** la empresa usa Asistencia
+- **Cuando** RR.HH. elige Asistencia Pro en Configuración › Módulos
+- **Entonces** el colaborador marca en Pro sin cambiar nada de su lado, y sus datos de Asistencia quedan guardados
+
+**3. Condiciones y excepciones**
+
+- Con Pro, «¿Qué necesita?» no ofrece trabajo remoto ni horas extra para el equipo.
+
+## 05 · Modelo de datos
+
+*Qué se guarda y qué se deduce. Se guardan la configuración, las marcaciones, las solicitudes, los procesos y los ajustes; los resultados CAL se calculan siempre de nuevo.*
+
+### 5.1 Las entidades
+
+| Entidad | Qué es | Campos principales |
+| --- | --- | --- |
+| **Parámetros** | Las reglas de la empresa | generales, faltas, atrasos, recargo nocturno, solicitudes |
+| **Horario** | Una plantilla de semana | código, nombre, cabecera (tolerancias, tiempos muertos, programar feriados, recargo nocturno, restringido, detección de falta, regionales, estado), días 1–7 con sus jornadas (inicio, fin, ventanas, valor de falta) |
+| **Grupo** | Colaboradores que comparten horario | nombre, regional, miembros, asignaciones (horario, desde, hasta) |
+| **Horario individual** | El horario de una persona | colaborador, horario, desde |
+| **Reprogramación** | Un día con otro horario o libre | colaborador, fecha, horario o libre, motivo, por |
+| **Período** | El mes de la planilla | id, nombre, inicio, fin |
+| **Feriado** | Un día sin trabajo | fijo (día-mes) u ocasional (fecha, naturaleza, regionales) |
+| **Marcador** | De dónde llegan las marcas | nombre, código, tipo (biométrico o virtual), sucursal, regional, estado |
+| **Marcación** | Un momento | colaborador, ts al segundo, tipo, origen, marcador, por, cuándo, anulada (motivo, por, cuándo) |
+| **Solicitud** | Permiso, vacación, HE, compensación o cambio | tipo, colaborador, solicitante, desde, hasta, por hora (hora inicio y fin), motivo, minutos, días, horario, adjunto, observación, estado, historial |
+| **Motivo** | El tipo de permiso | código, grupo, nombre, adjunto, goce, días máximos, compensa, estado |
+| **Proceso** | Un período en una regional | estado, procesado, cerrado, resumen congelado, historial |
+| **Ajuste** | El EFE de una jornada | período, colaborador, fecha, jornada, valores EFE, motivo, por, cuándo |
+
+### 5.2 Lo que se deduce
+
+- La **programación** de un día (BR‑ASP‑001).
+- El **resultado CAL** de cada jornada (BR‑ASP‑009 a 013).
+- Los **saldos** de vacaciones y por compensar.
+- La **marca que sigue** del colaborador (BR‑ASP‑029).
+
+## 06 · Roadmap
+
+*Cómo se llegó a esta versión y qué sigue.*
+
+### 6.1 Tres partes
+
+| Parte | Qué incluye | Estado |
+| --- | --- | --- |
+| **1 · Base** | Parámetros, horarios, grupos, programación, marcaciones, motor CAL/EFE, procesamiento y cierre | Hecha · 15 dic 2026 |
+| **2 · Novedades** | Permisos, vacaciones, horas extra, compensaciones, cambios de horario y Por aprobar | Hecha · 15 dic 2026 |
+| **3 · Reportes y colaborador** | Seis reportes; marcar y pedir desde la app | Hecha · 15 dic 2026 |
+
+### 6.2 Lo que sigue
+
+| Tema | Qué falta |
+| --- | --- |
+| Remuneración | Que la planilla lea sola el resumen del período cerrado |
+| El líder | Aprobar las solicitudes de su equipo desde su vista |
+| Avisos | El recordatorio al aprobador a los 3 días y el aviso al colaborador cuando se decide |
+| Motivos | Un motivo propio para «Trámite personal» y «Asunto familiar» del teléfono |
+
+## 07 · Flujos de usuario
+
+*Los recorridos principales, paso a paso.*
+
+### Para Recursos Humanos
+
+### 7.1 Cerrar el mes de una regional
+
+1. Por aprobar: se decide lo pendiente, sobre todo las horas extra.
+2. Procesamiento › período y regional › «Procesar»; la ventana revisa horarios, marcadores y pendientes.
+3. Se abre cada colaborador en la revisión y se ajusta lo que haga falta, con motivo.
+4. Si cambió algo de fondo (una marcación anulada, un permiso aprobado), «Volver a procesar».
+5. «Cerrar período» y «Resumen para planilla».
+
+### 7.2 Corregir una marcación
+
+1. Marcaciones › buscar al colaborador.
+2. Anular la que sobra con motivo, o registrar la que falta.
+3. Volver a procesar el período.
+
+### Para El colaborador
+
+### 7.3 Un día partido
+
+1. Inicio › «Entrada» › «Va a marcar su entrada» › Escanear rostro › Listo.
+2. A mediodía, «Salida de la mañana»; la etiqueta dice «Almuerzo · vuelve a las 13:00».
+3. «Entrada de la tarde» y, al final, «Salida»: «Día completo».
+
+### 7.4 Pedir trabajar otro horario
+
+1. Mi asistencia › tocar el jueves › «Pedir otro horario para ese día».
+2. Elegir el horario y enviar.
+3. RR.HH. lo aprueba en Por aprobar; el jueves dice «Cambio de horario aprobado».
+
+## 08 · Recursos visuales
+
+*Las pantallas del módulo con su dirección en la maqueta.*
+
+### Para Recursos Humanos
+
+### 8.1 Pantallas de Recursos Humanos
+
+| Código | Pantalla | Dirección |
+| --- | --- | --- |
+| W‑ASP‑01 | Inicio | /asistencia-pro |
+| W‑ASP‑02 | Horarios | /asistencia-pro/horarios |
+| W‑ASP‑03 | Editar horario | /asistencia-pro/horarios/:id |
+| W‑ASP‑04 | Grupos y asignación | /asistencia-pro/grupos |
+| W‑ASP‑05 | Programación | /asistencia-pro/programacion |
+| W‑ASP‑06 | Marcaciones | /asistencia-pro/marcaciones |
+| W‑ASP‑07 | Por aprobar | /asistencia-pro/bandeja |
+| W‑ASP‑08 | Permisos | /asistencia-pro/permisos |
+| W‑ASP‑09 | Vacaciones | /asistencia-pro/vacaciones |
+| W‑ASP‑10 | Horas extra | /asistencia-pro/horas-extra |
+| W‑ASP‑11 | Trabajos por compensar | /asistencia-pro/compensaciones |
+| W‑ASP‑12 | Cambios de horario | /asistencia-pro/cambios |
+| W‑ASP‑13 | Procesamiento | /asistencia-pro/procesamiento |
+| W‑ASP‑14 | Revisar asistencia | /asistencia-pro/procesamiento/:periodo/:regional/:colaborador |
+| W‑ASP‑15 | Reportes | /asistencia-pro/reportes |
+| W‑ASP‑16 | Parámetros | /asistencia-pro/parametros |
+| W‑ASP‑17 | Períodos y feriados | /asistencia-pro/calendario |
+| W‑ASP‑18 | Configuración › Módulos | /configuracion/modulos |
+
+### Para El colaborador
+
+### 8.2 Pantallas del colaborador
+
+| Código | Pantalla | Dónde |
+| --- | --- | --- |
+| W‑ASP‑19 | Inicio · franja Hoy | Teléfono › Inicio |
+| W‑ASP‑20 | Mi asistencia (hoy, semana) | Zona HR › Mi asistencia · web /mi-espacio/mi-asistencia |
+| W‑ASP‑21 | Mi mes | Mi asistencia › Ver el mes |
+| W‑ASP‑22 | Marcar (confirmar, ubicación, rostro, listo) | Desde Inicio o Mi asistencia |
+| W‑ASP‑23 | Pedir: horas extra, cambio de horario, trabajo por compensar, corregir | El «+» de Mi asistencia y «¿Qué necesita?» |
+| W‑ASP‑24 | Mis solicitudes | Zona HR › Mis solicitudes |
+
+> Las capturas de todas estas pantallas, con datos de la demo, están en **[Casos de Asistencia Pro](casos-asistencia-pro.html)**.
+
+## 09 · Historias de usuario
+
+*Lo que necesita cada perfil, con sus criterios de aceptación.*
+
+### Para Recursos Humanos
+
+### 9.1 Historias de Recursos Humanos
+
+| Código | Historia | Criterios de aceptación |
+| --- | --- | --- |
+| HU‑ASP‑01 | **Como** Recursos Humanos, **quiero** armar horarios con dos jornadas por día **para** calcular bien los días partidos | H1 y H2 · Ventana y valor de falta por jornada · Turno de noche |
+| HU‑ASP‑02 | **Como** Recursos Humanos, **quiero** asignar horarios por grupo desde una fecha **para** no tocar los meses pasados | Historial de asignaciones · Individual manda |
+| HU‑ASP‑03 | **Como** Recursos Humanos, **quiero** reprogramar un día **para** cubrir un cambio puntual | Otro horario o libre · Motivo · Violeta |
+| HU‑ASP‑04 | **Como** Recursos Humanos, **quiero** ver todas las marcaciones en una lista **para** encontrar lo raro | Cuatro orígenes · Filtros · Al segundo |
+| HU‑ASP‑05 | **Como** Recursos Humanos, **quiero** anular sin borrar **para** que quede el rastro | Motivo · Restaurar · No en cerrado |
+| HU‑ASP‑06 | **Como** Recursos Humanos, **quiero** importar un Excel revisándolo antes **para** no cargar errores | Fila por fila · Solo las válidas |
+| HU‑ASP‑07 | **Como** Recursos Humanos, **quiero** aprobar todo en una bandeja **para** no recorrer cinco pantallas | Cinco tipos · Vencidas marcadas · Rechazo con motivo |
+| HU‑ASP‑08 | **Como** Recursos Humanos, **quiero** pagar solo las HE con respaldo **para** no pagar de más | Sugeridas · Margen · Bloqueo al procesar |
+| HU‑ASP‑09 | **Como** Recursos Humanos, **quiero** procesar por regional **para** que cada una avance a su ritmo | Estados · Historial |
+| HU‑ASP‑10 | **Como** Recursos Humanos, **quiero** ajustar lo que va a planilla sin perder lo calculado **para** poder explicarlo | CAL y EFE · Motivo · Azul |
+| HU‑ASP‑11 | **Como** Recursos Humanos, **quiero** cerrar el período **para** que no se mueva después de pagar | Solo lectura · Reabrir con motivo · Resumen |
+
+### Para El colaborador
+
+### 9.2 Historias del colaborador
+
+| Código | Historia | Criterios de aceptación |
+| --- | --- | --- |
+| HU‑ASP‑12 | **Como** colaborador, **quiero** que el botón me diga qué marca sigue **para** no equivocarme en un día partido | Entrada · Salida de la mañana · Entrada de la tarde · Salida |
+| HU‑ASP‑13 | **Como** colaborador, **quiero** ver qué horario me toca un día que viene **para** organizarme | Tocar el día · Jornadas · Cambio aprobado |
+| HU‑ASP‑14 | **Como** colaborador, **quiero** pedir un cambio de horario o registrar horas por compensar desde el teléfono **para** no ir a RR.HH. | Formularios del teléfono · Saldo · Mis solicitudes |
+
+## 10 · Pruebas para QA
+
+Las pruebas del módulo están en un documento aparte, para que QA las vaya marcando: **[Pruebas de Asistencia Pro](pruebas-asistencia-pro.html)** (fuente: `pruebas-asistencia-pro.md`). Son **111 casos**: RR.HH. en la web y el colaborador en el teléfono y la web.
+
+Para desarrollo, cada situación del módulo está en fichas con capturas de la demo: **[Casos de Asistencia Pro](casos-asistencia-pro.html)** (fuente: `casos-asistencia-pro.md`). Son **24 casos**, con lo que calcula el motor y dónde está en el código del prototipo.
+
+## Cómo se mantiene este documento
+
+- Se actualiza junto con la maqueta: un cambio de comportamiento lleva su cambio aquí, en la misma entrega.
+- Los códigos no cambian nunca. Una regla que deja de valer se marca «Retirada» con la versión.
+- La fuente es `modulo-asistencia-pro.md`; la página se genera con `node herramientas/doc-modulo.cjs modulo-asistencia-pro.md public/modulo-asistencia-pro.html`.
+- Las pruebas: `node herramientas/doc-pruebas.cjs pruebas-asistencia-pro.md public/pruebas-asistencia-pro.html`. Los casos: `node herramientas/doc-casos.cjs casos-asistencia-pro.md public/casos-asistencia-pro.html`, con las capturas de `node herramientas/capturas-casos-pro.cjs`.
+- El motor se prueba con `node herramientas/probar-motor-pro.mjs`: los cinco casos reales del informe tienen que dar lo esperado.
+
+## Historial de versiones
+
+| Versión | Fecha | Qué cambió |
+| --- | --- | --- |
+| **1.0** | 15 dic 2026 | **Primera versión.** Asistencia Pro como módulo aparte, que se elige en Configuración › Módulos (nunca junto con Asistencia). **Parte 1**: parámetros, horarios con dos jornadas, grupos y asignación, programación, marcaciones por cuatro caminos, el motor verificado con los cinco casos reales del informe de SALAR, procesamiento por período y regional con CAL/EFE, cierre y reapertura. **Parte 2**: un solo modelo de solicitud para permisos, vacaciones, horas extra, trabajos por compensar y cambios de horario, la bandeja Por aprobar y el bloqueo por HE pendientes. **Parte 3**: seis reportes y el lado del colaborador (opciones A1, B1 y C1): el botón con la marca que sigue, el día que viene con lo que le toca y los pedidos nuevos desde el teléfono. 30 reglas BR‑ASP, 58 requisitos, 14 historias y 24 pantallas |
+
+## Anexo · Por qué decidimos así
+
+#### Por qué un módulo aparte y no una mejora de Asistencia
+
+Asistencia ya está en uso y documentado con su lógica (el descanso como franja, sin cierre de mes). Pro trae otra lógica —jornadas H1/H2, períodos por regional, cierre que congela—. Mezclarlas rompía lo que funciona; tenerlas aparte deja elegir.
+
+#### Por qué nunca los dos a la vez
+
+El colaborador marca en un solo lugar. Con los dos prendidos, unas marcas quedarían en un módulo y otras en el otro, y ninguno tendría el mes completo para la planilla.
+
+#### Por qué CAL y EFE
+
+En SALAR, RR.HH. corrige lo que va a planilla sin perder lo que calculó el sistema. Es lo que deja explicar un número meses después: qué calculó el motor, qué se pagó y por qué.
+
+#### Por qué un solo modelo de solicitud
+
+En SALAR cada tipo tiene sus etiquetas y su forma de aprobar. El propio informe propone unificarlos (Fase 3): un solo aprendizaje para RR.HH. y una sola bandeja.
+
+#### Por qué el colaborador ve las mismas pantallas
+
+Al cambiar de módulo, el colaborador no tiene que aprender nada. Solo se agregó lo que Pro trae y Asistencia no: dos jornadas, el horario de un día que viene, compensar y cambiar el horario (propuestas A1, B1 y C1, elegidas el 15 de diciembre de 2026).
+
+## Anexo · El módulo en el prototipo, hoy
+
+*Cómo está construido Asistencia Pro en el prototipo al 15 de diciembre de 2026. Todo sale del código de este repositorio.*
+
+### Las pantallas y sus archivos
+
+| Dirección | Archivo | Qué hay |
+| --- | --- | --- |
+| `/asistencia-pro` | `pages/asistenciaPro/InicioPro.jsx` | Inicio |
+| `/asistencia-pro/horarios` | `Horarios.jsx`, `HorarioEditor.jsx` | Horarios y su editor |
+| `/asistencia-pro/grupos` | `Grupos.jsx` | Grupos y asignación |
+| `/asistencia-pro/programacion` | `Programacion.jsx` | Programación |
+| `/asistencia-pro/marcaciones` | `Marcaciones.jsx` | Marcaciones y marcadores |
+| `/asistencia-pro/bandeja` | `Bandeja.jsx`, `solicitudesComunes.jsx` | Por aprobar |
+| `/asistencia-pro/permisos` … `/cambios` | `Permisos.jsx`, `Vacaciones.jsx`, `HorasExtra.jsx`, `Compensaciones.jsx`, `Cambios.jsx` | Las solicitudes |
+| `/asistencia-pro/procesamiento` | `Procesamiento.jsx`, `Revisar.jsx` | Procesar, revisar y cerrar |
+| `/asistencia-pro/reportes` | `Reportes.jsx` | Reportes |
+| `/asistencia-pro/parametros`, `/calendario` | `Parametros.jsx`, `Calendario.jsx` | Configurar |
+| Mi espacio | `components/asistenciaPro/MarcadorPro.jsx`, `PedidosPro.jsx` | Lo del colaborador |
+
+### Los datos y la lógica
+
+| Archivo | Qué hay |
+| --- | --- |
+| `context/AsistenciaProContext.jsx` | El estado del módulo, el procesamiento, las solicitudes y `marcarApp` |
+| `data/asistenciaPro/motor.js` | El motor: funciones puras, el tiempo en segundos desde el 1/1/2026 |
+| `data/asistenciaPro/semilla.js` | Lo de fábrica: parámetros, horarios, períodos, feriados, marcadores y grupos de la demo |
+| `data/asistenciaPro/solicitudes.js` | Tipos, estados, motivos, parámetros de solicitudes y saldos |
+| `data/asistenciaPro/colaborador.js` | El día del colaborador, la marca que sigue y sus pedidos |
+| `hooks/useProColaborador.js` | Decide si el colaborador usa Pro (Configuración › Módulos) |
+
+### En qué se aparta de este documento
+
+- Las marcaciones de la demo se generan solas (deterministas) para cada colaborador y día pasado; solo se guardan las manuales, las de la app y las del Excel.
+- Todo se guarda en el navegador con llaves `ap_*`, aparte de Asistencia.
+- La ubicación y el rostro al marcar son simulados, como en Asistencia.

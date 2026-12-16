@@ -9,12 +9,14 @@ const fs = require('fs')
 const [, , mdPath, outPath] = process.argv
 if (!mdPath || !outPath) { console.error('Uso: node herramientas/doc-casos.cjs <md> <html>'); process.exit(1) }
 const md = fs.readFileSync(mdPath, 'utf8').replace(/\r\n/g, '\n')
+/* El ejemplo del buscador usa el prefijo de las reglas del propio módulo (BR‑ASI‑012, BR‑ASP‑012…). */
+const ejemploRegla = 'BR‑' + ((md.match(/BR‑([A-Z]+)‑\d+/) || [])[1] || 'ASI') + '‑012'
 
 const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const inline = t => esc(t)
   .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>')
   .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2">$1</a>')
-  .replace(/(BR‑ASI‑\d+|W‑ASI‑\d+|CASO‑ASI‑\d+)/g, m => `<span class="ref">${m}</span>`)
+  .replace(/(BR‑[A-Z]+‑\d+|W‑[A-Z]+‑\d+|CASO‑[A-Z]+‑\d+)/g, m => `<span class="ref">${m}</span>`)
 
 const titulo = (md.match(/^# (.+)$/m) || [, 'Casos'])[1]
 const meta = {}
@@ -135,7 +137,7 @@ figcaption { font-size: 12px; color: var(--gris); margin-top: 5px; }
   <p class="lead">${inline(intro)}</p>
 </header>
 <div class="barra-sup">
-  <label class="buscar-w"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="buscar" type="search" placeholder="Buscar un caso, una regla (BR‑ASI‑012) o una persona…" aria-label="Buscar un caso"></label>
+  <label class="buscar-w"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="buscar" type="search" placeholder="Buscar un caso, una regla (${ejemploRegla}) o una persona…" aria-label="Buscar un caso"></label>
   <nav class="chips" aria-label="Grupos">${conCasos.map(x => `<a class="chip" href="#${slug(x.titulo)}">${esc(x.titulo.replace(/^\d+ · /, ''))}<b>${x.casos.length}</b></a>`).join('')}</nav>
 </div>
 <main>

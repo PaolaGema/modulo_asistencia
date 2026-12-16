@@ -36,6 +36,8 @@ const total = grupos.reduce((n, g) => n + g.casos.length, 0)
 const antesHtml = antes ? antes.lineas.filter(l => l.startsWith('- ')).map(l => `<li>${inline(l.slice(2))}</li>`).join('') : ''
 const datos = JSON.stringify(grupos.map(g => ({ ...g, casos: g.casos.map(c => ({ ...c, que: inline(c.que), pasos: inline(c.pasos), esperado: inline(c.esperado) })) })))
 const version = meta['Versión del módulo'] || '1'
+/* El nombre del archivo de salida (pruebas-asistencia, pruebas-asistencia-pro): separa lo marcado y el CSV de cada módulo. */
+const nombreDoc = require('path').basename(outPath, '.html')
 
 const html = `<!doctype html>
 <html lang="es">
@@ -151,7 +153,7 @@ code { font-family: var(--mono); font-size: 12.5px; background: var(--gris-bg); 
 </main>
 <script>
 const GRUPOS = ${datos}
-const CLAVE = 'souly-qa-asistencia-${version}'
+const CLAVE = 'souly-qa-${nombreDoc.replace(/^pruebas-/, '')}-${version}'
 const ETIQ = { pasa: 'Pasa', falla: 'Falla', nopudo: 'No se pudo' }
 let estado = {}
 try { estado = JSON.parse(localStorage.getItem(CLAVE) || '{}') } catch (e) { estado = {} }
@@ -223,7 +225,7 @@ q('exportar').onclick = () => {
   const filas = [['ID', 'Parte', 'Grupo', 'Qué se prueba', 'Requisito', 'Resultado', 'Nota', 'Marcado el', 'Quién prueba', 'Dónde']]
   casos.forEach(c => { const e = estado[c.id] || {}; filas.push([c.id, c.parte === 'celular' ? 'Colaborador (celular)' : 'RR.HH. (web)', c.grupo, c.que, c.req, ETIQ[e.r] || 'Sin probar', e.nota, e.cuando, estado._quien, estado._donde]) })
   const blob = new Blob(['\\ufeff' + filas.map(f => f.map(esc).join(',')).join('\\n')], { type: 'text/csv;charset=utf-8' })
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'pruebas-asistencia-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click()
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '${nombreDoc}-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click()
 }
 /* Empezar de nuevo borra lo marcado: se confirma escribiendo, como en el producto. */
 q('limpiar').onclick = () => {

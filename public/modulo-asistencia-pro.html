@@ -1,0 +1,3143 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="description" content="Documentación de producto del Módulo Asistencia Pro de Souly HR. Uso interno.">
+<title>Documentación · Módulo Asistencia Pro — Souly HR</title>
+<style>
+:root{
+  /* ── Marca Souly HR ─────────────────────────────────────────── */
+  --marca:#0C2D40;        /* Azul uniform — principal */
+  --marca-2:#00E091;      /* Verde primavera — acento, solo sobre oscuro */
+  --marca-3:#9FFFD8;      /* Neo Mint — apoyo */
+
+  /* ── Superficies ────────────────────────────────────────────── */
+  --papel:#EDF1F3;
+  --hoja:#FFFFFF;
+  --hoja-2:#F4F8F9;
+  --tinta:#0F1A20; --tinta-2:#465862; --tinta-3:#64737C;
+  --regla:#E4EAED; --regla-2:#CDD6DB;
+  --trazo:#7F8F99;        /* la línea del árbol lleva significado: tiene que verse en los dos temas */
+
+  /* ── Los siete colores del sistema visual (§3.11) ───────────── */
+  --estructural:#23408E; --funcional:#0F6E6C; --aprobacion:#6B3FA0;
+  --staff:#5A6B7C; --outsourcing:#B8501B; --vacante:#8E969C; --alerta:#B0740A;
+
+  /* ── Forma ──────────────────────────────────────────────────── */
+  --r:14px; --r-s:9px; --r-xs:6px; --r-full:999px;
+  --sobre-acento:#FFFFFF;   /* texto sobre superficies de color: cambia con el tema */
+  --sombra:0 1px 2px rgba(12,45,64,.04), 0 3px 10px rgba(12,45,64,.05);
+  --sombra-2:0 2px 5px rgba(12,45,64,.05), 0 10px 28px rgba(12,45,64,.07);
+
+  /* ── Tipografía: tres papeles ───────────────────────────────── */
+  --display:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow","Helvetica Neue",sans-serif;
+  --texto:"Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,Inter,system-ui,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Cascadia Mono","Cascadia Code",Consolas,"SF Mono",Menlo,ui-monospace,monospace;
+
+  /* ── Retícula ───────────────────────────────────────────────── */
+  --hoja-w:920px; --medida:82ch; --troncal:64px; --espina:23px;
+}
+/* Oscuro: si el sistema lo pide y nadie eligió claro… */
+@media (prefers-color-scheme:dark){
+  :root:not([data-tema="claro"]){
+    --papel:#0B1014; --hoja:#151B21; --hoja-2:#1D242B;
+    --tinta:#EAEEF1; --tinta-2:#A6B1B9; --tinta-3:#76828A;
+    --regla:#262E35; --regla-2:#38424A; --trazo:#68767F;
+    --estructural:#7FA0EC; --funcional:#4FB4B1; --aprobacion:#B08BE0;
+    --staff:#94A5B5; --outsourcing:#E4934F; --vacante:#8E969C; --alerta:#D9A441;
+    --sobre-acento:#0F1A20;
+    --sombra:0 1px 2px rgba(0,0,0,.4), 0 3px 12px rgba(0,0,0,.32);
+    --sombra-2:0 2px 6px rgba(0,0,0,.45), 0 12px 32px rgba(0,0,0,.38);
+  }
+}
+/* …o si se eligió oscuro a propósito */
+:root[data-tema="oscuro"]{
+  --papel:#0B1014; --hoja:#151B21; --hoja-2:#1D242B;
+    --tinta:#EAEEF1; --tinta-2:#A6B1B9; --tinta-3:#76828A;
+    --regla:#262E35; --regla-2:#38424A; --trazo:#68767F;
+    --estructural:#7FA0EC; --funcional:#4FB4B1; --aprobacion:#B08BE0;
+    --staff:#94A5B5; --outsourcing:#E4934F; --vacante:#8E969C; --alerta:#D9A441;
+    --sobre-acento:#0F1A20;
+    --sombra:0 1px 2px rgba(0,0,0,.4), 0 3px 12px rgba(0,0,0,.32);
+    --sombra-2:0 2px 6px rgba(0,0,0,.45), 0 12px 32px rgba(0,0,0,.38);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:28px}
+body{margin:0;background:var(--papel);color:var(--tinta);font-family:var(--texto);
+  font-size:16.5px;line-height:1.68;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+p{margin:0 0 1.1em;max-width:var(--medida)}
+a{color:var(--estructural)}
+a:focus-visible,summary:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--estructural);outline-offset:3px;border-radius:var(--r-xs)}
+strong{font-weight:640}
+code{font-family:var(--mono);font-size:.85em;background:var(--hoja-2);border:1px solid var(--regla);
+  padding:.12em .42em;border-radius:var(--r-xs);white-space:nowrap;color:var(--tinta)}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+[hidden]{display:none!important}
+
+/* ══ Portada ═══════════════════════════════════════════════════ */
+.masthead{background:linear-gradient(158deg,#0E3448 0%,#0C2D40 46%,#082334 100%);color:#EEF1F4;
+  padding:60px 32px 44px;border-bottom:3px solid var(--marca-2)}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) .masthead{background:linear-gradient(158deg,#0A2635 0%,#071B27 100%)}}
+:root[data-tema="oscuro"] .masthead{background:linear-gradient(158deg,#0A2635 0%,#071B27 100%)}
+.mh-in{max-width:1240px;margin:0 auto}
+.rail-acc{display:flex;align-items:center;gap:9px;flex:none}
+.tema{width:26px;height:26px;display:flex;align-items:center;justify-content:center;flex:none;
+  padding:0;border-radius:var(--r-full);cursor:pointer;color:var(--tinta-3);
+  background:none;border:1px solid var(--regla-2);transition:color .15s,border-color .15s,background .15s}
+.tema:hover{color:var(--estructural);border-color:var(--estructural);background:var(--hoja-2)}
+.tema svg{display:block;width:14px;height:14px}
+@media print{.tema{display:none}}
+.mh-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,240px);gap:14px 56px;align-items:center;margin-bottom:38px}
+@media(max-width:900px){.mh-grid{grid-template-columns:1fr;gap:26px;align-items:start;margin-bottom:28px}}
+.eyebrow{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--marca-2);margin:0 0 18px;max-width:none}
+.mh-title{font-family:var(--display);font-size:clamp(40px,7.5vw,78px);font-weight:700;font-stretch:87.5%;
+  line-height:.96;letter-spacing:.005em;text-transform:uppercase;margin:0 0 16px}
+.mh-sub{font-size:clamp(16px,2vw,19.5px);color:#B6C0C8;max-width:50ch;margin:0;line-height:1.6}
+.mh-sub em{color:#EEF1F4;font-style:normal;font-weight:640}
+.mh-fig{margin:0;display:flex;justify-content:center;align-items:flex-end}
+.mh-fig img{display:block;width:100%;max-width:230px;height:auto}
+@media(max-width:900px){.mh-fig{justify-content:flex-start}.mh-fig img{max-width:170px}}
+.ficha{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:2px;
+  background:rgba(255,255,255,.07);border-radius:var(--r);padding:2px}
+@media(max-width:520px){.ficha{grid-template-columns:1fr}}
+.ficha div{padding:14px 18px;background:rgba(255,255,255,.03);border-radius:var(--r-s)}
+.ficha dt{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--marca-2);opacity:.85;margin:0 0 6px}
+.ficha dd{margin:0;font-size:14px;color:#DDE3E8;line-height:1.45}
+
+/* ══ Cifras ════════════════════════════════════════════════════ */
+.cifras-w{max-width:1240px;margin:0 auto;padding:34px 32px 0}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:12px}
+.cifras>div{background:var(--hoja);border:1px solid var(--regla);border-radius:var(--r);
+  padding:18px 20px;box-shadow:var(--sombra)}
+.cifras b{display:block;font-family:var(--display);font-size:38px;font-weight:700;font-stretch:87.5%;
+  line-height:1;color:var(--marca);font-variant-numeric:lining-nums tabular-nums}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) .cifras b{color:var(--tinta)}}
+:root[data-tema="oscuro"] .cifras b{color:var(--tinta)}
+.cifras span{display:block;margin-top:7px;font-family:var(--mono);font-size:10px;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--tinta-3);line-height:1.4}
+
+/* ══ El sistema visual, de un vistazo ══════════════════════════ */
+.taxo{max-width:1240px;margin:0 auto;padding:40px 32px 4px}
+.taxo-head{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:20px 56px;align-items:start;margin:0 0 24px}
+@media(max-width:860px){.taxo-head{grid-template-columns:1fr;gap:22px}}
+.taxo-cap{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--tinta-3);margin:0 0 8px;max-width:none}
+.taxo-sub{font-size:15.5px;color:var(--tinta-2);margin:0;max-width:56ch}
+.lienzo{background:var(--hoja);border:1px solid var(--regla);border-radius:var(--r);padding:22px;overflow-x:auto;
+  box-shadow:var(--sombra);
+  background-image:linear-gradient(to right,color-mix(in srgb,var(--regla) 70%,transparent) 1px,transparent 1px),
+                   linear-gradient(to bottom,color-mix(in srgb,var(--regla) 70%,transparent) 1px,transparent 1px);
+  background-size:22px 22px}
+.lienzo svg{display:block;min-width:900px;width:100%;height:auto}
+.nd-t{font-family:var(--texto);font-size:11px;font-weight:700;letter-spacing:-.01em;fill:var(--tinta)}
+.nd-o{font-family:var(--texto);font-size:9.5px;fill:var(--tinta-2)}
+.nd-e{font-family:var(--mono);font-size:7.5px;font-weight:700;letter-spacing:.09em}
+.nd-i{font-size:11px}
+.nd-bg{fill:var(--hoja)}
+svg .draw{animation:fade 1s cubic-bezier(.22,1,.36,1) both}
+svg .pop{animation:pop .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+svg g.pop:nth-of-type(1){animation-delay:.10s} svg g.pop:nth-of-type(2){animation-delay:.16s}
+svg g.pop:nth-of-type(3){animation-delay:.22s} svg g.pop:nth-of-type(4){animation-delay:.28s}
+svg g.pop:nth-of-type(5){animation-delay:.34s} svg g.pop:nth-of-type(6){animation-delay:.40s}
+svg g.pop:nth-of-type(7){animation-delay:.46s}
+.leyenda{display:grid;gap:16px;margin:0;padding:18px 20px;background:var(--hoja);border:1px solid var(--regla);
+  border-radius:var(--r);box-shadow:var(--sombra);font-size:12.5px;color:var(--tinta-2)}
+.ley-t{font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--tinta-3);margin:0 0 10px;max-width:none}
+.ley-i{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:9px 18px}
+@media(max-width:520px){.ley-i{grid-template-columns:1fr}}
+.ly{display:flex;align-items:center;gap:9px}
+.ty{display:flex;align-items:center;gap:9px}
+.ty b{display:inline-flex;align-items:center;justify-content:center;width:28px;height:19px;
+  background:var(--papel);font-size:9px;font-weight:400;flex:none;border-radius:var(--r-xs)}
+.t-co{border:1px solid var(--estructural)}
+.t-je{border:2px solid var(--estructural);border-top-width:4px}
+.t-ap{border:1.5px solid var(--staff);border-top-left-radius:0}
+.t-ou{border:2px dotted var(--outsourcing)}
+.t-va{border:2px dashed var(--vacante);background:none}
+.ly i{width:26px;height:0;flex:none}
+.l-es{border-top:2px solid var(--estructural)}
+.l-fu{border-top:2px dotted var(--funcional)}
+.l-ap{border-top:1.5px solid var(--aprobacion)}
+.l-st{border-top:2px dotted var(--staff)}
+.l-ou{border-top:2px dashed var(--outsourcing)}
+.l-va{border-top:2px dashed var(--vacante)}
+
+/* ══ Retícula del documento ════════════════════════════════════ */
+.doc{max-width:1240px;margin:0 auto;padding:52px 32px 100px;display:grid;
+  grid-template-columns:262px minmax(0,1fr);gap:0 60px;align-items:start}
+@media(max-width:1000px){.doc{grid-template-columns:1fr;gap:0;padding-top:28px}}
+
+/* ── Índice lateral: misma tarjeta que el resto del documento ──── */
+.rail{position:sticky;top:26px}
+.rail details{background:var(--hoja);border:1px solid var(--regla);border-radius:var(--r);
+  box-shadow:var(--sombra);padding:16px 12px 14px;
+  max-height:calc(100vh - 52px);overflow-y:auto;overscroll-behavior:contain}
+.rail-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin:0 4px 14px;padding-bottom:12px;border-bottom:1px solid var(--regla)}
+.rail-t{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--tinta-3);margin:0;max-width:none}
+.rail-todo{padding:0;background:none;border:0;cursor:pointer;white-space:nowrap;
+  font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--tinta-3)}
+.rail-todo:hover{color:var(--estructural)}
+
+/* Cada entrada: número y nombre. Sin viñeta: el número ya ordena */
+.rail a{position:relative;display:grid;grid-template-columns:24px 1fr;gap:9px;align-items:baseline;
+  padding:8px 10px;border-radius:var(--r-s);
+  font-size:13.5px;line-height:1.4;color:var(--tinta-2);text-decoration:none;
+  transition:color .15s,background .15s}
+.rail a span{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.02em;
+  color:var(--tinta-3);font-variant-numeric:lining-nums tabular-nums;transition:color .15s}
+.rail a:hover{color:var(--tinta);background:var(--hoja-2)}
+.rail a.on{color:var(--estructural);font-weight:640;background:color-mix(in srgb,var(--estructural) 9%,transparent)}
+.rail a.on span{color:var(--estructural)}
+.rail-g{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--tinta-3);
+  margin:16px 0 6px;padding:14px 0 0 10px;border-top:1px solid var(--regla);max-width:none}
+
+/* Desplegable: el chevron solo se enciende cuando hace falta */
+.rail-s{position:relative}
+.rail-s>a{padding-right:30px}
+.rail-x{position:absolute;right:2px;top:7px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;
+  padding:0;background:none;border:0;border-radius:var(--r-xs);cursor:pointer;color:var(--tinta-3);
+  opacity:.45;transition:opacity .15s,color .15s,background .15s}
+.rail-s:hover .rail-x,.rail-x:focus-visible,.rail-x[aria-expanded="true"]{opacity:1}
+.rail-x:hover{color:var(--tinta);background:var(--hoja-2)}
+.rail-x>svg{display:block;width:9px;height:9px;transition:transform .18s ease}
+.rail-x[aria-expanded="true"]>svg{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.rail-x>svg{transition:none}}
+.rail-sub{position:relative;list-style:none;margin:0 0 8px;padding:0}
+.rail-sub::before{content:'';position:absolute;left:20px;top:0;bottom:9px;width:1px;background:var(--regla)}
+.rail-sub li{margin:0}
+.rail #toc .rail-sub a{display:block;padding:6px 10px 6px 34px;font-size:12.5px;line-height:1.45;color:var(--tinta-3)}
+.rail #toc .rail-sub a::before{content:'';position:absolute;left:20px;top:15px;width:9px;height:1px;
+  background:var(--regla-2);border:0;border-radius:0}
+.rail #toc .rail-sub a:hover{color:var(--tinta);background:var(--hoja-2)}
+.rail #toc .rail-sub .rail-g a{padding-left:22px;font-size:12px;font-weight:700;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--tinta-2)}
+.rail #toc .rail-sub .rail-g a::before{display:none}
+.rail #toc .rail-sub .rail-g + li a{padding-top:7px}
+.rail-sub .rail-g{margin-top:10px}
+.rail-sub .rail-g:first-child{margin-top:0}
+
+@media(max-width:1000px){
+  .rail{position:static;margin-bottom:32px}
+  .rail details{max-height:none;padding:0}
+  .rail summary{padding:15px 18px;cursor:pointer;font-weight:640;font-size:14.5px;list-style:none}
+  .rail summary::-webkit-details-marker{display:none}
+  .rail summary::after{content:" ▾";color:var(--tinta-3)}
+  .rail nav{padding:0 12px 14px}
+  .rail-cab{margin:14px 14px 12px}
+  .rail-cab .rail-t{display:none}
+  .rail .bus,.rail #bus-r,.rail .bus-n{margin-left:12px;margin-right:12px}
+}
+@media(min-width:1001px){.rail summary{display:none}}
+
+/* ── Buscador ─────────────────────────────────────────────────── */
+.bus{position:relative;margin:0 0 14px}
+.bus input{width:100%;font-family:var(--texto);font-size:13.5px;color:var(--tinta);background:var(--hoja);
+  border:1px solid var(--regla-2);border-radius:var(--r-full);padding:10px 34px 10px 34px;box-shadow:var(--sombra)}
+.bus input::placeholder{color:var(--tinta-3)}
+.bus input:focus{border-color:var(--estructural)}
+.bus-i{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--tinta-3);pointer-events:none}
+.bus input:focus~.bus-i,.bus:focus-within .bus-i{color:var(--estructural)}
+.bus kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:10px;
+  color:var(--tinta-3);border:1px solid var(--regla-2);border-radius:var(--r-xs);padding:1px 5px;background:var(--hoja-2);pointer-events:none}
+.bus input:focus~kbd,.bus input:not(:placeholder-shown)~kbd{display:none}
+#bus-r{list-style:none;margin:0;padding:0}
+#bus-r li{margin:0}
+.rail #bus-r a{display:block;padding:8px 10px;border-radius:var(--r-s);font-size:12.5px;line-height:1.45}
+#bus-r .bus-s{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--tinta-3);margin-bottom:2px}
+#bus-r .bus-c{font-family:var(--mono);font-size:11.5px;font-weight:650;color:var(--estructural)}
+#bus-r mark{background:var(--marca-3);color:#0F1A20;border-radius:3px;padding:0 2px}
+.bus-n{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--tinta-3);margin:0 0 6px;padding-left:10px;max-width:none}
+.hit{outline:2px solid var(--estructural);outline-offset:6px;border-radius:var(--r-s)}
+
+
+/* ══ El cuerpo: la línea troncal y sus nodos ═══════════════════ */
+.cuerpo{position:relative;max-width:var(--hoja-w);min-width:0;padding-left:var(--troncal);overflow-x:clip}
+.cuerpo::before{content:'';position:absolute;left:var(--espina);top:18px;bottom:120px;width:1px;background:var(--trazo)}
+section{position:relative;margin-bottom:80px;padding-top:48px}
+/* Los párrafos sueltos de una sección ocupan la columna entera: la medida de lectura se
+   guarda para lo que va dentro de una caja —reglas, notas, flujos—, donde el renglón es corto. */
+section > p{max-width:none}
+section::before{content:'';position:absolute;top:0;left:calc(var(--troncal) * -1);right:0;height:1px;background:var(--regla-2)}
+section.first{padding-top:0}
+section.first::before{display:none}
+/* El cierre —cómo se mantiene, el anexo— se separa con una línea más tenue */
+section.anx-s::before{background:var(--regla)}
+.sec-h{position:relative;margin-bottom:36px}
+/* El nodo de sección: pastilla llena, en el azul de marca con el número en verde primavera */
+.sec-n{position:absolute;left:calc(var(--troncal) * -1);top:0;width:48px;height:46px;
+  display:flex;align-items:center;justify-content:center;border-radius:var(--r);
+  background:var(--marca);color:var(--marca-2);box-shadow:var(--sombra-2);
+  font-family:var(--display);font-size:20px;font-weight:700;font-stretch:87.5%;
+  font-variant-numeric:lining-nums tabular-nums}
+.sec-n::after{content:'';position:absolute;left:100%;top:50%;width:16px;height:1px;background:var(--trazo)}
+.sec-n.x{background:var(--hoja-2);color:var(--tinta-3);box-shadow:var(--sombra);font-size:22px}
+h2{font-family:var(--display);font-size:clamp(30px,4.6vw,47px);font-weight:700;font-stretch:87.5%;
+  text-transform:uppercase;letter-spacing:.015em;line-height:1.02;margin:0;color:var(--tinta)}
+.sec-d{font-size:18.5px;line-height:1.6;color:var(--tinta-2);margin:14px 0 0;max-width:none}
+h3{position:relative;font-family:var(--display);font-size:22px;font-weight:600;font-stretch:87.5%;
+  letter-spacing:.01em;line-height:1.28;margin:48px 0 16px;color:var(--tinta);max-width:var(--medida)}
+h3::before{content:'';position:absolute;left:calc(var(--espina) - var(--troncal));top:.62em;
+  width:calc(var(--troncal) - var(--espina) - 16px);height:1px;background:var(--regla-2)}
+h4{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--tinta-3);margin:34px 0 12px;max-width:none}
+ul,ol{margin:0 0 1.1em;padding-left:1.3em;max-width:var(--medida)}
+li{margin-bottom:.45em}
+li::marker{color:var(--tinta-3)}
+
+/* ══ Tablas ════════════════════════════════════════════════════ */
+.tbl{overflow:auto;margin:0 0 26px;background:var(--hoja);border:1px solid var(--regla);
+  border-radius:var(--r);box-shadow:var(--sombra)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:520px;
+  font-variant-numeric:lining-nums tabular-nums}
+th{text-align:left;font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--tinta-3);padding:13px 18px;background:var(--hoja-2);border-bottom:1px solid var(--regla);
+  white-space:nowrap;vertical-align:bottom}
+td{padding:14px 18px;border-bottom:1px solid var(--regla);vertical-align:top;line-height:1.55;color:var(--tinta-2)}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--hoja-2)}
+td:first-child{color:var(--tinta);font-weight:600}
+td strong{color:var(--tinta)}
+.id{font-family:var(--mono);font-size:11.5px;font-weight:650;color:var(--estructural);white-space:nowrap}
+td.id{background:color-mix(in srgb,var(--estructural) 7%,transparent);color:var(--estructural)}
+td.rg{color:var(--tinta-3);font-weight:700}
+.no{font-family:var(--mono);font-size:11.5px;font-weight:650;color:var(--outsourcing);white-space:nowrap}
+.rg{font-family:var(--display);font-size:15px;font-weight:700;font-stretch:87.5%;color:var(--tinta-3);white-space:nowrap}
+.p{display:inline-block;font-family:var(--mono);font-size:9.5px;font-weight:650;letter-spacing:.08em;
+  text-transform:uppercase;padding:4px 10px;white-space:nowrap;border:1px solid transparent;border-radius:var(--r-full)}
+.p-m{background:var(--estructural);color:var(--sobre-acento)}
+.p-s{border-color:var(--estructural);color:var(--estructural)}
+.p-c{color:var(--tinta-3);padding-left:0}
+.p-w{color:var(--tinta-3);padding-left:0;opacity:.7}
+.p-x{background:var(--outsourcing);color:var(--sobre-acento)}
+
+/* ══ Historias de usuario ══════════════════════════════════════ */
+.hu{background:var(--hoja);border:1px solid var(--regla);border-radius:var(--r);
+  box-shadow:var(--sombra);margin:0 0 20px;overflow:hidden}
+.hu-h{padding:16px 24px;border-bottom:1px solid var(--regla);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--estructural) 6%,transparent),transparent)}
+.hu-h b{display:block;font-family:var(--display);font-size:21px;font-weight:600;font-stretch:87.5%;letter-spacing:.01em;color:var(--tinta)}
+.hu-b{padding:22px 24px 24px}
+.hu-q{font-size:18px;line-height:1.6;color:var(--tinta);border-left:3px solid var(--estructural);
+  border-radius:0 var(--r-s) var(--r-s) 0;background:var(--hoja-2);padding:14px 18px;margin:0 0 20px;max-width:60ch}
+.hu-b h6{font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--tinta-3);margin:0 0 10px}
+.hu-b ul{margin:0 0 18px;padding-left:1.2em;font-size:16px;color:var(--tinta-2)}
+.hu-b ul li::marker{color:var(--estructural)}
+.hu-r{font-family:var(--mono);font-size:11px;color:var(--tinta-3);border-top:1px solid var(--regla);
+  padding-top:14px;margin:0;max-width:none}
+.hu-r b{color:var(--estructural);font-weight:650}
+
+/* ══ Notas ═════════════════════════════════════════════════════ */
+.nota{background:var(--hoja);border:1px solid var(--regla);border-left:4px solid var(--estructural);
+  border-radius:var(--r);box-shadow:var(--sombra);padding:20px 24px;margin:0 0 26px;
+  font-size:16px;line-height:1.65;color:var(--tinta-2);max-width:none}
+.nota p{max-width:76ch}
+.nota b,.nota strong{color:var(--tinta)}
+.nota p:last-child{margin-bottom:0}
+.nota.al{border-left-color:var(--alerta)}
+.nota.ou{border-left-color:var(--outsourcing)}
+
+/* ══ Diagramas ═════════════════════════════════════════════════ */
+.dia{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--hoja);
+  border:1px solid var(--regla);border-radius:var(--r);box-shadow:var(--sombra);
+  padding:26px;margin:0 0 26px;overflow-x:auto;white-space:pre;color:var(--tinta-2);max-width:none;
+  background-image:linear-gradient(to right,color-mix(in srgb,var(--regla) 60%,transparent) 1px,transparent 1px),
+                   linear-gradient(to bottom,color-mix(in srgb,var(--regla) 60%,transparent) 1px,transparent 1px);
+  background-size:22px 22px}
+.dia b{color:var(--estructural);font-weight:600}
+
+/* ══ Anexo ═════════════════════════════════════════════════════ */
+.anx{display:grid;gap:12px;margin-bottom:24px}
+.anx>div{background:var(--hoja);border:1px solid var(--regla);border-radius:var(--r);
+  box-shadow:var(--sombra);padding:20px 24px}
+.anx h5{margin:0 0 8px;font-family:var(--display);font-size:19px;font-weight:600;font-stretch:87.5%;letter-spacing:.01em;color:var(--tinta)}
+.anx p{margin:0;font-size:16px;color:var(--tinta-2);line-height:1.62;max-width:66ch}
+
+.sw{display:inline-block;width:14px;height:14px;border-radius:var(--r-xs);vertical-align:-2px;margin-right:8px;
+  border:1px solid rgba(0,0,0,.18)}
+
+.pie{max-width:1240px;margin:0 auto;padding:0 32px 24px;font-size:13px;color:var(--tinta-3);line-height:1.6}
+.pie div{border-top:1px solid var(--regla-2);padding-top:24px;max-width:var(--hoja-w)}
+
+/* ── Aparición de cada sección ────────────────────────────────── */
+@media (prefers-reduced-motion:no-preference){
+  .sec-h{opacity:0;transform:translateY(10px)}
+  .sec-h.ver{opacity:1;transform:none;transition:opacity .55s ease,transform .55s cubic-bezier(.22,1,.36,1)}
+}
+
+/* ── Pantallas chicas ─────────────────────────────────────────── */
+@media(max-width:760px){
+  :root{--troncal:0px}
+  body{font-size:16px}
+  .cuerpo::before,h3::before,.sec-n::after{display:none}
+  section::before{left:0}
+  .sec-n{position:static;margin-bottom:16px}
+  h2{font-size:clamp(27px,8vw,36px)}
+  .sec-d{font-size:17px}
+  td,th{padding-left:14px;padding-right:14px}
+}
+
+/* ══ Impresión ═════════════════════════════════════════════════ */
+@media print{
+  :root{--papel:#fff;--hoja:#fff;--hoja-2:#f5f5f3;--tinta:#000;--tinta-2:#2a2a2a;--tinta-3:#555;
+        --regla:#c4c4c4;--regla-2:#8a8a8a;--troncal:0px;--sombra:none;--sombra-2:none}
+  body{font-size:10.5pt;background:#fff}
+  .rail,.mh-fig,.bus{display:none}
+  .masthead{background:#fff;color:#000;border-bottom:2pt solid #000;padding:0 0 18pt}
+  .masthead .eyebrow{color:#333}
+  .mh-title,.mh-sub em{color:#000}
+  .mh-sub{color:#333}
+  .mh-grid{display:block;margin-bottom:16pt}
+  .ficha{background:none;padding:0;gap:0;border-top:1pt solid #000}
+  .ficha div{background:none;border-bottom:1pt solid #ccc;border-radius:0}
+  .ficha dt{color:#555}.ficha dd{color:#000}
+  .cifras>div,.tbl,.nota,.dia,.hu,.anx>div,.lienzo,.leyenda{box-shadow:none}
+  .doc{display:block;padding:0}
+  .cuerpo{max-width:none;padding-left:0}
+  .cuerpo::before,h3::before,.sec-n::after{display:none}
+  .sec-n{position:static;margin-bottom:10pt;background:#000;color:#fff;box-shadow:none}
+  .sec-h{opacity:1;transform:none}
+  .lienzo,.dia{background-image:none}
+  .p-m,.p-x{background:#000;color:#fff}
+  .p-s{border-color:#000;color:#000}
+  td.id{background:none}
+  section{page-break-before:always;padding-top:0}
+  section.first{page-break-before:auto}
+  section::before{display:none}
+  h2,h3{page-break-after:avoid}
+  .tbl,.dia,.nota,.anx,.hu,.lienzo{page-break-inside:avoid}
+  svg .draw,svg .pop{animation:none;opacity:1;transform:none}
+  a{color:#000;text-decoration:none}
+}
+/* El dibujo del glosario: siete palabras señaladas sobre un árbol de ejemplo. Las llamadas
+   van dentro del dibujo y se repiten en la lista de abajo, igual que en los wireframes. */
+.dgm { margin: 22px 0 0; }
+.dgm-cap { margin: 0 0 12px; font-size: 14.5px; line-height: 1.55; color: var(--tinta-3); max-width: 78ch; }
+.dgm-cap b { color: var(--tinta-2); font-weight: 640; }
+.dgm .lienzo { padding: 18px; }
+.dgm-n circle { fill: var(--estructural); }
+.dgm-n text {
+  font-family: var(--mono); font-size: 10px; font-weight: 700; text-anchor: middle;
+  fill: var(--sobre-acento);
+}
+.dgm-esc .nd-t { font-size: 11.5px; font-weight: 500; }
+.dgm-rot {
+  font-family: var(--mono); font-size: 10px; font-weight: 650; letter-spacing: .1em;
+  text-transform: uppercase; fill: var(--estructural);
+}
+.dgm-ord {
+  font-family: var(--mono); font-size: 10.5px; font-weight: 700; text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}
+/* Verde la dimensión física, azul la organizacional, gris la raíz: el mismo par de colores
+   en el esquema de la izquierda y en las cajas de la derecha. */
+.dgm-ord.fis, .dgm-dim.fis { fill: var(--funcional); }
+.dgm-ord.org, .dgm-dim.org { fill: var(--estructural); }
+.dgm-ord.raiz { fill: var(--tinta-3); }
+.mrc.fis { fill: var(--funcional); }
+.mrc.org { fill: var(--estructural); }
+.mrc.raiz { fill: var(--tinta-3); }
+.zona.fis { fill: color-mix(in srgb, var(--funcional) 7%, transparent); }
+.zona.org { fill: color-mix(in srgb, var(--estructural) 7%, transparent); }
+.lin.fis path { fill: none; stroke: var(--funcional); stroke-width: 1.5; }
+.lin.org path { fill: none; stroke: var(--estructural); stroke-width: 1.5; }
+.dgm-fis rect { fill: var(--hoja); stroke: var(--funcional); stroke-width: 1.5; }
+.dgm-fis .nd-e { fill: var(--funcional); }
+.dgm-org rect { fill: var(--hoja); stroke: var(--estructural); stroke-width: 1.5; }
+.dgm-org .nd-e { fill: var(--estructural); }
+.dgm-raiz rect { fill: var(--estructural); stroke: var(--estructural); stroke-width: 1.5; }
+.dgm-raiz .nd-e, .dgm-raiz .nd-o { fill: var(--sobre-acento); }
+.dgm-dim { font-family: var(--mono); font-size: 8.5px; font-weight: 700; letter-spacing: .12em; }
+.dgm-rot.mal { fill: var(--outsourcing); }
+/* El cruce entre las dos dimensiones lleva su propio color: no es una línea de la
+   estructura, es el puesto diciendo dónde se trabaja. */
+.lin.cruce path { fill: none; stroke: var(--aprobacion); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.dgm-cruce {
+  font-family: var(--mono); font-size: 9px; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; fill: var(--aprobacion);
+}
+.dgm-vac rect { fill: none; stroke: var(--vacante); stroke-width: 1.5; stroke-dasharray: 6 4; }
+/* El nivel de mando y el cupo van dentro de la caja del cargo: son del cargo, no del puesto */
+.dgm-mando {
+  font-family: var(--mono); font-size: 7.5px; font-weight: 700; letter-spacing: .1em;
+  fill: var(--tinta-3);
+}
+.dgm-vac .nd-e, .dgm-vac .nd-t { fill: var(--vacante); }
+.dgm-lista { margin: 16px 0 0; display: grid; gap: 10px; }
+.dgm-lista > div { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 18px; align-items: baseline; }
+.dgm-lista dt {
+  font-family: var(--mono); font-size: 10px; font-weight: 650; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--estructural);
+}
+.dgm-lista dd { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--tinta-2); }
+.dgm-lista b { color: var(--tinta); font-weight: 640; }
+@media (max-width: 760px) { .dgm-lista > div { grid-template-columns: 1fr; gap: 3px; } }
+.dgm-guia path { fill: none; stroke: var(--tinta-3); stroke-width: 1.2; }
+.dgm-guia circle { fill: var(--tinta-3); }
+/* El único trazo con punta del dibujo: el hijo apunta a su nodo superior */
+.dgm-sup path { fill: none; stroke: var(--estructural); stroke-width: 1.5; }
+.dgm-sup .punta { fill: var(--estructural); stroke: none; }
+.dgm-mal circle { fill: var(--hoja); stroke: var(--outsourcing); stroke-width: 1.4; }
+
+/* Las bandas de grupo dentro de una tabla larga: el glosario se lee de corrido y necesita
+   respiraderos, o son cuarenta filas iguales. */
+/* Viñetas chicas para las definiciones que enumeran, dentro de una celda */
+.mini { list-style: none; margin: 9px 0 2px; padding: 0; display: grid; gap: 5px; max-width: none; }
+.mini li { position: relative; margin: 0; padding-left: 15px; line-height: 1.5; }
+.mini li::before {
+  content: ''; position: absolute; left: 1px; top: .6em; width: 6px; height: 6px;
+  border-radius: 50%; background: var(--regla-2);
+}
+.mini li.fis::before { background: var(--funcional); }
+.mini li.org::before { background: var(--estructural); }
+.mini b { color: var(--tinta); font-weight: 640; }
+
+.tbl tbody th[colspan] {
+  color: var(--estructural); background: var(--hoja-2);
+  border-top: 1px solid var(--regla-2); padding-top: 15px; padding-bottom: 11px;
+}
+.tbl tbody tr:first-child th[colspan] { border-top: 0; }
+
+/* ══ Por dónde empezar, según a qué vienes ═════════════════════
+   Eran tres filas de una tabla y se leían como tres filas de una tabla: nadie se reconoce en
+   una celda. Con pestañas, cada quien abre la suya y lee tres renglones escritos para esa
+   persona, con VIA vestido de lo que hace. */
+.perfiles { margin: 0 0 36px; }
+.perf-cap {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--tinta-3); margin: 0 0 12px; max-width: none;
+}
+.perf-tabs { display: flex; gap: 7px; flex-wrap: wrap; margin: 0 0 12px; }
+.perf-tab {
+  padding: 8px 17px; cursor: pointer; border-radius: var(--r-full);
+  border: 1px solid var(--regla-2); background: var(--hoja); color: var(--tinta-2);
+  font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.perf-tab:hover { color: var(--tinta); border-color: var(--tinta-3); }
+.perf-tab.on { background: var(--estructural); border-color: var(--estructural); color: var(--sobre-acento); }
+.perf-panel {
+  display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 26px; align-items: center;
+  background: var(--hoja); border: 1px solid var(--regla); border-radius: var(--r);
+  box-shadow: var(--sombra); padding: 22px 28px 24px;
+}
+.perf-fig { margin: 0; display: flex; align-items: center; justify-content: center; }
+.perf-fig img { display: block; width: auto; height: auto; max-width: 100%; max-height: 176px; }
+.perf-mision { font-size: 19px; line-height: 1.48; color: var(--tinta); margin: 0 0 13px; max-width: 52ch; }
+.perf-mision b {
+  display: block; margin-bottom: 7px; font-family: var(--mono); font-size: 9px; font-weight: 600;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--estructural);
+}
+.perf-lead { font-size: 15.5px; line-height: 1.62; color: var(--tinta-2); margin: 0 0 17px; max-width: 60ch; }
+.perf-lead strong { color: var(--tinta); font-weight: 640; }
+.perf-l { margin: 0; display: grid; gap: 11px; }
+.perf-l > div { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 16px; align-items: baseline; }
+.perf-l dt {
+  font-family: var(--mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--tinta-3);
+}
+.perf-l dd { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--tinta-2); }
+.perf-l a { font-weight: 600; text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--estructural) 32%, transparent); }
+.perf-l a:hover { border-bottom-color: var(--estructural); }
+@media (max-width: 760px) {
+  .perf-panel { grid-template-columns: 1fr; gap: 16px; }
+  .perf-fig img { max-height: 140px; }
+  .perf-l > div { grid-template-columns: 1fr; gap: 2px; }
+}
+@media print {
+  .perf-tabs { display: none; }
+  .perf-panel[hidden] { display: grid !important; }
+  .perf-panel + .perf-panel { margin-top: 12px; }
+}
+
+/* ══ Las dos vistas del organigrama de muestra ═════════════════
+   Una capa por vez: la funcional se enciende sobre la de mando en vez de dibujarse siempre,
+   porque las dos juntas son el camino más corto a un diagrama que nadie termina de leer. */
+/* El conmutador vive DENTRO del cuadro, encima del dibujo: es parte de lo que se está
+   mirando, no un control del documento. Por eso el lienzo deja de desplazarse él mismo y
+   el que se desplaza pasa a ser el envoltorio del dibujo. */
+.lienzo { overflow: hidden; }
+.lienzo-svg { overflow-x: auto; max-width: 100%; }
+.vistas { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 14px; }
+.conmuta {
+  position: relative; display: inline-flex; flex: none; padding: 3px; gap: 0;
+  border: 1px solid var(--regla-2); border-radius: var(--r-full); background: var(--hoja-2);
+}
+.conmuta .tapa {
+  position: absolute; top: 3px; left: 3px; width: calc(50% - 3px); height: calc(100% - 6px);
+  border-radius: var(--r-full); background: var(--estructural); box-shadow: var(--sombra);
+  transition: transform .26s cubic-bezier(.22, 1, .36, 1);
+}
+.conmuta[data-vista="funcional"] .tapa { transform: translateX(100%); background: var(--funcional); }
+.vista {
+  position: relative; z-index: 1; flex: 1 1 0; padding: 7px 18px; cursor: pointer;
+  border: 0; background: none; color: var(--tinta-2); white-space: nowrap;
+  font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+  transition: color .2s ease;
+}
+.vista:hover { color: var(--tinta); }
+.vista.on { color: var(--sobre-acento); }
+.vistas-n { font-size: 12.5px; color: var(--tinta-3); }
+@media (prefers-reduced-motion: reduce) { .conmuta .tapa { transition: none; } }
+#tx-svg .capa-fun { opacity: 0; transition: opacity .28s ease; pointer-events: none; }
+#tx-svg[data-vista="funcional"] .capa-fun { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { #tx-svg .capa-fun { transition: none; } }
+@media print { .vistas { display: none; } #tx-svg .capa-fun { opacity: 1; } .lienzo-svg { overflow: visible; } }
+
+/* ══ Reglas de negocio en formato BR ═══════════════════════════
+   Cada regla es una ficha: su código, su estado, qué dice, por qué, y los dos escenarios
+   —el que tiene que funcionar y el que tiene que estar cerrado—. El código va al margen
+   izquierdo, en la misma columna que el número de sección, para poder recorrer la lista
+   leyendo solo códigos cuando uno viene a buscar uno en particular. */
+.reglas { list-style: none; margin: 30px 0 0; padding: 0; max-width: none; }
+.br-grupo:first-of-type { margin-top: 34px; }
+.br-grupo {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px;
+  margin: 54px 0 0; padding: 0 0 14px; border-bottom: 2px solid var(--tinta);
+  font-size: 25px; max-width: none;
+}
+.br-grupo::before { display: none; }
+.br-grupo em {
+  font-style: normal; font-size: 14px; font-weight: 500; line-height: 1.45; color: var(--tinta-3);
+}
+.reglas + .br-grupo { margin-top: 62px; }
+.br { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 0 28px; padding-top: 34px; }
+.br + .br { margin-top: 44px; border-top: 1px solid var(--regla); }
+.br-n {
+  font-family: var(--mono); font-size: 11px; font-weight: 650; letter-spacing: .06em;
+  color: var(--tinta-3); padding-top: 6px; font-variant-numeric: lining-nums tabular-nums;
+}
+.br > div { min-width: 0; }
+.br-cab { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.br-id {
+  font-family: var(--mono); font-size: 11.5px; font-weight: 650; color: var(--estructural);
+  background: color-mix(in srgb, var(--estructural) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--estructural) 26%, transparent);
+  padding: 2px 9px; border-radius: var(--r-full);
+}
+.br-estado {
+  font-family: var(--mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--alerta); background: color-mix(in srgb, var(--alerta) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--alerta) 34%, transparent);
+  padding: 3px 9px; border-radius: var(--r-full);
+}
+.br h3 { margin: 0 0 10px; font-size: 21px; max-width: none; }
+.br h3::before, .flujo h3::before, .hu h3::before { display: none; }
+.br > div > p { font-size: 15.5px; color: var(--tinta-2); margin: 0; max-width: 82ch; }
+/* Los escenarios ──────────────────────────────────────────────
+   Dado que · Cuando · Entonces · Y no es una tabla: es una secuencia, y los 123 escenarios
+   tienen los cuatro pasos en ese orden. Por eso se dibujan como un hilo con cuatro nudos,
+   y el nudo del ENTONCES —el resultado, lo único que de verdad se verifica— va relleno y en
+   color. Ahí vive la señal que antes daba el ✅: verde cuando el camino tiene que funcionar,
+   ámbar quemado cuando tiene que estar cerrado. */
+.escenarios {
+  display: grid; grid-template-columns: 1fr; gap: 0; margin-top: 16px; counter-reset: esc;
+  background: var(--hoja); border: 1px solid var(--regla); border-radius: var(--r-s);
+  box-shadow: var(--sombra); padding: 0 22px;
+}
+.esc {
+  counter-increment: esc; position: relative;
+  background: none; border: 0; padding: 20px 0 18px;
+}
+.esc + .esc { margin: 0 -22px; padding: 20px 22px 18px; border-top: 1px solid var(--regla); }
+.esc::before {
+  content: 'Escenario ' counter(esc);
+  display: block; margin-bottom: 5px;
+  font-family: var(--mono); font-size: 8.5px; font-weight: 600; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--tinta-3);
+}
+.esc-t {
+  display: block; margin: 0; padding: 0 0 12px; background: none; border: 0;
+  font-size: 14.5px; font-weight: 650; line-height: 1.35; color: var(--tinta);
+}
+.esc-t i { display: none; }
+.esc ul {
+  position: relative; margin: 0; padding: 0; list-style: none;
+  display: grid; gap: 0; max-width: none;
+}
+.esc li::after {          /* el hilo va de nudo a nudo, no de borde a borde */
+  content: ''; position: absolute; left: 3.5px; top: 15px; bottom: -15px;
+  width: 1px; background: var(--regla-2);
+}
+.esc li:last-child::after { display: none; }
+.esc li {
+  position: relative; margin: 0; padding: 6px 0 6px 96px;
+  font-size: 13.5px; line-height: 1.55; color: var(--tinta-2);
+}
+.esc li::before {
+  content: ''; position: absolute; left: 0; top: 11px; box-sizing: border-box;
+  width: 8px; height: 8px; border-radius: var(--r-full);
+  background: var(--hoja); border: 1.5px solid var(--regla-2);
+}
+.esc li:nth-child(3)::before { background: var(--funcional); border-color: var(--funcional); }
+.esc.no li:nth-child(3)::before { background: var(--outsourcing); border-color: var(--outsourcing); }
+.esc li > b:first-child {
+  position: absolute; left: 24px; top: 8.5px; width: 66px; margin: 0;
+  font-family: var(--mono); font-size: 9px; font-weight: 650; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--tinta-3);
+}
+.esc li:nth-child(3) > b:first-child { color: var(--funcional); }
+.esc.no li:nth-child(3) > b:first-child { color: var(--outsourcing); }
+.esc li b { font-weight: 640; color: var(--tinta); }
+
+/* Los cuatro apartados de cada regla ─────────────────────────
+   Siempre los mismos y en el mismo orden: qué dice, cómo se prueba, qué la acota y con qué
+   se enlaza. El número del apartado va en un chip al margen del título, y la línea que lo
+   sigue hace de separador sin cortar la columna de texto. Los metadatos —el 1 y el 4— son
+   la misma rejilla: celdas separadas por el fondo, que es lo que dibuja las líneas. */
+.br-h {
+  display: flex; align-items: center; gap: 9px;
+  margin: 32px 0 14px; padding: 0; border: 0;
+  font-family: var(--mono); font-size: 9.5px; font-weight: 650;
+  letter-spacing: .15em; text-transform: uppercase; color: var(--tinta-2);
+}
+.br-h::after { content: ''; flex: 1; height: 1px; background: var(--regla); }
+.br-h em {
+  flex: none; width: 19px; height: 19px; display: grid; place-items: center;
+  font-style: normal; font-family: var(--mono); font-size: 10px; font-weight: 650;
+  letter-spacing: 0; color: var(--estructural);
+  background: color-mix(in srgb, var(--estructural) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--estructural) 24%, transparent);
+  border-radius: var(--r-xs);
+}
+.br-meta, .br-traza {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 0 0 18px; padding: 0;
+  background: var(--regla); border: 1px solid var(--regla);
+  border-radius: var(--r-s); overflow: hidden;
+}
+.br-traza { margin-bottom: 0; }
+.br-meta > div, .br-traza > div { background: var(--hoja-2); padding: 11px 15px; min-width: 0; }
+.br-traza > div:last-child { grid-column: 1 / -1; }
+.br-meta dt, .br-traza dt {
+  font-family: var(--mono); font-size: 8.5px; font-weight: 600; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--tinta-3); margin: 0 0 5px;
+}
+.br-traza a.id { text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--estructural) 35%, transparent); }
+.br-traza a.id:hover { border-bottom-color: var(--estructural); background: color-mix(in srgb, var(--estructural) 8%, transparent); }
+.br-meta dd, .br-traza dd {
+  margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--tinta); font-weight: 500;
+}
+.br > div > p.br-dg-t {
+  font-family: var(--mono); font-size: 8.5px; font-weight: 600; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--tinta-3); margin: 0 0 7px;
+}
+.br-cond { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; max-width: 82ch; }
+.br-cond li {
+  position: relative; margin: 0; padding-left: 21px;
+  font-size: 14.5px; line-height: 1.62; color: var(--tinta-2);
+}
+.br-cond li::before {
+  content: ''; position: absolute; left: 2px; top: .68em;
+  width: 10px; height: 1px; background: var(--estructural); opacity: .5;
+}
+.br .escenarios { margin-top: 0; }
+.br > div > p + p { margin-top: 11px; }
+
+/* ══ Flujos de usuario ═════════════════════════════════════════ */
+.flujo {
+  background: var(--hoja); border: 1px solid var(--regla); border-radius: var(--r);
+  box-shadow: var(--sombra); padding: 22px 26px 24px; margin: 0 0 20px;
+}
+.flujo-cab { display: flex; align-items: baseline; gap: 13px; flex-wrap: wrap; }
+.flujo-id {
+  font-family: var(--mono); font-size: 11px; font-weight: 650; color: var(--estructural);
+  background: color-mix(in srgb, var(--estructural) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--estructural) 26%, transparent);
+  padding: 2px 9px; border-radius: var(--r-full); white-space: nowrap;
+}
+.flujo-cab h3 { margin: 0; font-size: 21px; max-width: none; }
+.flujo-meta {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px;
+  margin: 17px 0 19px; padding: 14px 0;
+  border-top: 1px solid var(--regla); border-bottom: 1px solid var(--regla);
+}
+.flujo-meta b {
+  display: block; margin-bottom: 4px; font-family: var(--mono); font-size: 9px;
+  font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--tinta-3);
+}
+.flujo-meta span { font-size: 13.5px; color: var(--tinta-2); }
+.pasos { margin: 0; padding-left: 1.3em; font-size: 16px; color: var(--tinta-2); max-width: 78ch; }
+.pasos li { margin-bottom: .5em; }
+.pasos li::marker { color: var(--estructural); font-weight: 600; }
+.pasos b { color: var(--tinta); font-weight: 640; }
+.desvios { display: grid; gap: 9px; margin-top: 19px; }
+.desvio {
+  font-size: 14px; line-height: 1.6; color: var(--tinta-2);
+  background: var(--hoja-2); border-left: 3px solid var(--alerta);
+  border-radius: 0 var(--r-s) var(--r-s) 0; padding: 11px 15px; max-width: none;
+}
+.desvio b { color: var(--tinta); font-weight: 640; }
+.desvio em { color: var(--tinta-3); font-style: normal; }
+
+/* ══ Wireframes ════════════════════════════════════════════════
+   Cajas, no maquetas: dicen qué hay en cada pantalla y en qué orden, sin decir de qué color
+   es nada. Las llamadas numeradas van pegadas a la pieza que nombran y se repiten en la lista
+   de abajo: leer el dibujo y leer la explicación son dos momentos distintos. */
+.wf-lead { font-size: 15.5px; color: var(--tinta-2); margin: 0 0 4px; max-width: 78ch; }
+.wf {
+  margin-top: 18px; margin-bottom: 8px; border: 1px solid var(--regla-2); border-radius: var(--r);
+  background: var(--hoja); overflow: hidden; box-shadow: var(--sombra);
+}
+.wf-tit {
+  display: flex; gap: 12px; align-items: baseline; justify-content: space-between;
+  flex-wrap: wrap; padding: 11px 16px; background: var(--hoja-2);
+  border-bottom: 1px solid var(--regla);
+}
+.wf-tit strong { font-size: 13.5px; font-weight: 640; }
+.wf-ruta { font-family: var(--mono); font-size: 10.5px; color: var(--tinta-3); }
+.wf-app { display: grid; grid-template-columns: 176px 1fr; }
+.wf-rail {
+  border-right: 1px solid var(--regla); background: var(--hoja-2);
+  padding: 13px 11px; display: grid; gap: 3px; align-content: start;
+}
+.wf-rail-t {
+  font-family: var(--mono); font-size: 8.5px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--tinta-3); padding: 8px 9px 3px;
+}
+.wf-nav { font-size: 12px; color: var(--tinta-2); padding: 6px 9px; border-radius: 7px; }
+.wf-nav.on { background: color-mix(in srgb, var(--estructural) 12%, transparent); color: var(--estructural); font-weight: 640; }
+.wf-cuerpo { padding: 15px 18px 19px; display: grid; gap: 11px; align-content: start; min-width: 0; }
+.wf-h1 { font-size: 15px; font-weight: 640; }
+.wf-sub { font-size: 12px; color: var(--tinta-3); margin-top: -6px; }
+.wf-barra { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.wf-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+.wf-tab {
+  font-size: 11.5px; padding: 5px 11px; border-radius: var(--r-full);
+  border: 1px solid var(--regla-2); color: var(--tinta-3);
+}
+.wf-tab.on { background: var(--tinta); color: var(--hoja); border-color: var(--tinta); font-weight: 640; }
+.wf-tab.off { border-style: dashed; opacity: .6; }
+.wf-input {
+  flex: 1; min-width: 130px; font-size: 11.5px; color: var(--tinta-3);
+  border: 1px solid var(--regla-2); border-radius: 8px; padding: 6px 11px;
+}
+.wf-btn {
+  font-size: 11.5px; font-weight: 640; padding: 6px 13px; border-radius: 8px;
+  background: var(--estructural); color: var(--sobre-acento); white-space: nowrap;
+}
+.wf-btn.ghost { background: none; border: 1px solid var(--regla-2); color: var(--tinta-2); font-weight: 500; }
+.wf-tabla { border: 1px solid var(--regla); border-radius: 10px; overflow: hidden; }
+.wf-th, .wf-tr {
+  display: grid; grid-template-columns: 1.7fr 1fr .85fr .75fr 46px;
+  gap: 12px; padding: 8px 13px; align-items: center;
+}
+.wf-tr > i { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.wf-tr > i .wf-n { margin-right: 0; }
+.wf-th {
+  background: var(--hoja-2); border-bottom: 1px solid var(--regla);
+  font-family: var(--mono); font-size: 8.5px; letter-spacing: .13em;
+  text-transform: uppercase; color: var(--tinta-3);
+}
+.wf-tr + .wf-tr { border-top: 1px solid var(--regla); }
+.wf-tr b { font-size: 12px; font-weight: 640; color: var(--tinta); }
+.wf-tr > span, .wf-tr > i { font-size: 11.5px; color: var(--tinta-3); font-style: normal; }
+.wf-tr .s1 { padding-left: 15px; }
+.wf-tr .s2 { padding-left: 30px; }
+.wf-tr .s3 { padding-left: 45px; }
+.wf-tr .ram { color: var(--regla-2); margin-right: 4px; }
+.wf-caja { border: 1px solid var(--regla); border-radius: 10px; padding: 12px 14px 14px; display: grid; gap: 9px; }
+.wf-caja-t {
+  font-family: var(--mono); font-size: 8.5px; letter-spacing: .13em;
+  text-transform: uppercase; color: var(--estructural);
+}
+.wf-campos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.wf-campos.dos { grid-template-columns: repeat(2, 1fr); }
+.wf-campo { border: 1px solid var(--regla-2); border-radius: 7px; padding: 6px 9px 7px; }
+.wf-campo b {
+  display: block; font-size: 9px; font-weight: 500; color: var(--tinta-3);
+  font-family: var(--mono); letter-spacing: .1em; text-transform: uppercase;
+}
+.wf-campo span { font-size: 11.5px; color: var(--tinta-2); }
+.wf-campo.oblig b::after { content: ' *'; color: var(--estructural); }
+.wf-campo.hered { background: var(--hoja-2); }
+.wf-campo.hered span { color: var(--tinta-3); }
+.wf-org { display: grid; justify-items: center; gap: 0; padding: 8px 0 4px; }
+.wf-org-fila { display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; }
+.wf-conector { width: 1px; height: 13px; background: var(--regla-2); }
+.wf-nodo {
+  border: 1px solid var(--regla-2); border-radius: 8px; padding: 7px 11px 8px;
+  min-width: 108px; text-align: center; background: var(--hoja);
+}
+.wf-nodo b { display: block; font-size: 11px; font-weight: 640; color: var(--tinta); }
+.wf-nodo span { font-size: 10px; color: var(--tinta-3); }
+.wf-nodo.vac { border-style: dashed; }
+.wf-nodo.vac b { color: var(--tinta-3); font-weight: 500; }
+.wf-nodo.staff { border-left: 3px solid var(--staff); }
+.wf-n {
+  display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%;
+  background: var(--estructural); color: var(--sobre-acento); font-family: var(--mono);
+  font-size: 9.5px; font-weight: 700; line-height: 1; vertical-align: 1px;
+  margin-right: 5px; flex: 0 0 auto;
+}
+.wf-llaves { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 7px; max-width: none; }
+.wf-llaves li { display: flex; gap: 2px; margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--tinta-2); }
+.wf-llaves b { color: var(--tinta); font-weight: 640; }
+
+.mono { font-family: var(--mono); font-size: .88em; }
+
+/* ── Lo adaptativo de estos bloques, al final: una media query solo pisa lo que ya existe ── */
+@media (max-width: 1100px) {
+  .br { grid-template-columns: 1fr; gap: 0; }
+  .br-n { padding: 0 0 8px; }
+  .br-meta, .br-traza { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .escenarios { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) {
+  .wf-app { grid-template-columns: 1fr; }
+  .wf-rail { border-right: 0; border-bottom: 1px solid var(--regla); }
+  .wf-th, .wf-tr { grid-template-columns: 1.4fr 1fr 24px; }
+  .wf-th span:nth-child(3), .wf-th span:nth-child(4),
+  .wf-tr > *:nth-child(3), .wf-tr > *:nth-child(4) { display: none; }
+  .wf-campos, .wf-campos.dos { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .esc li { padding: 5px 0 5px 22px; }
+  .esc li > b:first-child { position: static; display: block; width: auto; margin-bottom: 3px; }
+}
+@media print {
+  .br, .flujo, .wf, .esc { break-inside: avoid; box-shadow: none; }
+}
+
+
+/* ── Diagramas de la ficha ─────────────────────────────────────── */
+.dgm .lienzo-svg svg.gp-dgm, .taxo .lienzo svg.gp-dgm { min-width: 0; }
+.gp-txt { font-family: var(--texto); fill: var(--tinta); }
+.gp-tach { text-decoration: line-through; text-decoration-color: var(--outsourcing); }
+.gp-t { font-family: var(--texto); font-size: 13px; font-weight: 700; fill: var(--tinta); }
+.gp-s { font-family: var(--texto); font-size: 11.5px; fill: var(--tinta-2); }
+.gp-e { font-family: var(--mono); font-size: 9px; font-weight: 700; letter-spacing: .1em; }
+.gp-n { font-family: var(--mono); font-size: 11px; font-weight: 700; }
+.gp-caja { fill: var(--hoja); stroke: var(--regla-2); stroke-width: 1.2; }
+.gp-caja.p1 { stroke: var(--estructural); }
+.gp-caja.p2 { stroke: var(--funcional); }
+.gp-caja.p3 { stroke: var(--aprobacion); }
+.gp-banda.p1 { fill: var(--estructural); } .gp-banda.p2 { fill: var(--funcional); } .gp-banda.p3 { fill: var(--aprobacion); }
+.gp-num.p1 { fill: var(--estructural); } .gp-num.p2 { fill: var(--funcional); } .gp-num.p3 { fill: var(--aprobacion); }
+.gp-chip-ext rect { fill: color-mix(in srgb, var(--outsourcing) 11%, var(--hoja)); stroke: color-mix(in srgb, var(--outsourcing) 45%, transparent); }
+.gp-chip-ext text { fill: color-mix(in srgb, var(--outsourcing) 80%, var(--tinta)); }
+.gp-chip-int rect { fill: color-mix(in srgb, var(--estructural) 9%, var(--hoja)); stroke: color-mix(in srgb, var(--estructural) 40%, transparent); }
+.gp-chip-int text { fill: var(--estructural); }
+.gp-chip text { font-family: var(--texto); font-size: 11px; font-weight: 600; }
+.gp-min circle { fill: color-mix(in srgb, var(--alerta) 15%, var(--hoja)); stroke: var(--alerta); stroke-width: 1.2; }
+.gp-min text { font-family: var(--mono); font-size: 10.5px; font-weight: 700; fill: color-mix(in srgb, var(--alerta) 85%, var(--tinta)); }
+.gp-lin { fill: none; stroke: var(--regla-2); stroke-width: 1.2; }
+.gp-flecha { fill: none; stroke: var(--trazo); stroke-width: 1.6; }
+.gp-flecha.fuerte { stroke: var(--estructural); stroke-width: 2; }
+.gp-flecha.vuelta { stroke-dasharray: 5 4; }
+.gp-punta { fill: var(--trazo); } .gp-punta.fuerte { fill: var(--estructural); }
+.gp-lleno { fill: var(--estructural); } .gp-lleno-t { fill: var(--sobre-acento); }
+.gp-alerta { fill: color-mix(in srgb, var(--alerta) 12%, var(--hoja)); stroke: var(--alerta); stroke-width: 1.4; }
+.gp-malo { fill: color-mix(in srgb, var(--outsourcing) 9%, var(--hoja)); stroke: var(--outsourcing); stroke-width: 1.3; }
+.gp-bueno { fill: color-mix(in srgb, var(--funcional) 9%, var(--hoja)); stroke: var(--funcional); stroke-width: 1.3; }
+.gp-anillo { stroke-width: 1.5; }
+.gp-anillo.a1 { fill: color-mix(in srgb, var(--estructural) 5%, var(--hoja)); stroke: color-mix(in srgb, var(--estructural) 45%, transparent); }
+.gp-anillo.a2 { fill: color-mix(in srgb, var(--estructural) 11%, var(--hoja)); stroke: color-mix(in srgb, var(--estructural) 60%, transparent); }
+.gp-anillo.a3 { fill: color-mix(in srgb, var(--alerta) 13%, var(--hoja)); stroke: var(--alerta); }
+.gp-anillo.a4 { fill: color-mix(in srgb, var(--outsourcing) 16%, var(--hoja)); stroke: var(--outsourcing); }
+.gp-tachado { stroke: var(--outsourcing); stroke-width: 1.2; }
+.gp-verde { fill: var(--funcional); } .gp-gris { fill: var(--tinta-3); } .gp-naranja { fill: var(--outsourcing); } .gp-azul { fill: var(--estructural); }
+/* ── PARA QUIÉN ES CADA PARTE ── Recursos Humanos, el colaborador o todo el módulo: una franja de la
+   marca por encima de los temas, en Funcionalidades, Reglas, Flujos, Pantallas e Historias. */
+.rol-h{display:flex;align-items:baseline;gap:12px;margin:64px 0 0;padding:16px 22px;border-radius:var(--r);
+  background:var(--marca);color:#fff;font-family:var(--display);font-size:24px;font-weight:600;font-stretch:87.5%;max-width:none}
+.rol-h::before{display:none}
+.rol-h .rol-k{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--marca-2)}
+.rol-d{margin:10px 0 0;color:var(--tinta-2)}
+.rail #toc .rail-sub .rail-rol a{color:var(--marca);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+:root[data-tema="oscuro"] .rail #toc .rail-sub .rail-rol a{color:var(--marca-2)}
+</style>
+<script>(function(){try{var t=localStorage.getItem('org-doc-tema');if(t==='oscuro'||t==='claro')document.documentElement.setAttribute('data-tema',t);}catch(e){}})();</script>
+<noscript><style>.sec-h{opacity:1!important;transform:none!important}</style></noscript>
+<body>
+
+<header class="masthead">
+  <div class="mh-in">
+    <div class="mh-grid">
+      <div>
+        <p class="eyebrow">Souly HR · Módulo Asistencia Pro · Documentación de producto</p>
+        <h1 class="mh-title">Módulo Asistencia Pro</h1>
+        <p class="mh-sub">Asistencia Pro lleva la asistencia <em>del horario a la planilla</em>: lo que cada colaborador tenía que trabajar, lo que pasó de verdad y lo que se paga, con un motor que calcula cada jornada al segundo y una revisión donde RR.HH. corrige sin borrar lo que el sistema calculó. Este documento define qué es el módulo, qué reglas cumple y cómo se opera.</p>
+      </div>
+      <figure class="mh-fig">
+        <img src="assets/imagenes/via_rrhh_proyectos.png" width="460" height="374" alt="Tres VIA juntos: uno con planilla y traje, otro con planos y chaleco de obra, y otro con una tableta de indicadores">
+      </figure>
+    </div>
+    <dl class="ficha">
+      <div><dt>Versión</dt><dd>1.0</dd></div>
+      <div><dt>Fecha</dt><dd>15 de diciembre de 2026</dd></div>
+      <div><dt>Autoría</dt><dd>Paola Gema — Diseñadora UX</dd></div>
+      <div><dt>Revisa y aprueba</dt><dd>Por definir</dd></div>
+      <div><dt>Estado</dt><dd>Borrador</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="cifras-w">
+  <div class="cifras">
+    <div><b>2</b><span>roles con su vista</span></div>
+    <div><b>5</b><span>pasos de la cadena</span></div>
+    <div><b>30</b><span>reglas de negocio</span></div>
+    <div><b>58</b><span>requisitos funcionales</span></div>
+    <div><b>14</b><span>historias de usuario</span></div>
+    <div><b>111</b><span>pruebas para QA (documento aparte)</span></div>
+    <div><b>24</b><span>casos para desarrollo (documento aparte)</span></div>
+    <div><b>24</b><span>pantallas</span></div>
+  </div>
+</div>
+
+<div class="doc">
+  <aside class="rail">
+    <details open>
+      <summary>Contenido del documento</summary>
+      <div class="rail-cab">
+        <p class="rail-t">Contenido</p>
+        <div class="rail-acc">
+          <button type="button" class="rail-todo" id="rail-todo" aria-expanded="false">Desplegar</button>
+          <button type="button" class="tema" id="tema"></button>
+        </div>
+      </div>
+      <div class="bus">
+        <svg class="bus-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="6.8" cy="6.8" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.3 10.3 L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input type="search" id="bus" placeholder="Buscar en el documento…" aria-label="Buscar en el documento" autocomplete="off" spellcheck="false" aria-controls="bus-r">
+        <kbd>/</kbd>
+      </div>
+      <p class="bus-n" id="bus-n" hidden></p>
+      <ul id="bus-r" hidden></ul>
+      <nav id="toc">
+<div class="rail-s" data-sec="s0">
+  <a href="#s0"><span>00</span>Glosario</a>
+  <button type="button" class="rail-x" aria-expanded="false" aria-controls="sub-s0"><svg class="rail-c" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M3.5 1.5 L7 5 L3.5 8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr">Ver los subtítulos de Glosario</span></button>
+  <ul class="rail-sub" id="sub-s0" hidden>
+    <li><a href="#p0-1">0.1 Horario, jornada y programación</a></li>
+    <li><a href="#p0-2">0.2 Marcación y marcador</a></li>
+    <li><a href="#p0-3">0.3 Lo que calcula el motor</a></li>
+    <li><a href="#p0-4">0.4 La revisión y el período</a></li>
+    <li><a href="#p0-5">0.5 Las solicitudes</a></li>
+  </ul>
+</div>
+<div class="rail-s" data-sec="s1">
+  <a href="#s1"><span>01</span>Contexto</a>
+  <button type="button" class="rail-x" aria-expanded="false" aria-controls="sub-s1"><svg class="rail-c" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M3.5 1.5 L7 5 L3.5 8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr">Ver los subtítulos de Contexto</span></button>
+  <ul class="rail-sub" id="sub-s1" hidden>
+    <li><a href="#p1-1">1.1 ¿Qué es Asistencia Pro?</a></li>
+    <li><a href="#p1-2">1.2 Asistencia o Asistencia Pro, nunca las dos</a></li>
+    <li><a href="#p1-3">1.3 El problema que resuelve</a></li>
+    <li><a href="#p1-4">1.4 Principios de diseño</a></li>
+    <li><a href="#p1-5">1.5 A quién sirve</a></li>
+    <li><a href="#p1-6">1.6 Alcance y límites</a></li>
+  </ul>
+</div>
+<div class="rail-s" data-sec="s2">
+  <a href="#s2"><span>02</span>Integraciones</a>
+  <button type="button" class="rail-x" aria-expanded="false" aria-controls="sub-s2"><svg class="rail-c" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M3.5 1.5 L7 5 L3.5 8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr">Ver los subtítulos de Integraciones</span></button>
+  <ul class="rail-sub" id="sub-s2" hidden>
+    <li><a href="#p2-1">2.1 Gestión de personas</a></li>
+    <li><a href="#p2-2">2.2 Organización</a></li>
+    <li><a href="#p2-3">2.3 Mi espacio y la app del colaborador</a></li>
+    <li><a href="#p2-4">2.4 Configuración › Módulos</a></li>
+    <li><a href="#p2-5">2.5 Remuneración</a></li>
+  </ul>
+</div>
+<div class="rail-s" data-sec="s3">
+  <a href="#s3"><span>03</span>Funcionalidades</a>
+  <button type="button" class="rail-x" aria-expanded="false" aria-controls="sub-s3"><svg class="rail-c" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M3.5 1.5 L7 5 L3.5 8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr">Ver los subtítulos de Funcionalidades</span></button>
+  <ul class="rail-sub" id="sub-s3" hidden>
+    <li class="rail-g rail-rol"><a href="#s3-rol-recursos-humanos">Para Recursos Humanos</a></li>
+    <li><a href="#p3-1">3.1 Inicio</a></li>
+    <li><a href="#p3-2">3.2 Horarios</a></li>
+    <li><a href="#p3-3">3.3 Grupos y asignación</a></li>
+    <li><a href="#p3-4">3.4 Programación</a></li>
+    <li><a href="#p3-5">3.5 Marcaciones</a></li>
+    <li><a href="#p3-6">3.6 Por aprobar</a></li>
+    <li><a href="#p3-7">3.7 Permisos</a></li>
+    <li><a href="#p3-8">3.8 Vacaciones</a></li>
+    <li><a href="#p3-9">3.9 Horas extra</a></li>
+    <li><a href="#p3-10">3.10 Trabajos por compensar</a></li>
+    <li><a href="#p3-11">3.11 Cambios de horario</a></li>
+    <li><a href="#p3-12">3.12 Procesamiento</a></li>
+    <li><a href="#p3-13">3.13 Revisar asistencia</a></li>
+    <li><a href="#p3-14">3.14 Reportes</a></li>
+    <li><a href="#p3-15">3.15 Parámetros</a></li>
+    <li><a href="#p3-16">3.16 Períodos y feriados</a></li>
+    <li class="rail-g rail-rol"><a href="#s3-rol-el-colaborador">Para El colaborador</a></li>
+    <li><a href="#p3-17">3.17 Marcar</a></li>
+    <li><a href="#p3-18">3.18 Su semana y su mes</a></li>
+    <li><a href="#p3-19">3.19 Pedir</a></li>
+  </ul>
+</div>
+<div class="rail-s" data-sec="s4">
+  <a href="#s4"><span>04</span>Reglas de negocio</a>
+  <button type="button" class="rail-x" aria-expanded="false" aria-controls="sub-s4"><svg class="rail-c" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M3.5 1.5 L7 5 L3.5 8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr">Ver los subtítulos de Reglas de negocio</span></button>
+  <ul class="rail-sub" id="sub-s4" hidden>
+    <li class="rail-g rail-rol"><a href="#s4-rol-recursos-humanos">Para Recursos Humanos</a></li>
+    <li class="rail-g"><a href="#g-la-programacion">La programación</a></li>
+    <li><a href="#BR-ASP-001">001 · Qué horario manda un día</a></li>
+    <li><a href="#BR-ASP-002">002 · La asignación de un grupo vale desde una fecha</a></li>
+    <li><a href="#BR-ASP-003">003 · Un turno puede cruzar la medianoche</a></li>
+    <li><a href="#BR-ASP-004">004 · Un horario no se borra</a></li>
+    <li class="rail-g"><a href="#g-la-marcacion">La marcación</a></li>
+    <li><a href="#BR-ASP-005">005 · Cuatro caminos, una sola lista</a></li>
+    <li><a href="#BR-ASP-006">006 · Una marcación no se borra: se anula</a></li>
+    <li><a href="#BR-ASP-007">007 · Las marcaciones duplicadas no cuentan</a></li>
+    <li><a href="#BR-ASP-008">008 · El Excel se revisa antes de importar</a></li>
+    <li class="rail-g"><a href="#g-el-calculo-de-la-jornada">El cálculo de la jornada</a></li>
+    <li><a href="#BR-ASP-009">009 · La marcación más cercana a cada hora</a></li>
+    <li><a href="#BR-ASP-010">010 · Atraso y abandono al segundo, con tolerancia</a></li>
+    <li><a href="#BR-ASP-011">011 · La HE potencial</a></li>
+    <li><a href="#BR-ASP-012">012 · Recargo nocturno</a></li>
+    <li><a href="#BR-ASP-013">013 · La jornada sin marcación es falta</a></li>
+    <li><a href="#BR-ASP-014">014 · Feriados</a></li>
+    <li><a href="#BR-ASP-015">015 · El motor da siempre lo mismo</a></li>
+    <li class="rail-g"><a href="#g-las-solicitudes">Las solicitudes</a></li>
+    <li><a href="#BR-ASP-016">016 · Lo aprobado justifica al procesar</a></li>
+    <li><a href="#BR-ASP-017">017 · Un solo modelo de solicitud</a></li>
+    <li><a href="#BR-ASP-018">018 · Lo que no se puede pedir</a></li>
+    <li><a href="#BR-ASP-019">019 · Las HE se pagan con respaldo</a></li>
+    <li><a href="#BR-ASP-020">020 · Con HE pendientes no se procesa</a></li>
+    <li><a href="#BR-ASP-021">021 · Vacaciones por gestión</a></li>
+    <li><a href="#BR-ASP-022">022 · Compensar horas</a></li>
+    <li><a href="#BR-ASP-023">023 · Cambio de horario</a></li>
+    <li class="rail-g"><a href="#g-la-revision-y-el-cierre">La revisión y el cierre</a></li>
+    <li><a href="#BR-ASP-024">024 · CAL no se toca, EFE se ajusta con motivo</a></li>
+    <li><a href="#BR-ASP-025">025 · Volver a procesar conserva los ajustes</a></li>
+    <li><a href="#BR-ASP-026">026 · Período por regional</a></li>
+    <li><a href="#BR-ASP-027">027 · Lo cerrado no se mueve</a></li>
+    <li><a href="#BR-ASP-028">028 · Reabrir con motivo</a></li>
+    <li class="rail-g rail-rol"><a href="#s4-rol-el-colaborador">Para El colaborador</a></li>
+    <li class="rail-g"><a href="#g-marcar-y-pedir">Marcar y pedir</a></li>
+    <li><a href="#BR-ASP-029">029 · El botón es la marca que sigue</a></li>
+    <li><a href="#BR-ASP-030">030 · Lo del colaborador sigue al módulo elegido</a></li>
+  </ul>
+</div>
+<div class="rail-s" data-sec="s5">
+  <a href="#s5"><span>05</span>Modelo de datos</a>
+  <button type="button" class="rail-x" aria-expanded="false" aria-controls="sub-s5"><svg class="rail-c" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M3.5 1.5 L7 5 L3.5 8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr">Ver los subtítulos de Modelo de datos</span></button>
+  <ul class="rail-sub" id="sub-s5" hidden>
+    <li><a href="#p5-1">5.1 Las entidades</a></li>
+    <li><a href="#p5-2">5.2 Lo que se deduce</a></li>
+  </ul>
+</div>
+<div class="rail-s" data-sec="s6">
+  <a href="#s6"><span>06</span>Roadmap</a>
+  <button type="button" class="rail-x" aria-expanded="false" aria-controls="sub-s6"><svg class="rail-c" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M3.5 1.5 L7 5 L3.5 8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr">Ver los subtítulos de Roadmap</span></button>
+  <ul class="rail-sub" id="sub-s6" hidden>
+    <li><a href="#p6-1">6.1 Tres partes</a></li>
+    <li><a href="#p6-2">6.2 Lo que sigue</a></li>
+  </ul>
+</div>
+<div class="rail-s" data-sec="s7">
+  <a href="#s7"><span>07</span>Flujos de usuario</a>
+  <button type="button" class="rail-x" aria-expanded="false" aria-controls="sub-s7"><svg class="rail-c" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M3.5 1.5 L7 5 L3.5 8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr">Ver los subtítulos de Flujos de usuario</span></button>
+  <ul class="rail-sub" id="sub-s7" hidden>
+    <li class="rail-g rail-rol"><a href="#s7-rol-recursos-humanos">Para Recursos Humanos</a></li>
+    <li><a href="#p7-1">7.1 Cerrar el mes de una regional</a></li>
+    <li><a href="#p7-2">7.2 Corregir una marcación</a></li>
+    <li class="rail-g rail-rol"><a href="#s7-rol-el-colaborador">Para El colaborador</a></li>
+    <li><a href="#p7-3">7.3 Un día partido</a></li>
+    <li><a href="#p7-4">7.4 Pedir trabajar otro horario</a></li>
+  </ul>
+</div>
+<div class="rail-s" data-sec="s8">
+  <a href="#s8"><span>08</span>Recursos visuales</a>
+  <button type="button" class="rail-x" aria-expanded="false" aria-controls="sub-s8"><svg class="rail-c" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M3.5 1.5 L7 5 L3.5 8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr">Ver los subtítulos de Recursos visuales</span></button>
+  <ul class="rail-sub" id="sub-s8" hidden>
+    <li class="rail-g rail-rol"><a href="#s8-rol-recursos-humanos">Para Recursos Humanos</a></li>
+    <li><a href="#p8-1">8.1 Pantallas de Recursos Humanos</a></li>
+    <li class="rail-g rail-rol"><a href="#s8-rol-el-colaborador">Para El colaborador</a></li>
+    <li><a href="#p8-2">8.2 Pantallas del colaborador</a></li>
+  </ul>
+</div>
+<div class="rail-s" data-sec="s9">
+  <a href="#s9"><span>09</span>Historias de usuario</a>
+  <button type="button" class="rail-x" aria-expanded="false" aria-controls="sub-s9"><svg class="rail-c" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M3.5 1.5 L7 5 L3.5 8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr">Ver los subtítulos de Historias de usuario</span></button>
+  <ul class="rail-sub" id="sub-s9" hidden>
+    <li class="rail-g rail-rol"><a href="#s9-rol-recursos-humanos">Para Recursos Humanos</a></li>
+    <li><a href="#p9-1">9.1 Historias de Recursos Humanos</a></li>
+    <li class="rail-g rail-rol"><a href="#s9-rol-el-colaborador">Para El colaborador</a></li>
+    <li><a href="#p9-2">9.2 Historias del colaborador</a></li>
+  </ul>
+</div>
+<div class="rail-s" data-sec="s10">
+  <a href="#s10"><span>10</span>Pruebas para QA</a>
+</div>
+<div class="rail-s" data-sec="como-se-mantiene-este-documento">
+  <a href="#como-se-mantiene-este-documento"><span>+</span>Cómo se mantiene este documento</a>
+</div>
+<div class="rail-s" data-sec="historial-de-versiones">
+  <a href="#historial-de-versiones"><span>+</span>Historial de versiones</a>
+</div>
+<div class="rail-s" data-sec="ax1">
+  <a href="#ax1"><span>+</span>Anexo · Por qué decidimos así</a>
+  <button type="button" class="rail-x" aria-expanded="false" aria-controls="sub-ax1"><svg class="rail-c" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M3.5 1.5 L7 5 L3.5 8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr">Ver los subtítulos de Anexo · Por qué decidimos así</span></button>
+  <ul class="rail-sub" id="sub-ax1" hidden>
+    <li><a href="#ax1-por-que-un-modulo-aparte-y-no-una-mejora-de-">Por qué un módulo aparte y no una mejora de Asistencia</a></li>
+    <li><a href="#ax1-por-que-nunca-los-dos-a-la-vez">Por qué nunca los dos a la vez</a></li>
+    <li><a href="#ax1-por-que-cal-y-efe">Por qué CAL y EFE</a></li>
+    <li><a href="#ax1-por-que-un-solo-modelo-de-solicitud">Por qué un solo modelo de solicitud</a></li>
+    <li><a href="#ax1-por-que-el-colaborador-ve-las-mismas-pantall">Por qué el colaborador ve las mismas pantallas</a></li>
+  </ul>
+</div>
+<div class="rail-s" data-sec="ax2">
+  <a href="#ax2"><span>+</span>Anexo · El módulo en el prototipo, hoy</a>
+  <button type="button" class="rail-x" aria-expanded="false" aria-controls="sub-ax2"><svg class="rail-c" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M3.5 1.5 L7 5 L3.5 8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr">Ver los subtítulos de Anexo · El módulo en el prototipo, hoy</span></button>
+  <ul class="rail-sub" id="sub-ax2" hidden>
+    <li><a href="#ax2-las-pantallas-y-sus-archivos">Las pantallas y sus archivos</a></li>
+    <li><a href="#ax2-los-datos-y-la-logica">Los datos y la lógica</a></li>
+    <li><a href="#ax2-en-que-se-aparta-de-este-documento">En qué se aparta de este documento</a></li>
+  </ul>
+</div>
+      </nav>
+    </details>
+  </aside>
+
+  <main class="cuerpo">
+
+
+  <section id="s0" class="first">
+    <header class="sec-h">
+      <span class="sec-n" aria-hidden="true">00</span>
+      <h2>Glosario</h2>
+      <p class="sec-d">Las palabras del módulo, con lo que significan en Souly. Se leen antes que nada porque todo lo demás las usa.</p>
+    </header>
+
+
+<h3 id="p0-1">0.1 Horario, jornada y programación</h3>
+<div class="tbl"><table>
+<thead><tr><th>Palabra</th><th>Qué es</th></tr></thead>
+<tbody>
+<tr><td><strong>Horario</strong></td><td>Una plantilla de semana: para cada día, ninguna, una o dos <strong>jornadas</strong>, y en su cabecera las tolerancias, los tiempos muertos y cómo se detecta la falta. Se desactiva, no se borra</td></tr>
+<tr><td><strong>Jornada (H1 / H2)</strong></td><td>Un tramo de trabajo con su hora de inicio y de fin, su <strong>ventana de marcación</strong> y su <strong>valor de falta</strong>. Un día partido tiene dos: la mañana (H1) y la tarde (H2), con el almuerzo entre medio</td></tr>
+<tr><td><strong>Ventana de marcación</strong></td><td>Cuántos minutos antes y después de la hora programada se acepta una marcación como entrada o salida de esa jornada (de fábrica, 180)</td></tr>
+<tr><td><strong>Grupo</strong></td><td>Colaboradores que comparten horario (por ejemplo, «Administrativos Oriente»). Se le asigna un horario desde una fecha</td></tr>
+<tr><td><strong>Horario individual</strong></td><td>Un horario solo para una persona; manda sobre el de su grupo</td></tr>
+<tr><td><strong>Programación</strong></td><td>Lo que cada colaborador tiene que trabajar cada día. Sale del horario individual o del grupo; un <strong>día reprogramado</strong> por RR.HH. o un <strong>cambio de horario aprobado</strong> manda sobre los dos</td></tr>
+</tbody>
+</table></div>
+<h3 id="p0-2">0.2 Marcación y marcador</h3>
+<div class="tbl"><table>
+<thead><tr><th>Palabra</th><th>Qué es</th></tr></thead>
+<tbody>
+<tr><td><strong>Marcación</strong></td><td>Un momento registrado al segundo. No dice si es entrada o salida: eso lo decide el motor al emparejarla con la jornada</td></tr>
+<tr><td><strong>Marcador</strong></td><td>De dónde llega: un <strong>biométrico</strong> por sucursal o un <strong>marcador virtual</strong> por regional (la app del colaborador)</td></tr>
+<tr><td><strong>Origen</strong></td><td>Automático (biométrico), App (marcador virtual), Manual (RR.HH.) o Excel (carga masiva)</td></tr>
+<tr><td><strong>Anular</strong></td><td>Dejar una marcación sin efecto, con motivo. Sigue en la lista, tachada, y se puede restaurar</td></tr>
+</tbody>
+</table></div>
+<h3 id="p0-3">0.3 Lo que calcula el motor</h3>
+<div class="tbl"><table>
+<thead><tr><th>Palabra</th><th>Qué es</th></tr></thead>
+<tbody>
+<tr><td><strong>Falta</strong></td><td>El valor de la jornada sin marcación (de fábrica 0,5 por jornada; un día de una sola jornada vale 1)</td></tr>
+<tr><td><strong>Atraso</strong></td><td>Lo que la entrada pasó de la hora de inicio, al segundo (se muestra mm:ss)</td></tr>
+<tr><td><strong>Abandono</strong></td><td>Lo que la salida se adelantó a la hora de fin, al segundo</td></tr>
+<tr><td><strong>HE potencial</strong></td><td>Los minutos completos que llegó antes y que se quedó después, menos el tiempo muerto del horario. Es solo una posibilidad: para pagarse, la HE se pide y se aprueba</td></tr>
+<tr><td><strong>HE aprobada</strong></td><td>Lo aprobado, hasta lo que respaldan las marcaciones</td></tr>
+<tr><td><strong>Recargo nocturno</strong></td><td>Los minutos trabajados en el tramo nocturno (de fábrica, 20:00 a 06:00), en los horarios que lo llevan</td></tr>
+<tr><td><strong>TP / TEF</strong></td><td>Tiempo programado y tiempo trabajado efectivo de la jornada</td></tr>
+</tbody>
+</table></div>
+<h3 id="p0-4">0.4 La revisión y el período</h3>
+<div class="tbl"><table>
+<thead><tr><th>Palabra</th><th>Qué es</th></tr></thead>
+<tbody>
+<tr><td><strong>Período</strong></td><td>Lleva el nombre del mes de la planilla y cubre el mes anterior: «Noviembre 2026» = 01/10 al 31/10</td></tr>
+<tr><td><strong>Regional</strong></td><td>Se procesa por regional (Oriente, Occidente, Valles), cada una a su ritmo</td></tr>
+<tr><td><strong>CAL</strong></td><td>Lo que calculó el motor. No se toca</td></tr>
+<tr><td><strong>EFE</strong></td><td>Lo que va a la planilla. Nace igual a CAL; RR.HH. lo ajusta con un motivo y el ajuste se ve en azul</td></tr>
+<tr><td><strong>Estados del proceso</strong></td><td>Sin procesar → En revisión ↔ Cerrado. Cerrar congela el período; reabrir pide motivo</td></tr>
+</tbody>
+</table></div>
+<h3 id="p0-5">0.5 Las solicitudes</h3>
+<div class="tbl"><table>
+<thead><tr><th>Palabra</th><th>Qué es</th></tr></thead>
+<tbody>
+<tr><td><strong>Solicitud</strong></td><td>Un permiso, una vacación, horas extra, un trabajo por compensar o un cambio de horario. Todas con los mismos estados: Pendiente, Aprobado, Rechazado, Anulado (y Programada o Vencida en la vacación planificada)</td></tr>
+<tr><td><strong>Motivo de permiso</strong></td><td>Decide si pide adjunto, si es con goce de haber y si gasta horas por compensar. Agrupados como en SALAR: Ajuste de asistencia, Beneficio, Licencia, Tolerancia y Compensación</td></tr>
+<tr><td><strong>Saldo de vacaciones</strong></td><td>Por gestión: cada año cumplido da 15, 20 o 30 días según la antigüedad; se gasta primero lo más viejo</td></tr>
+<tr><td><strong>Saldo por compensar</strong></td><td>Las horas de trabajos por compensar aprobados (× el coeficiente del día) menos las usadas con el permiso «Compensación de horas»</td></tr>
+</tbody>
+</table></div>
+  </section>
+
+  <section id="s1">
+    <header class="sec-h">
+      <span class="sec-n" aria-hidden="true">01</span>
+      <h2>Contexto</h2>
+      <p class="sec-d">Por qué existe Asistencia Pro y qué resuelve.</p>
+    </header>
+
+
+<h3 id="p1-1">1.1 ¿Qué es Asistencia Pro?</h3>
+<p>Es la versión de asistencia para empresas que liquidan la planilla con la asistencia: muchas regionales, horarios partidos, turnos de noche, biométricos en cada sucursal y un cierre mensual que no puede moverse después. Toma los flujos del módulo de asistencia de SALAR, verificados con datos reales en el relevamiento del 12 de diciembre de 2026, y los lleva al diseño y las palabras de SoulyHR.</p>
+<h3 id="p1-2">1.2 Asistencia o Asistencia Pro, nunca las dos</h3>
+<p>Cada empresa usa uno de los dos módulos. Se elige en <strong>Configuración › Módulos</strong>; de fábrica está <strong>Asistencia</strong>. Con Pro elegida, el riel muestra «Asistencia Pro» y el colaborador marca y pide en Pro; con Asistencia, todo sigue como antes. Cambiar de uno a otro no borra nada: cada módulo guarda sus datos aparte.</p>
+<h3 id="p1-3">1.3 El problema que resuelve</h3>
+<ul>
+<li><strong>Lo programado y lo efectivo no se ven juntos.</strong> Sin la jornada programada al lado de la marcación, no se sabe si alguien llegó tarde, salió antes o se quedó.</li>
+<li><strong>Las correcciones borran la prueba.</strong> Si RR.HH. cambia una marca o un resultado, se pierde lo que pasó.</li>
+<li><strong>Las horas extra se pagan sin respaldo.</strong> Se paga lo que se pide, no lo que muestran las marcaciones.</li>
+<li><strong>El cierre no cierra.</strong> Un mes ya pagado se sigue tocando.</li>
+</ul>
+<h3 id="p1-4">1.4 Principios de diseño</h3>
+<ol>
+<li><strong>Lo que calcula el sistema no se toca.</strong> RR.HH. ajusta lo que va a planilla (EFE) y el cálculo (CAL) queda como respaldo.</li>
+<li><strong>Nada se borra.</strong> Las marcaciones se anulan con motivo; las solicitudes se anulan; los horarios se desactivan.</li>
+<li><strong>Al segundo.</strong> Atrasos y abandonos se guardan y se calculan en segundos.</li>
+<li><strong>Un solo modelo de solicitud.</strong> Los cinco tipos se piden, se aprueban y se anulan igual, en una sola bandeja.</li>
+<li><strong>Lo cerrado no se mueve.</strong> En un período cerrado no se registra, no se anula, no se reprograma y no se aprueba nada que caiga en esas fechas.</li>
+<li><strong>Con el diseño de la casa.</strong> Las mismas cabeceras, tarjetas, tablas, chips y ventanas de Documentación y Remuneración; nada del aspecto de SALAR.</li>
+</ol>
+<h3 id="p1-5">1.5 A quién sirve</h3>
+<div class="tbl"><table>
+<thead><tr><th>Perfil</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><strong>Recursos Humanos</strong></td><td>Configura, planifica, revisa marcaciones, aprueba solicitudes, procesa, ajusta, cierra y baja el resumen para planilla</td></tr>
+<tr><td><strong>Colaborador</strong></td><td>Marca desde la app, ve su día, su semana y su mes, y pide permisos, vacaciones, horas extra, trabajos por compensar, cambios de horario y correcciones</td></tr>
+</tbody>
+</table></div>
+<h3 id="p1-6">1.6 Alcance y límites</h3>
+<ul>
+<li>Entra: la cadena completa de configurar a liquidar, la marcación desde la app y las solicitudes del colaborador.</li>
+<li>No entra todavía: la importación automática del resumen a Remuneración (hoy se baja como archivo), la aprobación por el líder desde su propia vista, el trabajo remoto y las horas extra para el equipo (son del módulo Asistencia).</li>
+</ul>
+  </section>
+
+  <section id="s2">
+    <header class="sec-h">
+      <span class="sec-n" aria-hidden="true">02</span>
+      <h2>Integraciones</h2>
+      <p class="sec-d">De dónde toma Asistencia Pro lo que necesita y a quién le entrega.</p>
+    </header>
+
+
+<h3 id="p2-1">2.1 Gestión de personas</h3>
+<p>El directorio de colaboradores (nombre, código, cargo, sucursal, fecha de ingreso) sale de Gestión de personas. La antigüedad decide los días de vacación por gestión.</p>
+<h3 id="p2-2">2.2 Organización</h3>
+<p>Las regionales y sus sucursales salen de Organización › Estructura física. Mientras la empresa no las cargue, se usan las tres de la demo (Oriente, Occidente y Valles) y cada sucursal cae en la suya por su ciudad.</p>
+<h3 id="p2-3">2.3 Mi espacio y la app del colaborador</h3>
+<p>Con Pro elegida, el Inicio, Mi asistencia, «¿Qué necesita?» y Mis solicitudes del colaborador usan Pro. Las marcas de la app llegan con origen «App» y las solicitudes, a «Por aprobar».</p>
+<h3 id="p2-4">2.4 Configuración › Módulos</h3>
+<p>Decide qué módulo de asistencia usa la empresa. Pide confirmación antes de cambiar y avisa que no se borra nada.</p>
+<h3 id="p2-5">2.5 Remuneración</h3>
+<p>Al cerrar un período, su <strong>resumen para planilla</strong> (faltas, atraso, abandono, HE aprobadas, recargo nocturno, tiempo programado y trabajado por colaborador) se baja como archivo. Remuneración todavía no lo lee solo.</p>
+  </section>
+
+  <section id="s3">
+    <header class="sec-h">
+      <span class="sec-n" aria-hidden="true">03</span>
+      <h2>Funcionalidades</h2>
+      <p class="sec-d">Cada pantalla, qué tiene y qué tiene que hacer, en el orden del menú.</p>
+    </header>
+
+
+<h3 class="rol-h" id="s3-rol-recursos-humanos"><span class="rol-k">Para</span>Recursos Humanos</h3>
+<p class="rol-d">Las pantallas del menú de Asistencia Pro: Inicio; Planificar (Horarios, Grupos y asignación, Programación); Capturar (Marcaciones); Justificar (Por aprobar, Permisos, Vacaciones, Horas extra, Trabajos por compensar, Cambios de horario); Liquidar (Procesamiento, Reportes); y Configurar (Parámetros, Períodos y feriados).</p>
+
+<h3 id="p3-1">3.1 Inicio</h3>
+<p>La cadena entera en una mirada: cinco tarjetas —Configurar, Planificar, Capturar, Justificar y Liquidar—, cada una con su cifra (períodos y feriados; horarios y grupos; marcadores y registradas a mano hoy; solicitudes por aprobar; regionales cerradas) y que lleva a su pantalla. Debajo, <strong>Procesamiento por regional</strong> del período elegido, con fechas, colaboradores, estado y último movimiento.</p>
+<div class="tbl"><table>
+<thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
+<tbody>
+<tr><td class="id" id="RF-ASP-001">RF‑ASP‑001</td><td>Cada paso de la cadena lleva a su pantalla y muestra su cifra</td><td>Oblig.</td><td>«10 por aprobar» lleva a Por aprobar</td></tr>
+<tr><td class="id" id="RF-ASP-002">RF‑ASP‑002</td><td>El estado de cada regional en el período elegido</td><td>Oblig.</td><td>Al cambiar de período, cambian los estados</td></tr>
+</tbody>
+</table></div>
+<h3 id="p3-2">3.2 Horarios</h3>
+<p>El catálogo de horarios en una tabla (código, nombre, horas por semana, días, estado). El editor tiene la <strong>cabecera</strong> —tolerancia de atraso y de adelanto, tiempos muertos de HE de entrada y de salida, si programa feriados, si lleva recargo nocturno, si es restringido, cómo se detecta la falta (con una o con las dos marcaciones faltantes) y en qué regionales vale— y el <strong>detalle</strong> de lunes a domingo, cada día con ninguna, una o dos jornadas, su ventana de marcación y su valor de falta.</p>
+<div class="tbl"><table>
+<thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
+<tbody>
+<tr><td class="id" id="RF-ASP-003">RF‑ASP‑003</td><td>Un día puede tener una jornada continua o dos (H1 y H2)</td><td>Oblig.</td><td>Administrativo 48 h: L–V 08:00–12:00 y 13:00–17:30</td></tr>
+<tr><td class="id" id="RF-ASP-004">RF‑ASP‑004</td><td>Una jornada cuyo fin es menor que su inicio termina al día siguiente</td><td>Oblig.</td><td>Turno noche 22:00–06:00</td></tr>
+<tr><td class="id" id="RF-ASP-005">RF‑ASP‑005</td><td>Un horario no se borra: se desactiva</td><td>Oblig.</td><td>Desactivado, no se ofrece pero los períodos pasados lo leen</td></tr>
+<tr><td class="id" id="RF-ASP-006">RF‑ASP‑006</td><td>Un horario restringido no se ofrece en los cambios de horario</td><td>Import.</td><td>El turno noche no aparece al pedir un cambio</td></tr>
+<tr><td class="id" id="RF-ASP-007">RF‑ASP‑007</td><td>Las horas por semana se calculan solas</td><td>Import.</td><td>48 h para el administrativo</td></tr>
+</tbody>
+</table></div>
+<h3 id="p3-3">3.3 Grupos y asignación</h3>
+<p>Los grupos con su regional, sus miembros y su historial de asignaciones (horario y desde cuándo). Cambiar el horario de un grupo agrega una asignación nueva desde una fecha: lo anterior queda para los períodos pasados. Cada colaborador puede tener además un <strong>horario individual</strong>, que manda sobre el del grupo, y volver al del grupo cuando haga falta.</p>
+<div class="tbl"><table>
+<thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
+<tbody>
+<tr><td class="id" id="RF-ASP-008">RF‑ASP‑008</td><td>Asignar un horario a un grupo desde una fecha</td><td>Oblig.</td><td>Desde el 01/12, el grupo pasa a Comercial 40 h; octubre sigue con el anterior</td></tr>
+<tr><td class="id" id="RF-ASP-009">RF‑ASP‑009</td><td>Un horario individual manda sobre el del grupo</td><td>Oblig.</td><td>Con individual, la programación muestra el individual</td></tr>
+<tr><td class="id" id="RF-ASP-010">RF‑ASP‑010</td><td>Agregar y quitar miembros de un grupo</td><td>Oblig.</td><td>—</td></tr>
+</tbody>
+</table></div>
+<h3 id="p3-4">3.4 Programación</h3>
+<p>Lo que cada colaborador tiene que trabajar, por semana: una fila por colaborador y una columna por día, con el horario de cada día. Un día se <strong>reprograma</strong> (otro horario o día libre) con su motivo; se ve en violeta y se puede volver a su horario. Un cambio de horario aprobado también se ve en la celda.</p>
+<div class="tbl"><table>
+<thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
+<tbody>
+<tr><td class="id" id="RF-ASP-011">RF‑ASP‑011</td><td>Ver la programación por semana, con su origen (grupo, individual, reprogramado, cambio)</td><td>Oblig.</td><td>—</td></tr>
+<tr><td class="id" id="RF-ASP-012">RF‑ASP‑012</td><td>Reprogramar un día con motivo obligatorio</td><td>Oblig.</td><td>Sin motivo no se guarda</td></tr>
+<tr><td class="id" id="RF-ASP-013">RF‑ASP‑013</td><td>No se reprograma en un período cerrado</td><td>Oblig.</td><td>La acción queda apagada con «El período está cerrado»</td></tr>
+</tbody>
+</table></div>
+<h3 id="p3-5">3.5 Marcaciones</h3>
+<p>Una sola lista con lo que llega por los cuatro caminos, con filtros de búsqueda, regional, origen, estado y fechas (de fábrica, la última semana hasta hoy). Cada marcación dice colaborador, sucursal, día, hora al segundo, tipo, origen, marcador y estado. Se puede <strong>registrar a mano</strong>, <strong>importar un Excel</strong> (revisa fila por fila antes de importar), <strong>anular</strong> con motivo y <strong>restaurar</strong>. La pestaña <strong>Marcadores</strong> lista los biométricos y los virtuales.</p>
+<div class="tbl"><table>
+<thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
+<tbody>
+<tr><td class="id" id="RF-ASP-014">RF‑ASP‑014</td><td>Registrar una marcación a mano con motivo</td><td>Oblig.</td><td>Queda con origen «Manual»</td></tr>
+<tr><td class="id" id="RF-ASP-015">RF‑ASP‑015</td><td>Importar marcaciones desde Excel, revisando cada fila antes</td><td>Oblig.</td><td>Una fila con colaborador desconocido se marca y no se importa</td></tr>
+<tr><td class="id" id="RF-ASP-016">RF‑ASP‑016</td><td>Anular con motivo y restaurar</td><td>Oblig.</td><td>La anulada sigue en la lista con su motivo</td></tr>
+<tr><td class="id" id="RF-ASP-017">RF‑ASP‑017</td><td>En un período cerrado no se registra ni se anula</td><td>Oblig.</td><td>Las acciones dicen «El período está cerrado»</td></tr>
+<tr><td class="id" id="RF-ASP-018">RF‑ASP‑018</td><td>Las marcas de la app llegan con origen «App» y del marcador virtual de su regional</td><td>Oblig.</td><td>—</td></tr>
+</tbody>
+</table></div>
+<h3 id="p3-6">3.6 Por aprobar</h3>
+<p>La bandeja única: todo lo pendiente de los cinco tipos, de lo más viejo a lo más nuevo, con el colaborador, el tipo, las fechas, el detalle y cuántos días lleva esperando. Lo que pasó el plazo de recordatorio (de fábrica, 3 días) se marca. Cada fila abre su detalle para <strong>aprobar</strong> o <strong>rechazar</strong> con motivo.</p>
+<div class="tbl"><table>
+<thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
+<tbody>
+<tr><td class="id" id="RF-ASP-019">RF‑ASP‑019</td><td>Una sola bandeja con los cinco tipos</td><td>Oblig.</td><td>—</td></tr>
+<tr><td class="id" id="RF-ASP-020">RF‑ASP‑020</td><td>Rechazar pide motivo</td><td>Oblig.</td><td>Sin motivo no se rechaza</td></tr>
+<tr><td class="id" id="RF-ASP-021">RF‑ASP‑021</td><td>Lo que pasó el plazo de recordatorio se marca</td><td>Import.</td><td>Pendiente hace 4 días con plazo 3: marcado</td></tr>
+<tr><td class="id" id="RF-ASP-022">RF‑ASP‑022</td><td>El menú muestra cuántas hay por aprobar</td><td>Import.</td><td>—</td></tr>
+</tbody>
+</table></div>
+<h3 id="p3-7">3.7 Permisos</h3>
+<p>La lista de permisos y el catálogo de <strong>motivos</strong> (código, grupo, si pide adjunto, si es con goce, cuántas veces se usó). Un permiso es por fecha (uno o varios días) o por hora. Se registra para un colaborador enviándolo a aprobación o aprobándolo directamente.</p>
+<div class="tbl"><table>
+<thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
+<tbody>
+<tr><td class="id" id="RF-ASP-023">RF‑ASP‑023</td><td>Un motivo con adjunto obligatorio no se guarda sin adjunto</td><td>Oblig.</td><td>Baja médica sin certificado: no se guarda</td></tr>
+<tr><td class="id" id="RF-ASP-024">RF‑ASP‑024</td><td>No se pide un permiso que se cruce con otro permiso o una vacación</td><td>Oblig.</td><td>—</td></tr>
+<tr><td class="id" id="RF-ASP-025">RF‑ASP‑025</td><td>No se pide en un período cerrado</td><td>Oblig.</td><td>—</td></tr>
+<tr><td class="id" id="RF-ASP-026">RF‑ASP‑026</td><td>«Compensación de horas» gasta el saldo por compensar y no se pide sin saldo</td><td>Oblig.</td><td>Con 2 h de saldo, un permiso de 4 h no se guarda</td></tr>
+</tbody>
+</table></div>
+<h3 id="p3-8">3.8 Vacaciones</h3>
+<p>Las solicitudes y la <strong>programación</strong> del año. Cada colaborador tiene su <strong>kárdex</strong>: las gestiones con lo ganado, lo tomado y el saldo, y lo pendiente aparte. Se cuentan días hábiles, sin domingos ni feriados. Una vacación programada se confirma para pedirse o vence a los 30 días.</p>
+<div class="tbl"><table>
+<thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
+<tbody>
+<tr><td class="id" id="RF-ASP-027">RF‑ASP‑027</td><td>Días por gestión según antigüedad: 15 (1 a 4 años), 20 (5 a 9) y 30 (10 o más)</td><td>Oblig.</td><td>—</td></tr>
+<tr><td class="id" id="RF-ASP-028">RF‑ASP‑028</td><td>Se gasta primero la gestión más vieja</td><td>Oblig.</td><td>—</td></tr>
+<tr><td class="id" id="RF-ASP-029">RF‑ASP‑029</td><td>No se pide más que el saldo</td><td>Oblig.</td><td>—</td></tr>
+<tr><td class="id" id="RF-ASP-030">RF‑ASP‑030</td><td>La vacación programada vence si no se confirma</td><td>Import.</td><td>—</td></tr>
+</tbody>
+</table></div>
+<h3 id="p3-9">3.9 Horas extra</h3>
+<p>Las HE pedidas, con lo potencial y lo aprobado. Al registrarlas, la ventana muestra <strong>lo que muestran las marcaciones</strong> de ese día —el horario, a qué hora marcó y las HE sugeridas— y «Usar las sugeridas». Lo efectivo no puede pasar de lo sugerido más el margen de validación (de fábrica, 10 minutos).</p>
+<div class="tbl"><table>
+<thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
+<tbody>
+<tr><td class="id" id="RF-ASP-031">RF‑ASP‑031</td><td>Sugerir las HE según las marcaciones del día</td><td>Oblig.</td><td>Marcó 07:42 · 12:02 · 12:51 · 17:34 → sugeridas 00:31</td></tr>
+<tr><td class="id" id="RF-ASP-032">RF‑ASP‑032</td><td>Lo efectivo no pasa de lo sugerido más el margen</td><td>Oblig.</td><td>—</td></tr>
+<tr><td class="id" id="RF-ASP-033">RF‑ASP‑033</td><td>Con HE pendientes en el período, no se procesa</td><td>Oblig.</td><td>Ver BR‑ASP‑020</td></tr>
+</tbody>
+</table></div>
+<h3 id="p3-10">3.10 Trabajos por compensar</h3>
+<p>Horas trabajadas fuera del horario que se devuelven libres en vez de pagarse. Valen × el coeficiente del día (regular, domingo o feriado; de fábrica, 1) y suman al <strong>saldo por compensar</strong> de cada colaborador.</p>
+<div class="tbl"><table>
+<thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
+<tbody>
+<tr><td class="id" id="RF-ASP-034">RF‑ASP‑034</td><td>Se registran después de trabajarlas</td><td>Oblig.</td><td>No se registra una fecha que viene</td></tr>
+<tr><td class="id" id="RF-ASP-035">RF‑ASP‑035</td><td>El saldo es lo aprobado menos lo usado</td><td>Oblig.</td><td>—</td></tr>
+</tbody>
+</table></div>
+<h3 id="p3-11">3.11 Cambios de horario</h3>
+<p>Un colaborador trabaja una fecha con otro horario. Pasa por aprobación (a diferencia de la reprogramación de RR.HH.); aprobado, reemplaza la programación de ese día y el procesamiento calcula con el horario nuevo. Los horarios restringidos no se ofrecen.</p>
+<div class="tbl"><table>
+<thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
+<tbody>
+<tr><td class="id" id="RF-ASP-036">RF‑ASP‑036</td><td>Aprobado, reemplaza la programación del día</td><td>Oblig.</td><td>Programación muestra el horario nuevo</td></tr>
+<tr><td class="id" id="RF-ASP-037">RF‑ASP‑037</td><td>Desde el teléfono, no se pide dos veces para el mismo día</td><td>Oblig.</td><td>—</td></tr>
+</tbody>
+</table></div>
+<h3 id="p3-12">3.12 Procesamiento</h3>
+<p>Se elige período y regional. La tarjeta dice el estado y las acciones de cada uno: <strong>Procesar</strong>, <strong>Volver a procesar</strong>, <strong>Cerrar período</strong>, <strong>Reabrir</strong>, <strong>Historial</strong> y <strong>Resumen para planilla</strong>. Antes de procesar, la ventana revisa: que todos tengan horario, los marcadores de la regional, si hay HE pendientes (bloquea) y si hay otras solicitudes pendientes (avisa). Debajo, un colaborador por fila con sus totales EFE; tocar uno abre su revisión.</p>
+<div class="tbl"><table>
+<thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
+<tbody>
+<tr><td class="id" id="RF-ASP-038">RF‑ASP‑038</td><td>Procesar por período y regional</td><td>Oblig.</td><td>—</td></tr>
+<tr><td class="id" id="RF-ASP-039">RF‑ASP‑039</td><td>Volver a procesar conserva los ajustes de RR.HH.</td><td>Oblig.</td><td>—</td></tr>
+<tr><td class="id" id="RF-ASP-040">RF‑ASP‑040</td><td>Cerrar congela el período</td><td>Oblig.</td><td>—</td></tr>
+<tr><td class="id" id="RF-ASP-041">RF‑ASP‑041</td><td>Reabrir pide motivo y queda en el historial</td><td>Oblig.</td><td>—</td></tr>
+<tr><td class="id" id="RF-ASP-042">RF‑ASP‑042</td><td>El resumen para planilla se baja del período cerrado</td><td>Oblig.</td><td>Una fila por colaborador con las columnas de BR‑ASP‑024</td></tr>
+<tr><td class="id" id="RF-ASP-043">RF‑ASP‑043</td><td>Las HE pendientes bloquean procesar y llevan a Por aprobar</td><td>Oblig.</td><td>Diciembre 2026 · Oriente con 2 HE pendientes</td></tr>
+</tbody>
+</table></div>
+<h3 id="p3-13">3.13 Revisar asistencia</h3>
+<p>La revisión de un colaborador en el período: sus datos, seis cifras (faltas, atraso, abandono, horas extra, trabajado, ajustes) y una fila por jornada con <strong>Entrada</strong> y <strong>Salida</strong> (programada y efectiva), <strong>Faltas</strong>, <strong>Atraso</strong> y <strong>Abandono</strong> (CAL y EFE), <strong>Horas extra</strong> (potencial y aprobada), recargo nocturno, TP y TEF. Los días libres y los justificados se rotulan. Tocar una jornada abre <strong>Ajustar jornada</strong>: las marcaciones del día y, por concepto, CAL al lado de un campo EFE, con motivo obligatorio. Se pasa al colaborador anterior o siguiente sin volver.</p>
+<div class="tbl"><table>
+<thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
+<tbody>
+<tr><td class="id" id="RF-ASP-044">RF‑ASP‑044</td><td>CAL y EFE lado a lado en cada resultado</td><td>Oblig.</td><td>—</td></tr>
+<tr><td class="id" id="RF-ASP-045">RF‑ASP‑045</td><td>Ajustar EFE pide motivo y confirmación</td><td>Oblig.</td><td>—</td></tr>
+<tr><td class="id" id="RF-ASP-046">RF‑ASP‑046</td><td>El ajuste se pinta en azul y guarda quién, cuándo y por qué</td><td>Oblig.</td><td>—</td></tr>
+<tr><td class="id" id="RF-ASP-047">RF‑ASP‑047</td><td>Con el período cerrado, solo lectura</td><td>Oblig.</td><td>—</td></tr>
+<tr><td class="id" id="RF-ASP-048">RF‑ASP‑048</td><td>La HE aprobada no pasa de la potencial</td><td>Oblig.</td><td>—</td></tr>
+</tbody>
+</table></div>
+<h3 id="p3-14">3.14 Reportes</h3>
+<p>Seis pestañas, todo en pantalla antes de bajarlo, con los mismos filtros en el archivo: <strong>Control de asistencia</strong>, <strong>Marcaciones faltantes</strong>, <strong>Atrasos</strong> (por tramos: hasta 5, 6 a 15, 16 a 30 y más de 30 minutos), <strong>Ausencias</strong>, <strong>Horas extra</strong> y <strong>Resultados por período</strong> (lo que va a planilla, con «Atraso a disminuir»). Los cinco primeros se filtran por regional y fechas (últimos 7 días, últimos 30, un período o un rango).</p>
+<div class="tbl"><table>
+<thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
+<tbody>
+<tr><td class="id" id="RF-ASP-049">RF‑ASP‑049</td><td>Los reportes de seguimiento calculan con CAL sobre un rango</td><td>Oblig.</td><td>—</td></tr>
+<tr><td class="id" id="RF-ASP-050">RF‑ASP‑050</td><td>Resultados por período lee EFE y el estado de cada regional</td><td>Oblig.</td><td>—</td></tr>
+<tr><td class="id" id="RF-ASP-051">RF‑ASP‑051</td><td>Marcaciones faltantes excluye lo cubierto por permiso y lleva a Marcaciones</td><td>Import.</td><td>—</td></tr>
+</tbody>
+</table></div>
+<h3 id="p3-15">3.15 Parámetros</h3>
+<p>Cinco pestañas con los valores de fábrica observados en SALAR: <strong>Generales</strong> (sin marcación, minutos entre marcaciones, tolerancia de validación de HE, horas por semana, qué ve el colaborador), <strong>Faltas</strong> (multiplicadores con y sin licencia), <strong>Atrasos</strong> (modo, tolerancia, si la tolerancia cuenta todo), <strong>Recargo nocturno</strong> (tramo, límite por día) y <strong>Solicitudes</strong> (quién aprueba, recordatorio, bloqueo por HE pendientes, multiplicador de HE, coeficientes de compensación).</p>
+<div class="tbl"><table>
+<thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
+<tbody>
+<tr><td class="id" id="RF-ASP-052">RF‑ASP‑052</td><td>Lo que cambia vale desde el próximo procesamiento; lo cerrado no se mueve</td><td>Oblig.</td><td>—</td></tr>
+</tbody>
+</table></div>
+<h3 id="p3-16">3.16 Períodos y feriados</h3>
+<p>Los períodos con su nombre de planilla y sus fechas, y los feriados: <strong>fijos</strong> (se repiten cada año) y <strong>ocasionales</strong> (de fecha móvil o departamentales, que solo valen en su regional).</p>
+<div class="tbl"><table>
+<thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
+<tbody>
+<tr><td class="id" id="RF-ASP-053">RF‑ASP‑053</td><td>Un feriado departamental vale solo en su regional</td><td>Oblig.</td><td>Aniversario de Santa Cruz: solo Oriente</td></tr>
+</tbody>
+</table></div>
+<h3 class="rol-h" id="s3-rol-el-colaborador"><span class="rol-k">Para</span>El colaborador</h3>
+<p class="rol-d">Con Asistencia Pro elegida, lo que el colaborador ve en Mi espacio —teléfono y web— usa Pro. Las pantallas son las de siempre, copiadas y conectadas a Pro; lo nuevo es lo que Pro trae.</p>
+
+<h3 id="p3-17">3.17 Marcar</h3>
+<p>En el Inicio, la franja «Hoy» con el turno (una o dos jornadas) y un botón con <strong>la marca que sigue</strong>: «Entrada», «Salida de la mañana», «Entrada de la tarde», «Salida». En Mi asistencia, la tarjeta de hoy con una etiqueta del momento («Mañana · 08:00 a 12:00», «Almuerzo · vuelve a las 13:00», «Día completo»), el reloj y el mismo botón. Un toque abre «Va a marcar…» con la hora, si llega a tiempo o tarde y dónde; después, ubicación, rostro y listo.</p>
+<div class="tbl"><table>
+<thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
+<tbody>
+<tr><td class="id" id="RF-ASP-054">RF‑ASP‑054</td><td>El botón nombra la marca que sigue según las jornadas del día</td><td>Oblig.</td><td>Con dos jornadas y dos marcas: «Entrada de la tarde»</td></tr>
+</tbody>
+</table></div>
+<h3 id="p3-18">3.18 Su semana y su mes</h3>
+<p>«Esta semana» con un punto por día y un resumen (trabajadas, días a tiempo, horas extra aprobadas). Tocar un día que pasó muestra sus marcas por jornada, con cuánto antes o después; uno que viene, el horario que le toca, el chip «Cambio de horario aprobado» si lo hay y «Pedir otro horario para ese día». «Ver el mes» pinta el calendario por cómo le fue cada día.</p>
+<div class="tbl"><table>
+<thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
+<tbody>
+<tr><td class="id" id="RF-ASP-055">RF‑ASP‑055</td><td>Un día que viene dice qué le toca</td><td>Oblig.</td><td>Jueves: Mañana 08:00–12:00, Tarde 13:00–17:30</td></tr>
+</tbody>
+</table></div>
+<h3 id="p3-19">3.19 Pedir</h3>
+<p>Desde el «+» de Mi asistencia y desde «¿Qué necesita?»: horas extra, cambio de horario, trabajo por compensar (con su saldo) y corregir una marcación; vacación y permiso con las pantallas de siempre. Lo pedido aparece en Mis solicitudes con su estado y se puede cancelar mientras está pendiente.</p>
+<div class="tbl"><table>
+<thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
+<tbody>
+<tr><td class="id" id="RF-ASP-056">RF‑ASP‑056</td><td>Corregir una marcación es un permiso «Olvido de marcación»</td><td>Oblig.</td><td>—</td></tr>
+<tr><td class="id" id="RF-ASP-057">RF‑ASP‑057</td><td>El permiso suma «Compensación de horas» con el saldo</td><td>Oblig.</td><td>—</td></tr>
+<tr><td class="id" id="RF-ASP-058">RF‑ASP‑058</td><td>Mis solicitudes muestra lo pedido en Pro y deja cancelar lo pendiente</td><td>Oblig.</td><td>—</td></tr>
+</tbody>
+</table></div>
+  </section>
+
+  <section id="s4">
+    <header class="sec-h">
+      <span class="sec-n" aria-hidden="true">04</span>
+      <h2>Reglas de negocio</h2>
+      <p class="sec-d">Las condiciones que el sistema cumple siempre, en el orden de la cadena: se planifica, se marca, se calcula, se justifica, se revisa y se cierra. Cada una dice de dónde viene: la sección del informe de SALAR o «Nueva».</p>
+    </header>
+
+
+<h3 class="rol-h" id="s4-rol-recursos-humanos"><span class="rol-k">Para</span>Recursos Humanos</h3>
+<p class="rol-d">Las condiciones del módulo por tema.</p>
+
+<h3 class="br-grupo" id="g-la-programacion">La programación<em>Qué tiene que trabajar cada colaborador cada día</em></h3>
+<ol class="reglas">
+
+<li class="br">
+<span class="br-n">4.1</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-001</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-001">Qué horario manda un día</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-001</dd></div>
+<div><dt>Grupo</dt><dd>La programación</dd></div>
+<div><dt>Qué gobierna</dt><dd>Programación</dd></div>
+<div><dt>Antes</dt><dd>SALAR · Programación</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>El horario de un día sale, en este orden: un <strong>cambio de horario aprobado</strong>, una <strong>reprogramación</strong> de RR.HH., el <strong>horario individual</strong> y el <strong>horario del grupo</strong> vigente en esa fecha.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Un cambio aprobado manda sobre el grupo</div><ul><li><b>Dado que</b>Carlos está en Administrativos Occidente (Administrativo 48 h)</li><li><b>Cuando</b>le aprueban un cambio a Comercial 40 h para el jueves 17</li><li><b>Entonces</b>ese jueves su programación y su cálculo usan Comercial 40 h</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>Un día reprogramado como libre no tiene jornadas: no hay falta.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.2</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-002</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-002">La asignación de un grupo vale desde una fecha</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-002</dd></div>
+<div><dt>Grupo</dt><dd>La programación</dd></div>
+<div><dt>Qué gobierna</dt><dd>Grupos</dd></div>
+<div><dt>Antes</dt><dd>SALAR · Grupos</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Cambiar el horario de un grupo agrega una asignación con su fecha de inicio; la anterior termina el día antes. Los períodos pasados siguen leyendo el horario de su momento.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Un cambio a mitad de año</div><ul><li><b>Dado que</b>un grupo tiene Administrativo 48 h desde el 01/01</li><li><b>Cuando</b>se le asigna Comercial 40 h desde el 01/12</li><li><b>Entonces</b>octubre se procesa con el administrativo y diciembre con el comercial</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>La asignación anterior no se borra: queda en el historial del grupo con su fecha de fin.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.3</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-003</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-003">Un turno puede cruzar la medianoche</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-003</dd></div>
+<div><dt>Grupo</dt><dd>La programación</dd></div>
+<div><dt>Qué gobierna</dt><dd>Horarios</dd></div>
+<div><dt>Antes</dt><dd>SALAR · Horarios</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Una jornada cuyo fin es menor o igual que su inicio termina al día siguiente. Sus marcaciones de la madrugada son de la víspera.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Turno noche</div><ul><li><b>Dado que</b>el turno noche va de 22:00 a 06:00</li><li><b>Cuando</b>alguien entra el lunes a las 21:55 y sale el martes a las 06:02</li><li><b>Entonces</b>la jornada es la del lunes, sin atraso ni abandono</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>El recargo nocturno se calcula sobre ese tramo (BR‑ASP‑012).</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.4</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-004</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-004">Un horario no se borra</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-004</dd></div>
+<div><dt>Grupo</dt><dd>La programación</dd></div>
+<div><dt>Qué gobierna</dt><dd>Horarios</dd></div>
+<div><dt>Antes</dt><dd>Nueva</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Un horario se desactiva: deja de ofrecerse, pero los períodos que ya lo usaron lo siguen leyendo.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Desactivar un horario usado</div><ul><li><b>Dado que</b>un horario se usó en octubre</li><li><b>Cuando</b>RR.HH. lo desactiva</li><li><b>Entonces</b>no se ofrece para asignar y la revisión de octubre sigue mostrándolo</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>Un horario restringido existe y se asigna, pero no se ofrece en los cambios de horario.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+</ol>
+<h3 class="br-grupo" id="g-la-marcacion">La marcación<em>Cómo entra un momento y qué hace que cuente</em></h3>
+<ol class="reglas">
+
+<li class="br">
+<span class="br-n">4.5</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-005</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-005">Cuatro caminos, una sola lista</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-005</dd></div>
+<div><dt>Grupo</dt><dd>La marcación</dd></div>
+<div><dt>Qué gobierna</dt><dd>Marcaciones</dd></div>
+<div><dt>Antes</dt><dd>SALAR · Marcaciones</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Las marcaciones llegan por el biométrico (Automático), el marcador virtual (App), el registro manual (Manual) o un Excel (Excel). Todas quedan en la misma lista y valen igual para el motor.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Marca desde la app</div><ul><li><b>Dado que</b>Carlos marca su entrada desde el teléfono</li><li><b>Cuando</b>RR.HH. abre Marcaciones</li><li><b>Entonces</b>la ve con origen «App» y el marcador virtual de Occidente</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>La hora la pone el servidor, al segundo.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.6</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-006</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-006">Una marcación no se borra: se anula</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-006</dd></div>
+<div><dt>Grupo</dt><dd>La marcación</dd></div>
+<div><dt>Qué gobierna</dt><dd>Marcaciones</dd></div>
+<div><dt>Antes</dt><dd>SALAR · Marcaciones</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Anular pide motivo y confirmación. La anulada sigue en la lista con su motivo y quién la anuló, no cuenta para el motor y se puede restaurar.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Marcó dos veces por otra persona</div><ul><li><b>Dado que</b>alguien marcó por un compañero</li><li><b>Cuando</b>RR.HH. anula esa marcación con el motivo</li><li><b>Entonces</b>queda «Anulada», el motor la ignora al volver a procesar y el historial explica el cambio</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>En un período cerrado no se anula ni se restaura (BR‑ASP‑027).</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.7</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-007</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-007">Las marcaciones duplicadas no cuentan</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-007</dd></div>
+<div><dt>Grupo</dt><dd>La marcación</dd></div>
+<div><dt>Qué gobierna</dt><dd>Motor</dd></div>
+<div><dt>Antes</dt><dd>SALAR · Parámetros generales</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Una marcación a menos de 3 minutos (parámetro «minutos entre marcaciones») de la anterior que quedó se ignora.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Dos toques seguidos</div><ul><li><b>Dado que</b>alguien marca a las 07:58:10 y otra vez a las 07:59:40</li><li><b>Cuando</b>se procesa el día</li><li><b>Entonces</b>solo cuenta la de las 07:58:10</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>El parámetro se cambia en Parámetros › Generales.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.8</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-008</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-008">El Excel se revisa antes de importar</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-008</dd></div>
+<div><dt>Grupo</dt><dd>La marcación</dd></div>
+<div><dt>Qué gobierna</dt><dd>Marcaciones</dd></div>
+<div><dt>Antes</dt><dd>SALAR · Carga de marcaciones</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>La carga muestra cada fila con su resultado (se importa o por qué no) antes de confirmar. Solo entran las filas válidas.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Un código que no existe</div><ul><li><b>Dado que</b>el Excel trae una fila con un código de colaborador desconocido</li><li><b>Cuando</b>se revisa la carga</li><li><b>Entonces</b>esa fila se marca y no se importa; las demás sí</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>Tampoco se importan las fechas futuras ni las de un período cerrado.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+</ol>
+<h3 class="br-grupo" id="g-el-calculo-de-la-jornada">El cálculo de la jornada<em>Lo que hace el motor con lo programado y lo efectivo</em></h3>
+<ol class="reglas">
+
+<li class="br">
+<span class="br-n">4.9</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-009</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-009">La marcación más cercana a cada hora</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-009</dd></div>
+<div><dt>Grupo</dt><dd>El cálculo de la jornada</dd></div>
+<div><dt>Qué gobierna</dt><dd>Motor</dd></div>
+<div><dt>Antes</dt><dd>SALAR · Informe §8, verificado con datos reales</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Cada entrada y cada salida programada busca, dentro de su ventana, la marcación más cercana. Los pares se asignan del más cercano al más lejano y cada marcación se usa una sola vez; dentro de una jornada la entrada va antes que la salida.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Dos jornadas, cuatro marcas</div><ul><li><b>Dado que</b>el horario es 08:00–12:00 y 13:00–17:30</li><li><b>Cuando</b>marca 07:49:19, 12:01:21, 13:01:45 y 17:42:20</li><li><b>Entonces</b>la salida de la mañana es 12:01:21 (no se la queda la entrada de la tarde) y la tarde tiene atraso 01:45 y HE 00:12</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>La ventana es de 180 minutos antes y después; la última salida del día busca hasta 300 después.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.10</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-010</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-010">Atraso y abandono al segundo, con tolerancia</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-010</dd></div>
+<div><dt>Grupo</dt><dd>El cálculo de la jornada</dd></div>
+<div><dt>Qué gobierna</dt><dd>Motor</dd></div>
+<div><dt>Antes</dt><dd>SALAR · Parámetros de atrasos</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>El atraso es lo que la entrada pasó del inicio y el abandono, lo que la salida se adelantó al fin, en segundos. Dentro de la tolerancia del horario no cuenta; si se pasa, cuenta todo o solo el exceso, según el parámetro «la tolerancia cuenta».</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Salió antes</div><ul><li><b>Dado que</b>la jornada termina a las 12:00</li><li><b>Cuando</b>marca su salida a las 11:53:26</li><li><b>Entonces</b>el abandono es 06:34</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>Comercial 40 h tiene 5 minutos de tolerancia de atraso.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.11</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-011</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-011">La HE potencial</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-011</dd></div>
+<div><dt>Grupo</dt><dd>El cálculo de la jornada</dd></div>
+<div><dt>Qué gobierna</dt><dd>Motor</dd></div>
+<div><dt>Antes</dt><dd>SALAR · Informe §8, verificado con datos reales</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>La HE potencial suma los minutos completos que llegó antes y que se quedó después, menos el tiempo muerto del horario: ⌊(inicio − entrada − tm)/60⌋ + ⌊(salida − fin − tm)/60⌋. No se paga sola: hace falta una solicitud aprobada.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Sábado largo</div><ul><li><b>Dado que</b>el sábado es de 08:00 a 13:30</li><li><b>Cuando</b>marca 06:49:56 y 17:29:08</li><li><b>Entonces</b>la HE potencial es 05:09</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>El tiempo muerto de entrada y de salida es de la cabecera del horario.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.12</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-012</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-012">Recargo nocturno</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-012</dd></div>
+<div><dt>Grupo</dt><dd>El cálculo de la jornada</dd></div>
+<div><dt>Qué gobierna</dt><dd>Motor</dd></div>
+<div><dt>Antes</dt><dd>SALAR · Parámetros de recargo nocturno</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>En los horarios que lo llevan, se suman los minutos trabajados dentro del tramo nocturno (de fábrica, 20:00 a 06:00), con un límite de horas por día.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Turno noche completo</div><ul><li><b>Dado que</b>el turno noche lleva recargo</li><li><b>Cuando</b>trabaja de 22:00 a 06:00</li><li><b>Entonces</b>suma 8 horas de recargo nocturno</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>Se apaga para toda la empresa en Parámetros › Recargo nocturno.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.13</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-013</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-013">La jornada sin marcación es falta</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-013</dd></div>
+<div><dt>Grupo</dt><dd>El cálculo de la jornada</dd></div>
+<div><dt>Qué gobierna</dt><dd>Motor</dd></div>
+<div><dt>Antes</dt><dd>SALAR · Parámetros generales</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Según el horario, la falta se detecta con <strong>una</strong> marcación faltante o con <strong>las dos</strong>. La jornada suma su valor de falta (0,5 por jornada de un día partido; 1 en un día de una sola). El parámetro «sin marcación» puede contarla entera, a la mitad, a un cuarto o como atraso.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Solo marcó la entrada de la mañana</div><ul><li><b>Dado que</b>el día tiene dos jornadas y se detecta con una marcación faltante</li><li><b>Cuando</b>solo marca 07:55</li><li><b>Entonces</b>la mañana y la tarde suman 0,5 cada una</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>Un permiso o una vacación aprobados la justifican (BR‑ASP‑016).</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.14</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-014</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-014">Feriados</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-014</dd></div>
+<div><dt>Grupo</dt><dd>El cálculo de la jornada</dd></div>
+<div><dt>Qué gobierna</dt><dd>Motor</dd></div>
+<div><dt>Antes</dt><dd>SALAR · Feriados</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Un feriado no tiene jornadas, salvo en los horarios que «programan feriados». Un feriado departamental vale solo en su regional.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Aniversario de Santa Cruz</div><ul><li><b>Dado que</b>el 24 de septiembre es feriado solo en Oriente</li><li><b>Cuando</b>se procesa septiembre</li><li><b>Entonces</b>en Oriente ese día no hay jornada y en Occidente sí</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>Los fijos se repiten cada año; los ocasionales tienen su fecha.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.15</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-015</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-015">El motor da siempre lo mismo</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-015</dd></div>
+<div><dt>Grupo</dt><dd>El cálculo de la jornada</dd></div>
+<div><dt>Qué gobierna</dt><dd>Motor</dd></div>
+<div><dt>Antes</dt><dd>Nueva</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Mismas marcaciones, mismo horario y mismos parámetros dan el mismo resultado. Por eso se puede volver a procesar cuantas veces haga falta.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Volver a procesar</div><ul><li><b>Dado que</b>un período está en revisión</li><li><b>Cuando</b>se vuelve a procesar sin cambios</li><li><b>Entonces</b>los resultados CAL son los mismos</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>Los cinco casos reales del informe se prueban con <code>node herramientas/probar-motor-pro.mjs</code>.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+</ol>
+<h3 class="br-grupo" id="g-las-solicitudes">Las solicitudes<em>Lo que justifica, se paga o cambia la programación</em></h3>
+<ol class="reglas">
+
+<li class="br">
+<span class="br-n">4.16</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-016</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-016">Lo aprobado justifica al procesar</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-016</dd></div>
+<div><dt>Grupo</dt><dd>Las solicitudes</dd></div>
+<div><dt>Qué gobierna</dt><dd>Motor</dd></div>
+<div><dt>Antes</dt><dd>SALAR · Informe §6</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Un permiso con goce o una vacación aprobados dejan en cero la falta, el atraso y el abandono de lo que cubren; la revisión rotula el día («Vacación», el motivo). Un permiso sin goce mantiene la falta (falta con licencia) y borra el atraso y el abandono.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Vacación aprobada</div><ul><li><b>Dado que</b>alguien tiene una vacación aprobada del 21 al 23</li><li><b>Cuando</b>se procesa el período</li><li><b>Entonces</b>esos días no suman falta y en la revisión dicen «Vacación»</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>Lo pendiente no justifica: el procesamiento avisa cuántas quedan.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.17</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-017</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-017">Un solo modelo de solicitud</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-017</dd></div>
+<div><dt>Grupo</dt><dd>Las solicitudes</dd></div>
+<div><dt>Qué gobierna</dt><dd>Solicitudes</dd></div>
+<div><dt>Antes</dt><dd>SALAR · mejora propuesta en el informe (Fase 3)</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Los cinco tipos usan los mismos estados (Pendiente, Aprobado, Rechazado, Anulado) y la misma forma de decidir, con motivo y con historial. Quien registra con permiso puede enviar a aprobación o aprobar directamente.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Rechazar</div><ul><li><b>Dado que</b>hay una solicitud pendiente</li><li><b>Cuando</b>RR.HH. la rechaza</li><li><b>Entonces</b>tiene que escribir el motivo y el colaborador lo ve en Mis solicitudes</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>Quién aprueba (su jefe o RR.HH.) se elige en Parámetros › Solicitudes.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.18</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-018</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-018">Lo que no se puede pedir</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-018</dd></div>
+<div><dt>Grupo</dt><dd>Las solicitudes</dd></div>
+<div><dt>Qué gobierna</dt><dd>Solicitudes</dd></div>
+<div><dt>Antes</dt><dd>SALAR · Permisos y vacaciones</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>No se guarda una solicitud que se cruce con otra viva (permiso o vacación), que caiga en un período cerrado, a la que le falte un adjunto obligatorio o que no tenga saldo.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Baja médica sin certificado</div><ul><li><b>Dado que</b>el motivo «Baja médica (CNS)» pide adjunto</li><li><b>Cuando</b>RR.HH. registra el permiso sin adjunto</li><li><b>Entonces</b>la ventana lo avisa y no se guarda</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>Un motivo con días máximos (matrimonio, duelo, nacimiento: 3) no se pide por más.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.19</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-019</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-019">Las HE se pagan con respaldo</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-019</dd></div>
+<div><dt>Grupo</dt><dd>Las solicitudes</dd></div>
+<div><dt>Qué gobierna</dt><dd>Horas extra</dd></div>
+<div><dt>Antes</dt><dd>SALAR · Horas extra</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Al registrar HE, el sistema sugiere lo que muestran las marcaciones de ese día. Lo efectivo no pasa de lo sugerido más el margen de validación (10 minutos). Al procesar, la HE aprobada se llena solo hasta lo que respaldan las marcaciones.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Pide más de lo que marcó</div><ul><li><b>Dado que</b>las marcaciones respaldan 00:31</li><li><b>Cuando</b>se piden 02:00</li><li><b>Entonces</b>no se puede guardar más de 00:41</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>El multiplicador de pago (de fábrica, 2) es de Parámetros › Solicitudes.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.20</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-020</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-020">Con HE pendientes no se procesa</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-020</dd></div>
+<div><dt>Grupo</dt><dd>Las solicitudes</dd></div>
+<div><dt>Qué gobierna</dt><dd>Procesamiento</dd></div>
+<div><dt>Antes</dt><dd>SALAR · Procesamiento</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Si en el período y la regional hay solicitudes de horas extra pendientes, la ventana de procesar lo dice y el botón lleva a Por aprobar en vez de procesar.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Diciembre en Oriente</div><ul><li><b>Dado que</b>Diciembre 2026 · Oriente tiene 2 HE pendientes</li><li><b>Cuando</b>RR.HH. toca «Procesar»</li><li><b>Entonces</b>ve «2 solicitudes de horas extra sin aprobar» y «Ir a Por aprobar»</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>Se desactiva en Parámetros › Solicitudes («Bloquear con HE pendientes»).</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.21</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-021</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-021">Vacaciones por gestión</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-021</dd></div>
+<div><dt>Grupo</dt><dd>Las solicitudes</dd></div>
+<div><dt>Qué gobierna</dt><dd>Vacaciones</dd></div>
+<div><dt>Antes</dt><dd>Ley General del Trabajo, art. 44 · DS 17288</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Cada año cumplido desde el ingreso da 15 días (1 a 4 años), 20 (5 a 9) o 30 (10 o más). Se cuentan días hábiles, sin domingos ni feriados, y se gasta primero la gestión más vieja.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Seis años de antigüedad</div><ul><li><b>Dado que</b>alguien cumplió 6 años</li><li><b>Cuando</b>se abre su kárdex</li><li><b>Entonces</b>sus gestiones suman 15 × 4 + 20 × 2 días, menos lo tomado</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>Lo pendiente se muestra aparte y no descuenta hasta aprobarse.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.22</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-022</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-022">Compensar horas</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-022</dd></div>
+<div><dt>Grupo</dt><dd>Las solicitudes</dd></div>
+<div><dt>Qué gobierna</dt><dd>Trabajos por compensar</dd></div>
+<div><dt>Antes</dt><dd>SALAR · Trabajos por compensar</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Un trabajo por compensar aprobado suma al saldo sus horas × el coeficiente del día (regular, domingo o feriado). El saldo se usa con un permiso de motivo «Compensación de horas»: por hora, las horas del permiso; por día, 8 horas por día.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Cuatro horas un domingo</div><ul><li><b>Dado que</b>el coeficiente de domingo es 1,5</li><li><b>Cuando</b>se aprueban 4 horas trabajadas un domingo</li><li><b>Entonces</b>el saldo sube 6 horas</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>Se registran después de trabajarse, no antes.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.23</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-023</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-023">Cambio de horario</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-023</dd></div>
+<div><dt>Grupo</dt><dd>Las solicitudes</dd></div>
+<div><dt>Qué gobierna</dt><dd>Cambios de horario</dd></div>
+<div><dt>Antes</dt><dd>SALAR · Cambios de horario</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Un cambio aprobado reemplaza la programación de esa fecha. Solo se ofrecen horarios activos y no restringidos. Desde el teléfono no se pide dos veces para el mismo día.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Pide trabajar el jueves con el comercial</div><ul><li><b>Dado que</b>Carlos pide Comercial 40 h para el jueves 17</li><li><b>Cuando</b>RR.HH. lo aprueba</li><li><b>Entonces</b>Programación muestra Comercial 40 h ese día y su teléfono, «Cambio de horario aprobado»</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>La reprogramación de RR.HH. no pasa por aprobación (Programación).</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+</ol>
+<h3 class="br-grupo" id="g-la-revision-y-el-cierre">La revisión y el cierre<em>Lo que va a planilla</em></h3>
+<ol class="reglas">
+
+<li class="br">
+<span class="br-n">4.24</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-024</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-024">CAL no se toca, EFE se ajusta con motivo</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-024</dd></div>
+<div><dt>Grupo</dt><dd>La revisión y el cierre</dd></div>
+<div><dt>Qué gobierna</dt><dd>Revisión</dd></div>
+<div><dt>Antes</dt><dd>SALAR · Informe §8</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Al procesar, EFE nace igual a CAL. RR.HH. ajusta EFE (faltas, atraso, abandono, HE aprobadas) con motivo y confirmación; el ajuste se pinta en azul y guarda quién, cuándo y por qué. CAL queda siempre como respaldo.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Presentó certificado médico</div><ul><li><b>Dado que</b>una jornada tiene falta 0,5 en CAL</li><li><b>Cuando</b>RR.HH. pone 0 en EFE con el motivo «Presentó certificado médico»</li><li><b>Entonces</b>la planilla lleva 0, la revisión muestra CAL 0,5 al lado y la cifra «Ajustes» sube</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>Sin motivo no se guarda el ajuste.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.25</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-025</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-025">Volver a procesar conserva los ajustes</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-025</dd></div>
+<div><dt>Grupo</dt><dd>La revisión y el cierre</dd></div>
+<div><dt>Qué gobierna</dt><dd>Procesamiento</dd></div>
+<div><dt>Antes</dt><dd>SALAR · Procesamiento</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Procesar de nuevo recalcula CAL con lo que haya cambiado (una marcación anulada, un permiso aprobado) y conserva los EFE que RR.HH. ajustó.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Llegó un permiso tarde</div><ul><li><b>Dado que</b>un período está en revisión con un ajuste hecho</li><li><b>Cuando</b>se aprueba un permiso y se vuelve a procesar</li><li><b>Entonces</b>el día del permiso queda justificado y el ajuste sigue</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>Todo procesamiento queda en el historial del período.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.26</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-026</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-026">Período por regional</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-026</dd></div>
+<div><dt>Grupo</dt><dd>La revisión y el cierre</dd></div>
+<div><dt>Qué gobierna</dt><dd>Procesamiento</dd></div>
+<div><dt>Antes</dt><dd>SALAR · Períodos</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Un período lleva el nombre del mes de la planilla y cubre el mes anterior. Cada regional lo procesa, lo revisa y lo cierra por su lado: Sin procesar → En revisión ↔ Cerrado.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Noviembre 2026</div><ul><li><b>Dado que</b>el período «Noviembre 2026» cubre del 01/10 al 31/10</li><li><b>Cuando</b>Occidente lo cierra</li><li><b>Entonces</b>Oriente y Valles siguen en su estado</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>Reabrir pide motivo (BR‑ASP‑028).</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.27</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-027</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-027">Lo cerrado no se mueve</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-027</dd></div>
+<div><dt>Grupo</dt><dd>La revisión y el cierre</dd></div>
+<div><dt>Qué gobierna</dt><dd>Todo el módulo</dd></div>
+<div><dt>Antes</dt><dd>SALAR · Cierre</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>En las fechas de un período cerrado no se registran, anulan ni restauran marcaciones, no se reprograma, no se piden solicitudes y la revisión es de solo lectura.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Anular en octubre cerrado</div><ul><li><b>Dado que</b>Noviembre 2026 · Occidente está cerrado</li><li><b>Cuando</b>RR.HH. intenta anular una marca del 15 de octubre</li><li><b>Entonces</b>la acción está apagada: «El período está cerrado»</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>Cambiar parámetros no mueve lo cerrado.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.28</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-028</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-028">Reabrir con motivo</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-028</dd></div>
+<div><dt>Grupo</dt><dd>La revisión y el cierre</dd></div>
+<div><dt>Qué gobierna</dt><dd>Procesamiento</dd></div>
+<div><dt>Antes</dt><dd>SALAR · Cierre</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Un período cerrado vuelve a revisión con un motivo escrito y una confirmación. Queda en el historial quién, cuándo y por qué.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Una marcación mal cargada</div><ul><li><b>Dado que</b>se descubre una marcación mal cargada en un período cerrado</li><li><b>Cuando</b>RR.HH. lo reabre con el motivo</li><li><b>Entonces</b>el período vuelve a «En revisión» y el historial lo muestra</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>El resumen para planilla solo se baja con el período cerrado.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+</ol>
+<h3 class="rol-h" id="s4-rol-el-colaborador"><span class="rol-k">Para</span>El colaborador</h3>
+<p class="rol-d">Lo que el colaborador ve y pide, con Asistencia Pro elegida.</p>
+
+<h3 class="br-grupo" id="g-marcar-y-pedir">Marcar y pedir<em>Las reglas de la app</em></h3>
+<ol class="reglas">
+
+<li class="br">
+<span class="br-n">4.29</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-029</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-029">El botón es la marca que sigue</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-029</dd></div>
+<div><dt>Grupo</dt><dd>Marcar y pedir</dd></div>
+<div><dt>Qué gobierna</dt><dd>App del colaborador</dd></div>
+<div><dt>Antes</dt><dd>Nueva · propuesta A1</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Con k marcas hoy y n jornadas, la marca que sigue es la número k + 1: par = entrada, impar = salida. La primera dice «Marcar entrada», la última «Marcar salida» y las del medio nombran la jornada («Marcar salida de la mañana», «Marcar entrada de la tarde»). Entre jornadas, la etiqueta dice «Almuerzo · vuelve a las 13:00». Con el día completo, el botón desaparece y la etiqueta dice «Día completo».</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>El día partido</div><ul><li><b>Dado que</b>Carlos trabaja de 08:00 a 12:00 y de 13:00 a 17:30</li><li><b>Cuando</b>ya marcó la entrada y la salida de la mañana</li><li><b>Entonces</b>el botón dice «Marcar entrada de la tarde» y la etiqueta, «Almuerzo · vuelve a las 13:00»</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>Con vacación o permiso de día entero aprobado, no marca: «Hoy: vacación · no marca».</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.30</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-030</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-030">Lo del colaborador sigue al módulo elegido</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-030</dd></div>
+<div><dt>Grupo</dt><dd>Marcar y pedir</dd></div>
+<div><dt>Qué gobierna</dt><dd>App del colaborador</dd></div>
+<div><dt>Antes</dt><dd>Nueva</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Con Asistencia Pro elegida, marcar, Mi asistencia, «¿Qué necesita?» y Mis solicitudes usan Pro; con Asistencia, todo sigue como antes. Quien no está en el directorio ve «Su usuario no está en el directorio de colaboradores».</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Cambiar de módulo</div><ul><li><b>Dado que</b>la empresa usa Asistencia</li><li><b>Cuando</b>RR.HH. elige Asistencia Pro en Configuración › Módulos</li><li><b>Entonces</b>el colaborador marca en Pro sin cambiar nada de su lado, y sus datos de Asistencia quedan guardados</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>Con Pro, «¿Qué necesita?» no ofrece trabajo remoto ni horas extra para el equipo.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+</ol>
+  </section>
+
+  <section id="s5">
+    <header class="sec-h">
+      <span class="sec-n" aria-hidden="true">05</span>
+      <h2>Modelo de datos</h2>
+      <p class="sec-d">Qué se guarda y qué se deduce. Se guardan la configuración, las marcaciones, las solicitudes, los procesos y los ajustes; los resultados CAL se calculan siempre de nuevo.</p>
+    </header>
+
+
+<h3 id="p5-1">5.1 Las entidades</h3>
+<div class="tbl"><table>
+<thead><tr><th>Entidad</th><th>Qué es</th><th>Campos principales</th></tr></thead>
+<tbody>
+<tr><td><strong>Parámetros</strong></td><td>Las reglas de la empresa</td><td>generales, faltas, atrasos, recargo nocturno, solicitudes</td></tr>
+<tr><td><strong>Horario</strong></td><td>Una plantilla de semana</td><td>código, nombre, cabecera (tolerancias, tiempos muertos, programar feriados, recargo nocturno, restringido, detección de falta, regionales, estado), días 1–7 con sus jornadas (inicio, fin, ventanas, valor de falta)</td></tr>
+<tr><td><strong>Grupo</strong></td><td>Colaboradores que comparten horario</td><td>nombre, regional, miembros, asignaciones (horario, desde, hasta)</td></tr>
+<tr><td><strong>Horario individual</strong></td><td>El horario de una persona</td><td>colaborador, horario, desde</td></tr>
+<tr><td><strong>Reprogramación</strong></td><td>Un día con otro horario o libre</td><td>colaborador, fecha, horario o libre, motivo, por</td></tr>
+<tr><td><strong>Período</strong></td><td>El mes de la planilla</td><td>id, nombre, inicio, fin</td></tr>
+<tr><td><strong>Feriado</strong></td><td>Un día sin trabajo</td><td>fijo (día-mes) u ocasional (fecha, naturaleza, regionales)</td></tr>
+<tr><td><strong>Marcador</strong></td><td>De dónde llegan las marcas</td><td>nombre, código, tipo (biométrico o virtual), sucursal, regional, estado</td></tr>
+<tr><td><strong>Marcación</strong></td><td>Un momento</td><td>colaborador, ts al segundo, tipo, origen, marcador, por, cuándo, anulada (motivo, por, cuándo)</td></tr>
+<tr><td><strong>Solicitud</strong></td><td>Permiso, vacación, HE, compensación o cambio</td><td>tipo, colaborador, solicitante, desde, hasta, por hora (hora inicio y fin), motivo, minutos, días, horario, adjunto, observación, estado, historial</td></tr>
+<tr><td><strong>Motivo</strong></td><td>El tipo de permiso</td><td>código, grupo, nombre, adjunto, goce, días máximos, compensa, estado</td></tr>
+<tr><td><strong>Proceso</strong></td><td>Un período en una regional</td><td>estado, procesado, cerrado, resumen congelado, historial</td></tr>
+<tr><td><strong>Ajuste</strong></td><td>El EFE de una jornada</td><td>período, colaborador, fecha, jornada, valores EFE, motivo, por, cuándo</td></tr>
+</tbody>
+</table></div>
+<h3 id="p5-2">5.2 Lo que se deduce</h3>
+<ul>
+<li>La <strong>programación</strong> de un día (BR‑ASP‑001).</li>
+<li>El <strong>resultado CAL</strong> de cada jornada (BR‑ASP‑009 a 013).</li>
+<li>Los <strong>saldos</strong> de vacaciones y por compensar.</li>
+<li>La <strong>marca que sigue</strong> del colaborador (BR‑ASP‑029).</li>
+</ul>
+  </section>
+
+  <section id="s6">
+    <header class="sec-h">
+      <span class="sec-n" aria-hidden="true">06</span>
+      <h2>Roadmap</h2>
+      <p class="sec-d">Cómo se llegó a esta versión y qué sigue.</p>
+    </header>
+
+
+<h3 id="p6-1">6.1 Tres partes</h3>
+<div class="tbl"><table>
+<thead><tr><th>Parte</th><th>Qué incluye</th><th>Estado</th></tr></thead>
+<tbody>
+<tr><td><strong>1 · Base</strong></td><td>Parámetros, horarios, grupos, programación, marcaciones, motor CAL/EFE, procesamiento y cierre</td><td>Hecha · 15 dic 2026</td></tr>
+<tr><td><strong>2 · Novedades</strong></td><td>Permisos, vacaciones, horas extra, compensaciones, cambios de horario y Por aprobar</td><td>Hecha · 15 dic 2026</td></tr>
+<tr><td><strong>3 · Reportes y colaborador</strong></td><td>Seis reportes; marcar y pedir desde la app</td><td>Hecha · 15 dic 2026</td></tr>
+</tbody>
+</table></div>
+<h3 id="p6-2">6.2 Lo que sigue</h3>
+<div class="tbl"><table>
+<thead><tr><th>Tema</th><th>Qué falta</th></tr></thead>
+<tbody>
+<tr><td>Remuneración</td><td>Que la planilla lea sola el resumen del período cerrado</td></tr>
+<tr><td>El líder</td><td>Aprobar las solicitudes de su equipo desde su vista</td></tr>
+<tr><td>Avisos</td><td>El recordatorio al aprobador a los 3 días y el aviso al colaborador cuando se decide</td></tr>
+<tr><td>Motivos</td><td>Un motivo propio para «Trámite personal» y «Asunto familiar» del teléfono</td></tr>
+</tbody>
+</table></div>
+  </section>
+
+  <section id="s7">
+    <header class="sec-h">
+      <span class="sec-n" aria-hidden="true">07</span>
+      <h2>Flujos de usuario</h2>
+      <p class="sec-d">Los recorridos principales, paso a paso.</p>
+    </header>
+
+
+<h3 class="rol-h" id="s7-rol-recursos-humanos"><span class="rol-k">Para</span>Recursos Humanos</h3>
+
+<h3 id="p7-1">7.1 Cerrar el mes de una regional</h3>
+<ol>
+<li>Por aprobar: se decide lo pendiente, sobre todo las horas extra.</li>
+<li>Procesamiento › período y regional › «Procesar»; la ventana revisa horarios, marcadores y pendientes.</li>
+<li>Se abre cada colaborador en la revisión y se ajusta lo que haga falta, con motivo.</li>
+<li>Si cambió algo de fondo (una marcación anulada, un permiso aprobado), «Volver a procesar».</li>
+<li>«Cerrar período» y «Resumen para planilla».</li>
+</ol>
+<h3 id="p7-2">7.2 Corregir una marcación</h3>
+<ol>
+<li>Marcaciones › buscar al colaborador.</li>
+<li>Anular la que sobra con motivo, o registrar la que falta.</li>
+<li>Volver a procesar el período.</li>
+</ol>
+<h3 class="rol-h" id="s7-rol-el-colaborador"><span class="rol-k">Para</span>El colaborador</h3>
+
+<h3 id="p7-3">7.3 Un día partido</h3>
+<ol>
+<li>Inicio › «Entrada» › «Va a marcar su entrada» › Escanear rostro › Listo.</li>
+<li>A mediodía, «Salida de la mañana»; la etiqueta dice «Almuerzo · vuelve a las 13:00».</li>
+<li>«Entrada de la tarde» y, al final, «Salida»: «Día completo».</li>
+</ol>
+<h3 id="p7-4">7.4 Pedir trabajar otro horario</h3>
+<ol>
+<li>Mi asistencia › tocar el jueves › «Pedir otro horario para ese día».</li>
+<li>Elegir el horario y enviar.</li>
+<li>RR.HH. lo aprueba en Por aprobar; el jueves dice «Cambio de horario aprobado».</li>
+</ol>
+  </section>
+
+  <section id="s8">
+    <header class="sec-h">
+      <span class="sec-n" aria-hidden="true">08</span>
+      <h2>Recursos visuales</h2>
+      <p class="sec-d">Las pantallas del módulo con su dirección en la maqueta.</p>
+    </header>
+
+
+<h3 class="rol-h" id="s8-rol-recursos-humanos"><span class="rol-k">Para</span>Recursos Humanos</h3>
+
+<h3 id="p8-1">8.1 Pantallas de Recursos Humanos</h3>
+<div class="tbl"><table>
+<thead><tr><th>Código</th><th>Pantalla</th><th>Dirección</th></tr></thead>
+<tbody>
+<tr><td class="id" id="W-ASP-01">W‑ASP‑01</td><td>Inicio</td><td>/asistencia-pro</td></tr>
+<tr><td class="id" id="W-ASP-02">W‑ASP‑02</td><td>Horarios</td><td>/asistencia-pro/horarios</td></tr>
+<tr><td class="id" id="W-ASP-03">W‑ASP‑03</td><td>Editar horario</td><td>/asistencia-pro/horarios/:id</td></tr>
+<tr><td class="id" id="W-ASP-04">W‑ASP‑04</td><td>Grupos y asignación</td><td>/asistencia-pro/grupos</td></tr>
+<tr><td class="id" id="W-ASP-05">W‑ASP‑05</td><td>Programación</td><td>/asistencia-pro/programacion</td></tr>
+<tr><td class="id" id="W-ASP-06">W‑ASP‑06</td><td>Marcaciones</td><td>/asistencia-pro/marcaciones</td></tr>
+<tr><td class="id" id="W-ASP-07">W‑ASP‑07</td><td>Por aprobar</td><td>/asistencia-pro/bandeja</td></tr>
+<tr><td class="id" id="W-ASP-08">W‑ASP‑08</td><td>Permisos</td><td>/asistencia-pro/permisos</td></tr>
+<tr><td class="id" id="W-ASP-09">W‑ASP‑09</td><td>Vacaciones</td><td>/asistencia-pro/vacaciones</td></tr>
+<tr><td class="id" id="W-ASP-10">W‑ASP‑10</td><td>Horas extra</td><td>/asistencia-pro/horas-extra</td></tr>
+<tr><td class="id" id="W-ASP-11">W‑ASP‑11</td><td>Trabajos por compensar</td><td>/asistencia-pro/compensaciones</td></tr>
+<tr><td class="id" id="W-ASP-12">W‑ASP‑12</td><td>Cambios de horario</td><td>/asistencia-pro/cambios</td></tr>
+<tr><td class="id" id="W-ASP-13">W‑ASP‑13</td><td>Procesamiento</td><td>/asistencia-pro/procesamiento</td></tr>
+<tr><td class="id" id="W-ASP-14">W‑ASP‑14</td><td>Revisar asistencia</td><td>/asistencia-pro/procesamiento/:periodo/:regional/:colaborador</td></tr>
+<tr><td class="id" id="W-ASP-15">W‑ASP‑15</td><td>Reportes</td><td>/asistencia-pro/reportes</td></tr>
+<tr><td class="id" id="W-ASP-16">W‑ASP‑16</td><td>Parámetros</td><td>/asistencia-pro/parametros</td></tr>
+<tr><td class="id" id="W-ASP-17">W‑ASP‑17</td><td>Períodos y feriados</td><td>/asistencia-pro/calendario</td></tr>
+<tr><td class="id" id="W-ASP-18">W‑ASP‑18</td><td>Configuración › Módulos</td><td>/configuracion/modulos</td></tr>
+</tbody>
+</table></div>
+<h3 class="rol-h" id="s8-rol-el-colaborador"><span class="rol-k">Para</span>El colaborador</h3>
+
+<h3 id="p8-2">8.2 Pantallas del colaborador</h3>
+<div class="tbl"><table>
+<thead><tr><th>Código</th><th>Pantalla</th><th>Dónde</th></tr></thead>
+<tbody>
+<tr><td class="id" id="W-ASP-19">W‑ASP‑19</td><td>Inicio · franja Hoy</td><td>Teléfono › Inicio</td></tr>
+<tr><td class="id" id="W-ASP-20">W‑ASP‑20</td><td>Mi asistencia (hoy, semana)</td><td>Zona HR › Mi asistencia · web /mi-espacio/mi-asistencia</td></tr>
+<tr><td class="id" id="W-ASP-21">W‑ASP‑21</td><td>Mi mes</td><td>Mi asistencia › Ver el mes</td></tr>
+<tr><td class="id" id="W-ASP-22">W‑ASP‑22</td><td>Marcar (confirmar, ubicación, rostro, listo)</td><td>Desde Inicio o Mi asistencia</td></tr>
+<tr><td class="id" id="W-ASP-23">W‑ASP‑23</td><td>Pedir: horas extra, cambio de horario, trabajo por compensar, corregir</td><td>El «+» de Mi asistencia y «¿Qué necesita?»</td></tr>
+<tr><td class="id" id="W-ASP-24">W‑ASP‑24</td><td>Mis solicitudes</td><td>Zona HR › Mis solicitudes</td></tr>
+</tbody>
+</table></div>
+<div class="nota"><p>Las capturas de todas estas pantallas, con datos de la demo, están en <strong><a href="casos-asistencia-pro.html">Casos de Asistencia Pro</a></strong>.</p></div>
+  </section>
+
+  <section id="s9">
+    <header class="sec-h">
+      <span class="sec-n" aria-hidden="true">09</span>
+      <h2>Historias de usuario</h2>
+      <p class="sec-d">Lo que necesita cada perfil, con sus criterios de aceptación.</p>
+    </header>
+
+
+<h3 class="rol-h" id="s9-rol-recursos-humanos"><span class="rol-k">Para</span>Recursos Humanos</h3>
+
+<h3 id="p9-1">9.1 Historias de Recursos Humanos</h3>
+<div class="tbl"><table>
+<thead><tr><th>Código</th><th>Historia</th><th>Criterios de aceptación</th></tr></thead>
+<tbody>
+<tr><td class="id" id="HU-ASP-01">HU‑ASP‑01</td><td><strong>Como</strong> Recursos Humanos, <strong>quiero</strong> armar horarios con dos jornadas por día <strong>para</strong> calcular bien los días partidos</td><td>H1 y H2 · Ventana y valor de falta por jornada · Turno de noche</td></tr>
+<tr><td class="id" id="HU-ASP-02">HU‑ASP‑02</td><td><strong>Como</strong> Recursos Humanos, <strong>quiero</strong> asignar horarios por grupo desde una fecha <strong>para</strong> no tocar los meses pasados</td><td>Historial de asignaciones · Individual manda</td></tr>
+<tr><td class="id" id="HU-ASP-03">HU‑ASP‑03</td><td><strong>Como</strong> Recursos Humanos, <strong>quiero</strong> reprogramar un día <strong>para</strong> cubrir un cambio puntual</td><td>Otro horario o libre · Motivo · Violeta</td></tr>
+<tr><td class="id" id="HU-ASP-04">HU‑ASP‑04</td><td><strong>Como</strong> Recursos Humanos, <strong>quiero</strong> ver todas las marcaciones en una lista <strong>para</strong> encontrar lo raro</td><td>Cuatro orígenes · Filtros · Al segundo</td></tr>
+<tr><td class="id" id="HU-ASP-05">HU‑ASP‑05</td><td><strong>Como</strong> Recursos Humanos, <strong>quiero</strong> anular sin borrar <strong>para</strong> que quede el rastro</td><td>Motivo · Restaurar · No en cerrado</td></tr>
+<tr><td class="id" id="HU-ASP-06">HU‑ASP‑06</td><td><strong>Como</strong> Recursos Humanos, <strong>quiero</strong> importar un Excel revisándolo antes <strong>para</strong> no cargar errores</td><td>Fila por fila · Solo las válidas</td></tr>
+<tr><td class="id" id="HU-ASP-07">HU‑ASP‑07</td><td><strong>Como</strong> Recursos Humanos, <strong>quiero</strong> aprobar todo en una bandeja <strong>para</strong> no recorrer cinco pantallas</td><td>Cinco tipos · Vencidas marcadas · Rechazo con motivo</td></tr>
+<tr><td class="id" id="HU-ASP-08">HU‑ASP‑08</td><td><strong>Como</strong> Recursos Humanos, <strong>quiero</strong> pagar solo las HE con respaldo <strong>para</strong> no pagar de más</td><td>Sugeridas · Margen · Bloqueo al procesar</td></tr>
+<tr><td class="id" id="HU-ASP-09">HU‑ASP‑09</td><td><strong>Como</strong> Recursos Humanos, <strong>quiero</strong> procesar por regional <strong>para</strong> que cada una avance a su ritmo</td><td>Estados · Historial</td></tr>
+<tr><td class="id" id="HU-ASP-10">HU‑ASP‑10</td><td><strong>Como</strong> Recursos Humanos, <strong>quiero</strong> ajustar lo que va a planilla sin perder lo calculado <strong>para</strong> poder explicarlo</td><td>CAL y EFE · Motivo · Azul</td></tr>
+<tr><td class="id" id="HU-ASP-11">HU‑ASP‑11</td><td><strong>Como</strong> Recursos Humanos, <strong>quiero</strong> cerrar el período <strong>para</strong> que no se mueva después de pagar</td><td>Solo lectura · Reabrir con motivo · Resumen</td></tr>
+</tbody>
+</table></div>
+<h3 class="rol-h" id="s9-rol-el-colaborador"><span class="rol-k">Para</span>El colaborador</h3>
+
+<h3 id="p9-2">9.2 Historias del colaborador</h3>
+<div class="tbl"><table>
+<thead><tr><th>Código</th><th>Historia</th><th>Criterios de aceptación</th></tr></thead>
+<tbody>
+<tr><td class="id" id="HU-ASP-12">HU‑ASP‑12</td><td><strong>Como</strong> colaborador, <strong>quiero</strong> que el botón me diga qué marca sigue <strong>para</strong> no equivocarme en un día partido</td><td>Entrada · Salida de la mañana · Entrada de la tarde · Salida</td></tr>
+<tr><td class="id" id="HU-ASP-13">HU‑ASP‑13</td><td><strong>Como</strong> colaborador, <strong>quiero</strong> ver qué horario me toca un día que viene <strong>para</strong> organizarme</td><td>Tocar el día · Jornadas · Cambio aprobado</td></tr>
+<tr><td class="id" id="HU-ASP-14">HU‑ASP‑14</td><td><strong>Como</strong> colaborador, <strong>quiero</strong> pedir un cambio de horario o registrar horas por compensar desde el teléfono <strong>para</strong> no ir a RR.HH.</td><td>Formularios del teléfono · Saldo · Mis solicitudes</td></tr>
+</tbody>
+</table></div>
+  </section>
+
+  <section id="s10">
+    <header class="sec-h">
+      <span class="sec-n" aria-hidden="true">10</span>
+      <h2>Pruebas para QA</h2>
+      
+    </header>
+
+<p>Las pruebas del módulo están en un documento aparte, para que QA las vaya marcando: <strong><a href="pruebas-asistencia-pro.html">Pruebas de Asistencia Pro</a></strong> (fuente: <code>pruebas-asistencia-pro.md</code>). Son <strong>111 casos</strong>: RR.HH. en la web y el colaborador en el teléfono y la web.</p>
+<p>Para desarrollo, cada situación del módulo está en fichas con capturas de la demo: <strong><a href="casos-asistencia-pro.html">Casos de Asistencia Pro</a></strong> (fuente: <code>casos-asistencia-pro.md</code>). Son <strong>24 casos</strong>, con lo que calcula el motor y dónde está en el código del prototipo.</p>
+  </section>
+
+  <section id="como-se-mantiene-este-documento">
+    <header class="sec-h">
+      <span class="sec-n x" aria-hidden="true">+</span>
+      <h2>Cómo se mantiene este documento</h2>
+      
+    </header>
+
+<ul>
+<li>Se actualiza junto con la maqueta: un cambio de comportamiento lleva su cambio aquí, en la misma entrega.</li>
+<li>Los códigos no cambian nunca. Una regla que deja de valer se marca «Retirada» con la versión.</li>
+<li>La fuente es <code>modulo-asistencia-pro.md</code>; la página se genera con <code>node herramientas/doc-modulo.cjs modulo-asistencia-pro.md public/modulo-asistencia-pro.html</code>.</li>
+<li>Las pruebas: <code>node herramientas/doc-pruebas.cjs pruebas-asistencia-pro.md public/pruebas-asistencia-pro.html</code>. Los casos: <code>node herramientas/doc-casos.cjs casos-asistencia-pro.md public/casos-asistencia-pro.html</code>, con las capturas de <code>node herramientas/capturas-casos-pro.cjs</code>.</li>
+<li>El motor se prueba con <code>node herramientas/probar-motor-pro.mjs</code>: los cinco casos reales del informe tienen que dar lo esperado.</li>
+</ul>
+  </section>
+
+  <section id="historial-de-versiones">
+    <header class="sec-h">
+      <span class="sec-n x" aria-hidden="true">+</span>
+      <h2>Historial de versiones</h2>
+      
+    </header>
+
+<div class="tbl"><table>
+<thead><tr><th>Versión</th><th>Fecha</th><th>Qué cambió</th></tr></thead>
+<tbody>
+<tr><td><strong>1.0</strong></td><td>15 dic 2026</td><td><strong>Primera versión.</strong> Asistencia Pro como módulo aparte, que se elige en Configuración › Módulos (nunca junto con Asistencia). <strong>Parte 1</strong>: parámetros, horarios con dos jornadas, grupos y asignación, programación, marcaciones por cuatro caminos, el motor verificado con los cinco casos reales del informe de SALAR, procesamiento por período y regional con CAL/EFE, cierre y reapertura. <strong>Parte 2</strong>: un solo modelo de solicitud para permisos, vacaciones, horas extra, trabajos por compensar y cambios de horario, la bandeja Por aprobar y el bloqueo por HE pendientes. <strong>Parte 3</strong>: seis reportes y el lado del colaborador (opciones A1, B1 y C1): el botón con la marca que sigue, el día que viene con lo que le toca y los pedidos nuevos desde el teléfono. 30 reglas BR‑ASP, 58 requisitos, 14 historias y 24 pantallas</td></tr>
+</tbody>
+</table></div>
+  </section>
+
+  <section id="ax1">
+    <header class="sec-h">
+      <span class="sec-n x" aria-hidden="true">+</span>
+      <h2>Anexo · Por qué decidimos así</h2>
+      
+    </header>
+
+<h4 id="ax1-por-que-un-modulo-aparte-y-no-una-mejora-de-" class="ax-h">Por qué un módulo aparte y no una mejora de Asistencia</h4>
+<p>Asistencia ya está en uso y documentado con su lógica (el descanso como franja, sin cierre de mes). Pro trae otra lógica —jornadas H1/H2, períodos por regional, cierre que congela—. Mezclarlas rompía lo que funciona; tenerlas aparte deja elegir.</p>
+<h4 id="ax1-por-que-nunca-los-dos-a-la-vez" class="ax-h">Por qué nunca los dos a la vez</h4>
+<p>El colaborador marca en un solo lugar. Con los dos prendidos, unas marcas quedarían en un módulo y otras en el otro, y ninguno tendría el mes completo para la planilla.</p>
+<h4 id="ax1-por-que-cal-y-efe" class="ax-h">Por qué CAL y EFE</h4>
+<p>En SALAR, RR.HH. corrige lo que va a planilla sin perder lo que calculó el sistema. Es lo que deja explicar un número meses después: qué calculó el motor, qué se pagó y por qué.</p>
+<h4 id="ax1-por-que-un-solo-modelo-de-solicitud" class="ax-h">Por qué un solo modelo de solicitud</h4>
+<p>En SALAR cada tipo tiene sus etiquetas y su forma de aprobar. El propio informe propone unificarlos (Fase 3): un solo aprendizaje para RR.HH. y una sola bandeja.</p>
+<h4 id="ax1-por-que-el-colaborador-ve-las-mismas-pantall" class="ax-h">Por qué el colaborador ve las mismas pantallas</h4>
+<p>Al cambiar de módulo, el colaborador no tiene que aprender nada. Solo se agregó lo que Pro trae y Asistencia no: dos jornadas, el horario de un día que viene, compensar y cambiar el horario (propuestas A1, B1 y C1, elegidas el 15 de diciembre de 2026).</p>
+  </section>
+
+  <section id="ax2">
+    <header class="sec-h">
+      <span class="sec-n x" aria-hidden="true">+</span>
+      <h2>Anexo · El módulo en el prototipo, hoy</h2>
+      <p class="sec-d">Cómo está construido Asistencia Pro en el prototipo al 15 de diciembre de 2026. Todo sale del código de este repositorio.</p>
+    </header>
+
+
+<h3 id="ax2-las-pantallas-y-sus-archivos">Las pantallas y sus archivos</h3>
+<div class="tbl"><table>
+<thead><tr><th>Dirección</th><th>Archivo</th><th>Qué hay</th></tr></thead>
+<tbody>
+<tr><td><code>/asistencia-pro</code></td><td><code>pages/asistenciaPro/InicioPro.jsx</code></td><td>Inicio</td></tr>
+<tr><td><code>/asistencia-pro/horarios</code></td><td><code>Horarios.jsx</code>, <code>HorarioEditor.jsx</code></td><td>Horarios y su editor</td></tr>
+<tr><td><code>/asistencia-pro/grupos</code></td><td><code>Grupos.jsx</code></td><td>Grupos y asignación</td></tr>
+<tr><td><code>/asistencia-pro/programacion</code></td><td><code>Programacion.jsx</code></td><td>Programación</td></tr>
+<tr><td><code>/asistencia-pro/marcaciones</code></td><td><code>Marcaciones.jsx</code></td><td>Marcaciones y marcadores</td></tr>
+<tr><td><code>/asistencia-pro/bandeja</code></td><td><code>Bandeja.jsx</code>, <code>solicitudesComunes.jsx</code></td><td>Por aprobar</td></tr>
+<tr><td><code>/asistencia-pro/permisos</code> … <code>/cambios</code></td><td><code>Permisos.jsx</code>, <code>Vacaciones.jsx</code>, <code>HorasExtra.jsx</code>, <code>Compensaciones.jsx</code>, <code>Cambios.jsx</code></td><td>Las solicitudes</td></tr>
+<tr><td><code>/asistencia-pro/procesamiento</code></td><td><code>Procesamiento.jsx</code>, <code>Revisar.jsx</code></td><td>Procesar, revisar y cerrar</td></tr>
+<tr><td><code>/asistencia-pro/reportes</code></td><td><code>Reportes.jsx</code></td><td>Reportes</td></tr>
+<tr><td><code>/asistencia-pro/parametros</code>, <code>/calendario</code></td><td><code>Parametros.jsx</code>, <code>Calendario.jsx</code></td><td>Configurar</td></tr>
+<tr><td>Mi espacio</td><td><code>components/asistenciaPro/MarcadorPro.jsx</code>, <code>PedidosPro.jsx</code></td><td>Lo del colaborador</td></tr>
+</tbody>
+</table></div>
+<h3 id="ax2-los-datos-y-la-logica">Los datos y la lógica</h3>
+<div class="tbl"><table>
+<thead><tr><th>Archivo</th><th>Qué hay</th></tr></thead>
+<tbody>
+<tr><td><code>context/AsistenciaProContext.jsx</code></td><td>El estado del módulo, el procesamiento, las solicitudes y <code>marcarApp</code></td></tr>
+<tr><td><code>data/asistenciaPro/motor.js</code></td><td>El motor: funciones puras, el tiempo en segundos desde el 1/1/2026</td></tr>
+<tr><td><code>data/asistenciaPro/semilla.js</code></td><td>Lo de fábrica: parámetros, horarios, períodos, feriados, marcadores y grupos de la demo</td></tr>
+<tr><td><code>data/asistenciaPro/solicitudes.js</code></td><td>Tipos, estados, motivos, parámetros de solicitudes y saldos</td></tr>
+<tr><td><code>data/asistenciaPro/colaborador.js</code></td><td>El día del colaborador, la marca que sigue y sus pedidos</td></tr>
+<tr><td><code>hooks/useProColaborador.js</code></td><td>Decide si el colaborador usa Pro (Configuración › Módulos)</td></tr>
+</tbody>
+</table></div>
+<h3 id="ax2-en-que-se-aparta-de-este-documento">En qué se aparta de este documento</h3>
+<ul>
+<li>Las marcaciones de la demo se generan solas (deterministas) para cada colaborador y día pasado; solo se guardan las manuales, las de la app y las del Excel.</li>
+<li>Todo se guarda en el navegador con llaves <code>ap_*</code>, aparte de Asistencia.</li>
+<li>La ubicación y el rostro al marcar son simulados, como en Asistencia.</li>
+</ul>
+  </section>
+
+  </main>
+</div>
+
+<footer class="pie">
+  <div>Documentación del módulo Asistencia Pro — versión 1.0, 15 de diciembre de 2026. Souly HR. Documenta el módulo tal como está en el prototipo, con los mismos capítulos que los documentos de <a href="reglas-de-negocio.html">Organización</a>, <a href="gestion-de-personas.html">Gestión de personas</a> y <a href="onboarding.html">Onboarding</a>. La versión en Markdown dice lo mismo.</div>
+</footer>
+
+<script>
+(function(){
+  var toc   = document.getElementById('toc');
+  var links = Array.prototype.slice.call(toc.querySelectorAll('.rail-s > a'));
+  var secs  = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+  var map   = {};
+  links.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
+
+  /* ---------- Índice desplegable ---------- */
+  var grupos = Array.prototype.slice.call(toc.querySelectorAll('.rail-s'));
+  var todo   = document.getElementById('rail-todo');
+
+  function abrir(g, si){
+    var b = g.querySelector('.rail-x');
+    var u = g.querySelector('.rail-sub');
+    if (!b || !u) return;
+    b.setAttribute('aria-expanded', si ? 'true' : 'false');
+    u.hidden = !si;
+  }
+
+  grupos.forEach(function(g){
+    var b = g.querySelector('.rail-x');
+    if (!b) return;
+    b.addEventListener('click', function(){
+      var abierto = b.getAttribute('aria-expanded') === 'true';
+      abrir(g, !abierto);
+      /* Lo que se abre a mano se queda abierto aunque el scroll pase a otra sección */
+      g.setAttribute('data-fijo', abierto ? '' : '1');
+    });
+  });
+
+  if (todo) {
+    todo.addEventListener('click', function(){
+      var expandir = todo.getAttribute('aria-expanded') !== 'true';
+      grupos.forEach(function(g){ abrir(g, expandir); g.setAttribute('data-fijo', expandir ? '1' : ''); });
+      todo.setAttribute('aria-expanded', expandir ? 'true' : 'false');
+      todo.textContent = expandir ? 'Plegar' : 'Desplegar';
+    });
+  }
+
+  /* ---------- Resaltar y abrir la sección que se está leyendo ---------- */
+  if ('IntersectionObserver' in window) {
+    var visible = {};
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) visible[e.target.id] = 1; else delete visible[e.target.id];
+      });
+      var first = secs.filter(function(s){ return visible[s.id]; })[0];
+      if (!first) return;
+      links.forEach(function(a){ a.classList.remove('on'); });
+      if (map[first.id]) map[first.id].classList.add('on');
+      grupos.forEach(function(g){
+        if (g.getAttribute('data-fijo') === '1') return;
+        abrir(g, g.getAttribute('data-sec') === first.id);
+      });
+    }, { rootMargin: '-10% 0px -70% 0px', threshold: 0 });
+    secs.forEach(function(s){ obs.observe(s); });
+  }
+
+  /* ---------- Cada sección aparece al llegar a ella ---------- */
+  var cabeceras = Array.prototype.slice.call(document.querySelectorAll('.sec-h'));
+  var quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!('IntersectionObserver' in window) || quieto) {
+    cabeceras.forEach(function(c){ c.classList.add('ver'); });
+  } else {
+    var rev = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (!e.isIntersecting) return;
+        e.target.classList.add('ver');
+        rev.unobserve(e.target);
+      });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.01 });
+    cabeceras.forEach(function(c){ rev.observe(c); });
+  }
+
+  /* ---------- Buscador ---------- */
+  var input = document.getElementById('bus');
+  var caja  = document.getElementById('bus-r');
+  var nota  = document.getElementById('bus-n');
+  if (!input || !caja || !nota) return;
+
+  /* Normaliza sin cambiar la longitud del texto, para poder resaltar por posición.
+     El guion de RF‑ORG‑001 es U+2011: se iguala al normal para que "BR-ORG-007" encuentre "BR‑ORG‑007". */
+  function norm(s){
+    return s.toLowerCase()
+      .replace(/[áàäâã]/g,'a').replace(/[éèëê]/g,'e').replace(/[íìïî]/g,'i')
+      .replace(/[óòöô]/g,'o').replace(/[úùüû]/g,'u').replace(/ñ/g,'n')
+      .replace(/[‐‑‒–—]/g,'-');
+  }
+
+  /* Índice de texto completo. Recorre el documento en orden y guarda cada bloque
+     —títulos, párrafos, viñetas, filas de tabla y diagramas— junto al subtítulo bajo
+     el que vive, para poder decir de dónde salió cada resultado.
+     El peso ordena: 0 títulos, 1 requisitos, 2 el resto del texto. */
+  var idx = [], auto = 0;
+
+  function alta(el, texto, contexto, peso, codigo){
+    texto = texto.replace(/\s+/g, ' ').trim();
+    if (texto.length < 3) return;
+    if (!el.id) el.id = 'd' + (auto++);
+    idx.push({
+      t: texto,
+      n: norm((codigo ? codigo + ' ' : '') + texto + ' ' + contexto),
+      s: contexto,
+      h: '#' + el.id,
+      w: peso,
+      c: codigo || null
+    });
+  }
+
+  secs.forEach(function(sec){
+    var h2 = sec.querySelector('h2');
+    var nombre = sec.id;
+    if (h2) {
+      var sp = h2.querySelector('span');
+      nombre = sp ? h2.textContent.replace(sp.textContent, '').trim() : h2.textContent.trim();
+    }
+    /* El número entra en el texto buscable: alguien puede escribir "06" en vez de "roadmap" */
+    var num = sec.querySelector('.sec-n');
+    var rotulo = (num && num.textContent.trim() !== '—') ? num.textContent.trim() + ' · ' + nombre : nombre;
+    alta(sec, rotulo, 'Sección', 0);
+
+    var ctx = nombre;
+    Array.prototype.slice.call(sec.querySelectorAll('h3,h4,p,li,tr,.dia')).forEach(function(el){
+      var tag = el.nodeName;
+
+      if (tag === 'H3' || tag === 'H4') {
+        ctx = el.textContent.replace(/\s+/g, ' ').trim();
+        alta(el, ctx, nombre, 0);
+        return;
+      }
+
+      if (tag === 'TR') {
+        if (el.parentNode && el.parentNode.nodeName === 'THEAD') return;   /* la cabecera no es contenido */
+        var pri = el.querySelector('td.id');
+        var cod = null;
+        /* Es la definición de un requisito solo si el código abre la fila.
+           En 8.1 el código va en la segunda celda: ahí es una referencia, no una definición. */
+        if (pri && !pri.previousElementSibling && /^(RF|RNF|BR|F)[\u2010-\u2015-]ORG[\u2010-\u2015-]\d+$|^(FUERA|ABIERTA)[\u2010-\u2015-]\d+$/.test(pri.textContent.trim())) {
+          cod = pri.textContent.trim();
+          if (!el.id) el.id = 'r-' + cod.replace(/[^A-Za-z0-9]/g, '');
+        }
+        var celdas = Array.prototype.slice.call(el.children).map(function(c){ return c.textContent.trim(); });
+        if (cod) celdas.shift();
+        alta(el, celdas.filter(Boolean).join(' · '), ctx, cod ? 1 : 2, cod);
+        return;
+      }
+
+      alta(el, el.textContent, ctx, 2);
+    });
+  });
+
+  /* Devuelve una ventana de texto alrededor de la coincidencia: en un párrafo largo,
+     mostrar el principio no sirve de nada si lo que se buscó está en el medio. */
+  function recortar(txt, q){
+    if (txt.length <= 120) return txt;
+    var i = q ? norm(txt).indexOf(q) : -1;
+    if (i < 70) return txt.slice(0, 120) + '…';
+    var ini = i - 45;
+    return '…' + txt.slice(ini, ini + 120) + (ini + 120 < txt.length ? '…' : '');
+  }
+
+  function pintar(txt, q){
+    var frag = document.createDocumentFragment();
+    var i = q ? norm(txt).indexOf(q) : -1;
+    if (i < 0) { frag.appendChild(document.createTextNode(txt)); return frag; }
+    frag.appendChild(document.createTextNode(txt.slice(0, i)));
+    var m = document.createElement('mark');
+    m.textContent = txt.slice(i, i + q.length);
+    frag.appendChild(m);
+    frag.appendChild(document.createTextNode(txt.slice(i + q.length)));
+    return frag;
+  }
+
+  function limpiar(){
+    caja.innerHTML = '';
+    caja.hidden = true;
+    nota.hidden = true;
+    toc.hidden = false;
+    if (todo) todo.hidden = false;
+  }
+
+  function buscar(){
+    var crudo = input.value.trim();
+    if (crudo.length < 2) { limpiar(); return; }
+    var q = norm(crudo);
+
+    var hits = idx.filter(function(e){ return e.n.indexOf(q) >= 0; });
+    hits.sort(function(a, b){ return a.w - b.w; });   /* títulos, después requisitos, después el cuerpo */
+
+    toc.hidden = true;
+    if (todo) todo.hidden = true;
+    caja.innerHTML = '';
+
+    if (!hits.length) {
+      nota.textContent = 'Nada coincide con «' + crudo + '».';
+      nota.hidden = false;
+      caja.hidden = true;
+      return;
+    }
+
+    var tope = hits.slice(0, 30);
+    nota.textContent = (hits.length === 1 ? '1 resultado' : hits.length + ' resultados')
+      + (hits.length > tope.length ? ' — se muestran los primeros 30' : '');
+    nota.hidden = false;
+
+    tope.forEach(function(e){
+      var li = document.createElement('li');
+      var a  = document.createElement('a');
+      a.href = e.h;
+
+      var s = document.createElement('span');
+      s.className = 'bus-s';
+      s.textContent = e.s;
+      a.appendChild(s);
+
+      if (e.c) {
+        var b = document.createElement('span');
+        b.className = 'bus-c';
+        b.appendChild(pintar(e.c, q));
+        a.appendChild(b);
+        a.appendChild(document.createTextNode(' '));
+      }
+      a.appendChild(pintar(recortar(e.t, q), q));
+
+      a.addEventListener('click', function(){
+        var destino = document.getElementById(e.h.slice(1));
+        input.value = '';
+        limpiar();
+        if (!destino) return;
+        /* El resultado puede ser un párrafo en medio de una sección larga:
+           se lo marca un momento para que el ojo lo encuentre al llegar. */
+        destino.classList.add('hit');
+        setTimeout(function(){ destino.classList.remove('hit'); }, 2400);
+      });
+
+      li.appendChild(a);
+      caja.appendChild(li);
+    });
+  }
+
+  input.addEventListener('input', buscar);
+  input.addEventListener('search', buscar);
+
+  input.addEventListener('keydown', function(ev){
+    if (ev.key === 'Escape') { input.value = ''; limpiar(); input.blur(); }
+    if (ev.key === 'Enter') {
+      var primero = caja.querySelector('a');
+      if (primero) { ev.preventDefault(); primero.click(); }
+    }
+  });
+
+  /* "/" abre el buscador desde cualquier parte del documento */
+  document.addEventListener('keydown', function(ev){
+    if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    var t = ev.target, n = t && t.nodeName;
+    if (n === 'INPUT' || n === 'TEXTAREA' || n === 'SELECT' || (t && t.isContentEditable)) return;
+    ev.preventDefault();
+    var det = input.closest('details');
+    if (det) det.open = true;
+    input.focus();
+  });
+})();
+</script>
+
+
+
+
+
+
+
+<script>
+/* ══ Por dónde empezar ════════════════════════════════════════════════════════════════
+   Tres pestañas de verdad: se recorren con las flechas y solo la activa entra con el
+   tabulador, que es lo que espera cualquiera que navegue sin ratón. */
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.perf-tab'));
+  if (!tabs.length) return;
+  function abrir(t, foco){
+    tabs.forEach(function(o){
+      var activo = o === t;
+      o.classList.toggle('on', activo);
+      o.setAttribute('aria-selected', activo ? 'true' : 'false');
+      o.tabIndex = activo ? 0 : -1;
+      var panel = document.getElementById(o.getAttribute('aria-controls'));
+      if (panel) panel.hidden = !activo;
+    });
+    if (foco) t.focus();
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ abrir(t); });
+    t.addEventListener('keydown', function(ev){
+      var salto = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0;
+      if (salto) { ev.preventDefault(); abrir(tabs[(i + salto + tabs.length) % tabs.length], true); }
+      if (ev.key === 'Home') { ev.preventDefault(); abrir(tabs[0], true); }
+      if (ev.key === 'End') { ev.preventDefault(); abrir(tabs[tabs.length - 1], true); }
+    });
+  });
+})();
+</script>
+
+<script>
+/* ══ Las dos vistas del organigrama de muestra ═════════════════════════════════════════
+   El dibujo de la portada es el único sitio del documento donde se puede enseñar la
+   diferencia entre depender de alguien y trabajar también en otra unidad. Encender la capa
+   en vez de dibujarla siempre es lo que evita que el ejemplo mienta sobre cómo se ve de
+   verdad un organigrama con las dos cosas encima. */
+(function(){
+  var svg = document.getElementById('tx-svg');
+  var nota = document.getElementById('vistas-n');
+  if (!svg || !nota) return;
+  var conmuta = document.getElementById('conmuta');
+  var botones = Array.prototype.slice.call(document.querySelectorAll('.vista'));
+  var textos = {
+    mando: 'De quién depende cada puesto. En la base es su jefeId.',
+    funcional: 'Los puestos que además trabajan en otra unidad, sin depender de ella.'
+  };
+  botones.forEach(function(b){
+    b.addEventListener('click', function(){
+      var v = b.dataset.vista;
+      svg.setAttribute('data-vista', v);
+      if (conmuta) conmuta.setAttribute('data-vista', v);
+      nota.textContent = textos[v] || '';
+      botones.forEach(function(o){
+        var activo = o === b;
+        o.classList.toggle('on', activo);
+        o.setAttribute('aria-pressed', activo ? 'true' : 'false');
+      });
+    });
+  });
+})();
+</script>
+
+<script>
+/* ══ Tema ══════════════════════════════════════════════════════════════════
+   El documento arranca siguiendo la preferencia del sistema. Si alguien elige,
+   su elección manda y se recuerda. Claro es la base a propósito: este PRD se
+   imprime y se proyecta (principio 8 de 1.4). */
+(function(){
+  var K = 'org-doc-tema';
+  var raiz = document.documentElement;
+  var b = document.getElementById('tema');
+  if (!b) return;
+
+  var SOL = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">' +
+            '<circle cx="10" cy="10" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/>' +
+            '<g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">' +
+            '<path d="M10 1.7v2.1M10 16.2v2.1M1.7 10h2.1M16.2 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M15.8 4.2l-1.5 1.5M5.7 14.3l-1.5 1.5"/>' +
+            '</g></svg>';
+  var LUNA = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">' +
+             '<path d="M16.6 12.5A7.1 7.1 0 0 1 7.5 3.4a7.1 7.1 0 1 0 9.1 9.1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>' +
+             '</svg>';
+
+  function oscuro(){
+    var t = raiz.getAttribute('data-tema');
+    if (t === 'oscuro') return true;
+    if (t === 'claro') return false;
+    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+  function pintar(){
+    var o = oscuro();
+    b.innerHTML = o ? SOL : LUNA;
+    b.setAttribute('aria-label', o ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+    b.title = o ? 'Modo claro' : 'Modo oscuro';
+    b.setAttribute('aria-pressed', o ? 'true' : 'false');
+  }
+  b.addEventListener('click', function(){
+    var nuevo = oscuro() ? 'claro' : 'oscuro';
+    raiz.setAttribute('data-tema', nuevo);
+    try { localStorage.setItem(K, nuevo); } catch (e) {}
+    pintar();
+  });
+  /* Si nadie eligió, seguir al sistema cuando cambie */
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    var alCambiar = function(){ if (!raiz.getAttribute('data-tema')) pintar(); };
+    if (mq.addEventListener) mq.addEventListener('change', alCambiar);
+    else if (mq.addListener) mq.addListener(alCambiar);
+  }
+  pintar();
+})();
+</script>
+</body>
+</html>
