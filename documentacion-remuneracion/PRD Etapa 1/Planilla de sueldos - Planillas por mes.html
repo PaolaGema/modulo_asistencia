@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 1 · Planillas por mes</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Planilla de sueldos · Planillas por mes</h1>
+<p class="sub">Insumo para el PRD de la Etapa 1 · Módulo de Remuneración › Planilla de sueldos › Planillas · Construido en el prototipo</p>
+
+<p>Cómo se genera, se revisa y se aprueba la planilla de sueldos de cada mes. Es el centro del módulo: de acá salen la planilla del Ministerio, las declaraciones de la Gestora, la planilla tributaria y las boletas.</p>
+
+<h2>Una planilla por mes, de toda la empresa</h2>
+
+<p>Hay <strong>una sola planilla por mes</strong>, con toda la gente de la empresa. Las sucursales y las regionales no generan planillas separadas: se miran y se exportan con filtros.</p>
+
+<table>
+  <tr><th style="width:30%">Por qué una sola</th><th>Qué evita</th></tr>
+  <tr><td><strong>Una sola verdad por mes</strong></td><td>Quien cambia de sucursal a mitad de mes no queda partido entre dos planillas, ni repetido, ni afuera.</td></tr>
+  <tr><td><strong>La planilla del Ministerio es una por empresa</strong></td><td>El instructivo pide un solo archivo, con la sucursal de cada persona en una columna. Generar por sucursal obligaría a juntarlas al final.</td></tr>
+  <tr><td><strong>Los totales siempre cuadran</strong></td><td>Lo aprobado es lo mismo que se declara y lo que se paga.</td></tr>
+</table>
+
+<div class="aviso">
+  <p><strong>Falta confirmarlo con la especialista:</strong> si en las empresas que ella conoce cada sucursal arma y aprueba su propia planilla, o si alguna paga en otra fecha. Si fuera así, habría que permitir aprobar por partes.</p>
+</div>
+
+<h2>La lista de planillas</h2>
+
+<p>Una fila por mes, agrupadas por año, con el mes en curso arriba y resaltado. Cada fila muestra:</p>
+
+<table>
+  <tr><th style="width:30%">Columna</th><th>Qué dice</th></tr>
+  <tr><td><strong>Mes</strong></td><td>El mes, y cuándo se generó y quién la generó (o cuándo se aprobó)</td></tr>
+  <tr><td><strong>Estado</strong></td><td>Borrador, En aprobación o Aprobada</td></tr>
+  <tr><td><strong>Avance</strong></td><td>Cuatro puntos: en cuál de los cuatro pasos va el mes</td></tr>
+  <tr><td><strong>Personas · Total ganado · Descuentos · Líquido pagable</strong></td><td>Los totales del mes. Si hay anticipos, también «A pagar», lo que falta depositar</td></tr>
+  <tr><td><strong>Contra el mes anterior</strong></td><td>Cuánto varió el total ganado, en porcentaje</td></tr>
+</table>
+
+<h3>Generar la planilla</h3>
+
+<p>El botón de generar <strong>no pide el mes</strong>: el sistema propone el que sigue al último. La primera vez propone el mes actual.</p>
+
+<div class="bien">
+  <p><strong>No se puede generar un mes nuevo mientras el anterior no esté aprobado.</strong> Con eso no se puede generar dos veces el mismo mes ni saltearse uno. Es de las mejores decisiones del sistema de la competencia, y se mantiene.</p>
+</div>
+
+<h2>Los cuatro pasos de un mes</h2>
+
+<p>Los pasos viven <strong>dentro de la planilla</strong>, no en el menú: el menú dice qué se trabaja y los pasos dicen en qué va.</p>
+
+<table>
+  <tr><th style="width:22%">Paso</th><th>Qué se hace</th></tr>
+  <tr><td><strong>1 · Personas</strong></td><td>Quién entra solo a la planilla, quién queda fuera y por qué. En borrador se puede quitar o agregar a alguien a mano.</td></tr>
+  <tr><td><strong>2 · Novedades</strong></td><td>Lo propio del mes. Hoy se corrigen los días pagados; las horas extra, los recargos, los dominicales y los bonos del mes llegan con el módulo de Asistencia, con la misma forma.</td></tr>
+  <tr><td><strong>3 · Revisar y aprobar</strong></td><td>La planilla desglosada, tipo Excel (tiene su propia sección en este documento), con una <strong>barra arriba</strong> que dice en qué estado está y qué se puede hacer: recalcular y enviar a aprobación en borrador; aprobar o devolver en revisión; ir a las salidas una vez aprobada. Anular va en el menú «⋯», porque se usa poco y no conviene al lado de «Aprobar».</td></tr>
+  <tr><td><strong>4 · Salidas</strong></td><td>Los archivos: la planilla de sueldos, la del Ministerio, las dos de la Gestora (aportes y Solidario) y la tributaria del RC-IVA, y el acceso a las boletas. Salen de lo que muestran los filtros (las variables de Organización con varios valores, la sucursal ante el Ministerio o ante la Gestora, el tipo de trabajador). Faltan la Caja de Salud y el archivo del banco.</td></tr>
+</table>
+
+<div class="nota">
+  <p><strong>Eran cinco pasos.</strong> «Aprobar» era un paso aparte y se juntó con «Revisar» el 6 de octubre de 2026: sus montos ya estaban en la cabecera de la planilla, las personas en el paso 1, y así se aprueba mirando lo que se aprueba. La bitácora pasó a un botón <strong>«Historial»</strong> en la cabecera, que abre un panel lateral desde cualquier paso.</p>
+</div>
+
+<h2>Filtrar a las personas</h2>
+
+<p>En los pasos <strong>Personas, Novedades y Revisar</strong> hay una misma barra de filtros:</p>
+
+<table>
+  <tr><th style="width:30%">Filtro</th><th>De dónde salen las opciones</th></tr>
+  <tr><td><strong>Buscador</strong></td><td>Busca por el nombre de la persona o por su cargo</td></tr>
+  <tr><td><strong>Regional · Sucursal · Centro de trabajo</strong></td><td>La estructura física que la empresa cargó en Organización</td></tr>
+  <tr><td><strong>Unidad de negocio · Unidad organizacional (el área)</strong></td><td>La estructura organizacional de Organización. Elegir un área incluye a las que cuelgan de ella</td></tr>
+  <tr><td><strong>Cargo</strong></td><td>Los cargos de las personas de la planilla</td></tr>
+</table>
+
+<ul>
+  <li><strong>Cada opción dice cuántas personas tiene</strong> en esta planilla. Un lugar sin nadie aparece apagado.</li>
+  <li><strong>Los filtros se combinan</strong>: por ejemplo, la regional Occidente y el área Finanzas.</li>
+  <li><strong>Debajo, una línea dice qué se está mirando</strong> —«Viendo 2 de 6 personas en la planilla»— con cada filtro como una etiqueta que se quita tocándola, y un «Quitar todos». Es la misma regla que sigue Organización: ningún filtro queda puesto sin que se lea en pantalla.</li>
+  <li><strong>Es un solo juego de filtros para los tres pasos:</strong> lo que se filtra en Personas se sigue viendo filtrado en Novedades y en Revisar. Sirve, por ejemplo, para cargar los días de una sola sucursal y después revisar solo esa sucursal.</li>
+  <li>En Personas filtra también a <strong>los que están fuera de la planilla</strong>.</li>
+</ul>
+
+<div class="bien">
+  <p><strong>Filtrar solo cambia lo que se mira.</strong> La planilla sigue siendo una, de toda la empresa, y lo que se aprueba es la planilla entera.</p>
+</div>
+
+<h2>Quién entra a la planilla</h2>
+
+<p>Entran solos los colaboradores activos que ya habían ingresado al cierre del mes. Los demás quedan fuera, <strong>con su motivo a la vista</strong>:</p>
+
+<table>
+  <tr><th>Estado del vínculo</th><th>Ingresó antes del cierre</th><th>Ocupa un cargo externo</th><th>Resultado</th></tr>
+  <tr><td>Activo</td><td>Sí</td><td>No</td><td><strong>Entra solo</strong></td></tr>
+  <tr><td>Activo</td><td>No</td><td>No</td><td>Fuera · se puede agregar</td></tr>
+  <tr><td>Suspendido</td><td>Sí</td><td>No</td><td>Fuera · se puede agregar</td></tr>
+  <tr><td>Activo o suspendido</td><td>—</td><td>Sí</td><td>Fuera · no se puede agregar</td></tr>
+  <tr><td>Desvinculado</td><td>—</td><td>—</td><td>No aparece</td></tr>
+</table>
+
+<div class="alerta">
+  <p><strong>Los cargos externos no se liquidan.</strong> Organización distingue tres tipos de cargo: regular, de apoyo y externo. El externo está en la estructura pero lo cubre una empresa tercerizada: no genera planilla ni asistencia. Si la planilla no lo filtrara, intentaría pagarle a personal de otra empresa.</p>
+</div>
+
+<h2>Los estados, y por qué aprobar congela</h2>
+
+<div class="formula">Borrador  →  En aprobación (paso 1, paso 2…)  →  Aprobada
+(antes de aprobar, se puede anular)</div>
+
+<table>
+  <tr><th style="width:22%">Estado</th><th style="width:40%">Qué se puede hacer</th><th>Cómo se comporta</th></tr>
+  <tr><td><strong>Borrador</strong></td><td>Editar quién entra y los días; recalcular; enviar a aprobación; anular</td><td>Se calcula con los datos que tomó al generarse o al recalcular. <strong>No cambia sola</strong>: si cambia una ficha o un parámetro, avisa</td></tr>
+  <tr><td><strong>En aprobación</strong></td><td>Quien le toca en el paso actual: aprobar o devolver al borrador. Anular</td><td>Ya no se edita ni se recalcula: quien aprueba ve números quietos. Pasa por la cadena de aprobación, paso a paso</td></tr>
+  <tr><td><strong>Aprobada</strong></td><td>Mirar y sacar las salidas</td><td><strong>Congelada:</strong> sus números ya no cambian</td></tr>
+  <tr><td><strong>Anulada</strong></td><td>Solo mirarla, en «Ver las anuladas»</td><td>Fuera de la lista de meses; su mes se puede generar de nuevo</td></tr>
+</table>
+
+<div class="bien">
+  <p><strong>Al aprobarse, la planilla guarda sus filas, sus totales y los parámetros con los que se calculó.</strong> Si después cambia el sueldo de alguien en su ficha o sube el salario mínimo, el mes aprobado sigue igual. El pasado se lee de la planilla, no de la ficha de hoy. Es también lo correcto para un retroactivo, que se calcula contra lo que efectivamente se pagó.</p>
+</div>
+
+<h2>Recalcular: la planilla no cambia sola</h2>
+
+<p>Al generarse, la planilla toma una <strong>foto de los datos</strong> con que se calcula: la gente con su ficha, los parámetros y los catálogos de Entidades. Se calcula siempre contra esa foto, más lo que se corrige a mano en el mes. Así los números no se mueven sin que nadie lo decida, y queda rastro de cada cambio.</p>
+
+<p>Si después se corrige una ficha —la especialista contó que es lo común: un haber o una fecha mal cargados— o cambia un parámetro, la planilla avisa arriba: <em>«Cambiaron los datos de una persona desde el último cálculo»</em>, con <strong>«Ver qué cambió»</strong> y <strong>«Recalcular»</strong>.</p>
+
+<table>
+  <tr><th style="width:36%">Ejemplo</th><th>Qué pasa</th></tr>
+  <tr><td>Se corrige el haber de Hernán de 38.000 a 38.500</td><td>«Ver qué cambió» dice: <em>haber básico 38.000,00 → 38.500,00 · total ganado 42.158,00 → 42.658,00 · líquido 31.439,29 → 31.739,09</em></td></tr>
+  <tr><td>Se toca «Recalcular»</td><td>La planilla toma el haber nuevo y la bitácora anota «Recalculó la planilla: cambió una persona», con esa línea como detalle</td></tr>
+</table>
+
+<p><strong>Solo en borrador.</strong> En aprobación hay que devolverla primero, para que quien aprueba vea siempre números quietos. Lo que se corrigió a mano en el mes —días, quién entra— se mantiene al recalcular.</p>
+
+<h2>La cadena de aprobación</h2>
+
+<p>La especialista lo pidió en la reunión del 5 de octubre de 2026: la planilla la prepara un analista y la aprueba <em>«otra cabeza»</em> —el jefe de RRHH, la jefa de administración, la gerencia—, y puede haber más de una aprobación en orden: <em>«todo depende de la estructura que tenga cada empresa»</em>.</p>
+
+<p><strong>Se configura en Parámetros › Aprobación:</strong> los pasos en orden, cada uno con quien aprueba y, si se quiere, un suplente. Y un interruptor: <strong>quien envía la planilla no puede aprobarla</strong>. <strong>De fábrica es un solo paso, con el interruptor apagado</strong>: quien prepara puede aprobar, que es lo que hace una empresa chica. Cómo se arma la cadena está en la sección «Parámetros · La cadena de aprobación».</p>
+
+<table>
+  <tr><th style="width:34%">Ejemplo de dos pasos</th><th>Lo aprueba</th></tr>
+  <tr><td>Paso 1 · Gerente de Recursos Humanos</td><td>Juan Pérez</td></tr>
+  <tr><td>Paso 2 · Gerente General</td><td>Andrés Montenegro</td></tr>
+</table>
+
+<p><strong>Al enviar, la planilla se lleva una copia de la cadena.</strong> Si después alguien cambia la configuración, las que ya están en camino siguen con la suya. La barra de estado dice en qué paso va (<em>«Paso 1 de 2 · Jefe de RRHH · Le toca a Juan Pérez»</em>), quién la envió, y muestra la cadena debajo: los pasos hechos con quién y cuándo, el actual y los pendientes.</p>
+
+<ul>
+  <li><strong>Aprobar y devolver</strong> solo se habilitan para quien le toca. A los demás se les apagan, con el motivo a la vista (<em>«este paso le toca a Juan Pérez»</em>, o <em>«tú enviaste la planilla: la tiene que aprobar otra persona»</em>).</li>
+  <li><strong>Aprobar el último paso</strong> pide una confirmación corta, congela la planilla y abre las salidas.</li>
+  <li><strong>Devolver</strong> pide un comentario de qué hay que corregir —lo lee quien preparó la planilla—. Vuelve al borrador, y al reenviarla la cadena empieza de cero.</li>
+  <li>Todo queda en el historial: quién envió y con qué cadena, quién aprobó cada paso, quién devolvió y con qué comentario.</li>
+  <li><strong>Si nadie puede aprobar un paso</strong> —porque el único que lo aprueba es quien envió—, la barra lo explica y quien envió puede devolverla al borrador. En borrador ya se avisa antes de enviar.</li>
+</ul>
+
+<div class="aviso">
+  <p><strong>Lo que queda pendiente:</strong> los avisos a quien le toca aprobar, y los perfiles completos —quién prepara, quién consulta, quién ve los sueldos—, que llegan con los roles y permisos.</p>
+</div>
+
+<h2>Anular, no eliminar</h2>
+
+<p>Una planilla que se generó mal —el mes equivocado, gente que no correspondía, una prueba— <strong>no se borra: se anula</strong>, con un motivo obligatorio y solo antes de aprobar. Sale de la lista de meses, así ese mes se puede generar de nuevo, y queda en <strong>«Ver las anuladas»</strong>, en solo lectura, con su motivo y su bitácora entera. Para una auditoría no se pierde nada: se sabe que existió, quién la anuló, cuándo y por qué.</p>
+
+<p>Si se encuentra un error <em>después</em> de aprobar, la planilla se puede <strong>reabrir</strong>: solo la del último mes aprobado, solo si no se presentó a ninguna institución, y con la misma cadena de aprobación. Está en la sección «Planilla · Reabrir y presentaciones» de la Etapa 2.</p>
+
+<h2>La bitácora: quién hizo qué, y cuándo</h2>
+
+<p>Es el «histórico de eventos» que la especialista rescató del Salar: <em>«por tema de auditorías uno quiere saber quién modificó, quién ajustó, a qué hora lo hizo»</em>. Se abre con el botón <strong>«Historial»</strong> de la cabecera, desde cualquier paso, como un panel lateral con una tabla —fecha y hora, usuario, evento—, lo más nuevo arriba.</p>
+
+<table>
+  <tr><th style="width:46%">Evento</th><th>Detalle que se guarda</th></tr>
+  <tr><td>Generó la planilla</td><td>Si es de un mes que tiene anuladas, lo dice</td></tr>
+  <tr><td>Sacó o agregó a alguien</td><td>A quién</td></tr>
+  <tr><td>Corrigió los días pagados</td><td>De quién, y de cuánto a cuánto</td></tr>
+  <tr><td>Recalculó la planilla</td><td>Qué cambió, persona por persona</td></tr>
+  <tr><td>Envió a aprobación · Devolvió · Aprobó</td><td>—</td></tr>
+  <tr><td>Anuló la planilla</td><td>El motivo</td></tr>
+  <tr><td>Descargó una salida</td><td>Cuál, en qué formato y de qué parte de la empresa</td></tr>
+</table>
+
+<div class="aviso">
+  <p><strong>Hoy el usuario es el que está elegido en la demo.</strong> Con los roles y permisos será la persona real con su perfil, y los avisos de cada cambio irán solo al equipo de planillas.</p>
+</div>
+
+<h2>Pendientes</h2>
+
+<table>
+  <tr><th style="width:38%">Pendiente</th><th>De qué se trata</th></tr>
+  <tr><td><strong>Roles y permisos</strong></td><td>La cadena de aprobación ya está (ver arriba). Falta el resto de lo que pidió la especialista: los perfiles fijos en borrador —Administrador de planillas, Prepara, Aprueba, Consulta—, que <strong>los sueldos solo los vea el equipo de planillas</strong>, y los avisos de cada cambio a ese equipo. Se define cuando estén construidas las demás secciones, porque los perfiles dependen de todas sus acciones.</td></tr>
+  <tr><td><strong>Un error en una planilla ya presentada</strong></td><td>Reabrir ya existe para la que no se presentó. Falta preguntarle a la especialista qué se hace si se presentó solo una declaración, o si los sueldos ya se pagaron.</td></tr>
+  <tr><td><strong>El retiro a mitad de mes y el indicador «Retiros del mes»</strong></td><td>Van con la sección de <strong>finiquito</strong>, que todavía no existe. Hoy la planilla deja afuera a todos los desvinculados y no hay dónde registrar un retiro. Con el finiquito: la fecha y el motivo de retiro con la lista oficial del Ministerio, la persona entra con sus días hasta el retiro, y el resumen suma «Retiros del mes» junto a «Ingresos del mes», como pidió la especialista.</td></tr>
+  <tr><td><strong>Las salidas</strong></td><td>Funcionan la planilla de sueldos completa y la planilla del Ministerio, que tiene su propia sección. Faltan las boletas y las demás declaraciones.</td></tr>
+  <tr><td><strong>Las demás planillas del año</strong></td><td>Aguinaldo, prima y retroactivo van en la misma lista, como otro tipo de planilla: comparten las primeras columnas con la de sueldos.</td></tr>
+</table>
+
+
+<h2>Actualización del 20/10/2026 · la cabecera, el mes abierto y las salidas</h2>
+<ul>
+  <li><strong>Cabecera del mes:</strong> título, estado, en qué está y a quién le toca, y las acciones en una franja, en cualquier paso (Recalcular, Enviar / Devolver, Aprobar / Ir a las salidas; «⋯» con Historial y Anular). Debajo, total ganado, descuentos, líquido y «Para revisar». Reemplaza la barra de estado del paso 3 y las tarjetas sueltas.</li>
+  <li><strong>Paso 1:</strong> las cuatro tarjetas son botones que recortan la lista (En planilla, Ingresos del mes, Fuera de la planilla, Cargos externos). <strong>Paso 2:</strong> apunta a las cargas mensuales de bonos y descuentos; las columnas de Asistencia van plegadas. Los dos paginan de a 50.</li>
+  <li><strong>Salidas:</strong> una lista con el estado de cada una («Lista», «Al aprobar», «Faltan datos», «No corresponde», «Pronto»), sin botones apagados.</li>
+  <li><strong>Planillas:</strong> el mes abierto va arriba, con su paso, sus números y lo que falta antes de enviarlo; abajo, los meses anteriores.</li>
+</ul>
+
+<h2>Actualización del 20/10/2026 · Parámetros › Aprobación en el formato nuevo</h2>
+<p>Del HTML «Aprobación · Ejemplo de mejora», aprobado por Israel. La cadena funciona igual (pasos en orden, aprueba cualquiera del paso, la planilla se lleva una copia al enviarse); cambia cómo se ve y cómo se edita:</p>
+<ul>
+  <li><strong>Como las otras pestañas de Parámetros:</strong> una fila con lo que rige y «Cambiar», que abre el panel lateral con <em>Armar</em> y <em>Revisar</em>; después de confirmar, «Deshacer».</li>
+  <li><strong>La cadena dibujada:</strong> prepara y envía → cada paso con sus aprobadores (avatar, nombre, cargo) → aprobada y congelada.</li>
+  <li><strong>Avisa la trampa:</strong> un paso con una sola persona y «quien envía no puede aprobarla» encendido se traba si esa persona envía la planilla (pasó al probar octubre). Ofrece «Arreglarlo».</li>
+  <li><strong>Armar:</strong> «+ Persona» con buscador (solo cuentas con acceso; dice si ya está en otro paso), «+ Paso aquí» entre pasos, subir y bajar.</li>
+  <li><strong>Revisar:</strong> lo que cambia paso por paso, cómo queda en una línea y si cada paso tiene quién lo apruebe.</li>
+  <li><strong>Contexto:</strong> cuántas planillas están en aprobación con la cadena anterior y el último cambio, con quién y cuándo.</li>
+</ul>
+
+<h2>La planilla de un mes que todavía no llegó (25/11/2026)</h2>
+<p>Souly deja generar y aprobar la planilla de un mes futuro, para adelantar, pero lo dice. Avisa y no bloquea.</p>
+<ul>
+<li><b>Al generar:</b> «Hoy es 25/11/2026: febrero de 2027 todavía no llegó». Explica que se calcula con las fichas de hoy y con los parámetros que rigen en ese mes (si hay un cambio programado, como un salario mínimo nuevo, ya se usa). El botón que queda marcado es «No, esperar».</li>
+<li><b>Al aprobar:</b> la ventana suma un aviso en ámbar: el mes todavía no llegó y, al aprobar, sus montos quedan congelados.</li>
+</ul>
+<p>El mes en curso y los anteriores se generan como siempre, de un clic. Caso de QA: CU-REM-262.</p>
+
+</body>
+</html>

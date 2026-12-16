@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Aguinaldo: la planilla de aguinaldo</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  td.n { text-align: right; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<h1>Aguinaldo · La planilla de aguinaldo de Navidad</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración › Pagos anuales › Aguinaldo · las salidas de sueldos · Mis boletas · Construido el 09/11/2026 (versión <code>716d8a6</code>)</p>
+
+<h2>Qué es</h2>
+<p>El aguinaldo de Navidad es un sueldo más al año, que se paga hasta el 20 de diciembre. Se calcula con el <b>promedio del total ganado de septiembre, octubre y noviembre</b>, en duodécimas si la persona no trabajó todo el año, y <b>no lleva descuentos</b>. Va en una planilla aparte de la mensual y se presenta al Ministerio de Trabajo en la OVT (Oficina Virtual de Trámites), en «Planillas › Aguinaldo».</p>
+<p>En Souly es una planilla por año (gestión), de toda la empresa, que se genera cuando la planilla de sueldos de noviembre está aprobada. Sale de la revisión con Fabiola del 31/10/2026 y de las decisiones de Israel del 09/11/2026.</p>
+
+<h2>Las decisiones</h2>
+<table>
+<tr><th>Código</th><th>Qué se decidió</th><th>Cómo quedó</th></tr>
+<tr><td>D1</td><td>A · Una fecha tope de ingreso por tipo de trabajador</td><td>Administrativos hasta el 01/10, obreros hasta el 30/11, de fábrica. Cada empresa las cambia en la configuración del aguinaldo. Antes se pedía «3 meses y 1 día».</td></tr>
+<tr><td>D2</td><td>A · Un solo parámetro: el mes en que la persona todavía no trabajaba</td><td>De fábrica, «se promedian los meses que trabajó» (como lo hace Fabiola); la otra opción, «se divide entre 3 con 0». Queda anotada la opción B —las cuatro reglas del promedio como parámetros— por si una empresa la pide. <b>Cambió el 14/11 (A5):</b> ya no es parámetro; el mes en que no trabajaba nunca cuenta.</td></tr>
+<tr><td>—</td><td>La configuración vive en la sección del aguinaldo, no en Parámetros</td><td>Comentario de Israel sobre la v2 del HTML: «lo podríamos tener en la sección de aguinaldo como configuración de esa sección».</td></tr>
+<tr><td>D4</td><td>B · El mismo control para publicar las boletas en todas las planillas</td><td>Al aprobar se elige: a mano, ahora o en una fecha.</td></tr>
+<tr><td>D4b</td><td>Omitido por ahora</td><td>No se pone la lista de pasos de la OVT ni «Presentaciones».</td></tr>
+<tr><td>D5</td><td>A · Un dato en la ficha, «¿Se declara al Ministerio?»</td><td>Pendiente: toca la ficha, que está en producción. Primero se avisa a los desarrolladores. El «colaborador no registrado» se analiza aparte.</td></tr>
+<tr><td>D6</td><td>A · El segundo aguinaldo, fuera hasta que se decrete</td><td>No está. Es el mismo cálculo: se agrega rápido.</td></tr>
+<tr><td>D7 y D7b</td><td>Se genera todo y se descarga según los filtros, que siguen las variables de Organización, combinables y con varios valores</td><td>Ver «Los filtros de las salidas», abajo.</td></tr>
+</table>
+
+<h2>El flujo</h2>
+<ol>
+<li><b>Antes de generar.</b> Pagos anuales › Aguinaldo muestra los tres meses del promedio: aprobado, abierto, de antes de Souly (con su Excel) o falta. «Generar el aguinaldo» se habilita con noviembre aprobado y los otros dos aprobados o subidos.</li>
+<li><b>Los meses de antes de Souly.</b> Si la empresa empezó con Souly en octubre, septiembre se sube en un Excel: la plantilla trae a la gente de noviembre con su carnet; se llena el total ganado; Souly dice qué leyó (montos, celdas con error, quién no tiene monto, carnets de más) antes de guardar. Se cruza por carnet. <i>Escenario nuevo, a validar con Fabiola.</i></li>
+<li><b>Paso 1 · Quién entra.</b> La gente de la planilla de noviembre. No entran: quien tiene «¿Aplica aguinaldo de Navidad?» en No, quien se retiró (va en su finiquito) y quien ingresó después del tope de su tipo de trabajador.</li>
+<li><b>Paso 2 · Revisar y aprobar.</b> La hoja con los tres meses, el promedio, el tiempo y el aguinaldo; cada fila abre su cálculo paso a paso. Se envía y se aprueba con la cadena de Parámetros › Aprobación, la misma de sueldos. Al aprobar se elige cuándo se publican las boletas, y los montos quedan congelados.</li>
+<li><b>Paso 3 · Salidas.</b> La planilla de aguinaldo, el archivo de la OVT y las boletas, de lo que muestran los filtros.</li>
+</ol>
+
+<h2>El cálculo, paso a paso</h2>
+<table>
+<tr><th>Paso</th><th>Qué hace</th><th>Ejemplo · Lucía, ingresó el 01/02/2026</th></tr>
+<tr><td>1 · ¿Aplica?</td><td>La ficha: «¿Aplica aguinaldo de Navidad?».</td><td>Sí</td></tr>
+<tr><td>2 · ¿Entró a tiempo?</td><td>Su fecha de ingreso contra el tope de su tipo de trabajador (ficha, «Tipo de trabajador»).</td><td>Administrativa, 01/02 ≤ 01/10: entra</td></tr>
+<tr><td>3 · Tiempo en el año</td><td>Del ingreso (o del 01/01) al 31/12, con meses de 30 días y el día de ingreso contado.</td><td>11 meses</td></tr>
+<tr><td>4 · Los tres meses</td><td>El total ganado de septiembre, octubre y noviembre de las planillas aprobadas; los de antes de Souly, del Excel.</td><td>14.500,00 (Excel) · 14.500,00 · 14.500,00</td></tr>
+<tr><td>5 · El promedio</td><td>La suma de los meses que cuentan ÷ cuántos cuentan.</td><td>43.500,00 ÷ 3 = 14.500,00</td></tr>
+<tr><td>6 · El aguinaldo</td><td>Promedio ÷ 12 × meses (meses + días ÷ 30).</td><td>14.500,00 ÷ 12 × 11 = <b>13.291,67</b></td></tr>
+<tr><td>7 · Sin descuentos</td><td>La ley no deja descontar nada.</td><td>Líquido pagable 13.291,67</td></tr>
+</table>
+<div class="formula">aguinaldo = (suma de los meses que cuentan ÷ cuántos cuentan) ÷ 12 × (meses + días ÷ 30)</div>
+
+<h3>Qué meses cuentan</h3>
+<table>
+<tr><th>El mes</th><th>Qué hace Souly</th></tr>
+<tr><td>Completo</td><td>Tal cual.</td></tr>
+<tr><td>Todavía no trabajaba</td><td>No cuenta (desde el 14/11 ya no es parámetro: A5). Ejemplo: quien entró el 15/10 con 4.053,33 y 7.600,00 tiene un promedio de 5.826,67 (÷ 2) y, con el tope del 15/10, un aguinaldo de 1.230,07.</td></tr>
+<tr><td>Con baja médica</td><td>Va con el mes completo (Fabiola, 31/10). <i>El prototipo todavía no sabe qué días fueron de baja: llega con Subsidios.</i></td></tr>
+<tr><td>De ingreso, incompleto</td><td>Cuenta tal cual, con una observación. Validado por Fabiola el 14/11.</td></tr>
+<tr><td>Con licencia sin goce o un bono de una sola vez</td><td>Cuenta como se pagó. El bono, validado el 14/11; la licencia sin goce no debería bajar el total ganado (CU-REM-219, pendiente).</td></tr>
+<tr><td>De antes de Souly, sin monto en el Excel</td><td>«Falta»: la persona queda sin aguinaldo calculado y el aguinaldo no se envía a aprobación hasta corregirlo.</td></tr>
+</table>
+
+<h2>La configuración del aguinaldo</h2>
+<p>En Pagos anuales › Aguinaldo › Configuración: el tope de los administrativos y el de los obreros (el mes en que no trabajaba dejó de ser parámetro el 14/11). Como mueven el cálculo, cada cambio dice su efecto antes de guardar, queda en el historial con la fecha, el usuario y «antes → después», y se puede deshacer. Un aguinaldo aprobado no cambia; uno en borrador lo toma al recalcular.</p>
+
+<h2>La foto y «Recalcular»</h2>
+<p>Como la planilla de sueldos, el aguinaldo en borrador se calcula contra lo que tomó al generarse (la configuración, el Excel de antes de Souly y, de cada persona, si sigue activa, si le aplica y su tipo). Si algo cambia, avisa con cada persona y su aguinaldo antes y después; «Recalcular» lo toma y lo anota en el historial. Al enviar a aprobación se recalcula solo.</p>
+
+<h2>Las salidas</h2>
+<table>
+<tr><th>Salida</th><th>Qué es</th><th>Cuándo</th></tr>
+<tr><td>Planilla de aguinaldo</td><td>Una fila por persona: carnet, nombre, cargo, tipo, ingreso, los tres meses, meses que cuentan, promedio, meses, días, aguinaldo y líquido. Excel, PDF o separado por comas.</td><td>Siempre (antes de aprobar, para revisar)</td></tr>
+<tr><td>Planilla del Ministerio (OVT)</td><td>Las 34 columnas de «Planillas › Aguinaldo», en el orden de la planilla real de 2025 (libro, F11). Las 24 primeras, iguales a la de sueldos, salen de la fila de noviembre. Después: el promedio del haber básico, del bono de antigüedad, del bono producción y de otros bonos (solo si los tres meses son de Souly; la OVT acepta vacíos, Fabiola), frontera, extras y dominicales vacíos (llegan con Asistencia), el promedio total, los meses trabajados y el total después de duodécimas. Si a alguien le faltan datos, no se descarga y se lista qué falta.</td><td>Al aprobar</td></tr>
+<tr><td>Boletas de aguinaldo</td><td>La misma boleta de sueldos, con «Aguinaldo de Navidad», el tiempo en el año y una línea con los tres meses y el promedio como detalle. Publicar todas o las filtradas, PDF y una por una con su estado. En Mis boletas aparecen como «Aguinaldo».</td><td>Al aprobar</td></tr>
+</table>
+<div class="aviso"><b>Supuesto a validar con Fabiola:</b> «Meses trabajados» con decimales (3 meses y 1 día = 3.03). Su planilla de 2025 solo trae gente con el año completo (12).</div>
+
+<h2>Los filtros de las salidas (D7b)</h2>
+<p>Pedido de Israel: «quiero descargar la planilla de la sucursal 2 del área Ventas, o de las sucursales 1 y 2 de Ventas, o todos los de Santa Cruz». El desplegable de a uno de las salidas de sueldos se cambió por la barra de filtros de los otros pasos, y la barra cambió así, en sueldos y en el aguinaldo:</p>
+<ul>
+<li>Cada nivel de Organización (regional, sucursal, centro de trabajo, unidad de negocio, unidad organizacional) y el cargo es una <b>lista para marcar</b>. Dentro de un nivel los valores se suman; entre niveles se cruzan, como «A quién le toca» de los bonos.</li>
+<li>Debajo, «Para sacar los archivos»: <b>sucursal ante el Ministerio</b> (la OVT se presenta y se audita por ella), <b>sucursal ante la Gestora</b> y <b>tipo de trabajador</b>.</li>
+<li>Lo elegido se ve como chip y se quita desde ahí. Lo que se ve es lo que se descarga: el nombre del archivo y el título del PDF dicen lo filtrado, y la descarga queda en el historial.</li>
+</ul>
+
+<h2>Lo que cambió con la revisión de los 35 casos (14/11/2026)</h2>
+<p>Fabiola revisó con Israel, uno por uno, los 35 casos del HTML «Pagos anuales · Cómo calcula Souly cada caso» (sesión 14, 14/11/2026). Lo construido el 15/11 (versión <code>0c398df</code>), con su caso de QA:</p>
+<table>
+<tr><th>Caso</th><th>Lo que dijo Fabiola</th><th>Cómo quedó</th></tr>
+<tr><td>A1 a A6, A9, A10</td><td>Correctos. La base de 360 días es la común. El mes de ingreso incompleto cuenta tal cual (Diego 685,31; Rosa 9,47) y el bono de una sola vez cuenta.</td><td>Sin cambios; ya no dicen «a validar».</td></tr>
+<tr><td>A5</td><td>Nunca dividir entre 3 con meses en que todavía no trabajaba: «le estás bajando su promediado».</td><td>Se quitó el parámetro «Mes en que no trabajaba»: ese mes nunca cuenta. La Configuración queda con los dos topes (CU-REM-210).</td></tr>
+<tr><td>A7</td><td>Que alguien activo falte en una planilla aprobada no debería pasar: Souly debe impedirlo.</td><td>Ese mes dice «No figura», a la persona no se le calcula y la planilla no se envía hasta reabrir la de sueldos o corregir la ficha (CU-REM-211). Igual en la prima (P6) y el retroactivo (R8).</td></tr>
+<tr><td>A8</td><td>La licencia sin goce va en descuentos; el total ganado queda en 4.800 (también para la Caja).</td><td><b>Pendiente</b>: toca la planilla de sueldos, donde hoy se registra bajando los días pagados (CU-REM-219).</td></tr>
+</table>
+<div class="nota">El orden de la fórmula (÷ 12 × meses o × meses ÷ 12) se probó con 100.000 escenarios: da lo mismo. Las diferencias de un centavo vienen del redondeo del flotante y de que la prima redondea el promedio antes y el aguinaldo no; unificarlo queda por decidir.</div>
+
+<h2>A validar con Fabiola</h2>
+<div class="nota">Israel, 09/11: «cada cosa nueva que estamos haciendo, cada escenario o flujo, debe ser testeado por Fabi». Quedan para ella: el mes en que no trabajaba (los meses que trabajó, de fábrica), el tope por fecha (y si el del obrero es el 30/11 o el 01/12), los meses de antes de Souly en Excel, el mes de ingreso incompleto, la licencia sin goce, el bono de una sola vez y «Meses trabajados» con decimales. Las tres dudas del cálculo ya están en el HTML «2026-11-09 · Aguinaldo · Quién entra y el promedio · Para revisar con Fabiola».</div>
+
+<h2>Lo que queda fuera</h2>
+<ul>
+<li>El dato «¿Se declara al Ministerio?» y el aguinaldo interno (D5): después de avisar a los desarrolladores (CU-REM-168).</li>
+<li>La lista de pasos de la OVT y «Presentaciones» en el aguinaldo (D4b).</li>
+<li>El segundo aguinaldo «Esfuerzo por Bolivia» (D6).</li>
+<li>La baja médica como mes completo: cuando exista Subsidios.</li>
+<li>Reabrir un aguinaldo aprobado, y qué pasa si se reabre noviembre después de aprobar el aguinaldo: a ver con Fabiola.</li>
+</ul>
+
+<h2>Casos de QA</h2>
+<p>CU-REM-157 a 166 (FL-REM-10 · Aguinaldo), CU-REM-167 (los filtros, FL-REM-5), CU-REM-168 (pendiente) y, de la revisión del 14/11, CU-REM-210, 211 y 219 (pendiente).</p>
+
+<h2>Quien se retiró, aunque la ficha no lo diga (25/11)</h2>
+<div class="nota">Quien tiene un retiro registrado en Remuneración › Retiros (no anulado) cuenta como dado de baja en esa fecha, aunque su ficha todavía diga «activo». En el aguinaldo queda fuera («va en su finiquito»), en la prima entra como retirado de la gestión y en el retroactivo los meses después del retiro no cuentan. Caso de QA: CU-REM-265.</div>
+
+</body>
+</html>

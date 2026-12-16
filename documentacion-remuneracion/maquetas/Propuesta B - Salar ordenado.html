@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuesta B · Salar ordenado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun.css">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+
+<div class="barra-propuesta">
+  <b>Propuesta B · El Salar, ordenado</b><span class="sep">|</span>
+  <span>Los grupos del Salar por tipo de dato, con la mitad de las opciones.</span>
+  <nav>
+    <a href="Propuesta A - Por proceso.html">A · Por proceso</a>
+    <a class="actual" href="Propuesta B - Salar ordenado.html">B · Salar ordenado</a>
+    <a href="Propuesta C - Mes en curso.html">C · Mes en curso</a>
+  </nav>
+</div>
+
+<div class="app">
+  <aside class="riel"></aside>
+
+  <aside class="panel">
+    <div class="panel-titulo">Remuneración</div>
+    <nav>
+      <button class="item-menu" data-grupo="g-param"><i data-lucide="sliders-horizontal"></i> Parámetros <i data-lucide="chevron-right" class="flecha"></i></button>
+      <div id="g-param" style="display:none">
+        <button class="item-menu sub" data-ir="p-ley">Salario mínimo y bases</button>
+        <button class="item-menu sub" data-ir="p-ufv">UFV</button>
+        <button class="item-menu sub" data-ir="p-entidades">Entidades</button>
+      </div>
+
+      <button class="item-menu" data-grupo="g-bonos"><i data-lucide="circle-plus"></i> Bonos <i data-lucide="chevron-right" class="flecha"></i></button>
+      <div id="g-bonos" style="display:none">
+        <button class="item-menu sub" data-ir="p-bonos">Bono de antigüedad</button>
+        <button class="item-menu sub prox">Bonos de la empresa</button>
+      </div>
+
+      <button class="item-menu" data-grupo="g-desc"><i data-lucide="circle-minus"></i> Descuentos <i data-lucide="chevron-right" class="flecha"></i></button>
+      <div id="g-desc" style="display:none">
+        <button class="item-menu sub" data-ir="p-gestora">Gestora</button>
+        <button class="item-menu sub" data-ir="p-gestora">Aporte Nacional Solidario</button>
+        <button class="item-menu sub prox">Descuentos de la empresa</button>
+      </div>
+
+      <button class="item-menu" data-grupo="g-aportes"><i data-lucide="building-2"></i> Aportes patronales <i data-lucide="chevron-right" class="flecha"></i></button>
+      <div id="g-aportes" style="display:none">
+        <button class="item-menu sub prox">Caja de Salud</button>
+        <button class="item-menu sub prox">Gestora patronal</button>
+        <button class="item-menu sub prox">Provivienda</button>
+      </div>
+
+      <button class="item-menu" data-grupo="g-rciva"><i data-lucide="percent"></i> RC-IVA <i data-lucide="chevron-right" class="flecha"></i></button>
+      <div id="g-rciva" style="display:none">
+        <button class="item-menu sub" data-ir="p-rciva">Alícuota</button>
+        <button class="item-menu sub prox">Descargos del Form. 110</button>
+      </div>
+
+      <button class="item-menu abierto" data-grupo="g-planilla"><i data-lucide="table-2"></i> Planilla de sueldos <i data-lucide="chevron-right" class="flecha"></i></button>
+      <div id="g-planilla">
+        <button class="item-menu sub" data-ir="novedades">Novedades del mes</button>
+        <button class="item-menu sub" data-ir="generar">Generar y consultar</button>
+        <button class="item-menu sub" data-ir="aprobar">Aprobar <span class="chip borrador" style="font-size:11px">1</span></button>
+        <button class="item-menu sub" data-ir="ministerio">Planilla del Ministerio</button>
+      </div>
+
+      <button class="item-menu" data-grupo="g-boletas"><i data-lucide="receipt"></i> Boletas de pago <i data-lucide="chevron-right" class="flecha"></i></button>
+      <div id="g-boletas" style="display:none">
+        <button class="item-menu sub" data-ir="boleta-persona">Consultar por colaborador</button>
+        <button class="item-menu sub" data-ir="boletas-lote">Exportar por lote</button>
+      </div>
+
+      <button class="item-menu" data-grupo="g-rep"><i data-lucide="chart-column"></i> Reportes <i data-lucide="chevron-right" class="flecha"></i></button>
+      <div id="g-rep" style="display:none">
+        <button class="item-menu sub" data-ir="reportes">Totales por mes</button>
+        <button class="item-menu sub" data-ir="reportes">Variación mensual</button>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="cuerpo">
+    <header class="cabecera"></header>
+    <div class="contenido">
+
+      <!-- GENERAR Y CONSULTAR -->
+      <section class="vista" id="generar">
+        <div class="miga">Planilla de sueldos › Generar y consultar</div>
+        <div style="display:flex;align-items:flex-start;gap:16px">
+          <div style="flex:1"><h1>Generar y consultar</h1><p class="bajada">Las planillas de sueldos de la empresa.</p></div>
+          <button class="btn btn-primario" disabled title="Hay que aprobar octubre antes"><i data-lucide="plus"></i> Generar siguiente planilla</button>
+        </div>
+        <div id="lista-meses"></div>
+        <div class="nota">Es la pantalla del Salar, con lo mejor que tiene («Generar siguiente planilla», sin elegir el mes) y una columna de estado que el Salar no tiene. Pero <b>el trabajo del mes queda repartido</b>: las novedades se cargan en otra opción, se aprueba en otra, y la planilla del Ministerio se descarga en otra.</div>
+      </section>
+
+      <!-- DETALLE DE UNA PLANILLA -->
+      <section class="vista" id="planilla-oct" data-menu="generar">
+        <div class="miga"><a data-ir="generar">Planilla de sueldos › Generar y consultar</a> › Octubre 2026</div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
+          <h1 style="margin:0">Planilla de octubre 2026</h1> <span class="chip borrador">Borrador</span>
+          <div class="acciones" style="margin-left:auto">
+            <button class="btn btn-sec" data-ir="novedades"><i data-lucide="pencil"></i> Ir a novedades</button>
+            <button class="btn btn-primario" data-ir="aprobar"><i data-lucide="send"></i> Enviar a aprobación</button>
+          </div>
+        </div>
+        <div class="aviso"><i data-lucide="alert-triangle"></i><span><b>2 observaciones.</b> Ximena ingresó el 15/10 (16 días). Mario es jubilado y no aporta a la Gestora.</span></div>
+        <div id="tabla-planilla"></div>
+      </section>
+
+      <!-- NOVEDADES -->
+      <section class="vista" id="novedades">
+        <div class="miga">Planilla de sueldos › Novedades del mes</div>
+        <h1>Novedades del mes</h1>
+        <p class="bajada">Días, horas extra y bonos del mes. Se cargan <b>antes</b> de generar la planilla, o se recalcula al guardar.</p>
+        <div class="rejilla k3" style="max-width:640px;margin-bottom:18px">
+          <div class="campo"><label>Mes</label><div class="valor">Octubre 2026 ▾</div></div>
+        </div>
+        <div id="tabla-novedades"></div>
+        <div class="acciones derecha" style="margin-top:18px">
+          <button class="btn btn-sec"><i data-lucide="upload"></i> Cargar desde Excel</button>
+          <button class="btn btn-primario" data-ir="generar"><i data-lucide="save"></i> Guardar</button>
+        </div>
+        <div class="nota">Separada de la planilla, como en el Salar, hay que <b>elegir el mes a mano</b> y recordar volver a «Generar y consultar» para ver el efecto. Es la pantalla que más tarde reemplaza el módulo de Asistencia.</div>
+      </section>
+
+      <!-- APROBAR (bandeja) -->
+      <section class="vista" id="aprobar">
+        <div class="miga">Planilla de sueldos › Aprobar</div>
+        <h1>Aprobar</h1>
+        <p class="bajada">Las planillas que esperan tu aprobación.</p>
+        <div class="tabla-envoltura"><table class="tabla">
+          <thead><tr><th>Planilla</th><th>Enviada por</th><th class="num">Líquido pagable</th><th></th></tr></thead>
+          <tbody><tr>
+            <td class="fuerte">Sueldos · Octubre 2026</td><td>Juan Pérez · 28/10 10:40</td>
+            <td class="num liquido" id="liq-aprobar"></td>
+            <td class="num"><button class="btn btn-primario" data-ir="aprobar-oct">Revisar</button></td>
+          </tr></tbody>
+        </table></div>
+        <div class="nota">Una bandeja propia sirve si quien aprueba es <b>otra persona</b> (gerencia) que no entra al resto del módulo. Si aprueba el mismo administrador de RR.HH., es un desvío.</div>
+      </section>
+      <section class="vista" id="aprobar-oct" data-menu="aprobar">
+        <div class="miga"><a data-ir="aprobar">Planilla de sueldos › Aprobar</a> › Octubre 2026</div>
+        <h1>Aprobar planilla de octubre 2026</h1><p class="bajada">Revisa los totales y aprueba.</p>
+        <div id="panel-aprobar"></div>
+      </section>
+
+      <!-- PLANILLA DEL MINISTERIO -->
+      <section class="vista" id="ministerio">
+        <div class="miga">Planilla de sueldos › Planilla del Ministerio</div>
+        <h1>Planilla del Ministerio</h1>
+        <p class="bajada">El archivo de 46 columnas para subir a la OVT. Solo de planillas aprobadas.</p>
+        <div class="tarjeta" style="max-width:640px">
+          <div class="rejilla k2">
+            <div class="campo"><label>Mes</label><div class="valor">Octubre 2026 ▾</div></div>
+            <div class="campo"><label>Sucursal del Ministerio</label><div class="valor">Todas ▾</div></div>
+          </div>
+          <div class="aviso" style="margin:18px 0 0"><i data-lucide="lock"></i><span>Octubre todavía no está aprobada.</span></div>
+          <div class="acciones" style="margin-top:16px"><button class="btn btn-primario" disabled><i data-lucide="download"></i> Descargar Excel</button></div>
+        </div>
+      </section>
+
+      <!-- BOLETAS -->
+      <section class="vista" id="boleta-persona">
+        <div class="miga">Boletas de pago › Consultar por colaborador</div>
+        <h1>Consultar por colaborador</h1><p class="bajada">Elige a la persona y el mes.</p>
+        <div class="rejilla k3" style="max-width:640px;margin-bottom:18px">
+          <div class="campo"><label>Colaborador</label><div class="valor">Hernán Salazar Vargas ▾</div></div>
+          <div class="campo"><label>Mes</label><div class="valor">Octubre 2026 ▾</div></div>
+        </div>
+        <div id="boleta-ejemplo"></div>
+      </section>
+      <section class="vista" id="boletas-lote">
+        <div class="miga">Boletas de pago › Exportar por lote</div>
+        <h1>Exportar por lote</h1><p class="bajada">Todas las boletas de un mes en un archivo.</p>
+        <div id="lista-boletas"></div>
+      </section>
+
+      <!-- PARÁMETROS -->
+      <section class="vista" id="p-ley" data-menu="p-ley"><div class="miga">Parámetros › Salario mínimo y bases</div><h1>Salario mínimo y bases</h1><p class="bajada">La pantalla «Parámetros generales» del prototipo.</p></section>
+      <section class="vista" id="p-ufv"><div class="miga">Parámetros › UFV</div><h1>UFV</h1><p class="bajada">Sale de RC-IVA a su propia opción, como en el Salar.</p></section>
+      <section class="vista" id="p-entidades"><div class="miga">Parámetros › Entidades</div><h1>Entidades</h1><p class="bajada">Ministerio, Gestora y Caja en una tabla. El Salar las tiene en cinco opciones.</p></section>
+      <section class="vista" id="p-bonos"><div class="miga">Bonos › Bono de antigüedad</div><h1>Bono de antigüedad</h1><p class="bajada">La pantalla «Bonos» del prototipo.</p></section>
+      <section class="vista" id="p-gestora"><div class="miga">Descuentos › Gestora</div><h1>Descuentos de ley</h1><p class="bajada">La pantalla «Descuentos» del prototipo, partida en dos opciones como en el Salar.</p></section>
+      <section class="vista" id="p-rciva"><div class="miga">RC-IVA › Alícuota</div><h1>RC-IVA</h1><p class="bajada">La pantalla «RC-IVA» del prototipo.</p></section>
+      <section class="vista" id="reportes"><div class="miga">Reportes</div><h1>Reportes</h1><p class="bajada">Totales y variación por mes. El Salar tiene 20 reportes; se empieza con dos.</p></section>
+
+    </div>
+  </main>
+</div>
+
+<script src="comun.js"></script>
+<script>
+  document.getElementById('lista-meses').innerHTML = `
+    <div class="tabla-envoltura"><table class="tabla">
+      <thead><tr><th>Mes</th><th>Estado</th><th class="num">Personas</th><th class="num">Líquido pagable</th><th>Fecha</th></tr></thead>
+      <tbody>${MESES.map((m, i) => `
+        <tr class="fila-clic" ${i === 0 ? 'data-ir="planilla-oct"' : ''}>
+          <td class="fuerte">${m.mes}</td><td>${chip(m.estado)}</td><td class="num">${m.personas}</td>
+          <td class="num liquido">${bs(m.liquido)}</td><td class="tenue">${m.fecha}</td>
+        </tr>`).join('')}</tbody>
+    </table></div>`
+  document.getElementById('tabla-planilla').innerHTML = tablaPlanilla()
+  document.getElementById('tabla-novedades').innerHTML = tablaNovedades()
+  document.getElementById('panel-aprobar').innerHTML = aprobarHTML()
+  document.getElementById('liq-aprobar').textContent = bs(TOT.liquido)
+  document.getElementById('boleta-ejemplo').innerHTML = boletaHTML(PERSONAS[1])
+  document.getElementById('lista-boletas').innerHTML = listaBoletas()
+  arrancar('generar')
+</script>
+</body>
+</html>

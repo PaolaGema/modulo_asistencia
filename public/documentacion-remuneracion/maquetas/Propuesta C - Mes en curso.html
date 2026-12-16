@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuesta C · Mes en curso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun.css">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+  /* El paso a paso a pantalla completa: la barra de abajo queda fija mientras se recorre. */
+  .pie-asistente {
+    position: sticky; bottom: 0; margin: 26px -34px -60px; padding: 14px 34px;
+    background: rgba(255,255,255,.96); border-top: 1px solid var(--borde);
+    display: flex; align-items: center; gap: 12px; backdrop-filter: blur(4px);
+  }
+  .pie-asistente .donde { color: var(--apagado); font-size: 13px; }
+  .mes-grande { display: flex; flex-direction: column; gap: 2px; padding: 14px; border-radius: 12px; background: var(--verde-tinte); border: 1px solid #BFF3DD; margin-bottom: 10px; cursor: pointer; }
+  .mes-grande.activo { outline: 2px solid var(--verde); }
+  .mes-grande .t { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--verde-fuerte); }
+  .mes-grande .m { font-size: 17px; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="barra-propuesta">
+  <b>Propuesta C · Todo en el mes en curso</b><span class="sep">|</span>
+  <span>Una sola entrada: la planilla del mes, como un paso a paso.</span>
+  <nav>
+    <a href="Propuesta A - Por proceso.html">A · Por proceso</a>
+    <a href="Propuesta B - Salar ordenado.html">B · Salar ordenado</a>
+    <a class="actual" href="Propuesta C - Mes en curso.html">C · Mes en curso</a>
+  </nav>
+</div>
+
+<div class="app">
+  <aside class="riel"></aside>
+
+  <aside class="panel">
+    <div class="panel-titulo">Remuneración</div>
+    <nav>
+      <div class="mes-grande" data-ir="mes" id="atajo-mes">
+        <span class="t">Mes en curso</span>
+        <span class="m">Planilla de octubre</span>
+        <span><span class="chip borrador">Paso 3 de 5 · Revisar</span></span>
+      </div>
+      <button class="item-menu" data-ir="historial"><i data-lucide="history"></i> Historial</button>
+      <button class="item-menu" data-ir="boletas"><i data-lucide="receipt"></i> Boletas</button>
+      <div class="grupo-menu">Empresa</div>
+      <button class="item-menu" data-ir="config"><i data-lucide="settings-2"></i> Configuración</button>
+    </nav>
+  </aside>
+
+  <main class="cuerpo">
+    <header class="cabecera"></header>
+    <div class="contenido">
+
+      <!-- EL MES EN CURSO -->
+      <section class="vista" id="mes">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:4px">
+          <h1 style="margin:0">Planilla de octubre 2026</h1> <span class="chip borrador">Borrador</span>
+        </div>
+        <p class="bajada">Cinco pasos, en orden. Al cerrar octubre, este lugar pasa a ser la planilla de noviembre.</p>
+
+        <div id="asistente">
+          <div class="pasos"></div>
+
+          <div data-paso="0">
+            <h2>¿Quién entra este mes?</h2>
+            <div id="tabla-personas"></div>
+          </div>
+          <div data-paso="1">
+            <h2>Novedades del mes</h2>
+            <div id="tabla-novedades"></div>
+            <div class="acciones" style="margin-top:14px"><button class="btn btn-sec"><i data-lucide="upload"></i> Cargar desde Excel</button></div>
+          </div>
+          <div data-paso="2">
+            <h2>Revisar el cálculo</h2>
+            <div class="aviso"><i data-lucide="alert-triangle"></i><span><b>2 observaciones.</b> Ximena ingresó el 15/10 (16 días). Mario es jubilado y no aporta a la Gestora.</span></div>
+            <div id="tabla-planilla"></div>
+          </div>
+          <div data-paso="3">
+            <h2>Aprobar</h2>
+            <div id="panel-aprobar"></div>
+          </div>
+          <div data-paso="4">
+            <h2>Cerrar el mes</h2>
+            <div id="panel-salidas"></div>
+          </div>
+
+          <div class="pie-asistente">
+            <button class="btn btn-sec" id="anterior"><i data-lucide="arrow-left"></i> Anterior</button>
+            <span class="donde" id="donde"></span>
+            <button class="btn btn-primario" id="siguiente" style="margin-left:auto">Siguiente <i data-lucide="arrow-right"></i></button>
+          </div>
+        </div>
+        <div class="nota" style="margin-top:80px">Es la más simple: <b>nadie tiene que saber dónde está nada</b>, el sistema lleva de la mano. El costo aparece fuera del caso feliz: mirar septiembre, corregir una planilla vieja o cargar novedades de muchas personas a la vez se vuelve un rodeo, porque todo está pensado para el mes de hoy.</div>
+      </section>
+
+      <!-- HISTORIAL -->
+      <section class="vista" id="historial">
+        <h1>Historial</h1>
+        <p class="bajada">Las planillas de meses cerrados. Solo para leer y descargar.</p>
+        <div id="lista-meses"></div>
+        <div class="nota">El mes en curso <b>no aparece acá</b>: tiene su propio lugar arriba del menú. El historial es solo lectura, porque una planilla aprobada está congelada.</div>
+      </section>
+
+      <!-- BOLETAS -->
+      <section class="vista" id="boletas">
+        <h1>Boletas</h1>
+        <p class="bajada">Por mes y por persona.</p>
+        <div class="rejilla" style="grid-template-columns:1.3fr 1fr;align-items:start">
+          <div id="lista-boletas"></div>
+          <div id="boleta-ejemplo"></div>
+        </div>
+      </section>
+
+      <!-- CONFIGURACIÓN -->
+      <section class="vista" id="config">
+        <h1>Configuración</h1>
+        <p class="bajada">Todo lo que se configura una vez, en una sola pantalla con pestañas.</p>
+        <div data-pestanas>
+          <div class="pestanas">
+            <button class="pestana activa" data-p="ley">Parámetros de ley</button>
+            <button class="pestana" data-p="bonos">Bonos</button>
+            <button class="pestana" data-p="desc">Descuentos y aportes</button>
+            <button class="pestana" data-p="rciva">RC-IVA</button>
+            <button class="pestana" data-p="ent">Entidades</button>
+          </div>
+          <div data-pestana="ley">
+            <div class="rejilla k3"><div class="campo"><label>Salario mínimo nacional</label><div class="valor">Bs 3.300,00 · desde 01/01/2026</div></div>
+              <div class="campo"><label>Base de cálculo del año</label><div class="valor">360 días</div></div>
+              <div class="campo"><label>Base de cálculo del mes</label><div class="valor">30 días</div></div></div>
+          </div>
+          <div data-pestana="bonos" style="display:none" class="tarjeta">La pantalla «Bonos» del prototipo.</div>
+          <div data-pestana="desc" style="display:none" class="tarjeta">La pantalla «Descuentos» del prototipo.</div>
+          <div data-pestana="rciva" style="display:none" class="tarjeta">La pantalla «RC-IVA» del prototipo.</div>
+          <div data-pestana="ent" style="display:none" class="tarjeta">Ministerio, Gestora y Caja de Salud: sucursales y número de empleador.</div>
+        </div>
+        <div class="nota">Las cuatro pantallas de configuración de hoy pasan a ser <b>pestañas de una sola</b>. Ojo: ya se probaron subpestañas dentro de RC-IVA y no gustaron. Esto es un nivel más arriba, pero conviene tenerlo presente.</div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script src="comun.js"></script>
+<script>
+  document.getElementById('tabla-personas').innerHTML = tablaPersonasMes()
+  document.getElementById('tabla-novedades').innerHTML = tablaNovedades()
+  document.getElementById('tabla-planilla').innerHTML = tablaPlanilla()
+  document.getElementById('panel-aprobar').innerHTML = aprobarHTML()
+  document.getElementById('panel-salidas').innerHTML = salidasHTML()
+  document.getElementById('lista-boletas').innerHTML = listaBoletas()
+  document.getElementById('boleta-ejemplo').innerHTML = boletaHTML(PERSONAS[1])
+  document.getElementById('lista-meses').innerHTML = `
+    <div class="tabla-envoltura"><table class="tabla">
+      <thead><tr><th>Mes</th><th>Estado</th><th class="num">Personas</th><th class="num">Líquido pagable</th><th></th></tr></thead>
+      <tbody>${MESES.slice(1).map(m => `
+        <tr><td class="fuerte">${m.mes}</td><td>${chip(m.estado)}</td><td class="num">${m.personas}</td>
+        <td class="num liquido">${bs(m.liquido)}</td>
+        <td class="num"><button class="btn btn-sec"><i data-lucide="download"></i> Descargar</button></td></tr>`).join('')}</tbody>
+    </table></div>`
+
+  /* El asistente: los mismos cinco pasos, con «Anterior» y «Siguiente» abajo. */
+  const PASOS = [
+    { t: 'Personas', d: 'Quién entra' },
+    { t: 'Novedades', d: 'Lo propio del mes' },
+    { t: 'Revisar', d: 'Cálculo y avisos' },
+    { t: 'Aprobar', d: 'Se congela' },
+    { t: 'Cerrar', d: 'Ministerio, boletas' },
+  ]
+  const SIGUIENTE = ['Siguiente: novedades', 'Siguiente: revisar', 'Enviar a aprobación', 'Aprobar y cerrar', 'Terminado']
+  const caja = document.getElementById('asistente')
+  let actual = 2
+  function dibujar(n) {
+    actual = n
+    caja.querySelector('.pasos').innerHTML = PASOS.map((p, i) => `
+      <button class="paso ${i < n ? 'hecho' : ''} ${i === n ? 'actual' : ''}" data-n="${i}">
+        <span class="n">${i < n ? '✓' : i + 1}</span>
+        <span><div class="t">${p.t}</div><div class="d">${p.d}</div></span>
+      </button>`).join('')
+    caja.querySelectorAll('[data-paso]').forEach(el => { el.style.display = Number(el.dataset.paso) === n ? '' : 'none' })
+    caja.querySelectorAll('.paso').forEach(b => b.onclick = () => dibujar(Number(b.dataset.n)))
+    document.getElementById('anterior').disabled = n === 0
+    document.getElementById('siguiente').disabled = n === PASOS.length - 1
+    document.getElementById('siguiente').firstChild.textContent = SIGUIENTE[n] + ' '
+    document.getElementById('donde').textContent = `Paso ${n + 1} de ${PASOS.length} · ${PASOS[n].t}`
+  }
+  document.getElementById('anterior').onclick = () => dibujar(Math.max(0, actual - 1))
+  document.getElementById('siguiente').onclick = () => dibujar(Math.min(PASOS.length - 1, actual + 1))
+  dibujar(2)
+
+  arrancar('mes')
+  /* El atajo del mes se enciende como un ítem más del menú. */
+  const marcar = () => document.getElementById('atajo-mes').classList.toggle('activo', document.getElementById('mes').classList.contains('visible'))
+  document.addEventListener('click', () => setTimeout(marcar))
+  marcar()
+</script>
+</body>
+</html>

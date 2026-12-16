@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · RC-IVA, el resultado a la vista</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>RC-IVA · el resultado a la vista</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración › RC-IVA (Registro del Formulario 110, Saldos a favor) y Mi espacio › Mi RC-IVA · Construido el 29/10/2026. Sale de la revisión de UX hecha en el navegador el 28/10 (HTML «RC-IVA · Revisión de UX y propuestas»); Israel aprobó los 13 puntos en tres tandas: 1 a 4, 5 a 8 y 9 a 13.</p>
+
+<h2>Qué es</h2>
+<p>Las pantallas del RC-IVA (Régimen Complementario al Impuesto al Valor Agregado) mostraban lo que entra —el impuesto, la casilla 693 del Formulario 110— pero no lo que sale: para saber si a alguien se le retenía algo, o cuánto le quedaba a favor, había que hacer la resta de cabeza. Estos cuatro cambios ponen el resultado a la vista. Ninguno cambia cómo se calcula: la cascada es la misma.</p>
+
+<h2>Decisiones</h2>
+<table>
+  <tr><th>Tema</th><th>Decisión</th></tr>
+  <tr><td class="et">1 · El Registro dice el resultado</td><td>Columnas «RC-IVA del mes», «Saldo que trae» y «Resultado»: «Se retuvo 3.263,31», «No pagó · Bs 343,83 a favor», «Se retendría ≈ 12,34». Con un formulario por verificar, el resultado lo cuenta y dice «Si se verifica».</td></tr>
+  <tr><td class="et">«Pagan RC-IVA»</td><td>Cuenta a quien se le retendría algo <strong>sin formulario, contando su saldo</strong>. A quien el saldo le cubre todo no hay formulario que pedirle: no entra en «Pagan» ni en «Sin presentar» (sí en «Todos»).</td></tr>
+  <tr><td class="et">2 · Mi RC-IVA estima el mes</td><td>Una tarjeta «Estimado»: cuánto sería su RC-IVA, cuánto le cubre su saldo (barra) y con cuántos bolivianos en facturas no pagaría nada, redondeado para arriba. Se calcula con el sueldo de hoy. A quien no paga RC-IVA no se le muestra.</td></tr>
+  <tr><td class="et">3 · Verificar con la foto</td><td>La ventana del formulario pone el documento grande a la izquierda y el número a la derecha, con su efecto en la planilla. La marca es «El número coincide con la foto». Se puede <strong>rechazar</strong> con un motivo.</td></tr>
+  <tr><td class="et">4 · El impuesto del mes</td><td>El detalle de Saldos a favor y el «Mes a mes» de Mi RC-IVA suman el impuesto del mes y la cuenta del último mes escrita en palabras.</td></tr>
+</table>
+
+<h2>1 · La columna «Resultado»</h2>
+<table>
+  <tr><th>Situación</th><th>Dice</th></tr>
+  <tr><td class="et">Mes aprobado, se retuvo</td><td>«Se retuvo <strong>21.950,13</strong>» (y «Le quedan Bs … a favor» si además quedó saldo)</td></tr>
+  <tr><td class="et">Mes aprobado, no se retuvo</td><td>«No pagó · <strong>Bs 343,83 a favor</strong>», o «No pagó» si no quedó saldo</td></tr>
+  <tr><td class="et">Mes abierto</td><td>«Se retendría <strong>12,34</strong>» o «No paga · le quedan Bs …», con la nota «Sin formulario.» o «Si se verifica.»</td></tr>
+  <tr><td class="et">Falta una UFV</td><td>El monto lleva «≈» y la nota dice cuál falta: «Falta la UFV del 31/12 para actualizar el saldo.» (UFV: Unidad de Fomento de Vivienda)</td></tr>
+</table>
+<p>El cálculo es el mismo de la planilla: el resultado rehace la cascada del mes con otra casilla 693 (cero para «sin formulario», la cargada para un formulario por verificar), con el mismo saldo y las mismas UFV.</p>
+
+<h2>2 · La estimación en Mi RC-IVA</h2>
+<div class="formula">Sería Bs 356,17. Su saldo a favor cubre ≈ Bs 343,83.
+[████████████████████████████████████░]  Lo cubre su saldo · Faltan Bs 12,34
+Con unos Bs 95 en facturas no pagaría nada este mes.
+Sin formulario se le retendrían ≈ Bs 12,34. Suba su Formulario 110 hasta el 20/12.</div>
+<ul>
+  <li><strong>Las facturas:</strong> lo que falta ÷ la alícuota (12,34 ÷ 13 % = 94,92), redondeado para arriba: con 94 le faltaría un centavo.</li>
+  <li><strong>Si el saldo cubre todo:</strong> «Su saldo cubre todo: este mes no se le retiene nada. Si igual sube facturas, lo que presente suma a su saldo».</li>
+  <li><strong>Con el formulario enviado:</strong> «Si se verifica, no paga RC-IVA este mes y le quedan ≈ Bs 487,66 a favor». Verificado: «Con su formulario, …».</li>
+  <li><strong>Rechazado:</strong> «El área de planillas no aceptó el formulario que envió (casilla 693 Bs 500,00): «motivo». Súbalo de nuevo.», y el botón «Subir de nuevo».</li>
+</ul>
+<div class="nota">Es una estimación con el sueldo de hoy: si en el mes cambia lo que gana (horas extra, un bono), cambia el RC-IVA. La tarjeta lo dice.</div>
+
+<h2>3 · La ventana del formulario</h2>
+<table>
+  <tr><th>Lado</th><th>Qué lleva</th></tr>
+  <tr><td class="et">Izquierda</td><td>El documento, grande: la foto entera (al tocarla se abre en otra pestaña) o el PDF dentro de la ventana. Debajo, quién lo subió o cargó y quién lo verificó.</td></tr>
+  <tr><td class="et">Derecha</td><td>La persona, su RC-IVA del mes y el saldo que trae; la casilla 693 (se puede corregir); «Efecto en la planilla»; la marca «El número coincide con la foto».</td></tr>
+  <tr><td class="et">Botones</td><td>Por verificar: «Rechazar…», «Cancelar», «Verificar». Cargado por el área: «Quitar», «Cancelar», «Guardar». Planilla aprobada: solo «Cerrar».</td></tr>
+</table>
+<h3>Rechazar</h3>
+<p>«Rechazar…» pide el motivo. El formulario queda <strong>Rechazado</strong>: no entra a la planilla, el monto se ve tachado en la fila y, para pedirlo, cuenta como sin presentar. La persona ve el motivo en Mi RC-IVA y lo sube de nuevo; o el área lo registra desde la misma ventana.</p>
+<div class="aviso">En el prototipo, las fotos de más de 400 KB se achican al subirlas (1.600 px de ancho, la casilla se sigue leyendo) para poder guardarlas y verlas. Un PDF grande queda solo con su nombre. En el sistema real el archivo se guarda entero.</div>
+
+<h2>4 · El impuesto del mes y la cuenta escrita</h2>
+<table>
+  <tr><th>Mes</th><th>Traía</th><th>UFV</th><th>Impuesto del mes</th><th>Form. 110</th><th>Usó del saldo</th><th>Se le retuvo</th><th>Pasa al siguiente</th></tr>
+  <tr><td>Noviembre 2026</td><td>0,00</td><td>—</td><td>356,17</td><td>700,00</td><td>0,00</td><td>0,00</td><td><strong>343,83</strong></td></tr>
+</table>
+<p>Debajo: «Noviembre 2026: 700,00 del formulario − 356,17 de impuesto = 343,83 para diciembre.» Cuando el impuesto es mayor: «356,17 de impuesto − 343,83 del saldo = 12,34 retenido.»</p>
+<p>En Mi RC-IVA, las mismas columnas en palabras de la persona: «Su RC-IVA», «Su formulario», «Usó de su saldo», «Se le retuvo», «Le queda».</p>
+
+<h2>Las mejoras medianas (puntos 5 a 8)</h2>
+<p>Aprobadas el 29/10/2026, después de los puntos 1 a 4.</p>
+<table>
+  <tr><th>Punto</th><th>Decisión</th></tr>
+  <tr><td class="et">5 · El efecto en vivo</td><td>Al escribir la casilla 693, un recuadro dice «Sin formulario: Se retiene ≈ Bs 12,34» → «Con Bs 500,00: No paga · le quedan ≈ Bs 487,66». En el Registro y en Mi RC-IVA (ahí en condicional: «No pagaría · le quedarían…»). Cada aviso va en su campo: «Falta la foto o el PDF» en rojo, debajo de «Elegir archivo».</td></tr>
+  <tr><td class="et">6 · La UFV que baja</td><td>Un valor menor que el de la fecha anterior cargada pide marcar «Revisé el valor», como un salto grande, aunque la baja sea chica. En la tabla de UFV por planilla, toda variación negativa va en ámbar con ⚠.</td></tr>
+  <tr><td class="et">7 · La cabecera del Registro</td><td>El mes junto al título; «Pegar desde Excel» y «Pedir el Formulario 110» en una fila. El selector ya no dice «(sin generar)»: lo dice la línea de debajo de las cifras.</td></tr>
+  <tr><td class="et">8 · Las cifras del mes aprobado</td><td>«Se retuvo en total», «Presentaron el formulario» (2 de 3) y «Saldo a favor generado» (lo que sobró de los formularios ese mes). En un mes abierto, las cuatro de siempre.</td></tr>
+</table>
+<div class="nota">La UFV se compara con la fecha <strong>anterior</strong> cargada, no con la más cercana: al cargar un día viejo para reprocesar un mes, la siguiente es mayor y eso está bien.</div>
+
+<h2>Los detalles (puntos 9 a 13)</h2>
+<p>Aprobados el 29/10/2026, sobre la versión 2 del HTML de la revisión, que los mostraba con captura y propuesta.</p>
+<table>
+  <tr><th>Punto</th><th>Decisión</th></tr>
+  <tr><td class="et">9 · Ayuda en los encabezados</td><td>Un ⓘ en «RC-IVA del mes», «Saldo que trae», «Casilla 693», «Resultado» y en la cifra «pagan RC-IVA». Se abre al pasar el mouse o al tocarlo. Al pie queda una sola línea.</td></tr>
+  <tr><td class="et">10 · Sin columna «Pedido»</td><td>El pedido va debajo del estado mientras falta el formulario: «Pedido el 29/10 · correo y app», con el botón de copiar el aviso, o «Todavía no se pidió». El archivo es un clip con «foto» o «PDF»; la foto se ve al abrir la fila.</td></tr>
+  <tr><td class="et">11 · «Cargó · verificó»</td><td>Una línea si cargó y verificó la misma persona («Juan Pérez · 28/10»); dos si no («Lucía, desde la app · 14/12» y debajo «verificó Juan · 15/12» o «sin verificar»).</td></tr>
+  <tr><td class="et">12 · Saldos a favor</td><td>La cifra es el mes de la última planilla aprobada («Noviembre 2026»), con «aprobada el 28/10» debajo.</td></tr>
+  <tr><td class="et">13 · Configuración</td><td>Una fila por dato con «Cambiar», como Parámetros. El editor se abre debajo de la fila; sin paso de revisión porque no mueve montos; al guardar, «Deshacer».</td></tr>
+</table>
+<div class="bien">Con 9, 10 y 11, y con los encabezados largos y el cargo bajando de línea, la tabla del Registro entra sin desplazar en una ventana de 1.470 px.</div>
+
+<h2>Casos de QA</h2>
+<p>CU-REM-116 (el Registro dice qué pasó), CU-REM-117 (verificar con la foto, o rechazar), CU-REM-118 (Mi RC-IVA estima el mes), CU-REM-119 (el impuesto del mes y la cuenta escrita), CU-REM-120 (el efecto en vivo), CU-REM-121 (la UFV que baja), CU-REM-122 (la cabecera) CU-REM-123 (las cifras del mes aprobado), CU-REM-124 (la tabla del Registro entra en la pantalla), CU-REM-125 (la última planilla aprobada como mes) y CU-REM-126 (Configuración, una fila por dato).</p>
+
+</body>
+</html>

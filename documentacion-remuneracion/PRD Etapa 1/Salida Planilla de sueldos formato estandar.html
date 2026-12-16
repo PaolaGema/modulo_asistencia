@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 1 · Planilla de sueldos en formato estándar</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Salida · Planilla de sueldos en formato estándar</h1>
+<p class="sub">Insumo para el PRD de la Etapa 1 · Planilla del mes › paso 4 · Salidas · Construido en el prototipo</p>
+
+<h2>Qué es</h2>
+
+<p>Una descarga en Excel con la <strong>forma de la planilla de sueldos que las empresas arman a mano</strong>: el mismo encabezado, las mismas 34 columnas en el mismo orden y la fila de totales. Sale del Excel «Planilla de sueldos» que entregó la especialista en planillas.</p>
+
+<p>Sirve para <strong>revisar la planilla antes de aprobarla</strong>. Quien revisa la abre en un formato que ya conoce y la compara contra su propio cálculo, sin tener que aprender las columnas del sistema.</p>
+
+<div class="bien"><strong>Es la única salida que se baja antes de aprobar.</strong> Las demás —la planilla con todas las columnas, la del Ministerio, las de la Gestora y la de Impuestos— se presentan ante alguien y por eso esperan a la aprobación. Esta es para revisar.</div>
+
+<h2>Qué lleva</h2>
+
+<h3>El encabezado</h3>
+<table>
+  <tr><th style="width:30%">Fila</th><th>Qué dice</th></tr>
+  <tr><td>1</td><td>La razón social de la empresa y, a la derecha, «Planilla de sueldos»</td></tr>
+  <tr><td>2</td><td>El número de empleador del Ministerio de Trabajo y «Correspondiente al mes de Octubre 2026»</td></tr>
+  <tr><td>3</td><td>La ciudad, la fecha de cierre del mes y «Expresado en Bolivianos»</td></tr>
+  <tr><td>4</td><td>Los rótulos de grupo: «Dato» sobre el haber básico, «Cantidad» sobre las horas, «Asistencia» y «opcional» sobre los descuentos que no son de ley</td></tr>
+</table>
+
+<h3>Las 34 columnas</h3>
+<table>
+  <tr><th style="width:30%">Grupo</th><th>Columnas</th><th style="width:30%">De dónde sale</th></tr>
+  <tr><td>La persona</td><td>N°, empleado (apellidos y nombres), documento, extensión, fecha de ingreso, cargo, fecha de retiro</td><td>La ficha del colaborador</td></tr>
+  <tr><td>El haber</td><td>Haber básico, jornal diario, días trabajados, haber básico ganado</td><td>La ficha y los días pagados del mes. Jornal = haber ÷ 30</td></tr>
+  <tr><td>La antigüedad</td><td>Tiempo de antigüedad (en años, meses y días), año de antigüedad, importe del bono, bono de antigüedad</td><td>El cálculo del bono</td></tr>
+  <tr><td>Las horas</td><td>Horas extras, recargo nocturno, horas dominicales, horas feriado: la cantidad y su monto en bolivianos</td><td>Las novedades del mes</td></tr>
+  <tr><td>Otros bonos</td><td>Bono de producción + subsidio de frontera + otros bonos y pagos</td><td>Las novedades del mes</td></tr>
+  <tr><td>Total ganado</td><td>Total ganado</td><td>El cálculo</td></tr>
+  <tr><td>Descuentos de ley</td><td>AFP (el aporte a la Gestora), Aporte Nacional Solidario, RC-IVA</td><td>El cálculo</td></tr>
+  <tr><td>Otros descuentos</td><td>Faltas y atrasos, préstamos, seguro de salud, otros descuentos</td><td>«Otros descuentos» lleva el anticipo de quincena</td></tr>
+  <tr><td>Resultado</td><td>Total descuentos, líquido pagable</td><td>El cálculo</td></tr>
+</table>
+
+<p>Al final va la fila de <strong>TOTALES</strong>, con la suma de cada columna de montos.</p>
+
+<h2>Reglas</h2>
+<ul>
+  <li><strong>Van los valores, no las fórmulas.</strong> Cada celda tiene el monto que calculó el sistema, para comparar contra lo propio. Copiar las fórmulas del Excel de origen habría copiado también dos diferencias con lo que la especialista confirmó el 5 de octubre: el Aporte Nacional Solidario con las tasas anteriores (1, 5 y 10 %) aplicadas a un solo tramo, cuando rigen 1,15, 5,74 y 11,48 % y se suman; y un RC-IVA que toma el total ganado de la fila de abajo.</li>
+  <li><strong>Se habilita desde que la planilla está calculada</strong>, en borrador, en aprobación o aprobada. Solo se apaga si no hay nadie en la planilla.</li>
+  <li><strong>Respeta los filtros del paso</strong>: toda la empresa, o las variables de Organización marcadas (con varios valores), la sucursal ante el Ministerio o ante la Gestora, el tipo de trabajador. El nombre del archivo lleva lo elegido.</li>
+  <li><strong>Queda en el historial</strong> de la planilla: quién la bajó, cuándo y de qué parte de la empresa.</li>
+  <li>Quien no tiene haber básico en la ficha sale con sus datos y los montos vacíos, para que se note en la revisión.</li>
+</ul>
+
+<h2>Ejemplo · Hernán Salazar Vargas, octubre de 2026</h2>
+<table>
+  <tr><td class="et">Haber básico · jornal diario · días</td><td>Bs 38.500 · Bs 1.283,33 · 30</td></tr>
+  <tr><td class="et">Tiempo de antigüedad</td><td>22 años, 7 meses y 30 días (ingresó el 01/03/2004)</td></tr>
+  <tr><td class="et">Bono de antigüedad</td><td>3 salarios mínimos × 42 % = 9.900 × 42 % = Bs 4.158</td></tr>
+  <tr><td class="et">Total ganado</td><td>38.500 + 4.158 = Bs 42.658</td></tr>
+  <tr><td class="et">AFP · Solidario · RC-IVA</td><td>Bs 5.421,83 · Bs 2.233,77 · Bs 3.263,31</td></tr>
+  <tr><td class="et">Total descuentos</td><td>Bs 10.918,91</td></tr>
+  <tr><td class="et">Líquido pagable</td><td>Bs 31.739,09</td></tr>
+</table>
+
+<h2>Qué información falta</h2>
+<div class="aviso">
+  <ul>
+    <li><strong>El número de empleador del Ministerio de Trabajo</strong> no existe todavía en Datos de la empresa. Mientras tanto, la fila 2 dice «(falta cargarlo)» en vez de inventar un número.</li>
+    <li><strong>Horas del feriado, faltas y atrasos, préstamos y seguro de salud</strong> salen en 0: el sistema todavía no los calcula. Las horas llegan con el módulo de Asistencia.</li>
+    <li>La ciudad sale de la dirección legal de la empresa. Si la planilla se saca de una sucursal de otra ciudad, igual dice la ciudad de la casa matriz.</li>
+  </ul>
+</div>
+
+</body>
+</html>

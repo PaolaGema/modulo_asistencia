@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parámetros de empresa · Módulo de Remuneración</title>
+<style>
+  :root {
+    --navy: #16293d; --navy-claro: #24405c; --verde: #34c77b; --verde-suave: #e7f8ef;
+    --texto: #1f2c3a; --tenue: #64748b; --borde: #e2e8f0; --fondo: #f5f7fa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--fondo); color: var(--texto);
+    font-family: ui-rounded, -apple-system, "Segoe UI", system-ui, sans-serif;
+    font-size: 15px; line-height: 1.65;
+  }
+  header {
+    background: var(--navy); color: #fff; padding: 26px 40px;
+    position: sticky; top: 0; z-index: 10;
+  }
+  header .marca { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--verde); font-weight: 700; }
+  header h1 { margin: 6px 0 0; font-size: 21px; font-weight: 700; }
+  .envoltorio { display: flex; align-items: flex-start; gap: 28px; max-width: 1240px; margin: 0 auto; padding: 28px 24px 80px; }
+  /* El índice acompaña la lectura: el documento es largo y se consulta por parámetro. */
+  nav {
+    position: sticky; top: 108px; flex: 0 0 250px; background: #fff; border: 1px solid var(--borde);
+    border-radius: 14px; padding: 16px 14px; max-height: calc(100vh - 150px); overflow: auto;
+  }
+  nav .tit { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--tenue); font-weight: 700; margin-bottom: 8px; }
+  nav a { display: block; padding: 5px 8px; border-radius: 7px; color: var(--texto); text-decoration: none; font-size: 12.5px; }
+  nav a:hover { background: var(--verde-suave); color: #0b6b43; }
+  nav a.n2 { padding-left: 18px; color: var(--tenue); font-size: 12px; }
+  main { flex: 1; min-width: 0; background: #fff; border: 1px solid var(--borde); border-radius: 16px; padding: 34px 40px 48px; }
+  h1, h2, h3, h4 { color: var(--navy); line-height: 1.3; }
+  main > h1 { font-size: 25px; margin: 34px 0 14px; padding-top: 16px; border-top: 3px solid var(--verde); }
+  main > h1:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+  h2 { font-size: 18px; margin: 30px 0 10px; }
+  h3 { font-size: 15px; margin: 22px 0 8px; }
+  h4 { font-size: 13.5px; margin: 18px 0 6px; color: var(--navy-claro); }
+  p { margin: 10px 0; }
+  a { color: #0b6b43; }
+  hr { border: none; border-top: 1px solid var(--borde); margin: 26px 0; }
+  code { background: #f1f5f9; padding: 1px 5px; border-radius: 5px; font-size: 12.5px; font-family: ui-monospace, Menlo, monospace; }
+  pre { background: var(--navy); color: #e8f3ff; padding: 14px 16px; border-radius: 11px; overflow-x: auto; }
+  pre code { background: none; color: inherit; padding: 0; font-size: 12.5px; line-height: 1.6; }
+  blockquote { margin: 16px 0; padding: 12px 18px; background: var(--verde-suave); border-left: 3px solid var(--verde); border-radius: 0 10px 10px 0; }
+  blockquote p { margin: 6px 0; font-size: 14px; }
+  ul, ol { padding-left: 22px; margin: 10px 0; }
+  li { margin: 4px 0; }
+  li.sangrada { margin-left: 18px; }
+  /* La tabla scrollea sola: varias tienen cuatro columnas de texto largo y a 900 px no entran. */
+  .tabla-caja { overflow-x: auto; margin: 14px 0; border: 1px solid var(--borde); border-radius: 11px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th { background: var(--navy); color: #fff; text-align: left; font-weight: 600; padding: 10px 12px; white-space: nowrap; }
+  td { padding: 10px 12px; border-top: 1px solid var(--borde); vertical-align: top; }
+  /* La primera celda no se parte: sin esto, un código corto con guion —«P-01»— se corta en dos
+     renglones cuando la tabla tiene muchas columnas. */
+  td:first-child { min-width: 5em; }
+  tbody tr:nth-child(even) { background: #fafcfe; }
+  @media (max-width: 980px) {
+    nav { display: none; }
+    .envoltorio { padding: 18px 14px 60px; }
+    main { padding: 22px 18px 32px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="marca">SoulyHR · Módulo de Remuneración</div>
+  <h1>Parámetros de empresa · Módulo de Remuneración</h1>
+</header>
+<div class="envoltorio">
+  <nav>
+    <div class="tit">Contenido</div>
+    <a class="n2" href="#índice">Índice</a>
+<a class="n1" href="#p-01-base-de-cálculo-del-año-360-o-365-días">P-01 · Base de cálculo del año — 360 o 365 días</a>
+<a class="n2" href="#1-qué-decide">1. Qué decide</a>
+<a class="n2" href="#2-qué-no-decide-las-tres-bases-de-una-planilla-boliviana">2. Qué no decide — las tres bases de una planilla boliviana</a>
+<a class="n2" href="#3-las-dos-opciones-y-cómo-cuenta-cada-una">3. Las dos opciones y cómo cuenta cada una</a>
+<a class="n2" href="#4-valor-por-defecto-360-y-por-qué">4. Valor por defecto: 360, y por qué</a>
+<a class="n2" href="#5-a-qué-afecta">5. A qué afecta</a>
+<a class="n2" href="#6-qué-no-cambia-elija-lo-que-elija-la-empresa">6. Qué no cambia, elija lo que elija la empresa</a>
+<a class="n2" href="#7-qué-queda-pendiente-de-decidir">7. Qué queda pendiente de decidir</a>
+<a class="n2" href="#8-ejemplos-verificados">8. Ejemplos verificados</a>
+<a class="n2" href="#9-comportamiento-del-parámetro">9. Comportamiento del parámetro</a>
+<a class="n2" href="#10-dónde-está-construido">10. Dónde está construido</a>
+<a class="n2" href="#11-fuentes">11. Fuentes</a>
+<a class="n1" href="#p-02-salario-mínimo-nacional-smn">P-02 · Salario mínimo nacional (SMN)</a>
+<a class="n2" href="#1-qué-decide">1. Qué decide</a>
+<a class="n2" href="#2-qué-no-decide">2. Qué no decide</a>
+<a class="n2" href="#3-cómo-se-carga-una-lista-con-fechas-no-un-número">3. Cómo se carga: una lista con fechas, no un número</a>
+<a class="n2" href="#4-a-qué-afecta">4. A qué afecta</a>
+<a class="n2" href="#5-qué-no-cambia">5. Qué no cambia</a>
+<a class="n2" href="#6-qué-queda-pendiente-de-decidir">6. Qué queda pendiente de decidir</a>
+<a class="n2" href="#7-ejemplos-verificados">7. Ejemplos verificados</a>
+<a class="n2" href="#8-comportamiento-del-parámetro">8. Comportamiento del parámetro</a>
+<a class="n2" href="#9-dónde-está-construido">9. Dónde está construido</a>
+<a class="n2" href="#10-fuentes">10. Fuentes</a>
+<a class="n1" href="#cómo-se-agrega-el-próximo-parámetro">Cómo se agrega el próximo parámetro</a>
+<a class="n2" href="#candidatos-en-el-orden-en-que-los-va-a-pedir-la-etapa-1">Candidatos, en el orden en que los va a pedir la Etapa 1</a>
+  </nav>
+  <main>
+<p><strong>Qué es este documento.</strong> La ficha de cada parámetro configurable del módulo: qué decide, qué <strong>no</strong> decide, a qué secciones afecta, qué no toca, qué queda pendiente y con qué fuente se respalda. Se llena <strong>de a un parámetro por vez</strong>, a medida que se construye. La plantilla está al final, para que el próximo salga con la misma forma.</p>
+<p><strong>Por qué una ficha por parámetro y no una lista de casillas.</strong> Un parámetro sin su alcance escrito al lado es una casilla que alguien mueve sin saber qué rompe. Estos mueven dinero todos los meses.</p>
+<p><strong>Criterio para aceptar un parámetro nuevo</strong> <em>(de <code>06-Parametros-configurables.md</code> del libro)</em>:</p>
+<ol>
+<li>¿La ley admite más de una lectura? → parámetro, con valor por defecto y advertencia.</li>
+<li>¿Es política interna que varía entre clientes reales? → parámetro.</li>
+<li>¿Es el pedido de un solo cliente? → <strong>no</strong> es parámetro global; se evalúa aparte.</li>
+</ol>
+<p>Y la advertencia de Fabiola sobre el sistema que usan hoy: <em>«eviten una configuración excesivamente compleja; céntrense en lo básico»</em>. Se parametriza <strong>donde la ley admite interpretación, no donde simplemente hay gustos</strong>.</p>
+<hr>
+<h2 id="índice">Índice</h2>
+<div class="tabla-caja"><table><thead><tr><th>#</th><th>Parámetro</th><th>Categoría</th><th>Estado</th><th>Dónde vive</th></tr></thead><tbody><tr><td><strong>P-01</strong></td><td><strong>Base de cálculo del año — 360 o 365 días</strong></td><td>🟠 Interpretación legal</td><td>✅ Construido en el prototipo</td><td>Remuneración › Parámetros generales</td></tr><tr><td><strong>P-02</strong></td><td><strong>Salario mínimo nacional (SMN)</strong></td><td>⚫ Constante legal</td><td>✅ Construido en el prototipo</td><td>Remuneración › Parámetros generales</td></tr><tr><td>P-03</td><td><em>(por definir)</em></td><td></td><td></td><td></td></tr></tbody></table></div>
+<p><strong>Categorías</strong> — ⚫ constante legal <em>(no se toca, cambia por decreto)</em> · 🟠 interpretación legal <em>(la ley admite lecturas distintas: parámetro con default y advertencia)</em> · 🔵 política interna <em>(la empresa decide libremente)</em>.</p>
+<hr>
+<h1 id="p-01-base-de-cálculo-del-año-360-o-365-días">P-01 · Base de cálculo del año — 360 o 365 días</h1>
+<p><strong>Categoría</strong> 🟠 Interpretación legal · <strong>Nivel</strong> Empresa <em>(no por colaborador, no por planilla)</em> · <strong>Valor por defecto</strong> 360 · <strong>Estado del respaldo</strong> 🔴 sin norma que lo fije — ver V18.</p>
+<h2 id="1-qué-decide">1. Qué decide</h2>
+<p>Con cuántos días cuenta un año <strong>al calcular la antigüedad de una persona</strong>. Ese número decide en qué tramo de la escala del bono de antigüedad cae, y el tramo decide cuánto se le paga.</p>
+<h2 id="2-qué-no-decide-las-tres-bases-de-una-planilla-boliviana">2. Qué <strong>no</strong> decide — las tres bases de una planilla boliviana</h2>
+<p>Esta es la parte que más confusión genera, y por eso va antes que nada. En una planilla hay <strong>tres bases distintas</strong> y este parámetro solo toca una:</p>
+<div class="tabla-caja"><table><thead><tr><th>Base</th><th>Valor</th><th>¿Configurable?</th><th>De dónde sale</th></tr></thead><tbody><tr><td><strong>El mes</strong></td><td>30 días</td><td>❌ No</td><td>El sueldo del día, la falta, el atraso, la hora extra y el día de vacación salen de <code>sueldo ÷ 30</code>. No lo discute nadie</td></tr><tr><td><strong>El año en el finiquito</strong></td><td>360 días, siempre</td><td>❌ No</td><td>Lo fija el <strong>formato oficial del Ministerio</strong>: <em>«Componente de &quot;años&quot; del período de indemnización, tomando en cuenta un año de 360 días»</em> <code>[F16 hoja Datos]</code>. Reproduce dos liquidaciones reales al centavo</td></tr><tr><td><strong>El año para la antigüedad</strong></td><td>360 <strong>o</strong> 365</td><td>✅ <strong>Sí — este parámetro</strong></td><td>La ley no lo fija. <em>«La mayoría de las comerciales se basan en las 360 y las industriales en los 365. Cada empresa tiene distinta metodología ahí… igual ustedes pueden dejar campo abierto en esa parte»</em> <code>[S05 T2 02:17:17]</code></td></tr></tbody></table></div>
+<blockquote><p>⚠️ <strong>Consecuencia que hay que asumir y decir en voz alta:</strong> si una empresa elige 365, <strong>la misma persona queda con dos antigüedades</strong> — aniversarios cumplidos para su bono mensual, años de 360 días para su finiquito. No es un descuido del sistema: es lo que pasa cuando una fuente está cerrada (el formato del Ministerio) y la otra no (la norma del bono).</p></blockquote>
+<h2 id="3-las-dos-opciones-y-cómo-cuenta-cada-una">3. Las dos opciones y cómo cuenta cada una</h2>
+<div class="tabla-caja"><table><thead><tr><th>Opción</th><th>Cómo cuenta</th><th>Fórmula</th><th>Quién la usa</th></tr></thead><tbody><tr><td><strong>360 · Año comercial</strong></td><td>Divide los días corridos entre 360 y trunca</td><td><code>INT((corte − ingreso) ÷ 360)</code></td><td>Casi todas las comerciales. Es lo que hace hoy la columna del Excel que alimenta el cálculo real</td></tr><tr><td><strong>365 · Año calendario</strong></td><td>Aniversarios cumplidos</td><td><code>DATEDIF(ingreso, corte, &quot;y&quot;)</code></td><td>Suelen usarlo las industriales</td></tr></tbody></table></div>
+<blockquote><p><strong>El 365 no es «dividir entre 365».</strong> Eso sería una tercera forma de contar, y se desviaría del calendario un día cada cuatro años por los bisiestos. «Año calendario» quiere decir aniversarios cumplidos: se cumple un año el día que se cumple.</p></blockquote>
+<p><strong>Las dos conviven hoy en el mismo Excel y no siempre dicen lo mismo</strong> — columna L informativa con <code>DATEDIF</code>, columna M con <code>÷360</code> alimentando el cálculo. Este parámetro obliga a elegir una.</p>
+<h2 id="4-valor-por-defecto-360-y-por-qué">4. Valor por defecto: 360, y por qué</h2>
+<p>No porque sea «el correcto» —eso es justamente lo que no está resuelto—, sino porque:</p>
+<ul>
+<li>es lo que calcula hoy el Excel con el que se arma la planilla a mano, así que no cambia ningún</li>
+</ul>
+<p>número al migrar;</p>
+<ul>
+<li><strong>coincide con la base del finiquito</strong>, así que deja a la persona con <strong>una sola antigüedad</strong> en</li>
+</ul>
+<p>todo el sistema. Elegir 365 la parte en dos.</p>
+<h2 id="5-a-qué-afecta">5. A qué afecta</h2>
+<p>Todo sale del mismo sitio: los años deciden el tramo de la escala, el tramo decide el bono, y el bono es parte del total ganado.</p>
+<div class="tabla-caja"><table><thead><tr><th>Sección / funcionalidad</th><th>Qué cambia</th><th>Etapa</th></tr></thead><tbody><tr><td><strong>Bono de antigüedad</strong> <em>(planilla mensual)</em></td><td>El tramo de la escala del <code>[DS 21060 Art. 60]</code> — 0 / 5 / 11 / 18 / 26 / 34 / 42 / 50 %. <strong>Solo cambia para quien esté en un borde</strong>; para el resto los dos conteos caen en el mismo escalón</td><td>Etapa 1</td></tr><tr><td><strong>Total ganado</strong> <em>(planilla mensual)</em></td><td>El bono suma al total ganado, y sobre el total ganado se calculan los aportes del colaborador, los aportes patronales, el RC-IVA <em>(el impuesto que se le retiene)</em>, las provisiones y el costo empresa. Un tramo de diferencia mueve las seis cifras</td><td>Etapa 1</td></tr><tr><td><strong>Planilla mensual del Ministerio (OVT)</strong></td><td>La <strong>columna 29</strong> es el bono de antigüedad, y el instructivo oficial remite al mismo decreto <code>[F20 campo 29]</code>. Lo que se declara es el número que salga de acá</td><td>Etapa 1</td></tr><tr><td><strong>Retroactivo del bono</strong></td><td>Cuando sube el mínimo nacional se recalcula el bono y se paga la diferencia hacia atrás, con el mismo tramo: hereda la elección</td><td>Etapa posterior</td></tr><tr><td><strong>Declaración a la Gestora (SIP/ANS) y planilla tributaria RC-IVA</strong></td><td>No usan el conteo de años, pero se arman sobre el total ganado: arrastran su resultado</td><td>Etapa posterior</td></tr><tr><td><strong>Boleta de pago</strong></td><td>Es la corrida impresa: si el bono cambia, la boleta cambia</td><td>Etapa posterior</td></tr></tbody></table></div>
+<h2 id="6-qué-no-cambia-elija-lo-que-elija-la-empresa">6. Qué <strong>no</strong> cambia, elija lo que elija la empresa</h2>
+<p>No es que no lo hayamos parametrizado: es que la fuente ya lo cerró, y abrirlo sería dejar declarar mal.</p>
+<div class="tabla-caja"><table><thead><tr><th>Sección / funcionalidad</th><th>Por qué no cambia</th></tr></thead><tbody><tr><td><strong>Finiquito, indemnización y desahucio</strong></td><td>Van a <strong>360 siempre</strong>, por el formato oficial del Ministerio <code>[F16]</code></td></tr><tr><td><strong>Aguinaldo y vacación proporcionales del finiquito</strong></td><td>Misma descomposición del mismo formato: <code>meses ÷ 12</code> y <code>días ÷ 360</code></td></tr><tr><td><strong>Quinquenio</strong></td><td>Mismo formato oficial, misma base de 360</td></tr><tr><td><strong>Sueldo del día, falta, atraso, hora extra y día de vacación</strong></td><td>Salen de la base del <strong>mes</strong> (<code>÷ 30</code>), no del conteo de años</td></tr><tr><td><strong>Provisiones de aguinaldo y vacaciones</strong></td><td>8,33 %, 4,17 % y 5,56 % son 30, 15 y 20 días sobre 360: porcentajes fijos, no un conteo por persona</td></tr><tr><td><strong>Aguinaldo de fin de año y prima</strong></td><td>Se calculan sobre <strong>meses trabajados en la gestión</strong>, no sobre años de antigüedad</td></tr></tbody></table></div>
+<h2 id="7-qué-queda-pendiente-de-decidir">7. Qué queda pendiente de decidir</h2>
+<p>Tres preguntas que aparecen en cuanto se elige. Ninguna bloquea la planilla mensual.</p>
+<div class="tabla-caja"><table><thead><tr><th>Pendiente</th><th>De qué se trata</th><th>Dónde</th></tr></thead><tbody><tr><td><strong>Escala de vacaciones</strong></td><td>15, 20 o 30 días hábiles según se lleve de 1 a 5 años, de 5 a 10, o más de 10 <code>[LGT Art. 44]</code>. <strong>También es un conteo de años</strong> y nadie definió si usa esta base o los aniversarios</td><td>Módulo de vacaciones, sin construir</td></tr><tr><td><strong>La antigüedad que muestra la ficha</strong></td><td>Puede diferir en un año del número con el que se paga el bono. Falta decidir si la ficha muestra el conteo del bono, el de calendario, o los dos</td><td>Gestión de personas</td></tr><tr><td><strong>El respaldo normativo (V18)</strong></td><td>No encontramos norma que fije el método para el bono. Mientras no aparezca, esto es <strong>política de empresa</strong>, y por eso se elige. El formato del Ministerio cierra la desvinculación; no cierra el bono</td><td>Libro · verificación pendiente</td></tr></tbody></table></div>
+<h2 id="8-ejemplos-verificados">8. Ejemplos verificados</h2>
+<p>Calculados con la escala del <code>[DS 21060 Art. 60]</code> sobre <strong>3 mínimos nacionales</strong> (Bs 3.300 × 3 = Bs 9.900, mínimo de 2026).</p>
+<p><strong>Caso 1 — el que está en la planilla real.</strong> Ingreso 01/09/2009, corte 30/06/2026 → 6.146 días corridos = 16 años, 9 meses y 29 días.</p>
+<div class="tabla-caja"><table><thead><tr><th>Base</th><th>Años</th><th>Tramo</th><th>Bono del mes</th></tr></thead><tbody><tr><td>360</td><td><strong>17</strong></td><td>34 %</td><td>Bs 3.366,00</td></tr><tr><td>365</td><td><strong>16</strong></td><td>34 %</td><td>Bs 3.366,00</td></tr></tbody></table></div>
+<p>→ Los dos conteos <strong>discrepan en un año</strong> pero caen en el mismo tramo: no cambia un centavo. Es el caso donde el Excel se contradice consigo mismo (columna L dice 16, columna M dice 17).</p>
+<p><strong>Caso 2 — alguien justo en el borde.</strong> Ingreso 16/07/2021, corte 30/06/2026 → 1.810 días corridos = 4 años, 11 meses y 14 días. A once días del quinto aniversario.</p>
+<div class="tabla-caja"><table><thead><tr><th>Base</th><th>Años</th><th>Tramo</th><th>Bono del mes</th></tr></thead><tbody><tr><td>360</td><td><strong>5</strong></td><td>11 %</td><td>Bs 1.089,00</td></tr><tr><td>365</td><td><strong>4</strong></td><td>5 %</td><td>Bs 495,00</td></tr></tbody></table></div>
+<p>→ <strong>Bs 594 de diferencia por mes, en una sola persona.</strong> Ese es todo el peso de la decisión.</p>
+<h2 id="9-comportamiento-del-parámetro">9. Comportamiento del parámetro</h2>
+<ul>
+<li><strong>Se elige y se confirma</strong>, no se guarda solo. Lo que se edita poco y vale dinero pide</li>
+</ul>
+<p>confirmación explícita; un error de dedo acá cambia el bono de toda la planilla.</p>
+<ul>
+<li><strong>Versiona, no pisa.</strong> Cada cambio abre una fila nueva con su fecha de vigencia y empuja la</li>
+</ul>
+<p>anterior al historial. Sin eso, mirar una planilla vieja y no poder decir con qué base se calculó es un problema de auditoría. En pantalla se muestra solo el valor anterior; el resto queda guardado.</p>
+<ul>
+<li><strong>No recalcula lo cerrado.</strong> Vale para las planillas que se generen desde la fecha del cambio;</li>
+</ul>
+<p>las ya cerradas quedan con la base que tenían.</p>
+<h2 id="10-dónde-está-construido">10. Dónde está construido</h2>
+<p><code>Prototipo Nuevo diseno/organigrama propuesta/</code> — ruta <strong><code>/remuneracion/parametros</code></strong>, en el submenú del módulo, grupo <strong>Parámetros</strong>. Comparte pantalla con P-02.</p>
+<div class="tabla-caja"><table><thead><tr><th>Archivo</th><th>Qué tiene</th></tr></thead><tbody><tr><td><code>src/data/remuneracion/parametrosGenerales.js</code></td><td>Las dos opciones y las dos formas de contar (<code>aniosPorBase</code>) — la definición del parámetro, que el motor va a llamar cuando exista el bono</td></tr><tr><td><code>src/pages/remuneracion/ParametrosGenerales.jsx</code></td><td>La pantalla: las dos tarjetas, guardar/descartar, vigencia e historial</td></tr><tr><td><code>src/index.css</code></td><td>Bloque <code>.pg-*</code> al final</td></tr></tbody></table></div>
+<p><strong>La pantalla muestra solo el parámetro.</strong> Todo el análisis de este documento estuvo una versión dentro de la pantalla y se sacó: es documentación, no producto.</p>
+<h2 id="11-fuentes">11. Fuentes</h2>
+<div class="tabla-caja"><table><thead><tr><th>Cita</th><th>Qué aporta</th></tr></thead><tbody><tr><td><code>[DS 21060 Art. 60]</code> vía <code>[F21]</code></td><td>Los siete tramos de la escala del bono — <em>«escala única aplicable a todos los sectores laborales»</em></td></tr><tr><td><code>[F16 hoja Datos]</code></td><td>Cierra el finiquito en 360: <em>«tomando en cuenta un año de 360 días»</em></td></tr><tr><td><code>[F10]</code></td><td>Planilla real de junio 2026: comprueba dos tramos y la base de 3 SMN con datos de personas reales</td></tr><tr><td><code>[F20 campo 29]</code></td><td>La columna del bono en el instructivo oficial de la OVT</td></tr><tr><td><code>[F01]</code></td><td>El Excel de Fabiola, con las dos columnas que se contradicen (L con <code>DATEDIF</code>, M con <code>÷360</code>)</td></tr><tr><td><code>[S05 T2 02:17:17]</code></td><td>Fabiola pide que sea configurable: comerciales 360, industriales 365</td></tr><tr><td><strong>V18</strong> <em>(08-Verificaciones-pendientes.md)</em></td><td>El estado de la verificación: cerrada para desvinculación, abierta para el bono</td></tr><tr><td><strong>V32</strong></td><td>Advertencia aparte: la base de <code>SMN × 3</code> está comprobada en planilla real pero <strong>su norma no la tenemos</strong> y podría no ser universal</td></tr></tbody></table></div>
+<hr>
+<h1 id="p-02-salario-mínimo-nacional-smn">P-02 · Salario mínimo nacional (SMN)</h1>
+<p><strong>Categoría</strong> ⚫ Constante legal · <strong>Nivel</strong> Nacional — la empresa lo <strong>carga</strong>, no lo elige · <strong>Valor vigente</strong> Bs 3.300 desde enero de 2026 (antes Bs 2.750) · <strong>Estado del respaldo</strong> 🟡 el valor está comprobado en planilla real; <strong>el texto del decreto no lo tenemos archivado</strong>.</p>
+<h2 id="1-qué-decide">1. Qué decide</h2>
+<p>El piso salarial del país y, con él, <strong>la base de varios cálculos que no tienen nada que ver con el sueldo de cada persona</strong>. Es el número que más cosas mueve del módulo: aparece en el bono de antigüedad, en el RC-IVA, en el retroactivo, en los subsidios y en el tope de la Gestora.</p>
+<h2 id="2-qué-no-decide">2. Qué <strong>no</strong> decide</h2>
+<div class="tabla-caja"><table><thead><tr><th>No decide</th><th>Por qué</th></tr></thead><tbody><tr><td><strong>Cuánto gana cada persona</strong></td><td>El haber básico es de la ficha. El mínimo solo es el piso: nadie puede estar por debajo</td></tr><tr><td><strong>El incremento salarial del año</strong></td><td>Un decreto suele traer <strong>dos cosas</strong>: el nuevo mínimo <strong>y</strong> un porcentaje de incremento al haber básico. <strong>Son dos mecánicas distintas y el sistema tiene que soportar las dos</strong> — quien ganaba Bs 6.047 también sube por el porcentaje, aunque esté muy por encima del mínimo. Ese porcentaje es <strong>otro parámetro</strong>, no este</td></tr><tr><td><strong>El promedio indemnizable</strong></td><td>Sale de los tres últimos sueldos, no del mínimo <em>(aunque sube indirectamente cuando sube el bono)</em></td></tr><tr><td><strong>Los porcentajes de la escala del bono</strong></td><td>La escala del <code>[DS 21060 Art. 60]</code> es fija: 0 / 5 / 11 / 18 / 26 / 34 / 42 / 50 %</td></tr></tbody></table></div>
+<blockquote><p><strong>Y no es la empresa la que elige el número.</strong> Lo fija el decreto y es el mismo para todo el país. Lo que la empresa hace es <strong>tenerlo al día y conservar los anteriores</strong>. Por eso en la pantalla no hay dos opciones que comparar como en P-01: hay un valor y un botón para registrar el siguiente.</p><p>🔵 <strong>Decisión pendiente de producto:</strong> hoy cada empresa carga su propia lista. En un sistema multiempresa lo lógico sería que el valor se cargue una vez y todas lo hereden, con la posibilidad de corregirlo en una si hace falta. No está resuelto.</p></blockquote>
+<h2 id="3-cómo-se-carga-una-lista-con-fechas-no-un-número">3. Cómo se carga: una lista con fechas, no un número</h2>
+<p>Es la decisión de diseño que hace que esto sirva. <strong>Un número suelto obliga a pisarlo cada enero y deja sin forma de recalcular diciembre.</strong></p>
+<pre><code>Bs 3.300  desde el 01/01/2026     ← vigente
+Bs 2.750  desde el 01/01/2025</code></pre>
+<p>La planilla de un mes se calcula con <strong>el mínimo que regía ese mes</strong>. Está comprobado: el mismo trabajador, con el mismo tramo del 18 %, cobra <strong>Bs 1.485</strong> de bono en diciembre de 2025 (<code>2.750 × 3 × 18 %</code>) y <strong>Bs 1.782</strong> en enero de 2026 (<code>3.300 × 3 × 18 %</code>) <code>[F16]</code>.</p>
+<p><strong>Un valor puede tener fecha futura</strong> —el decreto que sale antes de entrar en vigencia— y entonces queda cargado sin regir todavía. Y puede tener fecha pasada, que es el caso normal: los decretos salen a mitad de año con vigencia retroactiva a enero, y eso es justamente lo que dispara el retroactivo.</p>
+<h2 id="4-a-qué-afecta">4. A qué afecta</h2>
+<div class="tabla-caja"><table><thead><tr><th>Sección / funcionalidad</th><th>Qué cambia</th><th>Etapa</th></tr></thead><tbody><tr><td><strong>Bono de antigüedad</strong> <em>(planilla mensual)</em></td><td><code>SMN × 3 × %escala</code>. <strong>Si cambia el mínimo, cambia el bono de TODA la planilla</strong> — no de quien gana el mínimo, de todos. Es la cascada crítica del módulo</td><td>Etapa 1</td></tr><tr><td><strong>Total ganado y todo lo que cuelga</strong></td><td>Al moverse el bono se mueven los aportes del colaborador, los patronales, las provisiones y el costo empresa</td><td>Etapa 1</td></tr><tr><td><strong>RC-IVA</strong> <em>(el impuesto que se retiene al colaborador)</em></td><td>Dos veces en la misma fórmula: <code>base = neto − 2 SMN</code> y el crédito automático de <code>13 % de 1 SMN</code>. Con Bs 3.300 eso es una deducción de <strong>Bs 6.600</strong> y un crédito de <strong>Bs 429</strong></td><td>Etapa 1</td></tr><tr><td><strong>Piso del haber básico</strong></td><td>Ningún sueldo puede quedar por debajo del mínimo: es una validación de la ficha y de la corrida</td><td>Etapa 1</td></tr><tr><td><strong>Retroactivo</strong></td><td>Cuando sube el mínimo se paga la diferencia hacia atrás, y <strong>el arrastre del bono de antigüedad es obligatorio</strong> — <em>«también lo consolida el bono de antigüedad, porque el bono está en base al mínimo nacional»</em>. Quien ganaba el mínimo además se nivela al nuevo</td><td>Etapa posterior</td></tr><tr><td><strong>Finiquito</strong></td><td>El promedio indemnizable de quien se retira sube, porque el bono que entra en el promedio subió</td><td>Etapa aparte</td></tr><tr><td><strong>Subsidios</strong> <em>(nacido vivo, lactancia, sepelio)</em></td><td>El monto está fijado por ley en <strong>un SMN por prestación</strong>: el sistema no calcula, registra</td><td>Etapa posterior</td></tr><tr><td><strong>Declaración a la Gestora</strong></td><td>El <strong>tope de 60 SMN = Bs 198.000</strong> lo aplica <strong>la empresa</strong>: va <strong>solo en la renta de vejez (10 %) y la comisión (0,5 %)</strong>; riesgo común, aporte solidario del asegurado y Aporte Nacional Solidario van sobre todo el total ganado (reunión del 05/10/2026 <code>[S09]</code>, corrige <code>[F26]</code>) — V27 cerrada</td><td>Etapa 1 (cálculo) · declaración: etapa posterior</td></tr></tbody></table></div>
+<h2 id="5-qué-no-cambia">5. Qué no cambia</h2>
+<div class="tabla-caja"><table><thead><tr><th>No cambia</th><th>Por qué</th></tr></thead><tbody><tr><td><strong>El haber básico de quien gana por encima del mínimo</strong></td><td>Solo se mueve si el decreto trae además un porcentaje de incremento, que es otro parámetro</td></tr><tr><td><strong>Los porcentajes de la escala del bono</strong></td><td>Cambia la base (<code>SMN × 3</code>), no la escala</td></tr><tr><td><strong>La base de 360 del finiquito</strong></td><td>Es de P-01, y allí está cerrada</td></tr><tr><td><strong>Aguinaldo y prima</strong></td><td>Se calculan sobre el sueldo del trabajador, no sobre el mínimo</td></tr></tbody></table></div>
+<h2 id="6-qué-queda-pendiente-de-decidir">6. Qué queda pendiente de decidir</h2>
+<div class="tabla-caja"><table><thead><tr><th>Pendiente</th><th>De qué se trata</th></tr></thead><tbody><tr><td><strong>V32 · ¿la base del bono es <code>SMN × 3</code> para todos?</strong></td><td>El <code>[DS 21060]</code> original aplicaba el porcentaje sobre <strong>un</strong> mínimo; la base de tres viene de modificaciones posteriores (<code>DS 21137</code>, <code>DS 23113</code>) y, según la fuente, rige para <em>«empresas del sector privado y productivo»</em>. Nuestros datos respaldan el ×3, pero <strong>no tenemos el texto de esos decretos</strong>. Si la base depende del rubro, el multiplicador es otro parámetro</td></tr><tr><td><del><strong>V27 · el tope de 60 SMN</strong></del></td><td>✅ Cerrada el 05/10/2026, alcance corregido en la reunión <code>[S09]</code>: solo renta de vejez y comisión; el Solidario no tiene tope. Queda reconfirmar qué total ganado se declara a la Gestora</td></tr><tr><td><strong>El porcentaje de incremento del decreto</strong></td><td>Es la otra mitad del decreto anual y todavía no tiene parámetro ni pantalla</td></tr><tr><td><strong>El monto de los subsidios</strong></td><td>Hoy, en el sistema que usan, el monto viene precargado y <strong>alguien lo pisa a mano en cada registro nuevo</strong> cuando cambia el mínimo. Debería salir de acá</td></tr><tr><td><strong>El texto del decreto</strong></td><td>Tenemos el valor, no la norma. Conviene archivarla igual que las demás</td></tr></tbody></table></div>
+<h2 id="7-ejemplos-verificados">7. Ejemplos verificados</h2>
+<p><strong>Bono de antigüedad, mismo trabajador, mismo tramo del 18 %</strong> <code>[F16]</code>:</p>
+<div class="tabla-caja"><table><thead><tr><th>Mes</th><th>SMN vigente</th><th>Cálculo</th><th>Bono</th></tr></thead><tbody><tr><td>Diciembre 2025</td><td>Bs 2.750</td><td><code>2.750 × 3 × 18 %</code></td><td><strong>Bs 1.485,00</strong></td></tr><tr><td>Enero 2026</td><td>Bs 3.300</td><td><code>3.300 × 3 × 18 %</code></td><td><strong>Bs 1.782,00</strong></td></tr></tbody></table></div>
+<p>→ El salto es inmediato, y es la razón por la que el valor no se puede pisar.</p>
+<p><strong>RC-IVA con el mínimo de 2026</strong> <code>[F15]</code>: la deducción de 2 SMN es <strong>Bs 6.600</strong>, y en esa planilla real <strong>las 90 filas dan cero</strong> porque ningún trabajador llega a un neto de 6.600. Sirve para calibrar la expectativa: en una planilla de sueldos operativos el RC-IVA es casi siempre cero, y el trabajo del módulo está en el arrastre de saldos, no en la retención.</p>
+<p><strong>Retroactivo con las dos mecánicas juntas</strong> (ESC-07): el decreto fija SMN = 3.300 <strong>y</strong> +10 % al haber básico, vigente desde enero, y se calcula en mayo.</p>
+<div class="tabla-caja"><table><thead><tr><th>Persona</th><th>Ganaba</th><th>Queda en</th><th>Retroactivo</th></tr></thead><tbody><tr><td>Gana el mínimo</td><td>2.750</td><td><strong>3.300</strong> <em>(nivelación al nuevo mínimo)</em></td><td>(3.300 − 2.750) × 4 meses</td></tr><tr><td>Gana por encima</td><td>3.500</td><td><strong>3.850</strong> <em>(+10 % del decreto)</em></td><td>(3.850 − 3.500) × 4 meses</td></tr></tbody></table></div>
+<p>→ <strong>Dos mecánicas distintas en el mismo decreto.</strong> Este parámetro solo cubre la primera.</p>
+<h2 id="8-comportamiento-del-parámetro">8. Comportamiento del parámetro</h2>
+<ul>
+<li><strong>Se carga con fecha de vigencia y nunca se pisa.</strong> Cada valor nuevo entra como fila; los</li>
+</ul>
+<p>anteriores quedan.</p>
+<ul>
+<li><strong>No se puede registrar un valor con fecha anterior o igual a la del vigente.</strong> Si se pudiera,</li>
+</ul>
+<p>se cambiaría en silencio con qué número se calculó un mes ya cerrado.</p>
+<ul>
+<li><strong>El vigente es el más reciente cuya fecha ya pasó.</strong> Un valor con fecha futura queda cargado y</li>
+</ul>
+<p>a la vista, pero no rige.</p>
+<ul>
+<li><strong>No recalcula lo cerrado.</strong></li>
+</ul>
+<h2 id="9-dónde-está-construido">9. Dónde está construido</h2>
+<p>Misma pantalla que P-01: <strong><code>/remuneracion/parametros</code></strong>.</p>
+<div class="tabla-caja"><table><thead><tr><th>Archivo</th><th>Qué tiene</th></tr></thead><tbody><tr><td><code>src/data/remuneracion/parametrosGenerales.js</code></td><td>La lista inicial (<code>SMN_INICIAL</code>, los dos valores del libro) y <code>smnVigenteEn(lista, fecha)</code></td></tr><tr><td><code>src/pages/remuneracion/ParametrosGenerales.jsx</code></td><td>La tarjeta: valor vigente, alta con monto y fecha, validación y línea del anterior</td></tr></tbody></table></div>
+<h2 id="10-fuentes">10. Fuentes</h2>
+<div class="tabla-caja"><table><thead><tr><th>Cita</th><th>Qué aporta</th></tr></thead><tbody><tr><td><code>[S03 T2 00:14:02]</code></td><td>El valor: Bs 3.300 en 2026, antes Bs 2.750</td></tr><tr><td><code>[F16]</code></td><td>El bono sigue al mínimo vigente <strong>del mes</strong>: Bs 1.485 en diciembre, Bs 1.782 en enero</td></tr><tr><td><code>[F15]</code></td><td>La planilla tributaria real: las columnas <em>«Dos (2) SMN Imponibles»</em> y <em>«13 % de Un (1) SMN»</em></td></tr><tr><td><code>[S03 T2 00:15:18]</code> <code>[00:16:29]</code></td><td>El decreto con dos componentes: nuevo mínimo + porcentaje de incremento</td></tr><tr><td><code>[S03 T2 00:20:58]</code> <code>[00:22:02]</code></td><td>El arrastre obligatorio del bono en el retroactivo</td></tr><tr><td><strong>V27</strong></td><td>El tope de 60 SMN — ✅ cerrada el 05/10/2026, alcance corregido en la reunión <code>[S09]</code></td></tr><tr><td><strong>V32</strong></td><td>La base de <code>SMN × 3</code> sin norma archivada</td></tr></tbody></table></div>
+<hr>
+<h1 id="cómo-se-agrega-el-próximo-parámetro">Cómo se agrega el próximo parámetro</h1>
+<p>Copiar esta estructura y llenarla. Si un apartado queda vacío, casi siempre es señal de que el parámetro todavía no está listo para construirse.</p>
+<pre><code># P-0X · &lt;nombre&gt;
+Categoría · Nivel (empresa / colaborador) · Valor por defecto · Estado del respaldo
+
+1.  Qué decide
+2.  Qué NO decide        ← el apartado que evita la mitad de los malentendidos
+3.  Las opciones, con la fórmula de cada una
+4.  Valor por defecto y por qué
+5.  A qué afecta         (sección · qué cambia · etapa)
+6.  Qué no cambia        (sección · por qué)
+7.  Qué queda pendiente de decidir
+8.  Ejemplos verificados con números
+9.  Comportamiento (vigencia, versionado, qué pasa con lo ya cerrado)
+10. Dónde está construido
+11. Fuentes</code></pre>
+<h2 id="candidatos-en-el-orden-en-que-los-va-a-pedir-la-etapa-1">Candidatos, en el orden en que los va a pedir la Etapa 1</h2>
+<p>Salen de <code>06-Parametros-configurables.md</code> del libro. <strong>No</strong> son una lista de tareas: cada uno pasa primero por el criterio de las tres preguntas del principio.</p>
+<div class="tabla-caja"><table><thead><tr><th>Candidato</th><th>Categoría</th><th>Por qué importa</th></tr></thead><tbody><tr><td><strong>Rubro de la empresa</strong></td><td>🟠</td><td>Determina el recargo nocturno (25 / 30 / 40 / 50 %)</td></tr><tr><td><strong>Multiplicador de hora extra</strong></td><td>🟠</td><td>×2 por defecto; hay empresas en ×1 — <em>«venga o no venga, ya le pago por 30 días»</em></td></tr><tr><td><strong>Multiplicador de hora extra nocturna</strong></td><td>🟠</td><td>×2,25 por defecto; la abogada de una empresa lo bajó a ×1,25</td></tr><tr><td><strong>Multiplicador de dominical y de feriado</strong></td><td>🟠</td><td>La ley dice triple y doble. <strong>En feriado la ley es estricta: advertir si se baja</strong></td></tr><tr><td><strong>Base del bono de antigüedad</strong></td><td>🟠</td><td>Hoy cableado en <code>SMN × 3</code>; según V32 podría no ser universal</td></tr><tr><td><strong>Fecha de cierre de gestión</strong></td><td>🔵</td><td>Diciembre por defecto, <strong>junio</strong> en industriales. Determina cuándo se calcula la prima</td></tr><tr><td><strong>Tope de horas extra al mes</strong></td><td>🔵</td><td>Sin tope por defecto; hay empresas con 16 h</td></tr></tbody></table></div>
+  </main>
+</div>
+</body>
+</html>

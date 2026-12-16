@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 1 · Sección Bonos — Bono de antigüedad</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Sección Bonos · Bono de antigüedad</h1>
+<p class="sub">Insumo para el PRD de la Etapa 1 · Módulo de Remuneración › Bonos · Construido en el prototipo</p>
+
+<p>El bono de antigüedad es el único bono de ley que entra en la Etapa 1, y es uno de los dos conceptos que suman al total ganado junto al haber básico. La sección guarda <strong>sus dos piezas propias</strong>: la base sobre la que se calcula y la escala de porcentajes por años de servicio.</p>
+
+<div class="formula">bono = salario mínimo  ×  multiplicador  ×  % del tramo</div>
+
+<p>Tres piezas, y cada una vive en un sitio distinto: el salario mínimo es parámetro general, los años los cuenta la base del año, y en esta sección quedan las dos restantes.</p>
+
+<div class="alerta">
+  <p><strong>El bono no se descuenta por faltas ni atrasos.</strong> Quien faltó cobra el bono entero. La especialista fue explícita: <em>«solo el bono de antigüedad lo podés disminuir siempre y cuando sean retiros… en tema de una persona que haya trabajado menos días por tema de asistencia, no podés tocarla»</em>.</p>
+  <p><strong>Solo se prorratea en el mes de retiro</strong>, y ni siquiera siempre: <em>«hay otras compañías que hacen la práctica de directamente no tocar el bono de antigüedad»</em>. Así que el prorrateo en el retiro es política de empresa y probablemente termine siendo un parámetro — el sistema que usan hoy, de hecho, lo tiene como interruptor propio, separado del que aplica al cumplir gestión.</p>
+</div>
+
+<h2>Por qué hay una tabla, y no ocho números escritos en el código</h2>
+
+<p>Es la decisión de fondo de esta pantalla, así que vale explicarla. Un bono de antigüedad <strong>no se puede expresar como un valor</strong>: el monto depende del tramo, el tramo depende de los años, y los tramos son ocho. Las alternativas eran dejarlo escrito en el código o ponerlo a la vista, y hay tres razones para lo segundo:</p>
+
+<ol>
+  <li><strong>Un decreto puede cambiarla.</strong> Si está en el código, cambiarla significa tocar el sistema y volver a desplegarlo. Con la tabla, se actualiza como se actualiza el salario mínimo.</li>
+  <li><strong>Y el problema mayor no es ese: es que, escrita en el código, al cambiarla se recalculan solas todas las planillas viejas.</strong> Una planilla cerrada tiene que poder reconstruirse con la escala que regía cuando se pagó. Por eso la tabla <strong>se versiona con fecha de vigencia</strong>: la escala nueva entra y la anterior queda.</li>
+  <li><strong>Hace auditable el cálculo.</strong> Quien revisa una planilla y ve un bono de Bs 1.782 puede abrir esta pantalla y ver de dónde salió ese número. Con los valores enterrados en el código, hay que creerle al sistema.</li>
+</ol>
+
+<div class="nota">
+  <p><strong>Y una razón de lectura:</strong> la tabla muestra <strong>el monto</strong>, no solo el porcentaje. Un «18 %» no le dice nada a nadie; <strong>Bs 1.782</strong> sí. Además hace visible algo que de otro modo se descubre tarde: el bono cuelga del salario mínimo, así que <strong>cuando sube el mínimo suben los ocho renglones</strong> de la tabla, y con ellos el bono de toda la planilla — no solo el de quien gana el mínimo.</p>
+</div>
+
+<h2>Cómo está armada la tabla</h2>
+
+<p>De cada tramo se guardan <strong>dos datos</strong>. Las otras dos columnas se calculan solas:</p>
+
+<table>
+  <tr><th style="width:22%">Columna</th><th style="width:16%">¿Se edita?</th><th>Qué es</th></tr>
+  <tr><td><strong>Desde</strong></td><td><strong>Sí</strong></td><td>Desde qué año de antigüedad empieza a aplicarse ese tramo</td></tr>
+  <tr><td><strong>Hasta</strong></td><td>No — se deriva</td><td><strong>Es el «desde» del tramo siguiente.</strong> No es información propia, así que no se pide dos veces</td></tr>
+  <tr><td><strong>Porcentaje</strong></td><td><strong>Sí</strong></td><td>Qué porcentaje de la base le corresponde a ese tramo</td></tr>
+  <tr><td><strong>Bono del mes</strong></td><td>No — se calcula</td><td>El monto que resulta de aplicar ese porcentaje a la base vigente</td></tr>
+</table>
+
+<p>Así se ve, con la base actual de Bs 9.900:</p>
+
+<table>
+  <tr><th>Desde</th><th>Hasta</th><th>Porcentaje</th><th>Bono del mes</th></tr>
+  <tr><td>0 años</td><td>menos de 2 años</td><td>0 %</td><td>Sin bono</td></tr>
+  <tr><td>2 años</td><td>menos de 5 años</td><td>5 %</td><td>Bs 495,00</td></tr>
+  <tr><td>5 años</td><td>menos de 8 años</td><td>11 %</td><td>Bs 1.089,00</td></tr>
+  <tr><td>8 años</td><td>menos de 11 años</td><td>18 %</td><td>Bs 1.782,00</td></tr>
+  <tr><td>11 años</td><td>menos de 15 años</td><td>26 %</td><td>Bs 2.574,00</td></tr>
+  <tr><td>15 años</td><td>menos de 20 años</td><td>34 %</td><td>Bs 3.366,00</td></tr>
+  <tr><td>20 años</td><td>menos de 25 años</td><td>42 %</td><td>Bs 4.158,00</td></tr>
+  <tr><td>25 años</td><td>en adelante</td><td>50 %</td><td>Bs 4.950,00</td></tr>
+</table>
+
+<div class="bien">
+  <p><strong>Verificado contra una planilla real.</strong> Los montos de los tramos del 18 %, 34 % y 42 % coinciden al centavo con los declarados en la corrida de junio de 2026: Bs 1.782,00 · Bs 3.366,00 · Bs 4.158,00.</p>
+</div>
+
+<h3>Por qué el «Hasta» se escribe con palabras</h3>
+
+<p>Dice <em>«menos de 5 años»</em> y no un «5» pelado, porque un número solo <strong>no dice de qué lado del corte caen los cinco años</strong>. Y esa ambigüedad vale dinero: son dos tramos distintos.</p>
+
+<p><strong>El corte es siempre por abajo:</strong> quien tiene 4 años, 11 meses y 29 días sigue en el tramo del 5 %, y al cumplir los 5 años exactos pasa al de 11 %. Los años cumplidos pertenecen al tramo de arriba, nunca al de abajo.</p>
+
+<div class="nota">
+  <p>Una maqueta que se evaluó resolvía esto escribiendo <em>«a 4.99 años»</em>. Se descartó: ese número no existe en ninguna norma y obliga al lector a deducir la regla a partir de un decimal inventado.</p>
+</div>
+
+<h2>Qué significa «2 años» — la conexión con otro parámetro</h2>
+
+<p>La tabla dice «2 años», «5 años», «25 años». <strong>Pero cuándo se cumplen esos años no lo decide esta tabla</strong>, lo decide el parámetro de <em>base de cálculo del año</em>, en Parámetros generales. Y las dos opciones no dan la misma fecha.</p>
+
+<p>Para alguien que ingresó el 16/07/2021:</p>
+
+<table>
+  <tr><th>Tramo</th><th>Contando aniversarios (365)</th><th>Contando años comerciales (360)</th><th>Se adelanta</th></tr>
+  <tr><td>2 años</td><td>16/07/2023</td><td>06/07/2023</td><td>10 días</td></tr>
+  <tr><td>5 años</td><td>16/07/2026</td><td>20/06/2026</td><td>26 días</td></tr>
+  <tr><td>11 años</td><td>16/07/2032</td><td>19/05/2032</td><td>58 días</td></tr>
+  <tr><td>20 años</td><td>16/07/2041</td><td>02/04/2041</td><td>105 días</td></tr>
+  <tr><td><strong>25 años</strong></td><td>16/07/2046</td><td><strong>07/03/2046</strong></td><td><strong>131 días</strong></td></tr>
+</table>
+
+<div class="aviso">
+  <p><strong>Con la opción de años comerciales, el sistema concede el tramo del 50 % unos cuatro meses antes</strong> de que la persona cumpla 25 años reales. No es un error: un año de 360 días es cinco días más corto que uno real, y la diferencia se acumula con la antigüedad. Es una consecuencia conocida de ese parámetro, y conviene decirla en voz alta porque se descubre tarde.</p>
+</div>
+
+<h2>Qué se puede hacer con la tabla</h2>
+
+<p>En la pantalla, la escala se lee entera debajo de su fila. Se cambia con <em>Cambiar</em>, en un panel lateral con la misma tabla editable, y antes de guardar pasa por <em>Revisar el cambio</em>, que dice tramo por tramo qué cambia: <em>«Desde 8 años: 18 % → 20 % (Bs 1.782,00 → Bs 1.980,00)»</em> <em>(valores de ejemplo)</em>. Es el mismo formato que los parámetros generales (sección «Cómo se cambia un parámetro»).</p>
+
+<table>
+  <tr><th style="width:34%">Acción</th><th>Regla</th></tr>
+  <tr><td><strong>Cambiar un «desde» o un porcentaje</strong></td><td>Libre</td></tr>
+  <tr><td><strong>Añadir un tramo</strong></td><td>Libre. Previsto para el caso de que un decreto agregue uno</td></tr>
+  <tr><td><strong>Quitar un tramo</strong></td><td>Libre, <strong>salvo el primero</strong>: sin un tramo que arranque en 0, quien tiene poca antigüedad se queda sin ninguno y el cálculo no tiene qué aplicarle</td></tr>
+  <tr><td><strong>Guardar</strong></td><td>Exige fecha de vigencia, posterior a la de la escala actual y fuera de los meses con la planilla aprobada. Pasa por la revisión. Quitar un tramo o mover un porcentaje más de un 25 % pide marcar <em>«Revisé los tramos»</em></td></tr>
+</table>
+
+<h3>Validaciones</h3>
+
+<p>Son dos, y el sistema muestra <strong>una por vez</strong> — la que de verdad corresponde, para no mandar al usuario a buscar un problema que no tiene:</p>
+
+<ol>
+  <li><strong>El primer tramo tiene que empezar en 0.</strong></li>
+  <li><strong>Los años tienen que ir en aumento</strong>, fila por fila.</li>
+</ol>
+
+<div class="bien">
+  <p><strong>No hace falta validar superposiciones ni huecos, porque no se pueden escribir.</strong> Al no existir un campo «hasta» independiente, cada tramo termina exactamente donde empieza el siguiente. El error no se evita: no se puede expresar.</p>
+</div>
+
+<h2>Las alternativas que se descartaron</h2>
+
+<h3>1. Reglas con operador (el modelo del sistema actual)</h3>
+
+<p>El sistema que usan hoy parametriza esto como una lista de reglas con la forma <code>Antigüedad &lt; 5 → 5 %</code>, con un botón para agregar reglas libremente. Se descartó, y el mejor argumento está en su propia demostración, que tiene estas dos reglas al mismo tiempo:</p>
+
+<div class="formula">Antigüedad  >=  25  →  50.00 %
+Antigüedad  >   25  →  22.00 %</div>
+
+<p><strong>Se superponen.</strong> Alguien con 26 años cae en las dos, y lo que cobra depende de en qué orden el sistema evalúe las reglas: 50 % o 22 %, más del doble de diferencia, justo en el tramo de la gente con más antigüedad de la empresa.</p>
+
+<div class="nota">
+  <p><strong>Matiz, porque importa para el criterio general:</strong> cargar bien los parámetros es responsabilidad de quien configura el sistema, y no se trata de diseñar a prueba de todo. El «hasta» derivado se mantiene por una razón más simple: <strong>no es información nueva</strong>. Pedir que se escriba dos veces el mismo número es trabajo de más, y que además elimine una clase entera de errores es una ganancia añadida, no el motivo.</p>
+</div>
+
+<h3>2. Multiplicador por catálogo de sector</h3>
+
+<p>Una maqueta proponía elegir el multiplicador de un catálogo, con la opción <em>«Sector Servicios / Comercio (1 Salario Mínimo)»</em>. <strong>Se descartó ese valor</strong>: nuestra planilla verificada es de una empresa comercial y paga sobre <strong>3</strong> salarios mínimos. Cargar «comercio = 1» dejaría el bono de esa planilla en un tercio de lo que corresponde.</p>
+
+<p>La idea de un catálogo por sector <strong>sí es buena</strong> y queda anotada para cuando tengamos el decreto que la respalde. Mientras tanto, el multiplicador es un número editable.</p>
+
+<h2>El otro parámetro de la sección · Base del bono</h2>
+
+<table>
+  <tr><td class="et">Qué es</td><td>Sobre cuánto se aplica el porcentaje de la escala</td></tr>
+  <tr><td class="et">Valor</td><td><strong>3 salarios mínimos</strong> = Bs 9.900 con el mínimo actual</td></tr>
+  <tr><td class="et">Se edita</td><td>Sí — el número de salarios mínimos, con fecha de vigencia</td></tr>
+  <tr><td class="et">Estado del respaldo</td><td>Comprobado en planilla real; <strong>sin el decreto archivado</strong></td></tr>
+</table>
+
+<p><strong>No es el sueldo de la persona:</strong> el bono es el mismo para todos los que estén en el mismo tramo, gane cada uno lo que gane. Por eso la base son salarios mínimos y no el haber básico.</p>
+
+<div class="aviso">
+  <p><strong>Por qué este sí es editable y la escala lleva advertencia:</strong> los tres mínimos están comprobados contra una planilla real, pero el decreto original aplicaba el porcentaje sobre <strong>un</strong> mínimo, y la base de tres viene de modificaciones posteriores que —según la fuente— rigen para empresas de cierto sector. <strong>No tenemos el texto de esos decretos.</strong> Si la base depende del rubro, esto tiene que poder cambiarse.</p>
+</div>
+
+<h2>Reglas de comportamiento de la sección</h2>
+
+<ol>
+  <li><strong>Los dos parámetros versionan con fecha de vigencia</strong>, no se pisan.</li>
+  <li><strong>No recalculan lo cerrado.</strong> Valen para las planillas que se generen desde la fecha del cambio.</li>
+  <li><strong>Cambiar cualquiera de los dos mueve el bono de toda la planilla</strong>, no el de una persona. La revisión lo dice antes de confirmar: qué toca y qué planillas se recalculan. En la base, subir o bajar más de un 25 % (por ejemplo, de 3 a 30 mínimos) pide marcar <em>«Revisé el número»</em>.</li>
+  <li><strong>Son de empresa</strong>, no por colaborador. Que una persona reciba o no el bono es un dato de su ficha, no de acá.</li>
+</ol>
+
+<h2>Pendientes</h2>
+
+<table>
+  <tr><th style="width:38%">Pendiente</th><th>De qué se trata</th></tr>
+  <tr>
+    <td><strong>El decreto que fija la base de tres mínimos</strong></td>
+    <td>Es lo que decidiría si el multiplicador puede pasar a ser un catálogo por sector o si es universal.</td>
+  </tr>
+  <tr>
+    <td><strong>El primer tramo no está en la norma</strong></td>
+    <td>La fila que arranca en 0 con 0 % <strong>no figura en el decreto</strong>: la escala legal empieza en 2 años y por debajo simplemente no hay tramo. Se escribió porque el cálculo necesita un valor para todos los casos, pero es una inferencia nuestra y está dicho así en la pantalla.</td>
+  </tr>
+  <tr>
+    <td><strong>El prorrateo en el mes de alta</strong></td>
+    <td>Está confirmado que en el mes de <em>retiro</em> el bono se prorratea, y que por faltas no se toca. Para el mes de <em>alta</em> no hay una definición explícita: queda por preguntar.</td>
+  </tr>
+  <tr>
+    <td><strong>Los demás bonos de ley</strong></td>
+    <td>La sección hoy tiene solo el de antigüedad. Los bonos propios de cada empresa —producción, subsidio de frontera y otros— están fuera de la Etapa 1.</td>
+  </tr>
+</table>
+
+</body>
+</html>

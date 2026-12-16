@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Ajustes del 30/10, el guardado de préstamos y descuentos</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Ajustes del 30/10 · el guardado de préstamos y descuentos</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración › Descuentos · Construido el 30/10/2026. Sale del comentario 12 de Israel sobre la reunión del 24/10 con Fabiola («revisa el error de que el préstamo no existe») y de la decisión E1 del HTML «Propuestas tras tus comentarios»: arreglarlo en la pieza común.</p>
+
+<h2>Qué pasaba</h2>
+<p>Al guardar un préstamo nuevo, la pantalla decía «Ese préstamo no existe», con foto adjunta o sin ella. Al guardar un «Descuento a una persona», la ventana se cerraba como si nada y el descuento no aparecía en ninguna parte. El anticipo puntual sí se guardaba.</p>
+<div class="nota">La causa era la pieza que guarda los datos del prototipo en el navegador. Escribía el dato recién cuando la pantalla se volvía a dibujar. Las ventanas que guardan y se cierran en el mismo clic hacían desaparecer la pantalla antes de ese dibujo, y el dato se perdía.</div>
+
+<h2>Decisiones</h2>
+<table>
+  <tr><th>Tema</th><th>Decisión</th></tr>
+  <tr><td class="et">Dónde se arregla</td><td>En la pieza común, no ventana por ventana (Israel, E1). Así quedan bien todas las ventanas, también las que todavía no habían fallado.</td></tr>
+  <tr><td class="et">Cuándo se guarda</td><td>En el momento del clic. El valor nuevo se calcula y se escribe enseguida; recién después se vuelve a dibujar la pantalla.</td></tr>
+  <tr><td class="et">No pisar lo de otra pantalla</td><td>Se parte de lo que está guardado, no de la copia de la pantalla que guarda. Si otra pantalla guardó algo un momento antes, no se pierde.</td></tr>
+  <tr><td class="et">Las pantallas abiertas se enteran</td><td>Si una ventana guarda un descuento, la lista que está atrás lo muestra sin recargar la página.</td></tr>
+</table>
+
+<h2>Qué se ve ahora</h2>
+<ul>
+  <li><b>Préstamo nuevo:</b> «Guardar préstamo» abre el detalle del préstamo, y el préstamo queda en la lista.</li>
+  <li><b>Descuento a una persona, desde su página:</b> aparece en la lista apenas se cierra la ventana.</li>
+  <li><b>Descuento a una persona, desde el Catálogo:</b> lleva a «Descuentos a una persona» con el descuento nuevo en la lista.</li>
+</ul>
+
+<div class="aviso">Esto corrige un error del prototipo, que guarda en el navegador. El sistema real guarda en su base de datos y no tiene este problema. Pero las mismas pruebas sirven para el sistema real: guardar y ver el dato en la pantalla siguiente.</div>
+
+<h2>Casos de QA</h2>
+<p>CU-REM-129 · Un préstamo nuevo se guarda. CU-REM-130 · Un descuento a una persona se guarda y se ve sin recargar.</p>
+
+</body>
+</html>

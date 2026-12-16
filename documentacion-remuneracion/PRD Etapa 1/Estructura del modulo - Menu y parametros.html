@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 1 · Estructura del módulo</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Estructura del módulo · Menú y parámetros</h1>
+<p class="sub">Insumo para el PRD de la Etapa 1 · Módulo de Remuneración · Construido en el prototipo</p>
+
+<p>Cómo se organiza el módulo de Remuneración: qué hay en el menú, en qué orden, y por qué. Es la base sobre la que se ubican todas las demás secciones de este documento.</p>
+
+<h2>El menú</h2>
+
+<p>El menú tiene dos partes. Arriba, <strong>lo que se configura una vez</strong>, en una sola entrada. Debajo, <strong>las secciones de trabajo</strong>, cada una con sus subentradas.</p>
+
+<table>
+  <tr><th style="width:24%">Entrada</th><th style="width:44%">Subentradas</th><th>Estado</th></tr>
+  <tr><td colspan="3"><strong>Configuración</strong></td></tr>
+  <tr><td><strong>Parámetros</strong></td><td>Una sola entrada; sus grupos son pestañas dentro de la pantalla</td><td>Construida (Etapa 1)</td></tr>
+  <tr><td colspan="3"><strong>Planillas y pagos</strong></td></tr>
+  <tr><td><strong>Planilla de sueldos</strong></td><td>Planillas</td><td>Construida (Etapa 1)</td></tr>
+  <tr><td><strong>Bonos</strong></td><td>Catálogo de bonos · Carga mensual</td><td>Construida (Etapa 2)</td></tr>
+  <tr><td><strong>Descuentos</strong></td><td>Catálogo de descuentos · Carga mensual · Préstamos · Anticipos · Configuración</td><td>Construida (Etapa 2)</td></tr>
+  <tr><td><strong>RC-IVA</strong></td><td>Registro del Formulario 110 · Saldos a favor · Configuración</td><td>Construida (Etapa 2)</td></tr>
+  <tr><td><strong>Pagos anuales</strong></td><td>Aguinaldo · Prima anual · Retroactivo</td><td>Aguinaldo construido; prima y retroactivo apagados</td></tr>
+  <tr><td><strong>Subsidios</strong></td><td>Prenatal · Natalidad · Lactancia · Sepelio</td><td>Apagada, solo para mostrar el alcance en una demo</td></tr>
+  <tr><td><strong>Indemnización y retiro</strong></td><td>Quinquenio · Finiquito</td><td>Apagada, solo para mostrar el alcance en una demo</td></tr>
+  <tr><td><strong>Boletas de pago</strong></td><td>Boletas del mes · Por persona · Configuración</td><td>Construida (Etapa 2)</td></tr>
+  <tr><td><strong>Declaraciones</strong></td><td>Planilla del Ministerio · Gestora · Caja de Salud · Planilla tributaria</td><td>Apagada. La del Ministerio, las dos de la Gestora y la tributaria ya se descargan desde el paso 4 de cada planilla</td></tr>
+  <tr><td><strong>Reportes</strong></td><td>Totales por mes · Por sucursal y regional</td><td>Apagada</td></tr>
+</table>
+
+<div class="nota">
+  <p><strong>Lo que todavía no existe se ve en el menú, apagado.</strong> Así la estructura completa del módulo se puede discutir desde ya, y nadie tiene que imaginarse dónde va a vivir cada cosa. Una entrada apagada no lleva a ningún lado y dice «llega en una etapa siguiente».</p>
+</div>
+
+<h2>Por qué esta organización</h2>
+
+<p>Se compararon tres formas de ordenar el menú antes de elegir esta, que combina lo mejor de dos:</p>
+
+<table>
+  <tr><th style="width:30%">De dónde sale</th><th>Qué se tomó</th></tr>
+  <tr><td><strong>El orden del sistema de la competencia</strong></td><td>Las secciones por tipo de dato —bonos, descuentos, impuesto, boletas, declaraciones—, que es como piensa quien viene de liquidar planillas.</td></tr>
+  <tr><td><strong>Un orden por proceso</strong></td><td>La planilla del mes como un lugar propio, con sus pasos adentro, y la configuración separada del trabajo de todos los meses.</td></tr>
+</table>
+
+<div class="aviso">
+  <p><strong>Lo que se evitó del sistema de la competencia:</strong> cada sección tenía su propio «Parámetros» adentro, así que lo que se configura una vez al año quedaba mezclado con lo que se hace todos los meses, repetido en seis lugares. Acá todos los parámetros viven juntos, arriba.</p>
+</div>
+
+<h2>Parámetros: una entrada, siete pestañas</h2>
+
+<p>Parámetros guarda <strong>lo que manda la ley y lo que es de toda la empresa</strong>. La configuración de cada sección de trabajo —el tope y las categorías de los descuentos, el Formulario 110, la boleta, el aguinaldo— vive dentro de su sección, en su propia «Configuración».</p>
+
+<p>En lugar de un submenú con un renglón por parámetro, Parámetros es <strong>una sola entrada con pestañas horizontales</strong>, agrupadas según la sección a la que pertenece cada parámetro:</p>
+
+<table>
+  <tr><th style="width:24%">Pestaña</th><th>Qué contiene</th></tr>
+  <tr><td><strong>Generales</strong></td><td>Base de cálculo del año · base de cálculo del mes · salario mínimo nacional · clasificación laboral de la empresa</td></tr>
+  <tr><td><strong>Bonos de ley</strong></td><td>La base y la escala del bono de antigüedad. Los bonos de la empresa tienen su propio menú</td></tr>
+  <tr><td><strong>Descuentos de ley</strong></td><td>Aporte a la Gestora (por componentes) · tipos de asegurado · Aporte Nacional Solidario · tope de la base de aportes</td></tr>
+  <tr><td><strong>Aportes patronales</strong></td><td>Aporte a la Caja de Salud · aporte patronal a la Gestora (por componentes). Lo que paga la empresa, aparte de los descuentos</td></tr>
+  <tr><td><strong>RC-IVA</strong></td><td>La alícuota · la Unidad de Fomento de Vivienda con su histórico</td></tr>
+  <tr><td><strong>Entidades</strong></td><td>Las sucursales ante el Ministerio de Trabajo · las cajas de salud · las sucursales de la Gestora</td></tr>
+  <tr><td><strong>Aprobación</strong></td><td>La cadena de aprobación de la planilla: los pasos en orden, quién aprueba cada uno y su suplente, y si quien envía puede aprobar. Ver la sección «Parámetros · La cadena de aprobación»</td></tr>
+</table>
+
+<p>Cada pestaña tiene su propia dirección en el navegador, así que se puede enlazar directamente, y las direcciones viejas de cada parámetro llevan a su pestaña nueva.</p>
+
+<div class="bien">
+  <p><strong>La forma de editar cada parámetro no cambió al ordenarlos en pestañas.</strong> Las escalas, los tramos y el historial con fecha de vigencia se editan igual que antes; solo cambió dónde se encuentran.</p>
+</div>
+
+<h2>Pendientes</h2>
+
+<table>
+  <tr><th style="width:38%">Pendiente</th><th>De qué se trata</th></tr>
+  <tr><td><strong>Las secciones apagadas</strong></td><td>Cada una se construye en su etapa; su lugar en el menú ya está definido. Subsidios e Indemnización y retiro se agregaron solo para una demo y hay que decidir si quedan.</td></tr>
+  <tr><td><strong>Declaraciones</strong></td><td>Hoy cada declaración se descarga desde su planilla. Falta decidir si la entrada del menú junta las de todos los meses o se quita.</td></tr>
+</table>
+
+</body>
+</html>

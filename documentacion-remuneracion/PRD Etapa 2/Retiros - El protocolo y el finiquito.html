@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Retiros: el protocolo y el finiquito</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  td.n { text-align: right; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<h1>Retiros · El protocolo y el finiquito</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Indemnización y retiro › Retiros y finiquitos · Construido el 23/11/2026 (versión <code>0e5de00</code>)</p>
+<div class="aviso"><b>Cambia lo entregado a TI (entrega 1):</b> la planilla del mes respeta la fecha de retiro (días hasta el retiro) y deja afuera a quien se retiró antes del mes. Ver el aviso 06.</div>
+<h2>Qué es</h2>
+<p>El protocolo de retiro que pidió Israel (D9, 23/11): «para retirar a alguien debe haber como un protocolo… se debe ver si le corresponde o si se le generará el finiquito… el sistema debe tomarlo en cuenta para no considerarlo en las otras planillas… si generas un finiquito es porque estás retirando a la persona». Vive en Remuneración; la ficha no se toca (en producción).</p>
+<h2>Los seis pasos</h2>
+<table>
+<tr><th>Paso</th><th>Qué pasa</th></tr>
+<tr><td>1 · El aviso</td><td>Persona, fecha del aviso, fecha de retiro y motivo del Ministerio.</td></tr>
+<tr><td>2 · Lo que corresponde</td><td>Souly revisa: 90 días, art. 16, inamovilidad, préstamos, vacación. Solo avisos (Israel: «el sistema solo ayuda a que el usuario pueda decidir»).</td></tr>
+<tr><td>3 · La planilla del mes</td><td>Cobra hasta su día; desde el mes siguiente no entra.</td></tr>
+<tr><td>4 · El finiquito</td><td>Calculado con cada cuenta; se aprueba y quedan fijos los números.</td></tr>
+<tr><td>5 · El pago y el visado</td><td>Fecha, forma, banco, cheque y visado.</td></tr>
+<tr><td>6 · La ficha</td><td>Con los desarrolladores, más adelante.</td></tr>
+</table>
+<h2>El cálculo</h2>
+<div class="formula">Tiempo     = fecha de retiro − fecha de ingreso (años, meses de 30, días)
+Promedio   = total ganado de los 3 meses antes del mes de retiro ÷ 3
+Indemnización = promedio × años + promedio ÷ 12 × meses + promedio ÷ 360 × días   (desde 90 días; no con los motivos 4 a 9)
+Desahucio  = 3 × promedio   (retiro forzoso)
+Aguinaldo  = promedio × (meses ÷ 12 + días ÷ 360), del 1 de enero (o el ingreso) al retiro
+Vacación   = días del saldo × promedio ÷ 30   (antes del año, nada)
+RC-IVA de la vacación (de fábrica) = impuesto del mes con la vacación − sin ella
+A pagar    = ingresos − RC-IVA − deducciones   (los préstamos no se descuentan)</div>
+<p>Casos del 17/11 reproducidos al centavo: F1 8.606,26 · F2 14.457,00 · F3 5.444,79 · F5 28.807,33 (A) y 38.807,33 (B).</p>
+<h2>Las decisiones</h2>
+<table>
+<tr><th>Tema</th><th>Cómo quedó</th><th>De dónde</th></tr>
+<tr><td>Dónde empieza</td><td>Remuneración › Retiros</td><td>D9 de Israel</td></tr>
+<tr><td>Menos de 90 días</td><td>Aviso; se puede generar igual o cerrar sin finiquito</td><td>Fabiola 21/11; comentario de Israel</td></tr>
+<tr><td>Inamovilidad</td><td>Solo alerta</td><td>D10 y comentario de Israel</td></tr>
+<tr><td>RC-IVA de la vacación</td><td>Cuatro opciones; de fábrica, planilla tributaria con descuento en el finiquito</td><td>D1 a prueba; a validar con Fabiola</td></tr>
+<tr><td>Año</td><td>360 o 365</td><td>Fabiola 21/11</td></tr>
+<tr><td>Con quinquenio cobrado</td><td>Método A de fábrica, B a elección</td><td>D5; Fabiola «las dos opciones»</td></tr>
+<tr><td>Contrato y obra</td><td>Casillas Sí / No de indemnización y desahucio</td><td>P1, Fabiola 21/11</td></tr>
+<tr><td>Préstamos</td><td>No se descuentan; aviso</td><td>D6</td></tr>
+<tr><td>Preaviso</td><td>Ya no existe: el forzoso siempre paga desahucio</td><td>P2, Fabiola 21/11</td></tr>
+</table>
+<h2>Lo que falta</h2>
+<ul><li>Fallecimiento (otro beneficiario; motivo del Ministerio pendiente).</li><li>El formulario del Ministerio para imprimir y firmar.</li><li>Recalcular un finiquito pagado por un decreto posterior (guardando el original).</li><li>La «R» de retiro en el archivo de la Gestora y la planilla del Ministerio.</li></ul>
+<p>Casos de QA: CU-REM-244 a 248 (FL-REM-17).</p>
+
+
+<h2>Confirmar lo que cambia «A pagar» (25/11)</h2>
+<p>En el finiquito en borrador, lo que mueve la plata con un clic pide confirmar y dice cuánto cambia el total: las casillas «Se paga» de la indemnización y del desahucio, «Ya se pagó» del aguinaldo, el método de la indemnización, el RC-IVA de la vacación y quitar un ingreso pactado o una deducción.</p>
+<div class="formula">Ejemplo: desmarcar la indemnización
+A pagar: Bs 131.359,87 → Bs 55.997,37 (−Bs 75.362,50)</div>
+<p>Lo que se escribe a mano (sueldos del promedio, días de vacación, datos del pago) se guarda al salir del campo, con «Deshacer». El finiquito queda fijo recién al aprobarlo, y la aprobación muestra el total.</p>
+<h2>El aguinaldo «Ya se pagó» (24/11)</h2>
+<p>La casilla aparece solo si la persona se retira en diciembre, el único mes en que el aguinaldo puede estar ya pagado en su planilla. Marcada, el aguinaldo del finiquito queda en 0 («Ya se pagó en la planilla de aguinaldo»). En los otros meses no hay casilla: el aguinaldo va, proporcional del 1 de enero (o del ingreso) al retiro.</p>
+<h2>El retiro cuenta como baja para todos los cálculos (25/11)</h2>
+<div class="aviso"><b>Regla nueva.</b> Quien tiene un retiro registrado (no anulado) cuenta como dado de baja en esa fecha para el aguinaldo, la prima y el retroactivo, aunque la ficha todavía diga «activo». Solo para calcular: no se escribe en la ficha, que está en producción. Cuando la ficha reciba la baja desde Retiros, esta regla sobra.</div>
+<p>Sin esto, quien se retiraba entraba a la planilla de aguinaldo y además lo cobraba en el finiquito (pago doble); se quedaba sin prima si se retiró antes del cierre; o frenaba el retroactivo. Al revés, quien la ficha da de baja con una fecha entra a la planilla mensual hasta ese día, igual que un retiro registrado.</p>
+<p>Casos de QA: CU-REM-260, 261, 265 y 266.</p>
+
+</body>
+</html>

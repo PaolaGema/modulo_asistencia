@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Archivo de novedades: el Excel del biométrico</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  td.n { text-align: right; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<h1>Archivo de novedades · El Excel del biométrico</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Parámetros › Archivo de novedades y Novedades › Subir Excel · Construido el 23/11/2026 (versión <code>b1f672b</code>)</p>
+<h2>Qué es</h2>
+<p>Para la empresa que compra Planillas sin Asistencia (D4 de Israel): una sección para configurar cómo viene el archivo que exporta su reloj biométrico, y subirlo cada mes en el paso «Novedades». Souly lee cantidades ya decididas; no clasifica horas (D5, D6).</p>
+<h2>El formato</h2>
+<table>
+<tr><th>Qué</th><th>Opciones</th><th>De fábrica</th></tr>
+<tr><td>Cómo se reconoce a la persona</td><td>Carnet o código de empleado, con el título de su columna</td><td>Carnet · «Carnet»</td></tr>
+<tr><td>Cada dato</td><td>Título en el archivo (vacío = no se usa)</td><td>Los nombres de Souly</td></tr>
+<tr><td>Unidad de las horas</td><td>Horas con decimales, hh:mm o minutos</td><td>Horas con decimales</td></tr>
+<tr><td>Unidad de los atrasos</td><td>Minutos, hh:mm o horas con decimales</td><td>Minutos</td></tr>
+<tr><td>Faltas y licencia sin goce</td><td>Días</td><td>Días</td></tr>
+</table>
+<h2>La subida</h2>
+<ul><li>Elegir el archivo (.xlsx o .csv) → revisar → aplicar (referencia Refero: «Map your columns» y «Review your mappings» de Rox).</li>
+<li>Encuentra la fila de títulos aunque haya un encabezado arriba; acepta carnets con puntos.</li>
+<li>Reemplaza solo las columnas que trae el archivo, en las personas que vienen; las filas con error y las que no son de la planilla no se aplican.</li>
+<li>Queda en la bitácora de la planilla.</li></ul>
+<h2>Lo que falta</h2>
+<ul><li>Leer los títulos desde un archivo de muestra y elegirlos de una lista (como Rox), en vez de escribirlos.</li><li>Recordar varios formatos (por sucursal o por reloj).</li></ul>
+<p>Casos de QA: CU-REM-256 y 257 (FL-REM-20).</p>
+
+</body>
+</html>

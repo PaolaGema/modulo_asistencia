@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 1 · Clasificación laboral de la empresa</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Parámetro · Clasificación laboral de la empresa</h1>
+<p class="sub">Insumo para el PRD de la Etapa 1 · Módulo de Remuneración › Parámetros › Generales · Construido en el prototipo</p>
+
+<table>
+  <tr><td class="et">Qué es</td><td>El rubro de la empresa, con el código del catálogo oficial del Ministerio de Trabajo</td></tr>
+  <tr><td class="et">De quién es</td><td><strong>De la empresa, no de cada persona.</strong> Todos los colaboradores comparten la misma</td></tr>
+  <tr><td class="et">Adónde va</td><td>A la columna «Clasificación laboral» de la planilla del Ministerio, igual para todas las filas</td></tr>
+  <tr><td class="et">¿Es obligatoria?</td><td>No: el instructivo del Ministerio la pone entre los campos opcionales</td></tr>
+  <tr><td class="et">Qué se edita</td><td>El código, elegido del catálogo, con su fecha de vigencia</td></tr>
+  <tr><td class="et">Valor inicial</td><td>Sin configurar</td></tr>
+</table>
+
+<h2>Por qué no está en la ficha del colaborador</h2>
+
+<p>El sistema de la competencia la pide <strong>en cada alta</strong>, persona por persona. Es un error de diseño: la especialista lo explicó en dos sesiones —<em>«es de la empresa, del rubro»</em>— y confirmó que todos los colaboradores comparten la misma. Pedirla en cada alta es preguntar lo mismo cien veces, con cien oportunidades de contestarlo distinto.</p>
+
+<div class="bien">
+  <p><strong>Se configura una sola vez</strong>, en Parámetros › Generales, y la planilla la usa para todos.</p>
+</div>
+
+<h2>El catálogo oficial</h2>
+
+<table>
+  <tr><th style="width:12%">Código</th><th>Clasificación</th></tr>
+  <tr><td>1</td><td>Ocupaciones de dirección en la administración pública y empresas</td></tr>
+  <tr><td>2</td><td>Ocupaciones de profesionales científicos e intelectuales</td></tr>
+  <tr><td>3</td><td>Ocupaciones de técnicos y profesionales de apoyo</td></tr>
+  <tr><td>4</td><td>Empleados de oficina</td></tr>
+  <tr><td>5</td><td>Trabajadores de los servicios y vendedores del comercio</td></tr>
+  <tr><td>6</td><td>Productores y trabajadores en la agricultura, pecuaria, agropecuaria y pesca</td></tr>
+  <tr><td>7</td><td>Trabajadores de la industria extractiva, construcción, industria manufacturera y otros oficios</td></tr>
+  <tr><td>8</td><td>Operadores de instalaciones y maquinarias</td></tr>
+  <tr><td>9</td><td>Trabajadores no calificados</td></tr>
+  <tr><td>10</td><td>Fuerzas armadas</td></tr>
+</table>
+
+<p>En la planilla real de una cadena de farmacias que se revisó, todas las filas llevan el código 5.</p>
+
+<h2>Cómo se comporta</h2>
+
+<ol>
+  <li><strong>Lleva fecha de vigencia, como el salario mínimo.</strong> Si la empresa cambia de rubro, carga la nueva clasificación con su fecha y la anterior queda vigente hasta el día antes. Los meses ya cerrados se siguen declarando con la que tenían.</li>
+  <li><strong>No se guarda sin elegir el código o sin fecha</strong>, y la fecha tiene que ser posterior a la de la clasificación vigente. El aviso dice qué falta.</li>
+  <li><strong>Sin configurar no es un error.</strong> La columna de la planilla queda vacía para todos, y el aviso de la revisión dice que no está configurada y que es opcional.</li>
+</ol>
+
+<h2>Pendientes</h2>
+
+<table>
+  <tr><th style="width:38%">Pendiente</th><th>De qué se trata</th></tr>
+  <tr><td><strong>Una empresa con más de un rubro</strong></td><td>La especialista dio el ejemplo de una empresa con vendedores, una farmacéutica y una línea automotriz. Falta confirmar si en ese caso cada persona se declara con la de su línea y, si es así, si se resuelve por unidad de negocio.</td></tr>
+</table>
+
+</body>
+</html>

@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentación de Remuneración</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Maqueta de la propuesta del 07/10/2026: un solo documento navegable con toda la documentación
+   de Remuneración, generado a partir de los archivos que ya existen. El contenido es de muestra:
+   está completo en «Inicio», «Planilla del mes» y «Casos de QA»; el resto, abreviado. */
+:root{
+  --navy:#0C2D40; --green:#00E091; --green-fuerte:#00875A; --green-tint:#F3FFF9;
+  --text:#334155; --text-muted:#64748b; --text-heading:#0C2D40;
+  --border:#e8ecf0; --border-soft:#dfe5ea; --bg-app:#F2F5FB; --surface-card:#fff; --surface-hover:#F6F8FB;
+  --amber-bg:rgba(245,158,11,.14); --amber:#b45309; --blue-bg:rgba(59,130,246,.12); --blue:#2563eb; --ok-bg:rgba(0,224,145,.14);
+  --violeta:#7c3aed;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --text:#cbd5e1; --text-muted:#A9B7C6; --text-heading:#F5F7FA; --border:rgba(255,255,255,.08); --border-soft:rgba(255,255,255,.12);
+  --bg-app:#0D1117; --surface-card:#161B22; --surface-hover:#1c2330; --green-tint:rgba(0,224,145,.08); --amber:#fbbf24; --blue:#93c5fd; --violeta:#c4b5fd;
+}}
+:root[data-theme="dark"]{
+  --text:#cbd5e1; --text-muted:#A9B7C6; --text-heading:#F5F7FA; --border:rgba(255,255,255,.08); --border-soft:rgba(255,255,255,.12);
+  --bg-app:#0D1117; --surface-card:#161B22; --surface-hover:#1c2330; --green-tint:rgba(0,224,145,.08); --amber:#fbbf24; --blue:#93c5fd; --violeta:#c4b5fd;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg-app);color:var(--text);font:14px/1.6 'Poppins',system-ui,sans-serif}
+a{color:var(--blue)}
+.demo{background:var(--violeta);color:#fff;font-size:12.5px;padding:7px 16px;text-align:center}
+.demo b{font-weight:600}
+
+/* Barra de arriba */
+.top{position:sticky;top:0;z-index:10;background:var(--navy);color:#fff;display:flex;gap:14px;align-items:center;padding:10px 16px;flex-wrap:wrap}
+.top .marca{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--green);text-transform:uppercase}
+.top h1{font-size:15px;margin:0;font-weight:600}
+.top .gen{font-size:11.5px;opacity:.7}
+.buscar{margin-left:auto;position:relative;flex:0 1 340px;min-width:200px}
+.buscar input{width:100%;font:inherit;font-size:13px;padding:7px 12px 7px 32px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff}
+.buscar input::placeholder{color:rgba(255,255,255,.55)}
+.buscar span{position:absolute;left:10px;top:6px;opacity:.6}
+.resultados{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--surface-card);color:var(--text);border:1px solid var(--border);border-radius:10px;box-shadow:0 12px 30px rgba(12,45,64,.2);padding:6px;display:none;max-height:360px;overflow:auto}
+.resultados.on{display:block}
+.resultados a{display:block;padding:7px 9px;border-radius:7px;text-decoration:none;color:var(--text)}
+.resultados a:hover{background:var(--surface-hover)}
+.resultados small{display:block;color:var(--text-muted);font-size:11.5px}
+.resultados .nada{padding:8px;color:var(--text-muted);font-size:12.5px}
+.menuBtn{display:none;background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:5px 9px;font:inherit;cursor:pointer}
+
+/* Cuerpo */
+.cuerpo{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1280px;margin:0 auto}
+nav.lado{position:sticky;top:52px;align-self:start;height:calc(100vh - 52px);overflow:auto;padding:18px 10px 30px 16px;border-right:1px solid var(--border)}
+.grupo{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin:16px 8px 6px}
+.grupo:first-child{margin-top:0}
+nav.lado a{display:flex;justify-content:space-between;gap:6px;padding:6px 10px;border-radius:8px;text-decoration:none;color:var(--text);font-size:13px}
+nav.lado a:hover{background:var(--surface-hover)}
+nav.lado a.on{background:var(--green-tint);color:var(--text-heading);font-weight:600;box-shadow:inset 3px 0 0 var(--green)}
+nav.lado a .n{font-size:11px;color:var(--text-muted)}
+nav.lado .sub a{padding-left:22px;font-size:12.5px}
+main{padding:24px 28px 80px;min-width:0}
+.sec{display:none;max-width:880px}
+.sec.on{display:block}
+.miga{font-size:12px;color:var(--text-muted);margin-bottom:4px}
+h2{font-size:24px;color:var(--text-heading);margin:0 0 6px;letter-spacing:-.2px}
+h3{font-size:16px;color:var(--text-heading);margin:26px 0 8px}
+.lead{color:var(--text-muted);margin:0 0 18px}
+.card{background:var(--surface-card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin:12px 0}
+.caminos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.camino{background:var(--surface-card);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+.camino b{color:var(--text-heading);display:block;margin-bottom:4px}
+.camino ol{margin:6px 0 0 18px;padding:0;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0;background:var(--surface-card);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:var(--surface-hover);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted)}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.chip.ok{background:var(--ok-bg);color:var(--green-fuerte)} .chip.pend{background:var(--amber-bg);color:var(--amber)} .chip.info{background:var(--blue-bg);color:var(--blue)}
+.relacion{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+.rel{border:1px dashed var(--border-soft);border-radius:12px;padding:10px 12px;font-size:12.5px;background:var(--surface-card)}
+.rel b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px}
+.rel a{display:block}
+.fuente{font-size:11.5px;color:var(--text-muted);border-top:1px solid var(--border);margin-top:22px;padding-top:8px}
+.muestra{background:var(--amber-bg);color:var(--amber);font-size:12px;padding:6px 10px;border-radius:8px;margin:10px 0}
+.formula{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--surface-hover);border:1px solid var(--border);border-radius:10px;padding:10px 12px;white-space:pre-wrap}
+/* QA */
+.filtros{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.filtros button{font:inherit;font-size:12px;padding:4px 11px;border-radius:999px;border:1px solid var(--border-soft);background:var(--surface-card);color:var(--text-muted);cursor:pointer}
+.filtros button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+details.caso{background:var(--surface-card);border:1px solid var(--border);border-radius:12px;margin:8px 0;padding:0 14px}
+details.caso summary{cursor:pointer;padding:11px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;list-style:none}
+details.caso summary::-webkit-details-marker{display:none}
+details.caso summary .id{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--text-muted)}
+details.caso summary .t{font-weight:600;color:var(--text-heading);flex:1;min-width:200px}
+details.caso .esc{font-size:13px;padding:0 0 12px}
+details.caso .esc p{margin:6px 0}
+details.caso .esc b{color:var(--text-heading)}
+
+@media (max-width:860px){
+  .cuerpo{grid-template-columns:1fr}
+  nav.lado{position:fixed;top:0;left:0;bottom:0;width:280px;height:100vh;background:var(--surface-card);z-index:30;transform:translateX(-100%);transition:transform .2s;box-shadow:10px 0 30px rgba(0,0,0,.2);padding-top:60px}
+  nav.lado.abierto{transform:none}
+  .menuBtn{display:inline-block}
+  main{padding:18px 16px 60px}
+  .buscar{flex-basis:100%;margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="demo"><b>Maqueta</b> · el contenido está completo en «Inicio», «Planilla del mes» y «Casos de QA»; el resto es una muestra abreviada. Prueba el buscador y el índice.</div>
+
+<header class="top">
+  <button class="menuBtn" id="menuBtn" aria-label="Abrir el índice">☰</button>
+  <div>
+    <div class="marca">Souly HR · Remuneración</div>
+    <h1>Documentación de la Etapa 1</h1>
+  </div>
+  <div class="gen">Generado el 07/10/2026 · versión e86502e</div>
+  <div class="buscar">
+    <span>⌕</span>
+    <input id="q" type="search" placeholder="Buscar: tope, Solidario, CU-REM-36, anular…" autocomplete="off">
+    <div class="resultados" id="res"></div>
+  </div>
+</header>
+
+<div class="cuerpo">
+  <nav class="lado" id="lado" aria-label="Índice">
+    <div class="grupo">Empezar</div>
+    <a href="#inicio">Inicio</a>
+    <a href="#recorrido">Cómo recorrer el prototipo</a>
+    <div class="grupo">El producto</div>
+    <a href="#flujo">El flujo de la planilla</a>
+    <a href="#pantallas">Pantallas <span class="n">6</span></a>
+    <div class="sub">
+      <a href="#p-parametros">Parámetros</a>
+      <a href="#p-planillas">Planillas (la lista)</a>
+      <a href="#p-planilla">Planilla del mes</a>
+      <a href="#p-desglosada">Planilla desglosada</a>
+      <a href="#p-salidas">Salidas</a>
+      <a href="#p-historial">Historial</a>
+    </div>
+    <a href="#calculo">Reglas de cálculo</a>
+    <a href="#salidas">Salidas, columna por columna</a>
+    <a href="#parametros">Fichas de parámetros <span class="n">P-01…</span></a>
+    <div class="grupo">Calidad</div>
+    <a href="#qa">Casos de QA <span class="n">39</span></a>
+    <div class="grupo">Historia</div>
+    <a href="#decisiones">Decisiones y bitácora</a>
+    <a href="#pendientes">Pendientes <span class="n">12</span></a>
+    <div class="grupo">Anexos</div>
+    <a href="#maquetas">Maquetas aprobadas</a>
+    <a href="#glosario">Glosario</a>
+  </nav>
+
+  <main id="main">
+
+    <!-- ═══ INICIO ═══ -->
+    <section class="sec" id="inicio" data-titulo="Inicio">
+      <div class="miga">Empezar</div>
+      <h2>Remuneración · Etapa 1</h2>
+      <p class="lead">El módulo genera la planilla de sueldos del mes y las declaraciones que salen de ella. Esta es toda su documentación, en un solo lugar.</p>
+
+      <div class="card">
+        <b style="color:var(--text-heading)">Qué hace la Etapa 1</b>
+        <p style="margin:6px 0 0">Configura los parámetros de ley de la empresa, calcula la planilla de cada mes leyendo la ficha de cada persona, la hace pasar por una cadena de aprobación y, aprobada, genera la planilla del Ministerio, las dos declaraciones de la Gestora y la planilla tributaria del RC-IVA.</p>
+      </div>
+
+      <h3>Según quién eres, empieza por acá</h3>
+      <div class="caminos">
+        <div class="camino"><b>🎨 Diseño (UX/UI)</b>Lo que tienes que rediseñar y por qué está así.
+          <ol><li><a href="#recorrido">Recorrer el prototipo</a></li><li><a href="#flujo">El flujo de la planilla</a></li><li><a href="#pantallas">Pantallas</a>, una por una</li><li><a href="#maquetas">Maquetas aprobadas</a></li><li><a href="#pendientes">Pendientes</a> de diseño</li></ol></div>
+        <div class="camino"><b>💻 Desarrollo</b>Las reglas que el sistema tiene que cumplir.
+          <ol><li><a href="#flujo">El flujo y los estados</a></li><li><a href="#calculo">Reglas de cálculo</a></li><li><a href="#salidas">Salidas, columna por columna</a></li><li><a href="#parametros">Fichas de parámetros</a></li></ol></div>
+        <div class="camino"><b>✅ QA</b>Qué probar y con qué números.
+          <ol><li><a href="#recorrido">Cargar los casos de prueba</a></li><li><a href="#qa">Casos de QA</a>, con filtros</li><li><a href="#pendientes">Lo que todavía no existe</a></li></ol></div>
+      </div>
+
+      <h3>Qué es firme y qué no</h3>
+      <table>
+        <tr><th style="width:24%">Estado</th><th>Qué</th></tr>
+        <tr><td><span class="chip ok">Firme</span></td><td>El flujo en cuatro pasos, la cadena de aprobación, recalcular y anular, el historial, las reglas de cálculo y el contenido de cada salida. Definido con la especialista y aprobado.</td></tr>
+        <tr><td><span class="chip pend">Provisorio</span></td><td>El aspecto de todas las pantallas. La especialista pidió que Parámetros se vea menos grande.</td></tr>
+        <tr><td><span class="chip info">Todavía no existe</span></td><td>Boleta de pago, finiquito, aguinaldo, prima, retroactivo, Caja de Salud, pago por banco, roles y permisos, Asistencia.</td></tr>
+      </table>
+      <div class="fuente">Escrito una vez para este documento · se actualiza a mano solo si cambia el alcance.</div>
+    </section>
+
+    <!-- ═══ RECORRIDO ═══ -->
+    <section class="sec" id="recorrido" data-titulo="Cómo recorrer el prototipo">
+      <div class="miga">Empezar</div>
+      <h2>Cómo recorrer el prototipo</h2>
+      <p class="lead">Diez minutos, de la configuración a las salidas.</p>
+      <div class="formula">npm install
+npx vite        → http://localhost:5173</div>
+      <ol>
+        <li>Menú lateral, abajo: <b>Datos de la demo › «Colaboradores para Remuneración»</b> (7 casos de prueba).</li>
+        <li><b>Remuneración › Planillas › Generar planilla de octubre</b>.</li>
+        <li>…</li>
+      </ol>
+      <div class="muestra">Muestra abreviada: el texto completo sale de la nota de entrega.</div>
+      <div class="fuente">Fuente: <code>LEEME PRIMERO - Entrega a Paola.md</code></div>
+    </section>
+
+    <!-- ═══ FLUJO ═══ -->
+    <section class="sec" id="flujo" data-titulo="El flujo de la planilla">
+      <div class="miga">El producto</div>
+      <h2>El flujo de la planilla</h2>
+      <p class="lead">Borrador → En aprobación (paso 1, paso 2…) → Aprobada. Antes de aprobar, se puede anular.</p>
+      <div class="muestra">Muestra abreviada.</div>
+      <div class="fuente">Fuente: PRD «Planilla de sueldos - Planillas por mes»</div>
+    </section>
+
+    <!-- ═══ PANTALLAS ═══ -->
+    <section class="sec" id="pantallas" data-titulo="Pantallas">
+      <div class="miga">El producto</div>
+      <h2>Pantallas</h2>
+      <p class="lead">Una ficha por pantalla: qué hace, sus reglas, su maqueta y sus casos de QA.</p>
+      <table>
+        <tr><th>Pantalla</th><th>Dónde</th><th>Maqueta</th></tr>
+        <tr><td><a href="#p-parametros">Parámetros</a></td><td>Remuneración › Parámetros (7 pestañas)</td><td>Propuesta D</td></tr>
+        <tr><td><a href="#p-planillas">Planillas</a></td><td>Remuneración › Planillas</td><td>Propuesta D</td></tr>
+        <tr><td><a href="#p-planilla">Planilla del mes</a></td><td>Una planilla, sus 4 pasos</td><td>Revisar y aprobar · Cadena de aprobación</td></tr>
+        <tr><td><a href="#p-desglosada">Planilla desglosada</a></td><td>Paso 3</td><td>—</td></tr>
+        <tr><td><a href="#p-salidas">Salidas</a></td><td>Paso 4</td><td>—</td></tr>
+        <tr><td><a href="#p-historial">Historial</a></td><td>Botón en la cabecera de la planilla</td><td>Revisar y aprobar</td></tr>
+      </table>
+    </section>
+
+    <section class="sec" id="p-parametros" data-titulo="Parámetros"><div class="miga">Pantallas</div><h2>Parámetros</h2><p class="lead">Siete pestañas…</p><div class="muestra">Muestra abreviada.</div></section>
+    <section class="sec" id="p-planillas" data-titulo="Planillas (la lista)"><div class="miga">Pantallas</div><h2>Planillas</h2><p class="lead">La lista de meses…</p><div class="muestra">Muestra abreviada.</div></section>
+
+    <!-- ═══ PANTALLA: PLANILLA DEL MES (completa, como ejemplo) ═══ -->
+    <section class="sec" id="p-planilla" data-titulo="Planilla del mes">
+      <div class="miga">Pantallas</div>
+      <h2>Planilla del mes</h2>
+      <p class="lead">Una planilla, de borrador a aprobada, en cuatro pasos.</p>
+
+      <div class="relacion">
+        <div class="rel"><b>Maquetas</b><a href="#maquetas">Revisar y aprobar en un paso</a><a href="#maquetas">Cadena de aprobación</a></div>
+        <div class="rel"><b>Reglas</b><a href="#calculo">El cálculo de cada persona</a><a href="#flujo">Estados y aprobación</a></div>
+        <div class="rel"><b>Casos de QA</b><a href="#qa" data-filtro="FL-REM-3">CU-REM-12 · Enviar, devolver y aprobar</a><a href="#qa" data-filtro="FL-REM-3">CU-REM-32 · Recalcular</a><a href="#qa" data-filtro="FL-REM-3">CU-REM-36 · Aprobar paso a paso</a></div>
+      </div>
+
+      <h3>Los cuatro pasos</h3>
+      <table>
+        <tr><th style="width:26%">Paso</th><th>Qué se hace</th></tr>
+        <tr><td><b>1 · Personas</b></td><td>Quién entra solo, quién queda fuera y por qué. En borrador se puede quitar o agregar a alguien.</td></tr>
+        <tr><td><b>2 · Novedades</b></td><td>Lo propio del mes. Hoy, los días pagados; lo demás llega con Asistencia.</td></tr>
+        <tr><td><b>3 · Revisar y aprobar</b></td><td>La planilla desglosada, con una barra arriba que dice el estado y sus acciones: recalcular, enviar, aprobar, devolver; anular en el menú «⋯».</td></tr>
+        <tr><td><b>4 · Salidas</b></td><td>Los archivos, de toda la empresa o de una parte.</td></tr>
+      </table>
+
+      <h3>La barra de estado</h3>
+      <table>
+        <tr><th style="width:22%">Estado</th><th>Lo que dice</th><th>Acciones</th></tr>
+        <tr><td><span class="chip pend">Borrador</span></td><td>«Revisa la planilla y envíala a aprobación» · con qué datos se calculó</td><td>Recalcular · Enviar · ⋯ Anular</td></tr>
+        <tr><td><span class="chip info">En aprobación</span></td><td>«Paso 1 de 2 · Jefe de RRHH · Le toca a Juan Pérez» y la cadena debajo</td><td>Devolver · Aprobar (solo quien le toca) · ⋯ Anular</td></tr>
+        <tr><td><span class="chip ok">Aprobada</span></td><td>«Aprobada y congelada», quién y cuándo</td><td>Ir a las salidas</td></tr>
+      </table>
+
+      <h3>Por qué está así</h3>
+      <ul>
+        <li><b>Aprobar no es un paso aparte</b>: se aprueba mirando lo que se aprueba (06/10).</li>
+        <li><b>La planilla no cambia sola</b>: si cambia una ficha, avisa y se recalcula a pedido, para que quien aprueba vea números quietos (06/10).</li>
+        <li><b>No se elimina, se anula</b>, con motivo: nada se pierde para una auditoría (06/10).</li>
+      </ul>
+      <div class="fuente">Fuentes: PRD «Planillas por mes» · decisiones del 06/10 en la bitácora · casos CU-REM-12, 32 a 36</div>
+    </section>
+
+    <section class="sec" id="p-desglosada" data-titulo="Planilla desglosada"><div class="miga">Pantallas</div><h2>Planilla desglosada</h2><div class="muestra">Muestra abreviada.</div></section>
+    <section class="sec" id="p-salidas" data-titulo="Salidas"><div class="miga">Pantallas</div><h2>Salidas</h2><div class="muestra">Muestra abreviada.</div></section>
+    <section class="sec" id="p-historial" data-titulo="Historial"><div class="miga">Pantallas</div><h2>Historial</h2><div class="muestra">Muestra abreviada.</div></section>
+
+    <!-- ═══ CÁLCULO ═══ -->
+    <section class="sec" id="calculo" data-titulo="Reglas de cálculo" data-texto="tope 60 salarios mínimos renta de vejez comisión Solidario sin tope haber ganado bono antigüedad RC-IVA">
+      <div class="miga">El producto</div>
+      <h2>Reglas de cálculo</h2>
+      <div class="formula">haber ganado    = haber básico ÷ 30 × días pagados
+bono antigüedad = 3 salarios mínimos × % del tramo
+total ganado    = haber ganado + bono
+Gestora         = tope(TG) × (10 % + 0,5 %) + TG × (1,71 % + 0,5 %)
+A. Solidario    = por tramos sobre todo el TG, sin tope
+RC-IVA          = (TG − Gestora − Solidario − 2 SMN) × 13 % − 13 % de 1 SMN
+líquido         = TG − Gestora − Solidario − RC-IVA − anticipo</div>
+      <div class="muestra">Muestra abreviada: el detalle sale de los PRD «El cálculo», «Descuentos de ley», «Aportes patronales» y «Bono de antigüedad».</div>
+    </section>
+
+    <section class="sec" id="salidas" data-titulo="Salidas, columna por columna" data-texto="OVT Ministerio Gestora SIP ANS Solidario tributaria RC-IVA columnas"><div class="miga">El producto</div><h2>Salidas, columna por columna</h2><div class="muestra">Muestra abreviada: Ministerio (46 columnas), Gestora SIP (16), Solidario (11), tributaria (18).</div></section>
+    <section class="sec" id="parametros" data-titulo="Fichas de parámetros" data-texto="P-01 base del año 360 P-02 salario mínimo"><div class="miga">El producto</div><h2>Fichas de parámetros</h2><div class="muestra">Muestra abreviada.</div></section>
+
+    <!-- ═══ QA (con filtros) ═══ -->
+    <section class="sec" id="qa" data-titulo="Casos de QA">
+      <div class="miga">Calidad</div>
+      <h2>Casos de QA</h2>
+      <p class="lead">39 casos, en el formato de la plantilla de QA. Filtra por flujo o por estado; abre un caso para ver sus escenarios.</p>
+      <div class="filtros" id="fFlujo">
+        <button data-f="" class="on">Todos</button>
+        <button data-f="FL-REM-1">1 · Parámetros</button>
+        <button data-f="FL-REM-2">2 · Ficha</button>
+        <button data-f="FL-REM-3">3 · Generar y aprobar</button>
+        <button data-f="FL-REM-4">4 · Cálculo</button>
+        <button data-f="FL-REM-5">5 · Revisar y salidas</button>
+      </div>
+      <div class="filtros" id="fEstado">
+        <button data-e="" class="on">Cualquier estado</button>
+        <button data-e="Construido">Construido</button>
+        <button data-e="Pendiente">Pendiente</button>
+      </div>
+      <div id="casos"></div>
+      <p id="cuenta" class="fuente"></p>
+    </section>
+
+    <!-- ═══ DECISIONES ═══ -->
+    <section class="sec" id="decisiones" data-titulo="Decisiones y bitácora" data-texto="06/10 cuatro pasos cadena de aprobación recalcular anular tope">
+      <div class="miga">Historia</div>
+      <h2>Decisiones y bitácora</h2>
+      <table>
+        <tr><th style="width:14%">Fecha</th><th>Decisión</th></tr>
+        <tr><td>06/10</td><td>Cadena de aprobación: pasos en orden, quien envía no aprueba.</td></tr>
+        <tr><td>06/10</td><td>La planilla pasa a cuatro pasos: «Revisar y aprobar» en uno.</td></tr>
+        <tr><td>06/10</td><td>El tope de 60 mínimos va solo en renta de vejez y comisión; el Solidario no tiene tope.</td></tr>
+      </table>
+      <div class="muestra">Muestra abreviada: la bitácora completa sale del documento de trabajo, con buscador.</div>
+    </section>
+
+    <!-- ═══ PENDIENTES ═══ -->
+    <section class="sec" id="pendientes" data-titulo="Pendientes" data-texto="boleta finiquito permisos Caja TXT jubilado Formulario 110">
+      <div class="miga">Historia</div>
+      <h2>Pendientes</h2>
+      <p class="lead">Todo lo abierto, juntado de todos los documentos.</p>
+      <table>
+        <tr><th>Pendiente</th><th>Depende de</th><th>Para</th></tr>
+        <tr><td>Boleta de pago</td><td>Decisión de Israel</td><td>Etapa 1 o 2</td></tr>
+        <tr><td>Error después de aprobar (reabrir o rectificar)</td><td>Fabiola</td><td>Etapa 1</td></tr>
+        <tr><td>Achicar Parámetros</td><td>Diseño</td><td>Diseño</td></tr>
+        <tr><td>Roles y permisos</td><td>Las demás secciones</td><td>Más adelante</td></tr>
+        <tr><td>Formatos de la Caja de Salud</td><td>Fabiola</td><td>Etapa 1</td></tr>
+        <tr><td>…</td><td></td><td></td></tr>
+      </table>
+    </section>
+
+    <section class="sec" id="maquetas" data-titulo="Maquetas aprobadas"><div class="miga">Anexos</div><h2>Maquetas aprobadas</h2><p class="lead">Se abren en una pestaña nueva.</p><ul><li>Propuesta D · Combinada (el menú)</li><li>Revisar y aprobar en un paso</li><li>Cadena de aprobación</li></ul><p class="fuente">Las propuestas A, B y C fueron alternativas que no se eligieron: van aparte, como contexto.</p></section>
+    <section class="sec" id="glosario" data-titulo="Glosario" data-texto="OVT SIP ANS SMN CUA NUA UFV RC-IVA Gestora"><div class="miga">Anexos</div><h2>Glosario</h2><table><tr><th style="width:20%">Sigla</th><th>Qué es</th></tr><tr><td>OVT</td><td>Oficina Virtual de Trámites del Ministerio de Trabajo</td></tr><tr><td>SIP</td><td>Sistema Integral de Pensiones (declaración a la Gestora)</td></tr><tr><td>SMN</td><td>Salario mínimo nacional</td></tr><tr><td>…</td><td></td></tr></table></section>
+
+  </main>
+</div>
+
+<script>
+// Casos de QA de muestra (en el documento real salen todos del .md).
+const CASOS = [
+  { id: 'CU-REM-02', t: 'El tope de 60 salarios mínimos alcanza solo a dos componentes de la Gestora', f: 'FL-REM-1', e: 'Construido', esc: [['Cada componente sobre su base', 'Andrés gana Bs 250.000 → renta de vejez y comisión sobre 198.000; riesgo común y aporte solidario sobre 250.000 → Gestora <b>Bs 26.315,00</b>.'], ['El Solidario no tiene tope', 'Sobre los 250.000 → <b>Bs 40.322,50</b>.']] },
+  { id: 'CU-REM-12', t: 'Enviar, devolver y aprobar', f: 'FL-REM-3', e: 'Construido', esc: [['Enviar a aprobación', 'La barra pasa a «Paso 1 de 2 · Jefe de RRHH», sin salir del paso 3.']] },
+  { id: 'CU-REM-32', t: 'Recalcular: la planilla no cambia sola', f: 'FL-REM-3', e: 'Construido', esc: [['La planilla avisa', 'Se corrige el haber de Hernán de 38.000 a 38.500: aparece «Cambiaron los datos de una persona».'], ['Recalcular', 'Toma el haber nuevo; la bitácora anota el antes y el después.']] },
+  { id: 'CU-REM-36', t: 'Aprobar la planilla paso a paso', f: 'FL-REM-3', e: 'Construido', esc: [['No le toca', 'Aprobar apagado, con «este paso le toca a Juan Pérez».'], ['El último paso congela', 'Andrés aprueba el paso 2: aprobada y congelada.']] },
+  { id: 'CU-REM-14', t: 'Quien entra a mitad de mes cobra desde su día de ingreso', f: 'FL-REM-4', e: 'Construido', esc: [['Ingresa el 15', 'Ximena: 16 días, haber ganado 7.600 ÷ 30 × 16 = <b>Bs 4.053,33</b>.']] },
+  { id: 'CU-REM-30', t: 'Descargar la planilla del Ministerio', f: 'FL-REM-5', e: 'Construido', esc: [['Para subir a la OVT', 'Baja <code>planilla-ovt-2026-10.csv</code>, con las 46 columnas.']] },
+  { id: 'CU-REM-23', t: 'Retiro a mitad de mes', f: 'FL-REM-4', e: 'Pendiente', esc: [['Va con el finiquito', 'Todavía no hay dónde registrar un retiro.']] },
+]
+let fFlujo = '', fEstado = ''
+function pintarCasos() {
+  const v = CASOS.filter(c => (!fFlujo || c.f === fFlujo) && (!fEstado || c.e === fEstado))
+  document.getElementById('casos').innerHTML = v.map(c => `
+    <details class="caso" id="${c.id}"><summary><span class="id">${c.id}</span><span class="t">${c.t}</span><span class="chip ${c.e === 'Construido' ? 'ok' : 'pend'}">${c.e}</span></summary>
+      <div class="esc">${c.esc.map(([n, d]) => `<p><b>${n}.</b> ${d}</p>`).join('')}</div></details>`).join('') || '<p class="lead">Ningún caso con esos filtros.</p>'
+  document.getElementById('cuenta').textContent = `Viendo ${v.length} de ${CASOS.length} casos de muestra (en el documento real, los 39).`
+}
+const filtro = (id, set) => document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => {
+  document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle('on', x === b)); set(b.dataset.f ?? b.dataset.e); pintarCasos()
+})
+filtro('fFlujo', v => { fFlujo = v }); filtro('fEstado', v => { fEstado = v })
+
+// Navegación: una sección por vez, según el #.
+function ir() {
+  const id = (location.hash || '#inicio').slice(1)
+  const esCaso = CASOS.some(c => c.id === id)
+  if (esCaso) { fFlujo = ''; fEstado = ''; document.querySelectorAll('#fFlujo button, #fEstado button').forEach(x => x.classList.toggle('on', !(x.dataset.f || x.dataset.e))); pintarCasos() }
+  const sec = esCaso ? 'qa' : document.getElementById(id)?.classList.contains('sec') ? id : (document.getElementById(id)?.closest('.sec')?.id || 'inicio')
+  document.querySelectorAll('.sec').forEach(s => s.classList.toggle('on', s.id === sec))
+  document.querySelectorAll('nav.lado a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + sec))
+  document.getElementById('lado').classList.remove('abierto')
+  if (sec === 'qa') { pintarCasos(); const c = document.getElementById(id); if (c && c.tagName === 'DETAILS') { c.open = true; c.scrollIntoView({ block: 'center' }) } }
+  else window.scrollTo(0, 0)
+}
+window.addEventListener('hashchange', ir)
+document.querySelectorAll('[data-filtro]').forEach(a => a.addEventListener('click', () => {
+  fFlujo = a.dataset.filtro; document.querySelectorAll('#fFlujo button').forEach(x => x.classList.toggle('on', x.dataset.f === fFlujo))
+}))
+document.getElementById('menuBtn').onclick = () => document.getElementById('lado').classList.toggle('abierto')
+
+// El buscador: títulos de sección, su texto y los casos de QA.
+const q = document.getElementById('q'), res = document.getElementById('res')
+const norm = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+q.addEventListener('input', () => {
+  const t = norm(q.value.trim())
+  if (!t) { res.classList.remove('on'); return }
+  const hits = []
+  document.querySelectorAll('.sec').forEach(s => {
+    const texto = norm((s.dataset.titulo || '') + ' ' + (s.dataset.texto || '') + ' ' + s.textContent)
+    if (texto.includes(t)) hits.push({ href: '#' + s.id, t: s.dataset.titulo, d: s.querySelector('.miga')?.textContent || '' })
+  })
+  CASOS.forEach(c => { if (norm(c.id + ' ' + c.t + ' ' + c.esc.flat().join(' ')).includes(t)) hits.push({ href: '#' + c.id, t: `${c.id} · ${c.t}`, d: 'Caso de QA' }) })
+  res.innerHTML = hits.length ? hits.slice(0, 12).map(h => `<a href="${h.href}">${h.t}<small>${h.d}</small></a>`).join('') : '<div class="nada">Nada con «' + q.value + '».</div>'
+  res.classList.add('on')
+})
+res.addEventListener('click', () => { res.classList.remove('on'); q.value = '' })
+document.addEventListener('click', e => { if (!e.target.closest('.buscar')) res.classList.remove('on') })
+ir()
+</script>
+</body>
+</html>

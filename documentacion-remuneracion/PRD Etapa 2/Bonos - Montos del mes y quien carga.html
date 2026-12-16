@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Bonos · Carga mensual de bonos variables</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Bonos · Carga mensual de bonos variables</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración › Bonos › Carga mensual · Construido en el prototipo · Rediseñado el 20/10/2026</p>
+
+<p>Los bonos <strong>variables</strong> —comisiones, premios, lo que cambia de un mes a otro— se cargan acá, bono por bono, y no en Novedades de la planilla: <strong>un solo lugar donde se edita</strong>. La planilla los muestra en «Otros bonos», solo para leer. Hasta el 20/10/2026 esta pantalla se llamaba «Montos del mes».</p>
+
+<h2>El resumen de todos los bonos del mes</h2>
+<p>Al entrar se ven <strong>todos los bonos variables del mes</strong> (con 30 bonos, unas pestañas no servían). Arriba: cuántos bonos, cuántos montos están cargados del total, cuántos envíos esperan la revisión de Recursos Humanos y la fecha límite.</p>
+<table>
+  <tr><th>Columna</th><th>Qué muestra</th></tr>
+  <tr><td class="et">Bono</td><td>El nombre, con su descripción en el ícono de información</td></tr>
+  <tr><td class="et">Lo cargan</td><td>Recursos Humanos, o cuántos responsables</td></tr>
+  <tr><td class="et">Avance</td><td>Una barra: aceptados, enviados sin aceptar y lo que falta; y cuántos están cargados del total</td></tr>
+  <tr><td class="et">Por revisar</td><td>Cuántos montos enviados esperan a Recursos Humanos</td></tr>
+  <tr><td class="et">Cuenta para la planilla</td><td>Lo aceptado hasta hoy</td></tr>
+  <tr><td class="et">Estado</td><td>Faltan n · Por revisar · Completo</td></tr>
+</table>
+<p>Filtros (Faltan montos, Por revisar, Completos), buscador y paginado; primero, los que tienen algo pendiente.</p>
+
+<h2>Un bono del mes</h2>
+<ul>
+  <li>El nombre del bono es un <strong>selector con buscador</strong>, agrupado en «Con algo pendiente» y «Completos»; las flechas pasan al bono anterior o siguiente sin volver al resumen.</li>
+  <li>Debajo, la descripción del bono —lo que necesita quien carga para saber qué poner— y una <strong>barra de avance</strong> con lo que ya cuenta para la planilla.</li>
+  <li><strong>Los responsables</strong>, en una tabla con su avance, su estado y su respaldo; primero los que esperan revisión. Recursos Humanos <strong>acepta</strong> o <strong>devuelve con un motivo</strong>; con varios enviados, «Aceptar los n enviados». A quien no envió, «Recordar» la fecha límite.</li>
+  <li><strong>Las personas</strong>, de a 50 por página, con filtros por estado, sucursal y quién las carga, y buscador. Lo que carga Recursos Humanos se escribe en la celda o se sube con Excel: <strong>«Subir Excel» es el botón principal</strong>, porque con 400 montos nadie los escribe a mano.</li>
+  <li><strong>Acciones en lote</strong>: se eligen varias filas y aparece una barra para poner el mismo monto (solo a las que carga Recursos Humanos), recordar a su responsable o exportar.</li>
+  <li>Todo queda en el <strong>historial</strong> del bono en ese mes. Si la planilla ya está generada, avisa que cambiaron los datos y lo toma al recalcular. Con la planilla aprobada, los montos se ven pero no se cambian.</li>
+</ul>
+
+<h2>Quién carga los montos</h2>
+<p>Se configura en cada bono variable, en su bloque 4.</p>
+<table>
+  <tr><th>Opción</th><th>Cómo funciona</th></tr>
+  <tr><td class="et">Solo Recursos Humanos</td><td>Recursos Humanos carga todo en la carga mensual.</td></tr>
+  <tr><td class="et">Responsables</td><td>Cada persona la carga un responsable, que la ve en su Mi espacio. <strong>El sistema sugiere al responsable desde el organigrama</strong> —el jefe inmediato, el jefe del jefe o quien encabeza su unidad— y se puede cambiar cualquiera.</td></tr>
+</table>
+<ul>
+  <li>La sugerencia sigue al organigrama: si alguien cambia de jefe, cambia su responsable. Lo cambiado a mano se guarda, y se puede volver a lo sugerido.</li>
+  <li>Quien <strong>no tiene jefe en el organigrama</strong> (su jefe es una vacante) lo carga Recursos Humanos, y el bono lo avisa.</li>
+  <li><strong>Nadie carga su propio monto.</strong> El del responsable lo carga Recursos Humanos o su superior, según se elija.</li>
+  <li><strong>Fecha límite</strong>: un día del mes, con el aviso de cuántos días quedan antes del cierre de la planilla, o de que cae tarde.</li>
+</ul>
+
+<h2>Al enviar los montos</h2>
+<table>
+  <tr><th>Interruptor</th><th>Qué hace</th></tr>
+  <tr><td class="et">Pide respaldo firmado</td><td>El responsable no puede enviar sin adjuntar el documento firmado —PDF, imagen (foto o escaneo) o Word— que respalda los montos (por ejemplo, el reporte de ventas aprobado). Recursos Humanos lo ve al aceptar y queda guardado para auditorías.</td></tr>
+  <tr><td class="et">Lo aprueba un superior antes de Recursos Humanos</td><td>Los montos pasan primero por la persona elegida —por ejemplo, la Gerencia General—, que los ve en su Mi espacio con el respaldo: los aprueba (pasan a Recursos Humanos) o los devuelve al responsable con un motivo.</td></tr>
+</table>
+<p>El bloque muestra <strong>cómo va a pasar cada mes</strong>, armado según lo elegido:</p>
+<div class="formula">El responsable carga → adjunta el respaldo firmado → la Gerencia General aprueba → Recursos Humanos acepta → cuenta para la planilla</div>
+<div class="bien"><p><strong>Por qué.</strong> La especialista pidió un respaldo documentado aprobado por la gerencia: las auditorías de calidad (ISO 9001) piden la evidencia firmada, aunque el sistema registre la aprobación. Cada empresa lo maneja distinto, así que los dos controles se prenden o se apagan bono por bono.</p></div>
+
+<h2>Qué ve el responsable</h2>
+<p>En su <strong>Mi espacio</strong> le aparece «Carga mensual de bonos», solo si es responsable de algún bono o quien lo aprueba. Ahí:</p>
+<ul>
+  <li>Ve solo a las personas que le tocan, y solo esos bonos, con la descripción de cada uno. No ve sueldos ni otros bonos.</li>
+  <li>Carga a mano o sube su Excel; se guarda solo mientras escribe.</li>
+  <li>Si el bono lo pide, adjunta el respaldo firmado: PDF, imagen o Word.</li>
+  <li>Envía cuando están todos: a Recursos Humanos, o al superior que aprueba.</li>
+  <li>Su propia fila aparece bloqueada: «Tu monto lo carga Recursos Humanos» (o su superior).</li>
+  <li>Una vez enviado, no se cambia, salvo que se lo devuelvan.</li>
+</ul>
+
+<h2>Si falta alguien en la lista</h2>
+<p>El responsable no lo agrega: lo <strong>propone</strong>, con el monto y el motivo, y <strong>Recursos Humanos decide</strong>. Si lo acepta, la persona queda en el bono con nombre (también los meses siguientes), a cargo de quien la propuso, con el monto propuesto. Si no, el responsable ve por qué.</p>
+
+<h2>Reglas</h2>
+<ul>
+  <li>Un solo lugar donde se edita cada monto: la carga mensual (o la pantalla del responsable). Novedades solo los muestra.</li>
+  <li>Lo de un responsable cuenta cuando Recursos Humanos lo acepta; lo que carga Recursos Humanos cuenta en el acto. Mientras tanto va en 0 en la planilla, y Novedades avisa que falta.</li>
+  <li>Nadie carga su propio monto.</li>
+  <li>Con la planilla aprobada, nada se cambia.</li>
+</ul>
+
+<h2>Con qué se conecta</h2>
+<ul>
+  <li><strong>El catálogo de bonos</strong>: qué bonos son variables y su configuración de carga.</li>
+  <li><strong>Organización</strong>: el organigrama, de donde sale el responsable de cada persona.</li>
+  <li><strong>Mi espacio</strong> del colaborador: la pantalla del responsable y la de quien aprueba.</li>
+  <li><strong>La planilla del mes</strong>: lo aceptado entra al total ganado al generar o recalcular.</li>
+</ul>
+
+<h2>Lo que falta</h2>
+<ul>
+  <li><strong>Roles y permisos</strong>: hoy el responsable sale del organigrama o se elige con nombre. Con el permiso «Cargar montos de bonos», la lista se podrá limitar a quien lo tiene.</li>
+  <li><strong>Avisos</strong>: que al responsable le llegue el pedido y el recordatorio por correo, y que Recursos Humanos sepa cuándo le enviaron. Hoy se ve al entrar, y el recordatorio queda en el historial.</li>
+</ul>
+
+</body>
+</html>

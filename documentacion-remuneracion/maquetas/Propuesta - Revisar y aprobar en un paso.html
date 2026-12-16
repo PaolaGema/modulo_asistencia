@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisar y aprobar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Maqueta de la propuesta del 06/10/2026: el paso 4 «Aprobar» se junta con «Revisar».
+   Usa los mismos colores y medidas del prototipo (remuneracion.css e index.css). */
+:root{
+  --navy:#0C2D40; --green:#00E091; --green-fuerte:#00875A; --green-tint:#F3FFF9;
+  --text:#334155; --text-muted:#64748b; --text-heading:#0C2D40;
+  --border:#e8ecf0; --border-soft:#dfe5ea; --bg-app:#F2F5FB; --surface-card:#fff; --surface-hover:#F6F8FB;
+  --amber-bg:rgba(245,158,11,.14); --amber:#b45309; --blue-bg:rgba(59,130,246,.12); --blue:#2563eb;
+  --ok-bg:rgba(0,224,145,.14); --red:#b91c1c; --red-bg:#fdecea;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --text:#cbd5e1; --text-muted:#A9B7C6; --text-heading:#F5F7FA; --border:rgba(255,255,255,.08); --border-soft:rgba(255,255,255,.12);
+  --bg-app:#0D1117; --surface-card:#161B22; --surface-hover:#1c2330; --green-tint:rgba(0,224,145,.08); --amber:#fbbf24; --blue:#93c5fd; --red:#fca5a5; --red-bg:rgba(185,28,28,.18);
+}}
+:root[data-theme="dark"]{
+  --text:#cbd5e1; --text-muted:#A9B7C6; --text-heading:#F5F7FA; --border:rgba(255,255,255,.08); --border-soft:rgba(255,255,255,.12);
+  --bg-app:#0D1117; --surface-card:#161B22; --surface-hover:#1c2330; --green-tint:rgba(0,224,145,.08); --amber:#fbbf24; --blue:#93c5fd; --red:#fca5a5; --red-bg:rgba(185,28,28,.18);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg-app);color:var(--text);font:14px/1.5 'Poppins',system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:22px 16px 60px}
+
+/* La franja de la propuesta: no es parte de la pantalla. */
+.demo{background:var(--navy);color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:22px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px}
+.demo b{font-weight:600}
+.demo .grupo{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.demo button{font:inherit;font-size:12.5px;padding:5px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;cursor:pointer}
+.demo button.on{background:var(--green);color:var(--navy);border-color:var(--green);font-weight:600}
+.demo label{display:flex;gap:6px;align-items:center;cursor:pointer}
+
+.miga{font-size:12.5px;color:var(--text-muted);margin-bottom:8px}
+.miga a{color:var(--text-muted)}
+.cab{display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:18px}
+.titulo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:26px;font-weight:700;color:var(--text-heading);margin:0;letter-spacing:-.2px}
+.datos{display:flex;gap:20px;color:var(--text-muted);font-size:12.5px;margin-top:6px;flex-wrap:wrap}
+.datos b{color:var(--text-heading);font-weight:600}
+.mini{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap;align-items:stretch}
+.mini>div{background:var(--surface-card);border:1px solid var(--border);border-radius:12px;padding:10px 16px;min-width:140px}
+.mini .t{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted)}
+.mini .v{font-size:17px;font-weight:700;color:var(--text-heading);font-variant-numeric:tabular-nums;margin-top:2px}
+.mini .v.liq{color:var(--green-fuerte)}
+
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.chip::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.chip.borrador{background:var(--amber-bg);color:var(--amber)}
+.chip.revision{background:var(--blue-bg);color:var(--blue)}
+.chip.aprobada{background:var(--ok-bg);color:var(--green-fuerte)}
+
+.btn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:9px 18px;border-radius:10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+.btn.sec{border:1px solid var(--border-soft);background:var(--surface-card);color:var(--text-muted)}
+.btn.sec:hover{background:var(--green-tint);border-color:var(--green)}
+.btn.pri{border:none;background:var(--navy);color:#fff}
+.btn.pri:hover{background:#0ec888}
+.btn.pri:disabled{opacity:.45;cursor:not-allowed}
+.btn.icono{padding:9px 12px}
+.btn svg{width:15px;height:15px;flex-shrink:0}
+
+/* Los cuatro pasos. */
+.pasos{display:flex;background:var(--surface-card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:18px}
+.paso{flex:1;display:flex;align-items:center;gap:11px;padding:13px 15px;border-right:1px solid var(--border);position:relative;min-width:0}
+.paso:last-child{border-right:none}
+.paso .n{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;font-size:12.5px;font-weight:700;background:var(--surface-hover);color:var(--text-muted)}
+.paso .t{font-size:13px;font-weight:700;color:var(--text-heading)}
+.paso .d{font-size:11.5px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.paso.hecho .n{background:var(--green);color:var(--navy)}
+.paso.actual{background:var(--green-tint)}
+.paso.actual::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--green)}
+.paso.actual .n{background:var(--navy);color:#fff}
+
+.aviso{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;padding:12px 14px;border-radius:10px;background:var(--surface-hover);border:1px solid var(--border-soft);font-size:12.5px;color:var(--text-muted);margin-bottom:14px}
+.aviso strong{color:var(--text-heading);font-weight:600}
+.aviso .txt{flex:1;min-width:220px}
+
+/* LO NUEVO: la barra de estado y acciones, arriba de la planilla desglosada. */
+.barra{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface-card);border:1px solid var(--border);border-left:4px solid var(--amber);border-radius:12px;padding:12px 14px;margin-bottom:14px;position:relative}
+.barra.revision{border-left-color:var(--blue)}
+.barra.aprobada{border-left-color:var(--green)}
+.barra .estado{display:flex;flex-direction:column;gap:2px;min-width:220px;flex:1}
+.barra .estado .l1{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.barra .estado .l2{font-size:12px;color:var(--text-muted)}
+.barra .acciones{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.nuevo{position:absolute;top:-10px;right:14px;background:var(--green);color:var(--navy);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:999px}
+
+.menu{position:relative}
+.menu .lista{position:absolute;right:0;top:calc(100% + 6px);background:var(--surface-card);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 30px rgba(12,45,64,.14);min-width:220px;padding:6px;z-index:5;display:none}
+.menu.abierto .lista{display:block}
+.menu .lista button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;font:inherit;font-size:13px;padding:8px 10px;border:none;background:transparent;border-radius:7px;cursor:pointer;color:var(--red)}
+.menu .lista button:hover{background:var(--red-bg)}
+.menu .lista small{display:block;color:var(--text-muted);font-size:11.5px;padding:2px 10px 6px}
+
+.anular{display:none;background:var(--surface-card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px}
+.anular.on{display:block}
+.anular label{display:block;font-size:12.5px;font-weight:600;color:var(--text-heading);margin-bottom:6px}
+.anular textarea{width:100%;font:inherit;font-size:13px;padding:9px 11px;border:1px solid var(--border-soft);border-radius:10px;background:var(--surface-card);color:var(--text);resize:vertical}
+.anular p{font-size:12px;color:var(--text-muted);margin:8px 0 12px}
+
+/* La planilla desglosada, recortada a la vista «Cálculo». */
+.hoja{background:var(--surface-card);border:1px solid var(--border);border-radius:12px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:8px 11px;border-bottom:1px solid var(--border);white-space:nowrap;text-align:left}
+th{background:var(--surface-hover);font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td b{color:var(--text-heading);font-weight:600}
+td span.c{display:block;font-size:11px;color:var(--text-muted)}
+tfoot td{font-weight:700;color:var(--text-heading);background:var(--surface-hover)}
+td.liq{color:var(--green-fuerte);font-weight:700}
+
+/* El panel del historial. */
+.velo{position:fixed;inset:0;background:rgba(12,45,64,.35);display:none;z-index:20}
+.velo.on{display:block}
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--surface-card);box-shadow:-10px 0 40px rgba(12,45,64,.2);transform:translateX(100%);transition:transform .2s;z-index:21;display:flex;flex-direction:column}
+.panel.on{transform:none}
+.panel header{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--border)}
+.panel header h2{font-size:16px;margin:0;color:var(--text-heading);flex:1}
+.panel .cuerpo{overflow:auto;padding:6px 18px 18px}
+.bita td{vertical-align:top;white-space:normal}
+.bita td.cuando{white-space:nowrap;color:var(--text-muted)}
+.bita td.quien{white-space:nowrap;font-weight:600;color:var(--text-heading)}
+.bita .det{display:block;color:var(--text-muted);font-size:12px;margin-top:2px}
+
+.nota{margin-top:26px;font-size:12.5px;color:var(--text-muted);background:var(--surface-card);border:1px dashed var(--border-soft);border-radius:12px;padding:14px 16px}
+.nota b{color:var(--text-heading)}
+.nota ul{margin:6px 0 0 18px;padding:0}
+
+@media (max-width:760px){
+  .pasos{flex-direction:column}
+  .paso{border-right:none;border-bottom:1px solid var(--border)}
+  .mini{margin-left:0}
+}
+</style>
+</head>
+<body>
+<main>
+
+<div class="demo">
+  <span><b>Maqueta</b> · el paso 4 «Aprobar» se junta con «Revisar». Prueba los tres estados:</span>
+  <label><input type="checkbox" id="conCambios" checked> Con el aviso de datos que cambiaron</label>
+  <div class="grupo">
+    <button data-estado="borrador" class="on">Borrador</button>
+    <button data-estado="revision">En revisión</button>
+    <button data-estado="aprobada">Aprobada</button>
+  </div>
+</div>
+
+<div class="miga"><a href="#">Planilla de sueldos › Planillas</a> › octubre de 2026</div>
+
+<div class="cab">
+  <div>
+    <div class="titulo">
+      <h1>Planilla de octubre de 2026</h1>
+      <span class="chip borrador" id="chipCab">Borrador</span>
+      <!-- NUEVO: el historial, en la cabecera, visible desde cualquier paso -->
+      <button class="btn sec" id="abrirHistorial" title="Quién hizo qué y cuándo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+        Historial
+      </button>
+    </div>
+    <div class="datos">
+      <span>Período <b>01/10 – 30/10/2026</b></span>
+      <span>Generada <b>28/10/2026 09:12</b> por Juan Pérez Gómez</span>
+      <span id="datoAprobada" hidden>Aprobada <b>30/10/2026 11:40</b> por Juan Pérez Gómez</span>
+    </div>
+  </div>
+  <div class="mini">
+    <div><div class="t">Total ganado</div><div class="v">Bs 331.961,33</div></div>
+    <div><div class="t">Descuentos</div><div class="v">Bs 104.221,44</div></div>
+    <div><div class="t">Líquido</div><div class="v liq">Bs 227.739,89</div></div>
+  </div>
+</div>
+
+<!-- CUATRO PASOS EN VEZ DE CINCO -->
+<div class="pasos">
+  <div class="paso hecho"><span class="n">✓</span><span><div class="t">Personas</div><div class="d">7 en planilla</div></span></div>
+  <div class="paso hecho"><span class="n">✓</span><span><div class="t">Novedades</div><div class="d">Lo propio del mes</div></span></div>
+  <div class="paso actual" id="paso3"><span class="n">3</span><span><div class="t">Revisar y aprobar</div><div class="d" id="paso3d">Borrador</div></span></div>
+  <div class="paso" id="paso4"><span class="n">4</span><span><div class="t">Salidas</div><div class="d">Ministerio, boletas</div></span></div>
+</div>
+
+<!-- El aviso de datos que cambiaron (ya existe; se mantiene arriba) -->
+<div class="aviso" id="avisoCambios">
+  <span>↻</span>
+  <span class="txt"><strong>Cambiaron los datos de una persona</strong> desde el último cálculo (28/10/2026 09:12). <span id="avisoTxt">La planilla sigue con los números anteriores hasta que la recalcules.</span></span>
+  <button class="btn sec">Ver qué cambió</button>
+</div>
+
+<!-- LO NUEVO: la barra de estado y acciones -->
+<div class="barra" id="barra">
+  <span class="nuevo">Nuevo</span>
+  <div class="estado">
+    <div class="l1"><span class="chip borrador" id="chipBarra">Borrador</span> <b id="estadoTit" style="color:var(--text-heading)">Revisa la planilla y envíala a aprobación</b></div>
+    <div class="l2" id="estadoSub">Calculada con los datos del 28/10/2026 09:12.</div>
+  </div>
+  <div class="acciones" id="acciones"></div>
+</div>
+
+<div class="anular" id="formAnular">
+  <label for="motivo">¿Por qué se anula?</label>
+  <textarea id="motivo" rows="2" placeholder="Por ejemplo: se generó con las fichas equivocadas"></textarea>
+  <p>No se borra: queda en la lista de planillas como «Anulada», en solo lectura y con su historial, y octubre se puede generar de nuevo.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn sec" id="noAnular">No anular</button>
+    <button class="btn pri" id="siAnular" disabled>Anular la planilla</button>
+  </div>
+</div>
+
+<div class="hoja">
+  <table>
+    <thead><tr>
+      <th>Colaborador</th><th class="num">Días</th><th class="num">Haber básico</th><th class="num">Haber ganado</th><th class="num">Bono</th>
+      <th class="num">Total ganado</th><th class="num">Gestora</th><th class="num">Solidario</th><th class="num">RC-IVA</th><th class="num">Líquido</th>
+    </tr></thead>
+    <tbody id="filas"></tbody>
+    <tfoot><tr id="pie"></tr></tfoot>
+  </table>
+</div>
+
+<div class="nota">
+  <b>Qué cambia respecto de hoy</b>
+  <ul>
+    <li>Son <b>cuatro pasos</b>: el 4 «Aprobar» desaparece y sus botones pasan a la barra de arriba de la planilla. Se aprueba mirando lo que se aprueba.</li>
+    <li>Los montos del paso 4 ya estaban en la cabecera (Total ganado, Descuentos, Líquido), y las personas en el paso 1.</li>
+    <li><b>«Anular»</b> va en el menú «⋯»: se usa poco y no conviene tenerlo al lado de «Aprobar».</li>
+    <li>El <b>historial</b> pasa a un botón en la cabecera y se abre como panel lateral, desde cualquier paso.</li>
+    <li>Con la cadena de aprobación, al final de la Etapa 1, la barra diría por ejemplo «En aprobación · paso 1 de 2 · aprobó Juan Pérez».</li>
+  </ul>
+</div>
+</main>
+
+<div class="velo" id="velo"></div>
+<aside class="panel" id="panel" aria-label="Historial de la planilla">
+  <header>
+    <h2>Historial · octubre de 2026</h2>
+    <button class="btn sec icono" id="cerrarHistorial" aria-label="Cerrar">✕</button>
+  </header>
+  <div class="cuerpo">
+    <table class="bita">
+      <thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Evento</th></tr></thead>
+      <tbody id="bita"></tbody>
+    </table>
+  </div>
+</aside>
+
+<script>
+const filas = [
+  ['Ximena Gutiérrez Choque', 'Analista de Nóminas', 16, 7600, 4053.33, 0, 4053.33, 515.18, 0, 0, 3538.15],
+  ['Hernán Salazar Vargas', 'Gerente de Operaciones', 30, 38500, 38500, 4158, 42658, 5421.83, 2233.77, 3263.31, 31739.09],
+  ['Mario Quiroga Arce', 'Asesor Contable', 30, 6500, 6500, 3366, 9866, 0, 0, 0, 9866],
+  ['Lucía Fernández Romero', 'Gerente de Marca', 30, 14500, 14500, 0, 14500, 1842.95, 17.25, 356.17, 12283.63],
+  ['Rubén Condori Mamani', 'Operario de Almacén', 30, 3500, 3500, 1089, 4589, 583.26, 0, 0, 4005.74],
+  ['Daniela Rocha Claros', 'Visitadora Médica', 30, 5800, 5800, 495, 6295, 800.09, 0, 0, 5494.91],
+  ['Andrés Montenegro Lagos', 'Gerente General', 30, 250000, 250000, 0, 250000, 26315, 40322.5, 22550.13, 160812.37],
+]
+const bs = n => n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' })
+document.getElementById('filas').innerHTML = filas.map(f => `<tr><td><b>${f[0]}</b><span class="c">${f[1]}</span></td><td class="num">${f[2]}</td>${f.slice(3, 9).map(n => `<td class="num">${bs(n)}</td>`).join('')}<td class="num">${bs(f[9])}</td><td class="num liq">${bs(f[10])}</td></tr>`).join('')
+const suma = i => filas.reduce((a, f) => a + f[i], 0)
+document.getElementById('pie').innerHTML = `<td>Total · 7 personas</td><td></td>${[3, 4, 5, 6, 7, 8, 9].map(i => `<td class="num">${bs(suma(i))}</td>`).join('')}<td class="num liq">${bs(suma(10))}</td>`
+
+const ICO = {
+  rec: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
+  env: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  dev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
+  arch: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>',
+  sig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>',
+}
+const menuAnular = `<div class="menu" id="menu"><button class="btn sec icono" id="abrirMenu" aria-label="Más acciones">⋯</button>
+  <div class="lista"><button id="pedirAnular">${ICO.arch} Anular esta planilla</button><small>Solo antes de aprobar. Pide un motivo y no se borra.</small></div></div>`
+
+const ESTADOS = {
+  borrador: {
+    chip: 'Borrador', tit: 'Revisa la planilla y envíala a aprobación', sub: 'Calculada con los datos del 28/10/2026 09:12.',
+    acciones: `<button class="btn sec">${ICO.rec} Recalcular</button><button class="btn pri">${ICO.env} Enviar a aprobación</button>${menuAnular}`,
+    aviso: 'La planilla sigue con los números anteriores hasta que la recalcules.',
+    bita: [['29/10/2026 17:05', 'Juan Pérez Gómez', 'Corrigió los días pagados de Hernán Salazar Vargas: 30 → 25'], ['28/10/2026 09:12', 'Juan Pérez Gómez', 'Generó la planilla']],
+  },
+  revision: {
+    chip: 'En revisión', tit: 'Lista para aprobar', sub: 'Enviada el 29/10/2026 18:20 por Juan Pérez Gómez. Ya no se edita: se aprueba o se devuelve.',
+    acciones: `<button class="btn sec">${ICO.dev} Devolver al borrador</button><button class="btn pri">${ICO.ok} Aprobar planilla</button>${menuAnular}`,
+    aviso: 'Para tomarlos, primero hay que devolverla al borrador.',
+    bita: [['29/10/2026 18:20', 'Juan Pérez Gómez', 'Envió la planilla a aprobación'], ['29/10/2026 17:05', 'Juan Pérez Gómez', 'Corrigió los días pagados de Hernán Salazar Vargas: 30 → 25'], ['28/10/2026 09:12', 'Juan Pérez Gómez', 'Generó la planilla']],
+  },
+  aprobada: {
+    chip: 'Aprobada', tit: 'Aprobada y congelada', sub: 'Aprobada el 30/10/2026 11:40 por Juan Pérez Gómez. Se calculó con el salario mínimo de Bs 3.300 y la Gestora al 12,71 %.',
+    acciones: `<button class="btn pri">Ir a las salidas ${ICO.sig}</button>`,
+    aviso: '',
+    bita: [['30/10/2026 12:02', 'Juan Pérez Gómez', 'Descargó la planilla del Ministerio (Excel)', 'De: 003 · Cochabamba'], ['30/10/2026 11:40', 'Juan Pérez Gómez', 'Aprobó la planilla: quedó congelada'], ['29/10/2026 18:20', 'Juan Pérez Gómez', 'Envió la planilla a aprobación'], ['29/10/2026 17:05', 'Juan Pérez Gómez', 'Corrigió los días pagados de Hernán Salazar Vargas: 30 → 25'], ['28/10/2026 09:12', 'Juan Pérez Gómez', 'Generó la planilla']],
+  },
+}
+
+let estado = 'borrador'
+const $ = id => document.getElementById(id)
+function pintar() {
+  const e = ESTADOS[estado]
+  for (const id of ['chipCab', 'chipBarra']) { $(id).className = `chip ${estado}`; $(id).textContent = e.chip }
+  $('barra').className = `barra ${estado}`
+  $('estadoTit').textContent = e.tit
+  $('estadoSub').textContent = e.sub
+  $('acciones').innerHTML = e.acciones
+  $('paso3d').textContent = e.chip
+  $('paso3').className = `paso ${estado === 'aprobada' ? 'hecho ' : ''}actual`
+  $('paso3').querySelector('.n').textContent = estado === 'aprobada' ? '✓' : '3'
+  $('datoAprobada').hidden = estado !== 'aprobada'
+  $('avisoCambios').style.display = $('conCambios').checked && estado !== 'aprobada' ? 'flex' : 'none'
+  $('avisoTxt').textContent = e.aviso
+  $('formAnular').classList.remove('on')
+  $('bita').innerHTML = e.bita.map(b => `<tr><td class="cuando">${b[0]}</td><td class="quien">${b[1]}</td><td>${b[2]}${b[3] ? `<span class="det">${b[3]}</span>` : ''}</td></tr>`).join('')
+  const m = $('abrirMenu')
+  if (m) {
+    m.onclick = ev => { ev.stopPropagation(); $('menu').classList.toggle('abierto') }
+    $('pedirAnular').onclick = () => { $('menu').classList.remove('abierto'); $('formAnular').classList.add('on'); $('motivo').focus() }
+  }
+}
+document.querySelectorAll('.demo [data-estado]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.demo [data-estado]').forEach(x => x.classList.toggle('on', x === b))
+  estado = b.dataset.estado; pintar()
+})
+$('conCambios').onchange = pintar
+document.addEventListener('click', () => $('menu')?.classList.remove('abierto'))
+$('motivo').oninput = () => { $('siAnular').disabled = !$('motivo').value.trim() }
+$('noAnular').onclick = () => $('formAnular').classList.remove('on')
+const historial = on => { $('panel').classList.toggle('on', on); $('velo').classList.toggle('on', on) }
+$('abrirHistorial').onclick = () => historial(true)
+$('cerrarHistorial').onclick = () => historial(false)
+$('velo').onclick = () => historial(false)
+pintar()
+</script>
+</body>
+</html>

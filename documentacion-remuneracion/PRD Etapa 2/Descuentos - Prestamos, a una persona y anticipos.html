@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Descuentos · Préstamos, a una persona y anticipos</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Descuentos · Préstamos, a una persona y anticipos</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración › Descuentos · Construido en el prototipo el 20/10/2026 (versión <code>abff376</code>) · Diseño aprobado: HTML «Descuentos · Ejemplo de diseño», v1 a v7</p>
+
+<h2>Préstamos</h2>
+<p>Cada préstamo es de una persona: capital, cuotas, primera cuota, motivo, quién aprobó y la autorización firmada. La cuota se descuenta sola de la planilla, en la categoría Préstamos.</p>
+<ul>
+  <li><strong>La lista:</strong> resumen (activos, prestado, saldo por cobrar, cuotas del mes), filtros (Activos, Con cuota incompleta, Terminan este mes, Cancelados), buscador por persona o CI y páginas; primero los que tienen una cuota incompleta.</li>
+  <li><strong>Un préstamo:</strong> el cronograma con lo programado y lo aplicado por cada planilla aprobada (las primeras cuotas y la última; «Ver las del medio»), el historial y el lugar en el orden del tope.</li>
+  <li><strong>Pago adelantado</strong> (por caja o transferencia): <em>Acorta el préstamo</em> (las cuotas siguen iguales y termina antes) o <em>Baja la cuota</em> (el saldo se reparte en las cuotas que quedan). La pantalla dice antes de guardar cómo queda. <strong>Cancelar todo el saldo</strong> pide confirmar.</li>
+</ul>
+<div class="formula">cuota del mes = lo que el cronograma dice que ya debería estar pagado por planilla
+              − lo que de verdad se pagó por planilla      (nunca más que el saldo)
+saldo         = capital − lo pagado por planilla − los pagos adelantados</div>
+<p><strong>Ejemplo:</strong> Bs 6.000 en 12 cuotas desde octubre. Un pago de Bs 1.000 que acorta: saldo 5.000, última cuota julio de 2027. Si baja la cuota: las 11 que quedan, de Bs 409,09.</p>
+<div class="nota">Lo pagado no se escribe: sale de las planillas aprobadas, que congelan cada cuota aplicada. Si una cuota llega topada por el tope del mes, la del mes siguiente se pone al día.</div>
+<div class="aviso">La baja con saldo pendiente espera el procedimiento de finiquito (Fabiola) y la futura sección Movimientos.</div>
+
+<h2>Descuentos a una persona</h2>
+<p>Lo único de alguien —una multa, un daño, una deuda puntual—. <strong>Lo que se repite con otras personas</strong> (pérdidas, faltantes de caja) no va acá: va como una línea en la Carga mensual de un descuento variable.</p>
+<ul>
+  <li><strong>Una ventana corta:</strong> persona (buscador por nombre, CI o cargo), motivo, categoría, monto, desde qué planilla, en un mes o en cuotas, y respaldo. Dice cómo queda («Bs 400 al mes, de octubre a diciembre») y avisa si la persona ya llegó al tope ese mes.</li>
+  <li><strong>Desde tres lugares:</strong> «Nuevo descuento › A una persona», la lista «Descuentos a una persona» y el «+ Descuento» que aparece al pasar por el nombre en la hoja del paso 3, con la persona ya elegida (solo en borrador).</li>
+  <li><strong>La lista:</strong> filtros (Activos, En cuotas, Sin respaldo, Terminados), buscador, páginas y «Anular».</li>
+  <li>Se cobra como un préstamo: en cuotas, poniéndose al día si una llega topada.</li>
+</ul>
+
+<h2>Anticipos</h2>
+<p>Lo que se adelanta del sueldo. Se paga por fuera del sistema y se descuenta en la planilla del mes: <strong>una sola planilla y una sola declaración</strong>. No cuentan para el tope de los descuentos (a confirmar con Fabiola).</p>
+<h3>Quincena</h3>
+<ul>
+  <li><strong>Es el mismo dato de la ficha</strong> (Remuneración › «¿Recibe anticipo de quincena?», campos 3.69a/b/c): lo que se cambia acá se guarda en la ficha, y al revés.</li>
+  <li>Filtros (% del básico, Monto fijo, sucursal), buscador, páginas, «+ Sumar a alguien» y <strong>cambios en lote</strong>: Cambiar el %, Pasar a monto fijo, Quitar la quincena.</li>
+  <li><strong>Al cambiar se elige para cuándo, sin opción marcada:</strong> «Solo {mes}» no toca la ficha (el mes siguiente vuelve a su valor; la tabla lo marca «solo {mes}» y deja «Volver a la ficha») o «De {mes} en adelante» avisa «Se modifica la ficha de N personas» y queda anotado con nombre y fecha. Se ve el antes y el después de cada persona; el botón dice lo que va a pasar y no se habilita hasta elegir. Después, «Deshacer».</li>
+</ul>
+<h3>Puntuales</h3>
+<ul>
+  <li>Se registran el día que se dan (persona, monto pedido, fecha, planilla en que se descuentan, motivo) y quedan esperando aprobación.</li>
+  <li>Se aprueban —también por menos de lo pedido— o se rechazan. Aprobados, se descuentan enteros en la planilla de su mes.</li>
+  <li>Si son grandes, <strong>pasan a préstamo</strong> en cuotas y dejan de descontarse enteros.</li>
+</ul>
+<p>En la hoja, la columna «Anticipos» suma la quincena y los puntuales, y la fórmula dice de dónde sale cada uno.</p>
+
+<h2>Lo que falta</h2>
+<ul>
+  <li>Con Fabiola: validar los cálculos y el flujo de los anticipos, y si cuentan para el tope.</li>
+  <li>Del diseño, sin construir: «Importar Excel» en la quincena y el «+ Descuento» desde la ficha de la persona.</li>
+  <li>El cambio de quincena «en adelante» queda anotado en una lista propia; la ficha todavía no tiene historial donde mostrarlo.</li>
+</ul>
+
+</body>
+</html>

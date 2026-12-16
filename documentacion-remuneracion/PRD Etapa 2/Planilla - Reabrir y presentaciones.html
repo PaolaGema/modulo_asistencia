@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Planilla: reabrir una planilla aprobada y las presentaciones</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  td.n { text-align: right; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<h1>Planilla · reabrir una planilla aprobada, y las presentaciones</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración › Planilla de sueldos › una planilla · Boletas de pago · Mis boletas · Construido el 06/11/2026 (paquete 5, primera parte). Sale de la propuesta <b>P7</b> del HTML «Tus comentarios del 24/10 · Propuestas para decidir» (30/10), decidida el 03/11, y del HTML «Lo que sigue en Planillas» (v1 y v2, 06/11), con las decisiones <b>P7a, P7b, P7c, R1, R2 y R3</b> y tres comentarios de Israel.</p>
+
+<h2>Qué es</h2>
+<p>Hasta ahora una planilla aprobada no se tocaba: lo que estuviera mal se corregía en la del mes siguiente. Fabiola lo explicó así: «Antes de declarar mi planilla, puedo corregir. Pero si ya fui a declarar… ya no hay vuelta atrás». Ahora:</p>
+<ul>
+<li>En el paso 4 «Salidas» se marca <b>cada presentación</b> (Ministerio, Gestora, Impuestos, Caja) con su fecha.</li>
+<li>Mientras no se haya presentado nada, se puede <b>pedir reabrir</b> la planilla con un motivo. Lo aprueba la misma cadena que aprueba la planilla.</li>
+<li>Al reabrir, vuelve al borrador. <b>Las boletas que ya estaban publicadas se retiran</b>, y al aprobarla de nuevo salen marcadas «Corregida» las de quien tuvo algún monto distinto.</li>
+</ul>
+
+<h2>Las decisiones</h2>
+<table>
+<tr><th>Código</th><th>Qué se decidió</th><th>Cómo quedó</th></tr>
+<tr><td>P7</td><td>Reabrir con aprobación, <b>si nada se presentó</b>.</td><td>Con una sola presentación marcada, «Pedir reabrir» se apaga y dice a quién se presentó.</td></tr>
+<tr><td>P7a</td><td>Lo aprueba <b>la misma cadena de la planilla</b>.</td><td>La de Parámetros › Aprobación, con su regla «quien envía no aprueba». El pedido se lleva una copia, igual que la planilla al enviarse.</td></tr>
+<tr><td>P7b</td><td>Solo <b>el último mes aprobado</b>.</td><td>Si el mes siguiente está aprobado, no se reabre. Si está en aprobación, primero hay que devolverlo al borrador.</td></tr>
+<tr><td>P7c</td><td>El comprobante de la presentación es <b>opcional</b>.</td><td>Basta la fecha.</td></tr>
+<tr><td>Comentario 1</td><td>Se retiran las boletas <b>solo si se habían publicado</b>.</td><td>Las que no se habían publicado no se tocan: nadie las vio.</td></tr>
+<tr><td>R1</td><td>«Corregida» <b>solo a quien le cambió algún monto</b>.</td><td>Se compara, persona por persona, el total ganado, los descuentos, el líquido y lo que se paga, antes de reabrir y al aprobar de nuevo.</td></tr>
+<tr><td>R2</td><td>Las retiradas <b>esperan «Publicar»</b>, como las demás.</td><td>Salvo que al aprobar se elija «Ahora».</td></tr>
+<tr><td>R3</td><td>A quien le cambió, <b>el aviso de siempre</b>.</td><td>Correo o mensaje para WhatsApp, sin montos: «Su boleta de pago de noviembre 2026 se corrigió: ya está disponible la nueva». A quien no le cambió nada no se le avisa de nuevo.</td></tr>
+<tr><td>Comentario de la v2</td><td>Al aprobar de nuevo, <b>preguntar otra vez cuándo publicar</b>.</td><td>La ventana de aprobar pregunta, sin opción elegida: más tarde a mano, ahora, o en una fecha (día y hora).</td></tr>
+</table>
+
+<h2>Las presentaciones</h2>
+<p>Arriba del paso 4, con la planilla aprobada. Una fila por entidad:</p>
+<table>
+<tr><th>Entidad</th><th>Lo que muestra</th></tr>
+<tr><td>Ministerio de Trabajo · OVT</td><td>«vence el 15» del mes siguiente</td></tr>
+<tr><td>Gestora · SIP</td><td></td></tr>
+<tr><td>Gestora · Aporte Nacional Solidario</td><td>Si nadie lo paga: «No aplica: nadie gana más de Bs 13.000 este mes»</td></tr>
+<tr><td>Impuestos · RC-IVA</td><td></td></tr>
+<tr><td>Caja de salud</td><td></td></tr>
+</table>
+<p>«Marcar presentada» pide la fecha (hoy de entrada, nunca una futura) y, si se quiere, el comprobante. Marcada, la fila dice «Presentada el …», quién y cuándo, con el comprobante y «Desmarcar» por si fue un error. «No la usamos» oculta una fila para toda la empresa; abajo queda «Ocultas: … · Mostrar». Todo va al historial de la planilla.</p>
+
+<h2>Pedir reabrir</h2>
+<ol>
+<li>En la cabecera de la planilla aprobada, <b>«Pedir reabrir»</b>. Apagado, con su motivo, si ya se presentó algo, si no es el último mes aprobado, si el siguiente está en aprobación o si ya hay un pedido en camino.</li>
+<li>La ventana dice cuántas boletas publicadas se retiran y qué pasa con el mes siguiente; pide el <b>motivo</b> y muestra quién lo aprueba.</li>
+<li>Mientras el pedido va en camino, <b>la planilla sigue aprobada</b>. Arriba se ve el pedido, con «Aprobar y reabrir», «Rechazar» (con comentario) y, para quien lo pidió, «Retirar el pedido». Con varios pasos, se aprueba de a uno.</li>
+<li><b>Si alguien marca una presentación mientras tanto, el pedido se cae</b> y queda anotado.</li>
+</ol>
+
+<h2>Al reabrir</h2>
+<ul>
+<li>La planilla vuelve al <b>Borrador</b> y <b>se recalcula con los datos de hoy</b>: lo que cambió en las fichas desde que se aprobó, entra. Arriba dice cuándo y por qué se reabrió.</li>
+<li>Se <b>retiran solo las boletas publicadas</b>. Cada una guarda lo que tenía: cuándo se publicó, si la vio y el aviso. El colaborador ve en Mis boletas <b>«En corrección»</b>, sin montos.</li>
+<li>Si las boletas se publicaban solas (al aprobar o en una fecha), eso queda sin efecto: al aprobar de nuevo se pregunta.</li>
+<li><b>El mes siguiente</b>, si existe, no se puede enviar a aprobación hasta que este se apruebe de nuevo, y lo avisa: mientras tanto se calcula sin lo que este deja (el saldo del RC-IVA, los anticipos y los préstamos). Después hay que recalcularlo.</li>
+</ul>
+
+<h2>Al aprobar de nuevo</h2>
+<p>Se envía y se aprueba como cualquier planilla. La ventana del último paso agrega:</p>
+<ul>
+<li>«Se aprueba de nuevo, tras reabrirla el …» y <b>cuántas boletas que ya se habían publicado salen «Corregida»</b>.</li>
+<li><b>«¿Cuándo se publican las boletas?»</b>: Más tarde, a mano · Ahora, al aprobar · En una fecha. Propone la fecha de la configuración si todavía no pasó; si pasó, mañana a las 8. «Aprobar y congelar» se enciende al elegir.</li>
+</ul>
+<p>En Boletas del mes, un aviso cuenta qué pasó. La corregida lleva «Corregida» junto a su estado; la boleta dice «Corregida el …» debajo del número, y su historia muestra la primera versión, cuándo se retiró y el motivo. Al publicarla se le avisa; a la que no cambió, no («ya tenía el aviso»).</p>
+
+<h2>Ejemplo probado (noviembre 2026)</h2>
+<table>
+<tr><th>Persona</th><th>Antes de reabrir</th><th>Qué cambió</th><th>Al aprobar de nuevo</th></tr>
+<tr><td>Ximena Gutiérrez</td><td>Publicada y vista</td><td>Nada</td><td>Retirada; al publicarla, sin aviso nuevo</td></tr>
+<tr><td>Hernán Salazar</td><td>Publicada, sin ver</td><td>Nada</td><td>Retirada; espera «Publicar»</td></tr>
+<tr><td>Mario Quiroga</td><td>Publicada, sin ver</td><td>Días pagados: 30 → 25</td><td>«Corregida»; al publicarla, aviso por correo</td></tr>
+</table>
+<div class="nota">En la demo, noviembre se había aprobado con 7 personas y la empresa tiene hoy 100: al reabrirla se recalculó con las 100. En una empresa real, entre aprobar y reabrir pasan pocos días y casi nada cambia.</div>
+
+<h2>Para confirmar con Fabiola</h2>
+<ul>
+<li>Si se presentó solo una entidad, ¿se puede corregir lo demás? Por ahora, cualquier presentación bloquea todo.</li>
+<li>Si los sueldos ya se pagaron y se reabre, ¿cómo se arregla la diferencia? Por ahora no se resuelve en el sistema.</li>
+</ul>
+
+<h2>Casos de QA</h2>
+<p>CU-REM-150 (las presentaciones), 151 (pedir reabrir), 152 (lo que pasa al reabrir), 153 (aprobar de nuevo y las corregidas) y 154 (el colaborador). Reemplazan a CU-REM-88. CU-REM-109 queda al día.</p>
+</body>
+</html>

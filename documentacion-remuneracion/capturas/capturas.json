@@ -1,0 +1,1614 @@
+{
+  "tomadas": "2026-11-17T15:08:58.630Z",
+  "base": "http://localhost:5199",
+  "capturas": {
+    "flujo-cu08": {
+      "orden": 0,
+      "seccion": "recorrido",
+      "antes": "Cargar los datos de prueba",
+      "caso": "CU-REM-08",
+      "titulo": "Cargar los casos de prueba",
+      "pasos": [
+        {
+          "imagen": "capturas/flujo-cu08-1.jpg",
+          "foco": {
+            "x": 0.8,
+            "y": 89.33,
+            "w": 2.78,
+            "h": 4.44
+          },
+          "texto": "1 · Abajo en el menú, «Datos de la demo»"
+        },
+        {
+          "imagen": "capturas/flujo-cu08-2.jpg",
+          "foco": {
+            "x": 4.76,
+            "y": 60.72,
+            "w": 15.69,
+            "h": 10.56
+          },
+          "texto": "2 · «Colaboradores para Remuneración» carga los 7 casos y la estructura de Organización"
+        },
+        {
+          "imagen": "capturas/flujo-cu08-3.jpg",
+          "foco": {
+            "x": 76.65,
+            "y": 10.97,
+            "w": 22.24,
+            "h": 4.17
+          },
+          "texto": "3 · Y lleva a Planillas, lista para generar la del mes"
+        }
+      ]
+    },
+    "estructura-menu": {
+      "orden": 1,
+      "seccion": "estructura",
+      "antes": "El menú",
+      "caso": null,
+      "titulo": "El menú de Remuneración",
+      "pasos": [
+        {
+          "imagen": "capturas/estructura-menu.jpg",
+          "foco": {
+            "x": 4.44,
+            "y": 12.44,
+            "w": 16.6,
+            "h": 63.55
+          },
+          "texto": "El menú de Remuneración"
+        }
+      ]
+    },
+    "flujo-cu01": {
+      "orden": 2,
+      "seccion": "estructura",
+      "antes": "Parámetros: una entrada",
+      "caso": "CU-REM-01",
+      "titulo": "Parámetros: una entrada, siete pestañas",
+      "pasos": [
+        {
+          "imagen": "capturas/flujo-cu01-1.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 17.56,
+            "w": 76.67,
+            "h": 4.61
+          },
+          "texto": "1 · Parámetros es una sola entrada, con sus pestañas"
+        },
+        {
+          "imagen": "capturas/flujo-cu01-2.jpg",
+          "foco": {
+            "x": 22.29,
+            "y": 58.03,
+            "w": 67.92,
+            "h": 8.42
+          },
+          "texto": "2 · Cada parámetro muestra el valor que rige y desde cuándo"
+        },
+        {
+          "imagen": "capturas/flujo-cu01-3.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 17.56,
+            "w": 76.67,
+            "h": 4.61
+          },
+          "texto": "3 · Cada pestaña es su propia pantalla: aquí, Descuentos"
+        }
+      ]
+    },
+    "generales-anio": {
+      "orden": 3,
+      "seccion": "generales",
+      "antes": "Base de cálculo del año",
+      "caso": null,
+      "titulo": "Base de cálculo del año",
+      "pasos": [
+        {
+          "imagen": "capturas/generales-anio.jpg",
+          "foco": {
+            "x": 22.29,
+            "y": 35.69,
+            "w": 67.92,
+            "h": 8.42
+          },
+          "texto": "Base de cálculo del año"
+        }
+      ]
+    },
+    "generales-smn": {
+      "orden": 4,
+      "seccion": "generales",
+      "antes": "Salario mínimo nacional",
+      "caso": "CU-REM-58",
+      "titulo": "Cambiar un parámetro sin error de dedo",
+      "pasos": [
+        {
+          "imagen": "capturas/generales-smn-1.jpg",
+          "foco": {
+            "x": 22.29,
+            "y": 58.03,
+            "w": 67.92,
+            "h": 8.42
+          },
+          "texto": "1 · La fila muestra el mínimo vigente; solo «Cambiar» abre la edición"
+        },
+        {
+          "imagen": "capturas/generales-smn-2.jpg",
+          "foco": {
+            "x": 67.92,
+            "y": 19.64,
+            "w": 30.83,
+            "h": 2.33
+          },
+          "texto": "2 · Lo tipeado se lee de vuelta, con miles y la variación: el cero de más salta a la vista"
+        },
+        {
+          "imagen": "capturas/generales-smn-3.jpg",
+          "foco": {
+            "x": 67.92,
+            "y": 30.39,
+            "w": 30.83,
+            "h": 1.92
+          },
+          "texto": "3 · La fecha tiene que ser posterior a la del último valor, y no puede caer en un mes aprobado"
+        },
+        {
+          "imagen": "capturas/generales-smn-4.jpg",
+          "foco": {
+            "x": 67.92,
+            "y": 12.78,
+            "w": 30.83,
+            "h": 13.53
+          },
+          "texto": "4 · Nada se guarda de un clic: primero la revisión, con lo de antes tachado y lo nuevo"
+        },
+        {
+          "imagen": "capturas/generales-smn-5.jpg",
+          "foco": {
+            "x": 67.92,
+            "y": 27.86,
+            "w": 30.83,
+            "h": 10.03
+          },
+          "texto": "5 · Un salto de más del 25 % pide marcar que se revisó el monto"
+        },
+        {
+          "imagen": "capturas/generales-smn-6.jpg",
+          "foco": {
+            "x": 67.92,
+            "y": 39.44,
+            "w": 30.83,
+            "h": 9.42
+          },
+          "texto": "6 · Y dice qué toca y qué planillas se recalculan"
+        },
+        {
+          "imagen": "capturas/generales-smn-7.jpg",
+          "foco": {
+            "x": 67.92,
+            "y": 90.86,
+            "w": 30.83,
+            "h": 7.58
+          },
+          "texto": "7 · Cerrar con algo cargado pregunta antes de tirarlo"
+        }
+      ]
+    },
+    "base-mes": {
+      "orden": 5,
+      "seccion": "base-mes",
+      "antes": null,
+      "caso": null,
+      "titulo": "Base de cálculo del mes",
+      "pasos": [
+        {
+          "imagen": "capturas/base-mes.jpg",
+          "foco": {
+            "x": 22.29,
+            "y": 44.22,
+            "w": 67.92,
+            "h": 8.42
+          },
+          "texto": "Base de cálculo del mes"
+        }
+      ]
+    },
+    "flujo-cu28": {
+      "orden": 6,
+      "seccion": "clasificacion",
+      "antes": null,
+      "caso": "CU-REM-28",
+      "titulo": "Configurar la clasificación laboral de la empresa",
+      "pasos": [
+        {
+          "imagen": "capturas/flujo-cu28-1.jpg",
+          "foco": {
+            "x": 22.29,
+            "y": 71.83,
+            "w": 67.92,
+            "h": 8.42
+          },
+          "texto": "1 · Arranca sin configurar: es opcional para el Ministerio"
+        },
+        {
+          "imagen": "capturas/flujo-cu28-2.jpg",
+          "foco": {
+            "x": 66.67,
+            "y": 0,
+            "w": 33.33,
+            "h": 100
+          },
+          "texto": "2 · Se elige uno de los 10 códigos oficiales, con la fecha desde la que rige"
+        }
+      ]
+    },
+    "bonos-escala": {
+      "orden": 7,
+      "seccion": "bonos",
+      "antes": "Cómo está armada la tabla",
+      "caso": null,
+      "titulo": "La escala del bono de antigüedad",
+      "pasos": [
+        {
+          "imagen": "capturas/bonos-escala.jpg",
+          "foco": {
+            "x": 23.68,
+            "y": 54.89,
+            "w": 65.14,
+            "h": 44.67
+          },
+          "texto": "Cada tramo de años con su porcentaje y el bono que da"
+        },
+        {
+          "imagen": "capturas/bonos-escala.jpg",
+          "foco": {
+            "x": 81.78,
+            "y": 48.9,
+            "w": 7.04,
+            "h": 3.56
+          },
+          "texto": "La escala se cambia entera en el panel, con fecha de vigencia y revisión"
+        }
+      ]
+    },
+    "flujo-cu59": {
+      "orden": 8,
+      "seccion": "bonos",
+      "antes": "Base del bono",
+      "caso": "CU-REM-59",
+      "titulo": "Cambiar la escala con revisión",
+      "pasos": [
+        {
+          "imagen": "capturas/flujo-cu59-1.jpg",
+          "foco": {
+            "x": 58.19,
+            "y": 21.18,
+            "w": 40.56,
+            "h": 53.33
+          },
+          "texto": "1 · En el panel se editan los años y el porcentaje; el monto se ve al lado"
+        },
+        {
+          "imagen": "capturas/flujo-cu59-2.jpg",
+          "foco": {
+            "x": 58.19,
+            "y": 27.86,
+            "w": 40.56,
+            "h": 4.97
+          },
+          "texto": "2 · La revisión dice tramo por tramo qué cambia, con el monto de antes y el nuevo"
+        }
+      ]
+    },
+    "bonos-base": {
+      "orden": 9,
+      "seccion": "bonos",
+      "antes": "Base del bono",
+      "caso": null,
+      "titulo": "La base del bono: cuántos salarios mínimos",
+      "pasos": [
+        {
+          "imagen": "capturas/bonos-base.jpg",
+          "foco": {
+            "x": 22.29,
+            "y": 37.94,
+            "w": 67.92,
+            "h": 8.42
+          },
+          "texto": "La base del bono: cuántos salarios mínimos"
+        }
+      ]
+    },
+    "descuentos-gestora": {
+      "orden": 10,
+      "seccion": "descuentos",
+      "antes": "Parámetro 1",
+      "caso": null,
+      "titulo": "El aporte del colaborador a la Gestora",
+      "pasos": [
+        {
+          "imagen": "capturas/descuentos-gestora.jpg",
+          "foco": {
+            "x": 45.04,
+            "y": 43.39,
+            "w": 35.49,
+            "h": 5.08
+          },
+          "texto": "El 12,71 % no se guarda: es la suma de los componentes"
+        },
+        {
+          "imagen": "capturas/descuentos-gestora.jpg",
+          "foco": {
+            "x": 23.68,
+            "y": 51.67,
+            "w": 65.14,
+            "h": 24.22
+          },
+          "texto": "Cada componente con su tasa y su marca de tope"
+        },
+        {
+          "imagen": "capturas/descuentos-gestora.jpg",
+          "foco": {
+            "x": 81.78,
+            "y": 44.15,
+            "w": 7.04,
+            "h": 3.56
+          },
+          "texto": "Se cambian los componentes en el panel, con fecha y revisión; el total se recalcula solo"
+        }
+      ]
+    },
+    "flujo-cu60": {
+      "orden": 11,
+      "seccion": "descuentos",
+      "antes": "Parámetro 2",
+      "caso": "CU-REM-60",
+      "titulo": "Cambiar un componente de la Gestora con revisión",
+      "pasos": [
+        {
+          "imagen": "capturas/flujo-cu60-1.jpg",
+          "foco": {
+            "x": 58.19,
+            "y": 12.78,
+            "w": 40.56,
+            "h": 35.89
+          },
+          "texto": "1 · En el panel se edita la tasa de cada componente y su marca de tope; abajo, el total nuevo"
+        },
+        {
+          "imagen": "capturas/flujo-cu60-2.jpg",
+          "foco": {
+            "x": 58.19,
+            "y": 27.86,
+            "w": 40.56,
+            "h": 4.97
+          },
+          "texto": "2 · La revisión dice qué componente cambia y cómo"
+        },
+        {
+          "imagen": "capturas/flujo-cu60-3.jpg",
+          "foco": {
+            "x": 58.19,
+            "y": 34.39,
+            "w": 40.56,
+            "h": 10.03
+          },
+          "texto": "3 · Una tasa que se mueve más de un 25 %, o un cambio de tope, pide marcar que se revisó"
+        }
+      ]
+    },
+    "descuentos-solidario": {
+      "orden": 12,
+      "seccion": "descuentos",
+      "antes": "Parámetro 2",
+      "caso": null,
+      "titulo": "Los tramos del Aporte Nacional Solidario",
+      "pasos": [
+        {
+          "imagen": "capturas/descuentos-solidario.jpg",
+          "foco": {
+            "x": 23.68,
+            "y": 43.5,
+            "w": 65.14,
+            "h": 19.11
+          },
+          "texto": "Cada tramo sobre lo que pasa de su piso, y la tasa real acumulada"
+        },
+        {
+          "imagen": "capturas/descuentos-solidario.jpg",
+          "foco": {
+            "x": 81.78,
+            "y": 36.94,
+            "w": 7.04,
+            "h": 3.56
+          },
+          "texto": "Los tramos se cambian con fecha: las tasas anteriores quedan para los meses viejos"
+        }
+      ]
+    },
+    "descuentos-tope": {
+      "orden": 13,
+      "seccion": "descuentos",
+      "antes": "Parámetro 3",
+      "caso": null,
+      "titulo": "El tope de la base de aportes",
+      "pasos": [
+        {
+          "imagen": "capturas/descuentos-tope.jpg",
+          "foco": {
+            "x": 67.25,
+            "y": 21.24,
+            "w": 13.28,
+            "h": 5.08
+          },
+          "texto": "60 salarios mínimos: sube solo cuando sube el mínimo"
+        },
+        {
+          "imagen": "capturas/descuentos-tope.jpg",
+          "foco": {
+            "x": 23.68,
+            "y": 23.06,
+            "w": 42.32,
+            "h": 3.83
+          },
+          "texto": "Dice a qué componentes alcanza, leído de sus marcas"
+        }
+      ]
+    },
+    "aportes-caja": {
+      "orden": 14,
+      "seccion": "aportes",
+      "antes": "Parámetro 1",
+      "caso": null,
+      "titulo": "El aporte patronal a la Caja de Salud",
+      "pasos": [
+        {
+          "imagen": "capturas/aportes-caja.jpg",
+          "foco": {
+            "x": 22.29,
+            "y": 37.94,
+            "w": 67.92,
+            "h": 9.56
+          },
+          "texto": "El aporte patronal a la Caja de Salud"
+        }
+      ]
+    },
+    "aportes-gestora": {
+      "orden": 15,
+      "seccion": "aportes",
+      "antes": "Parámetro 2",
+      "caso": null,
+      "titulo": "El aporte patronal a la Gestora",
+      "pasos": [
+        {
+          "imagen": "capturas/aportes-gestora.jpg",
+          "foco": {
+            "x": 54.59,
+            "y": 49.85,
+            "w": 25.94,
+            "h": 5.08
+          },
+          "texto": "El 7,21 %, la suma de los tres componentes"
+        },
+        {
+          "imagen": "capturas/aportes-gestora.jpg",
+          "foco": {
+            "x": 23.68,
+            "y": 57.17,
+            "w": 65.14,
+            "h": 19.11
+          },
+          "texto": "Riesgo profesional, provivienda y patronal solidario, cada uno con su marca de tope"
+        }
+      ]
+    },
+    "rciva-alicuota": {
+      "orden": 16,
+      "seccion": "rciva",
+      "antes": "Alícuota del RC-IVA",
+      "caso": null,
+      "titulo": "La alícuota del RC-IVA",
+      "pasos": [
+        {
+          "imagen": "capturas/rciva-alicuota.jpg",
+          "foco": {
+            "x": 67.92,
+            "y": 40.18,
+            "w": 12.61,
+            "h": 5.08
+          },
+          "texto": "El 13 % vigente"
+        },
+        {
+          "imagen": "capturas/rciva-alicuota.jpg",
+          "foco": {
+            "x": 81.78,
+            "y": 40.94,
+            "w": 7.04,
+            "h": 3.56
+          },
+          "texto": "Una nueva, con su fecha y revisión"
+        }
+      ]
+    },
+    "rciva-ufv": {
+      "orden": 17,
+      "seccion": "rciva",
+      "antes": "Fecha del valor",
+      "caso": null,
+      "titulo": "La UFV y su histórico",
+      "pasos": [
+        {
+          "imagen": "capturas/rciva-ufv.jpg",
+          "foco": {
+            "x": 22.29,
+            "y": 47.5,
+            "w": 67.92,
+            "h": 30.89
+          },
+          "texto": "La UFV y su histórico"
+        }
+      ]
+    },
+    "flujo-cu61": {
+      "orden": 18,
+      "seccion": "rciva",
+      "antes": "Fecha del valor",
+      "caso": "CU-REM-61",
+      "titulo": "Registrar una UFV sin dígito corrido",
+      "pasos": [
+        {
+          "imagen": "capturas/flujo-cu61-1.jpg",
+          "foco": {
+            "x": 67.92,
+            "y": 17.64,
+            "w": 30.83,
+            "h": 4
+          },
+          "texto": "1 · Lo tipeado se lee de vuelta y se compara con la UFV del día más cercano"
+        },
+        {
+          "imagen": "capturas/flujo-cu61-2.jpg",
+          "foco": {
+            "x": 67.92,
+            "y": 25.86,
+            "w": 30.83,
+            "h": 12.11
+          },
+          "texto": "2 · Más de un 2 % de diferencia es casi seguro un dígito corrido: hay que marcar que se revisó"
+        }
+      ]
+    },
+    "entidades": {
+      "orden": 19,
+      "seccion": "entidades",
+      "antes": "Tres tablas iguales",
+      "caso": null,
+      "titulo": "Entidades: tres tablas iguales",
+      "pasos": [
+        {
+          "imagen": "capturas/entidades.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 32.86,
+            "w": 62.5,
+            "h": 44.17
+          },
+          "texto": "Las sucursales ante el Ministerio de Trabajo"
+        },
+        {
+          "imagen": "capturas/entidades.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 79.03,
+            "w": 62.5,
+            "h": 20.97
+          },
+          "texto": "Las cajas de salud"
+        },
+        {
+          "imagen": "capturas/entidades.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 152,
+            "w": 62.5,
+            "h": 0
+          },
+          "texto": "Las sucursales de la Gestora"
+        }
+      ]
+    },
+    "flujo-cu35": {
+      "orden": 20,
+      "seccion": "planillas",
+      "antes": "La cadena de aprobación",
+      "caso": "CU-REM-35",
+      "titulo": "Configurar la cadena de aprobación",
+      "pasos": [
+        {
+          "imagen": "capturas/flujo-cu35-1.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 38.58,
+            "w": 44.44,
+            "h": 24.19
+          },
+          "texto": "1 · De fábrica, un paso: prepara y envía quien tenga acceso a Planillas, y aprueba quien está en el paso (o su suplente)"
+        },
+        {
+          "imagen": "capturas/flujo-cu35-2.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 39.64,
+            "w": 44.44,
+            "h": 34.14
+          },
+          "texto": "2 · «Editar»: en cada paso se elige quién aprueba y un suplente; las flechas cambian el orden"
+        },
+        {
+          "imagen": "capturas/flujo-cu35-3.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 95.61,
+            "w": 44.44,
+            "h": 4.39
+          },
+          "texto": "3 · Un paso nuevo sin nadie no deja guardar: dice qué falta"
+        }
+      ]
+    },
+    "flujo-cu09": {
+      "orden": 21,
+      "seccion": "planillas",
+      "antes": "La lista de planillas",
+      "caso": "CU-REM-09",
+      "titulo": "Generar la planilla del mes",
+      "pasos": [
+        {
+          "imagen": "capturas/flujo-cu09-1.jpg",
+          "foco": {
+            "x": 76.65,
+            "y": 10.97,
+            "w": 22.24,
+            "h": 4.17
+          },
+          "texto": "1 · El sistema propone el mes que sigue: no se puede saltear uno ni generarlo dos veces"
+        },
+        {
+          "imagen": "capturas/flujo-cu09-2.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 37.78,
+            "w": 76.67,
+            "h": 4.56
+          },
+          "texto": "2 · Se abre en el paso 1, Personas: quién entra solo a la planilla"
+        }
+      ]
+    },
+    "planillas-pasos": {
+      "orden": 22,
+      "seccion": "planillas",
+      "antes": "Los cuatro pasos",
+      "caso": null,
+      "titulo": "La cabecera del mes y sus cuatro pasos",
+      "pasos": [
+        {
+          "imagen": "capturas/planillas-pasos.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 14.31,
+            "w": 76.67,
+            "h": 7.53
+          },
+          "texto": "La cabecera del mes y sus cuatro pasos"
+        }
+      ]
+    },
+    "planillas-filtros": {
+      "orden": 23,
+      "seccion": "planillas",
+      "antes": "Filtrar a las personas",
+      "caso": null,
+      "titulo": "Buscar y filtrar con los niveles de Organización",
+      "pasos": [
+        {
+          "imagen": "capturas/planillas-filtros.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 46.11,
+            "w": 76.67,
+            "h": 3.94
+          },
+          "texto": "Buscar y filtrar con los niveles de Organización"
+        }
+      ]
+    },
+    "flujo-cu10": {
+      "orden": 24,
+      "seccion": "planillas",
+      "antes": "Quién entra a la planilla",
+      "caso": "CU-REM-10",
+      "titulo": "Quién entra a la planilla, y sacar o agregar a alguien",
+      "pasos": [
+        {
+          "imagen": "capturas/flujo-cu10-1.jpg",
+          "foco": {
+            "x": 44.49,
+            "y": 46.42,
+            "w": 39.83,
+            "h": 3.33
+          },
+          "texto": "1 · Cuántos entran, cuántos ingresan este mes y cuántos quedan fuera"
+        },
+        {
+          "imagen": "capturas/flujo-cu10-2.jpg",
+          "foco": {
+            "x": 96.18,
+            "y": 83.01,
+            "w": 1.81,
+            "h": 2.89
+          },
+          "texto": "2 · En borrador se puede sacar a alguien de la planilla"
+        },
+        {
+          "imagen": "capturas/flujo-cu10-3.jpg",
+          "foco": {
+            "x": 23.82,
+            "y": 59.75,
+            "w": 73.47,
+            "h": 7.83
+          },
+          "texto": "3 · Queda en «Fuera de la planilla», con su motivo, y se puede volver a agregar"
+        }
+      ]
+    },
+    "flujo-cu11": {
+      "orden": 25,
+      "seccion": null,
+      "antes": null,
+      "caso": "CU-REM-11",
+      "titulo": "Corregir los días pagados en Novedades",
+      "pasos": [
+        {
+          "imagen": "capturas/flujo-cu11-1.jpg",
+          "foco": {
+            "x": 55.31,
+            "y": 75.29,
+            "w": 5.28,
+            "h": 3.42
+          },
+          "texto": "1 · Los días pagados se corrigen a mano, persona por persona"
+        },
+        {
+          "imagen": "capturas/flujo-cu11-2.jpg",
+          "foco": {
+            "x": 55.31,
+            "y": 75.29,
+            "w": 5.28,
+            "h": 3.42
+          },
+          "texto": "2 · El cambio queda en la planilla y en el Historial: «30 → 25»"
+        },
+        {
+          "imagen": "capturas/flujo-cu11-3.jpg",
+          "foco": {
+            "x": 47.61,
+            "y": 78.68,
+            "w": 14.08,
+            "h": 1.83
+          },
+          "texto": "3 · Un número imposible se acomoda solo y se dice por qué: «Como mucho 30 días»"
+        }
+      ]
+    },
+    "desglosada-barra": {
+      "orden": 26,
+      "seccion": "desglosada",
+      "antes": null,
+      "caso": null,
+      "titulo": "La cabecera de la planilla: estado y acciones",
+      "pasos": [
+        {
+          "imagen": "capturas/desglosada-barra.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 14.31,
+            "w": 48.9,
+            "h": 7.53
+          },
+          "texto": "En qué estado está la planilla, cuándo se calculó y por qué pasos va a pasar"
+        },
+        {
+          "imagen": "capturas/desglosada-barra.jpg",
+          "foco": {
+            "x": 72.1,
+            "y": 14.31,
+            "w": 9.22,
+            "h": 4.39
+          },
+          "texto": "«Recalcular» toma los cambios de las fichas y los parámetros, si los hubo"
+        },
+        {
+          "imagen": "capturas/desglosada-barra.jpg",
+          "foco": {
+            "x": 81.87,
+            "y": 14.42,
+            "w": 13.69,
+            "h": 4.17
+          },
+          "texto": "«Enviar a aprobación» la pasa al primer paso de la cadena"
+        },
+        {
+          "imagen": "capturas/desglosada-barra.jpg",
+          "foco": {
+            "x": 96.11,
+            "y": 14.5,
+            "w": 2.78,
+            "h": 4
+          },
+          "texto": "En «⋯» están el Historial y «Anular»: se usan poco, por eso no van a la vista"
+        }
+      ]
+    },
+    "planillas-estados": {
+      "orden": 27,
+      "seccion": "planillas",
+      "antes": "Los estados",
+      "caso": null,
+      "titulo": "En borrador: recalcular y enviar a aprobación",
+      "pasos": [
+        {
+          "imagen": "capturas/planillas-estados.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 14.31,
+            "w": 76.67,
+            "h": 7.53
+          },
+          "texto": "En borrador: recalcular y enviar a aprobación"
+        }
+      ]
+    },
+    "desglosada-vistas": {
+      "orden": 28,
+      "seccion": "desglosada",
+      "antes": "Elegir qué se ve",
+      "caso": null,
+      "titulo": "Elegir qué se ve",
+      "pasos": [
+        {
+          "imagen": "capturas/desglosada-vistas.jpg",
+          "foco": {
+            "x": 45.11,
+            "y": 46.19,
+            "w": 10.53,
+            "h": 3.78
+          },
+          "texto": "«Vista» abre las opciones de qué columnas se ven"
+        },
+        {
+          "imagen": "capturas/desglosada-vistas.jpg",
+          "foco": {
+            "x": 45.74,
+            "y": 54.72,
+            "w": 25.14,
+            "h": 3.64
+          },
+          "texto": "Las vistas rápidas: Cálculo, Desglose, Ubicación, Formato Ministerio, Todas"
+        },
+        {
+          "imagen": "capturas/desglosada-vistas.jpg",
+          "foco": {
+            "x": 45.74,
+            "y": 80.31,
+            "w": 25.14,
+            "h": 14.56
+          },
+          "texto": "O por grupos: identificación, haberes, descuentos, aportes patronales…"
+        }
+      ]
+    },
+    "desglosada-formula": {
+      "orden": 29,
+      "seccion": "desglosada",
+      "antes": "La barra de fórmula",
+      "caso": null,
+      "titulo": "La barra de fórmula",
+      "pasos": [
+        {
+          "imagen": "capturas/desglosada-formula.jpg",
+          "foco": {
+            "x": 57.33,
+            "y": 72.97,
+            "w": 6.39,
+            "h": 6.22
+          },
+          "texto": "Se toca una celda…"
+        },
+        {
+          "imagen": "capturas/desglosada-formula.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 51.17,
+            "w": 76.67,
+            "h": 4
+          },
+          "texto": "…y arriba se ve la cuenta que produjo ese número"
+        }
+      ]
+    },
+    "flujo-cu14": {
+      "orden": 30,
+      "seccion": null,
+      "antes": null,
+      "caso": "CU-REM-14",
+      "titulo": "Quien entra a mitad de mes cobra desde su día de ingreso",
+      "pasos": [
+        {
+          "imagen": "capturas/flujo-cu14-1.jpg",
+          "foco": {
+            "x": 22.29,
+            "y": 57.33,
+            "w": 76.53,
+            "h": 6.03
+          },
+          "texto": "1 · Ximena ingresó el 15 del mes: entra con 16 días, del 15 al 30"
+        },
+        {
+          "imagen": "capturas/flujo-cu14-2.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 51.17,
+            "w": 76.67,
+            "h": 4
+          },
+          "texto": "2 · Su haber ganado: 7.600 ÷ 30 × 16 días = 4.053,33, que es lo que va al Ministerio como haber básico"
+        }
+      ]
+    },
+    "flujo-cu02": {
+      "orden": 31,
+      "seccion": null,
+      "antes": null,
+      "caso": "CU-REM-02",
+      "titulo": "El tope de 60 mínimos, solo en dos componentes",
+      "pasos": [
+        {
+          "imagen": "capturas/flujo-cu02-1.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 24.72,
+            "w": 76.67,
+            "h": 4
+          },
+          "texto": "1 · Andrés gana 250.000: la renta de vejez se calcula sobre el tope, 198.000"
+        },
+        {
+          "imagen": "capturas/flujo-cu02-2.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 24.72,
+            "w": 76.67,
+            "h": 4
+          },
+          "texto": "2 · El riesgo común, en cambio, sobre los 250.000: no lleva tope"
+        },
+        {
+          "imagen": "capturas/flujo-cu02-3.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 24.72,
+            "w": 76.67,
+            "h": 4
+          },
+          "texto": "3 · Y el Aporte Nacional Solidario, también sobre los 250.000"
+        }
+      ]
+    },
+    "calculo-formula": {
+      "orden": 32,
+      "seccion": "calculo",
+      "antes": "Los aportes",
+      "caso": null,
+      "titulo": "Cada componente de la Gestora, con su base (vista Desglose)",
+      "pasos": [
+        {
+          "imagen": "capturas/calculo-formula.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 37.61,
+            "w": 76.67,
+            "h": 4
+          },
+          "texto": "Cada componente de la Gestora, con su base (vista Desglose)"
+        }
+      ]
+    },
+    "flujo-cu31": {
+      "orden": 33,
+      "seccion": null,
+      "antes": null,
+      "caso": "CU-REM-31",
+      "titulo": "Los aportes patronales en la planilla",
+      "pasos": [
+        {
+          "imagen": "capturas/flujo-cu31-1.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 51.17,
+            "w": 76.67,
+            "h": 4
+          },
+          "texto": "1 · El aporte patronal a la Gestora de Hernán: lo paga la empresa, no toca su líquido"
+        },
+        {
+          "imagen": "capturas/flujo-cu31-2.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 51.17,
+            "w": 76.67,
+            "h": 4
+          },
+          "texto": "2 · Y la Caja de Salud: 10 % de su total ganado"
+        }
+      ]
+    },
+    "flujo-cu21": {
+      "orden": 34,
+      "seccion": null,
+      "antes": null,
+      "caso": "CU-REM-21",
+      "titulo": "Filtrar la planilla con los niveles de Organización",
+      "pasos": [
+        {
+          "imagen": "capturas/flujo-cu21-1.jpg",
+          "foco": {
+            "x": 38.06,
+            "y": 46.19,
+            "w": 5.88,
+            "h": 3.78
+          },
+          "texto": "1 · «Filtros» abre los niveles de Organización"
+        },
+        {
+          "imagen": "capturas/flujo-cu21-2.jpg",
+          "foco": {
+            "x": 38.06,
+            "y": 32.97,
+            "w": 30.56,
+            "h": 67.03
+          },
+          "texto": "2 · Se marcan una o varias regionales, sucursales, áreas o cargos, combinados"
+        },
+        {
+          "imagen": "capturas/flujo-cu21-3.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 46.11,
+            "w": 76.67,
+            "h": 3.94
+          },
+          "texto": "3 · La planilla muestra solo esa parte, y el filtro queda a la vista: se quita con un toque"
+        }
+      ]
+    },
+    "planillas-anular": {
+      "orden": 35,
+      "seccion": "planillas",
+      "antes": "Anular, no eliminar",
+      "caso": null,
+      "titulo": "El Historial y «Anular», en el menú «⋯» de la cabecera",
+      "pasos": [
+        {
+          "imagen": "capturas/planillas-anular.jpg",
+          "foco": {
+            "x": 82.92,
+            "y": 19.17,
+            "w": 15.97,
+            "h": 16.97
+          },
+          "texto": "El Historial y «Anular», en el menú «⋯» de la cabecera"
+        }
+      ]
+    },
+    "flujo-cu32": {
+      "orden": 36,
+      "seccion": "planillas",
+      "antes": "Recalcular",
+      "caso": "CU-REM-32",
+      "titulo": "Recalcular: la planilla no cambia sola",
+      "pasos": [
+        {
+          "imagen": "capturas/flujo-cu32-1.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 46.11,
+            "w": 76.67,
+            "h": 7.35
+          },
+          "texto": "1 · Se corrigió el haber de Hernán en su ficha: la planilla avisa, pero no cambia sola"
+        },
+        {
+          "imagen": "capturas/flujo-cu32-2.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 46.11,
+            "w": 76.67,
+            "h": 12.94
+          },
+          "texto": "2 · «Ver qué cambió» muestra el antes y el después"
+        },
+        {
+          "imagen": "capturas/flujo-cu32-3.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 14.31,
+            "w": 76.67,
+            "h": 7.53
+          },
+          "texto": "3 · Al recalcular, la planilla toma el haber nuevo y lo anota en el Historial"
+        }
+      ]
+    },
+    "flujo-cu12": {
+      "orden": 37,
+      "seccion": null,
+      "antes": null,
+      "caso": "CU-REM-12",
+      "titulo": "Devolver la planilla al borrador",
+      "pasos": [
+        {
+          "imagen": "capturas/flujo-cu12-1.jpg",
+          "foco": {
+            "x": 69.4,
+            "y": 14.31,
+            "w": 13.72,
+            "h": 4.39
+          },
+          "texto": "1 · A quien le toca aprobar también puede devolverla"
+        },
+        {
+          "imagen": "capturas/flujo-cu12-2.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 58.53,
+            "w": 76.67,
+            "h": 23.08
+          },
+          "texto": "2 · Con un comentario de qué hay que corregir: lo lee quien la preparó"
+        },
+        {
+          "imagen": "capturas/flujo-cu12-3.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 14.31,
+            "w": 76.67,
+            "h": 7.53
+          },
+          "texto": "3 · Vuelve al borrador; al reenviarla, la cadena empieza de cero"
+        }
+      ]
+    },
+    "planillas-cadena": {
+      "orden": 38,
+      "seccion": "planillas",
+      "antes": "La cadena de aprobación",
+      "caso": null,
+      "titulo": "En aprobación: a quién le toca, aprobar o devolver",
+      "pasos": [
+        {
+          "imagen": "capturas/planillas-cadena.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 14.31,
+            "w": 76.67,
+            "h": 9.61
+          },
+          "texto": "En aprobación: a quién le toca, aprobar o devolver"
+        }
+      ]
+    },
+    "flujo-cu34": {
+      "orden": 39,
+      "seccion": "planillas",
+      "antes": "La bitácora",
+      "caso": "CU-REM-34",
+      "titulo": "El Historial: quién hizo qué, y cuándo",
+      "pasos": [
+        {
+          "imagen": "capturas/flujo-cu34-1.jpg",
+          "foco": {
+            "x": 83.4,
+            "y": 19.94,
+            "w": 15,
+            "h": 3.94
+          },
+          "texto": "1 · «Historial», en el menú «⋯» de la cabecera, desde cualquier paso"
+        },
+        {
+          "imagen": "capturas/flujo-cu34-2.jpg",
+          "foco": {
+            "x": 61.11,
+            "y": 0,
+            "w": 38.89,
+            "h": 100
+          },
+          "texto": "2 · Cada evento con fecha, hora y usuario: generar, corregir días, recalcular, enviar, devolver…"
+        }
+      ]
+    },
+    "flujo-cu36": {
+      "orden": 40,
+      "seccion": "planillas",
+      "antes": "La cadena de aprobación",
+      "caso": "CU-REM-36",
+      "titulo": "Enviar y aprobar la planilla",
+      "pasos": [
+        {
+          "imagen": "capturas/flujo-cu36-1.jpg",
+          "foco": {
+            "x": 81.87,
+            "y": 14.42,
+            "w": 13.69,
+            "h": 4.17
+          },
+          "texto": "1 · Quien preparó la planilla la envía a aprobación"
+        },
+        {
+          "imagen": "capturas/flujo-cu36-2.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 14.31,
+            "w": 46.21,
+            "h": 9.61
+          },
+          "texto": "2 · Pasa a «En aprobación», y dice a quién le toca aprobarla"
+        },
+        {
+          "imagen": "capturas/flujo-cu36-3.jpg",
+          "foco": {
+            "x": 83.67,
+            "y": 14.42,
+            "w": 11.88,
+            "h": 4.17
+          },
+          "texto": "3 · «Aprobar planilla»: solo para quien está en el paso. Pide la UFV del mes cargada"
+        },
+        {
+          "imagen": "capturas/flujo-cu36-4.jpg",
+          "foco": {
+            "x": 31.25,
+            "y": 20.63,
+            "w": 37.5,
+            "h": 58.75
+          },
+          "texto": "4 · Antes de aprobar, una confirmación con los totales y lo que pasa: los montos quedan congelados"
+        },
+        {
+          "imagen": "capturas/flujo-cu36-5.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 14.31,
+            "w": 76.67,
+            "h": 7.53
+          },
+          "texto": "5 · La planilla queda aprobada y congelada, y se abren las Salidas"
+        }
+      ]
+    },
+    "planillas-aprobada": {
+      "orden": 41,
+      "seccion": null,
+      "antes": null,
+      "caso": "CU-REM-13",
+      "titulo": "Aprobada y congelada",
+      "pasos": [
+        {
+          "imagen": "capturas/planillas-aprobada.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 14.31,
+            "w": 76.67,
+            "h": 7.53
+          },
+          "texto": "Aprobada y congelada"
+        }
+      ]
+    },
+    "salidas-ministerio": {
+      "orden": 42,
+      "seccion": "salida-ministerio",
+      "antes": null,
+      "caso": null,
+      "titulo": "La planilla del Ministerio, en Salidas",
+      "pasos": [
+        {
+          "imagen": "capturas/salidas-ministerio.jpg",
+          "foco": {
+            "x": 22.29,
+            "y": 48.74,
+            "w": 76.53,
+            "h": 8.76
+          },
+          "texto": "La tarjeta: cuántas personas están listas, o a cuántas les faltan datos"
+        },
+        {
+          "imagen": "capturas/salidas-ministerio.jpg",
+          "foco": {
+            "x": 77.26,
+            "y": 50.87,
+            "w": 20.45,
+            "h": 4.39
+          },
+          "texto": "Excel, PDF y el archivo para subir a la OVT"
+        },
+        {
+          "imagen": "capturas/salidas-ministerio.jpg",
+          "foco": {
+            "x": 77.26,
+            "y": 50.87,
+            "w": 9.46,
+            "h": 4.39
+          },
+          "texto": "«Ver cómo sale» muestra las 46 columnas antes de descargar"
+        }
+      ]
+    },
+    "salidas-sacar-de": {
+      "orden": 43,
+      "seccion": "salida-ministerio",
+      "antes": "Por sucursal",
+      "caso": null,
+      "titulo": "Cada salida se saca de lo que muestran los filtros",
+      "pasos": [
+        {
+          "imagen": "capturas/salidas-sacar-de.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 23.82,
+            "w": 76.67,
+            "h": 3.94
+          },
+          "texto": "Cada salida se saca de lo que muestran los filtros"
+        }
+      ]
+    },
+    "flujo-cu30": {
+      "orden": 44,
+      "seccion": null,
+      "antes": null,
+      "caso": "CU-REM-30",
+      "titulo": "Sacar la planilla del Ministerio de una sucursal",
+      "pasos": [
+        {
+          "imagen": "capturas/flujo-cu30-1.jpg",
+          "foco": {
+            "x": 38.06,
+            "y": 28.35,
+            "w": 30.56,
+            "h": 70.28
+          },
+          "texto": "1 · En «Filtros», «Para sacar los archivos»: la sucursal ante el Ministerio, 003 · Cochabamba"
+        },
+        {
+          "imagen": "capturas/flujo-cu30-2.jpg",
+          "foco": {
+            "x": 22.29,
+            "y": 48.74,
+            "w": 76.53,
+            "h": 8.76
+          },
+          "texto": "2 · La tarjeta cuenta solo a esa sucursal"
+        },
+        {
+          "imagen": "capturas/flujo-cu30-3.jpg",
+          "foco": {
+            "x": 8.33,
+            "y": 10,
+            "w": 83.33,
+            "h": 80
+          },
+          "texto": "3 · Y el archivo trae solo a Daniela, numerada como 1, con su sucursal 003"
+        }
+      ]
+    },
+    "salidas-ver-ovt": {
+      "orden": 45,
+      "seccion": "salida-ministerio",
+      "antes": "Ver cómo sale",
+      "caso": null,
+      "titulo": "Así sale: las 46 columnas",
+      "pasos": [
+        {
+          "imagen": "capturas/salidas-ver-ovt.jpg",
+          "foco": {
+            "x": 8.33,
+            "y": 10,
+            "w": 83.33,
+            "h": 80
+          },
+          "texto": "Así sale: las 46 columnas"
+        }
+      ]
+    },
+    "salidas-gestora": {
+      "orden": 46,
+      "seccion": "salidas-gestora",
+      "antes": null,
+      "caso": null,
+      "titulo": "Las tarjetas de la Gestora y de Impuestos",
+      "pasos": [
+        {
+          "imagen": "capturas/salidas-gestora.jpg",
+          "foco": {
+            "x": 22.29,
+            "y": 57.5,
+            "w": 76.53,
+            "h": 8.76
+          },
+          "texto": "Las tarjetas de la Gestora y de Impuestos"
+        }
+      ]
+    },
+    "flujo-cu37": {
+      "orden": 47,
+      "seccion": "salidas-gestora",
+      "antes": "Gestora · SIP",
+      "caso": "CU-REM-37",
+      "titulo": "Sacar la declaración SIP de la Gestora",
+      "pasos": [
+        {
+          "imagen": "capturas/flujo-cu37-1.jpg",
+          "foco": {
+            "x": 22.29,
+            "y": 57.5,
+            "w": 76.53,
+            "h": 8.76
+          },
+          "texto": "1 · La tarjeta de la declaración SIP de la Gestora"
+        },
+        {
+          "imagen": "capturas/flujo-cu37-2.jpg",
+          "foco": {
+            "x": 8.33,
+            "y": 10,
+            "w": 83.33,
+            "h": 80
+          },
+          "texto": "2 · Entran quienes aportan: 6 de los 7 (Mario, jubilado, no aporta)"
+        }
+      ]
+    },
+    "flujo-cu38": {
+      "orden": 48,
+      "seccion": "salidas-gestora",
+      "antes": "Gestora · Aporte Nacional Solidario",
+      "caso": "CU-REM-38",
+      "titulo": "Sacar la declaración del Aporte Nacional Solidario",
+      "pasos": [
+        {
+          "imagen": "capturas/flujo-cu38-1.jpg",
+          "foco": {
+            "x": 22.29,
+            "y": 66.26,
+            "w": 76.53,
+            "h": 8.76
+          },
+          "texto": "1 · La tarjeta de la declaración del Aporte Nacional Solidario"
+        },
+        {
+          "imagen": "capturas/flujo-cu38-2.jpg",
+          "foco": {
+            "x": 8.33,
+            "y": 10,
+            "w": 83.33,
+            "h": 80
+          },
+          "texto": "2 · Solo quienes lo pagan, con su ganado real"
+        }
+      ]
+    },
+    "flujo-cu39": {
+      "orden": 49,
+      "seccion": "salidas-gestora",
+      "antes": "Impuestos",
+      "caso": "CU-REM-39",
+      "titulo": "Sacar la planilla tributaria del RC-IVA",
+      "pasos": [
+        {
+          "imagen": "capturas/flujo-cu39-1.jpg",
+          "foco": {
+            "x": 22.29,
+            "y": 75.02,
+            "w": 76.53,
+            "h": 8.76
+          },
+          "texto": "1 · La tarjeta de la planilla tributaria del RC-IVA"
+        },
+        {
+          "imagen": "capturas/flujo-cu39-2.jpg",
+          "foco": {
+            "x": 8.33,
+            "y": 10,
+            "w": 83.33,
+            "h": 80
+          },
+          "texto": "2 · Una fila por persona, con el nombre en un solo campo y el cálculo del RC-IVA"
+        }
+      ]
+    },
+    "planillas-lista": {
+      "orden": 50,
+      "seccion": "planillas",
+      "antes": "La lista de planillas",
+      "caso": null,
+      "titulo": "La lista de planillas, mes por mes",
+      "pasos": [
+        {
+          "imagen": "capturas/planillas-lista.jpg",
+          "foco": {
+            "x": 22.29,
+            "y": 28.83,
+            "w": 77.71,
+            "h": 15.03
+          },
+          "texto": "La lista de planillas, mes por mes"
+        }
+      ]
+    },
+    "flujo-cu33": {
+      "orden": 51,
+      "seccion": "planillas",
+      "antes": "Anular, no eliminar",
+      "caso": "CU-REM-33",
+      "titulo": "Anular una planilla, no eliminarla",
+      "pasos": [
+        {
+          "imagen": "capturas/flujo-cu33-1.jpg",
+          "foco": {
+            "x": 82.92,
+            "y": 19.17,
+            "w": 15.97,
+            "h": 16.97
+          },
+          "texto": "1 · En el menú «⋯» de la cabecera, «Anular esta planilla»"
+        },
+        {
+          "imagen": "capturas/flujo-cu33-2.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 46.11,
+            "w": 76.67,
+            "h": 23.08
+          },
+          "texto": "2 · Pide el motivo: sin motivo no se anula"
+        },
+        {
+          "imagen": "capturas/flujo-cu33-3.jpg",
+          "foco": {
+            "x": 22.22,
+            "y": 47.97,
+            "w": 13.04,
+            "h": 4.39
+          },
+          "texto": "3 · Sale de la lista de meses —el mes se puede generar de nuevo— y queda en «Ver las anuladas»"
+        },
+        {
+          "imagen": "capturas/flujo-cu33-4.jpg",
+          "foco": {
+            "x": 22.29,
+            "y": 53.58,
+            "w": 76.53,
+            "h": 25.33
+          },
+          "texto": "4 · Con su motivo, quién la anuló y su historial entero"
+        }
+      ]
+    }
+  }
+}

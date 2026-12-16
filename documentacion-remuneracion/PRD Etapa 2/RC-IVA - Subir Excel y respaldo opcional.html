@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · RC-IVA: subir la casilla 693 desde Excel y el respaldo opcional</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  td.n { text-align: right; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<h1>RC-IVA · subir la casilla 693 desde Excel, y el respaldo opcional</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración › RC-IVA › Registro del Formulario 110 y Configuración · Construido el 05/11/2026 (paquete 4). Sale del HTML «Tus comentarios del 24/10 · Propuestas para decidir» (30/10): decisiones <b>P6</b> y <b>C8</b>, que Israel tomó el 03/11.</p>
+
+<h2>Qué es</h2>
+<p>Para registrar la casilla 693 del Formulario 110 de muchas personas a la vez había un cuadro donde se pegaban dos columnas de Excel. Ahora hay <b>un solo botón, «Subir Excel»</b>, que lleva a una pantalla entera con tres pasos: armar la plantilla, subirla y revisar antes de aplicar. Es la misma forma que «Subir Excel» de la quincena, para que quien lleva la planilla aprenda una sola vez.</p>
+<p>Además, <b>la foto o el PDF del formulario pasa a ser opcional de fábrica</b>. Fabiola contó que RRHH recibe el formulario firmado en papel y lo archiva. Quien quiera exigir el archivo lo cambia en RC-IVA › Configuración.</p>
+
+<h2>Las decisiones</h2>
+<table>
+<tr><th>Código</th><th>Qué se decidió</th><th>Cómo quedó</th></tr>
+<tr><td>P6</td><td>Quien no viene en el archivo <b>se deja como está</b>. Comentario de Israel: poder <b>descargar un Excel con las filas que dieron error</b>.</td><td>Se pueden subir varios archivos en el mes (por sucursal, por ejemplo) sin que uno borre al otro. Una casilla vacía también deja a esa persona como está. Las filas con error se bajan con su número de fila y el motivo.</td></tr>
+<tr><td>C8</td><td>El respaldo del Formulario 110 es <b>opcional de fábrica</b>.</td><td>La configuración de fábrica dice «Respaldo: Opcional · solo el monto». Una empresa que ya guardó su configuración la conserva.</td></tr>
+</table>
+
+<h2>Las reglas</h2>
+<p>Son las que acompañaban la propuesta P6:</p>
+<ol>
+<li><b>Se reconoce solo por el CI.</b> El Excel de la quincena también acepta el nombre, pero para un impuesto un nombre parecido es un riesgo.</li>
+<li><b>Un monto que ya estaba se reemplaza</b>, y la revisión muestra el antes (tachado) y el después.</li>
+<li><b>Las filas con error no frenan a las demás</b>: se aplican las buenas, y las otras se nombran y se bajan en otro Excel.</li>
+<li><b>Pasado el día límite, o con la planilla del mes aprobada, el botón no se muestra.</b> El registro de a una persona sigue disponible hasta aprobar.</li>
+<li>Lo subido lo carga quien lleva la planilla: <b>queda verificado</b> y entra a la planilla al recalcularla. En «Cargó · verificó» dice «Juan Pérez · Excel · 05/11».</li>
+<li>Si el trabajador ya había subido su formulario desde Mi RC-IVA, se guarda lo que él escribió (como al verificar a mano) y <b>se conserva su foto</b>.</li>
+</ol>
+
+<h2>La pantalla, paso a paso</h2>
+<h3>1 · Arme la plantilla</h3>
+<ul>
+<li><b>A quiénes:</b> toda la empresa, o según organización, con la pieza «A quién le toca» de los bonos (regional, sucursal, cargo…).</li>
+<li><b>Su RC-IVA este mes:</b> «Pagan RC-IVA» (de entrada), «Sin presentar» o «Todos», con cuántos hay en cada uno.</li>
+<li><b>Columnas que lleva</b>, además de CI, nombre y casilla 693: código, cargo, los niveles de Organización que la empresa encendió, fecha de ingreso, haber básico y RC-IVA del mes. Solo informan, para reconocer a cada persona; <b>se recuerdan</b> para la próxima vez.</li>
+<li>Al lado, la lista de quiénes van, con las mismas columnas que la plantilla. «Bajar la plantilla (N personas)» descarga «Formulario 110 de diciembre de 2026 - plantilla (N personas).xlsx», con la casilla 693 que cada uno ya tiene.</li>
+</ul>
+<h3>2 · Súbala</h3>
+<p>Excel (.xlsx) o separado por comas (.csv); un PDF o un Excel antiguo (.xls) se rechaza diciendo qué hacer. Se busca la fila de títulos (la que tiene «CI», «C.I.», «N° CI», «Carnet», «Cédula de identidad» o «Documento») y la columna «Casilla 693»; las demás se ignoran. Sin fila de títulos se lee la primera columna como CI y la segunda como casilla 693, y se avisa. Arriba, tres cifras: <b>se registran</b>, <b>quedan como están</b> y <b>con error</b>.</p>
+<table>
+<tr><th>Lo que trae la fila</th><th>Qué pasa</th></tr>
+<tr><td>CI de la planilla y un monto mayor que cero</td><td>Se registra (o queda igual, si ya tenía ese monto verificado)</td></tr>
+<tr><td>Casilla vacía</td><td>Queda como está; no es error</td></tr>
+<tr><td>Sin CI</td><td>Error: «Falta el CI»</td></tr>
+<tr><td>Un CI que no está en la planilla del mes</td><td>Error: «Nadie con el CI 9988776 en la planilla del mes»</td></tr>
+<tr><td>La misma persona dos veces</td><td>Error en la segunda: «Hernán Salazar Vargas aparece más de una vez»</td></tr>
+<tr><td>«mil doscientos», o cero</td><td>Error: «"mil doscientos" no es un monto» · «El monto debe ser mayor que cero»</td></tr>
+</table>
+<p>Se nombran las 3 primeras filas con error; <b>«Ver los N»</b> despliega todas ahí mismo, en un recuadro que se desplaza (decisión B, 06/11; igual en la quincena). «Bajar las filas con error» descarga «Formulario 110 - filas con error de &lt;archivo&gt;.xlsx», con la columna «Fila», las columnas originales y el «Motivo», para corregirlas y volver a subir.</p>
+<h3>3 · Revise y aplique</h3>
+<p>Una tabla de cuatro columnas: persona (con su CI), RC-IVA del mes, la casilla 693 (el antes tachado → el después) y <b>lo que pasa con ese monto</b> («Se retendría 1.762,81» o «No paga · le quedan Bs 2.449,87»; con «≈» si falta la UFV para actualizar el saldo). Filtros: Cambian (de entrada), Nuevos, Cambian el monto, Quedan verificados (el trabajador lo había subido con ese mismo monto), Sin cambios y Todas. Si la configuración pide respaldo, avisa que quienes no tienen la foto quedan «sin respaldo». El botón del pie dice «Registrar N formularios».</p>
+<p>Al aplicar se vuelve al Registro, que muestra «2 formularios registrados desde «prueba-693.xlsx». 3 con error quedaron fuera.» con <b>«Deshacer»</b> durante 10 segundos. Deshacer deja cada registro exactamente como estaba.</p>
+
+<h2>Ejemplo probado (diciembre 2026, 100 personas)</h2>
+<table>
+<tr><th>Persona</th><th class="n">RC-IVA del mes</th><th class="n">Casilla 693 subida</th><th>Resultado</th></tr>
+<tr><td>Andrés Montenegro</td><td class="n">22.550,13</td><td class="n">25.000,00</td><td>No paga · le quedan Bs 2.449,87</td></tr>
+<tr><td>Hernán Salazar</td><td class="n">3.263,31</td><td class="n">1.500,50</td><td>Se retendría 1.762,81</td></tr>
+<tr><td>Lucía Fernández</td><td class="n">356,17</td><td class="n">(vacía)</td><td>Queda como está</td></tr>
+<tr><td>Óscar Ticona</td><td class="n">524,15</td><td class="n">mil doscientos</td><td>Error, va al Excel de errores</td></tr>
+</table>
+
+<h2>Qué cambió en otras pantallas</h2>
+<ul>
+<li>Registro del Formulario 110: «Pegar desde Excel» se va; en su lugar, «Subir Excel».</li>
+<li>Configuración del RC-IVA: el texto del respaldo obligatorio dice «Lo subido desde Excel queda marcado “sin respaldo”».</li>
+<li>Las columnas de la plantilla son una pieza común con la quincena (<code>plantillaExcel.js</code>).</li>
+</ul>
+
+<h2>Casos de QA</h2>
+<p>CU-REM-147 (subir la casilla 693 desde Excel) y CU-REM-148 (el respaldo, opcional de fábrica). Reemplazan a CU-REM-103 (Pegar desde Excel); CU-REM-107 y 126 quedan al día.</p>
+</body>
+</html>

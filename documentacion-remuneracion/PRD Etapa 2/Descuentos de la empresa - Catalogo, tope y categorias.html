@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Descuentos de la empresa · Catálogo, tope y categorías</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Descuentos de la empresa · Catálogo, tope y categorías</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración › Descuentos · Construido en el prototipo el 20/10/2026 (versión <code>abff376</code>) · Diseño aprobado: HTML «Descuentos · Ejemplo de diseño», v1 a v7</p>
+
+<p>Lo que la empresa le descuenta a su gente, aparte de los descuentos de ley (Gestora, Aporte Nacional Solidario, RC-IVA). Viven en el menú <strong>Descuentos</strong>: Catálogo de descuentos, Carga mensual, Préstamos y Anticipos. Los descuentos a una persona se entran desde el catálogo. Todo descuento <strong>no se prorratea</strong>: no depende de los días pagados.</p>
+
+<h2>El catálogo</h2>
+<p>Igual que el catálogo de bonos: un resumen, los avisos, filtros y una fila por descuento. Lo propio de los descuentos:</p>
+<ul>
+  <li><strong>Resumen:</strong> descuentos activos (y cuántos «a una persona»), personas con descuento en el mes, lo que se descuenta y <strong>cuántas personas pasan el tope</strong>.</li>
+  <li><strong>Aviso:</strong> «N personas pasan el tope del 20 % en {mes}: se descontó hasta el tope y quedan Bs X para el mes siguiente», y los montos que faltan cargar en los variables.</li>
+  <li><strong>Columna «Categoría»</strong> con un punto de color (no una etiqueta: con 19 categorías cargaba la tabla). Filtro de categoría con buscador y varias a la vez.</li>
+  <li><strong>Préstamos</strong> y <strong>Descuentos a una persona</strong> son una fila cada uno que lleva a su pantalla: son de una persona cada uno y llenarían el catálogo.</li>
+  <li><strong>«Nuevo descuento»</strong> pregunta «Para un grupo» (el editor) o «A una persona» (una ventana corta).</li>
+  <li>Sin «costo para la empresa»: un descuento no cuesta. Un descuento no se borra: se desactiva.</li>
+</ul>
+
+<h2>Un descuento</h2>
+<table>
+  <tr><th>Bloque</th><th>Qué tiene</th></tr>
+  <tr><td class="et">1 · Qué descuento es</td><td>Nombre, descripción, <strong>categoría</strong>, <strong>Monto fijo</strong> o <strong>Variable</strong> y el monto. La categoría se elige en un selector con buscador: «De base» y «De la empresa», en dos columnas, con cuántos descuentos usa cada una. Si no existe, «+ Crear la categoría» ahí mismo; entra antes de «Otros». Los préstamos no se eligen acá: tienen su pantalla.</td></tr>
+  <tr><td class="et">2 · Cuándo corre</td><td>Igual que un bono: desde, ¿termina?, hasta o cuántos meses.</td></tr>
+  <tr><td class="et">3 · A quién le toca</td><td>Igual que un bono, con Organización: toda la empresa, según los dos ejes de Organización («o» dentro de un criterio, «y» entre criterios) o con nombre; excepciones; los cargos Externos nunca entran.</td></tr>
+  <tr><td class="et">4 · Quién carga (variables)</td><td>Igual que un bono: RRHH o responsables sugeridos por el organigrama, respaldo firmado y aprobación de un superior.</td></tr>
+  <tr><td class="et">4 · Respaldo (fijos)</td><td>«Pide respaldo firmado»: la autorización de cada persona (PDF, imagen o Word). <strong>Mientras falte, a esa persona no se le descuenta.</strong> Lista con «Sin autorización» y «Adjuntar» por persona.</td></tr>
+  <tr><td class="et">Así queda</td><td>Categoría y su columna en la descarga estándar, cálculo, vigencia, personas, respaldo y <strong>el lugar en el orden del tope</strong>.</td></tr>
+</table>
+
+<h2>El tope</h2>
+<div class="formula">tope del mes      = total ganado × 20 %      (configurable; base y norma a confirmar)
+orden             = el de las categorías (Parámetros); dentro de una, lo más antiguo primero
+aplicado          = lo que entra en el tope, en ese orden
+queda para el mes siguiente = programado − aplicado</div>
+<p><strong>Ejemplo (Rubén):</strong> total ganado Bs 4.589,00 → tope Bs 917,80. Préstamo 500 y cooperativa 100 entran enteros; la pérdida de ítem de 600 entra por 317,80 y quedan 282,20 para noviembre. Líquido: Bs 3.087,94.</p>
+<ul>
+  <li><strong>No cuentan para el tope</strong> los descuentos de ley ni los anticipos (a confirmar con Fabiola).</li>
+  <li><strong>Lo pendiente no se guarda aparte:</strong> sale de la planilla aprobada del mes anterior, que congela cada descuento con lo aplicado y lo que quedó. El mes siguiente aparece como «{nombre} (saldo de {mes})».</li>
+  <li>Una <strong>cuota de préstamo</strong> cortada no deja saldo aparte: la cuota siguiente se pone al día («Cuota incompleta»).</li>
+</ul>
+<div class="aviso">Falta la norma que fija el 20 % y si la base es el total ganado o el líquido (verificación V28 del libro). Se construyó configurable para que la respuesta de Fabiola no obligue a rehacer pantallas.</div>
+
+<h2>Las categorías y el orden (Descuentos › Configuración)</h2>
+<p><i>Desde el 04/11/2026 el tope y las categorías viven en el menú Descuentos › Configuración, junto con el interés y la aprobación de préstamos y anticipos. Antes estaban en Parámetros › Descuentos, debajo de los de ley; esa pestaña se llama ahora «Descuentos de ley».</i></p>
+<p><i>Desde el 05/11/2026, una categoría nueva se crea en una ventana: nombre, lugar al aplicar el tope (de fábrica, antes de «Otros») y el orden completo con la nueva marcada. Renombrar usa la misma ventana. Un nombre repetido no se puede guardar.</i></p>
+<table>
+  <tr><th>Categoría</th><th>Columna en la descarga estándar</th><th>Lugar predeterminado</th></tr>
+  <tr><td>Préstamos</td><td>Préstamos</td><td>1</td></tr>
+  <tr><td>Seguros</td><td>Seguro de salud</td><td>2</td></tr>
+  <tr><td>Faltas y atrasos</td><td>Faltas y atrasos</td><td>3</td></tr>
+  <tr><td>Las propias de la empresa</td><td>Otros descuentos</td><td>antes de Otros</td></tr>
+  <tr><td>Otros</td><td>Otros descuentos</td><td>último</td></tr>
+</table>
+<ul>
+  <li>Una sola tabla con buscador y filtros (Propias, Sin uso, Desactivadas). El lugar se cambia <strong>arrastrando la fila o escribiendo el número</strong>: con 19 categorías, las flechas de una en una no alcanzan.</li>
+  <li>Las cuatro de base no se borran ni se renombran. Una propia se renombra; si algo la usa, se desactiva (no se ofrece para descuentos nuevos); sin uso, se borra.</li>
+  <li><strong>El tope:</strong> encendido o apagado y el %. Un salto de más de 5 puntos pide marcar «Revisé el número». Todo cambio se puede deshacer y corre desde la próxima planilla que se genere o recalcule.</li>
+</ul>
+
+<h2>En la planilla y en las descargas</h2>
+<table>
+  <tr><th>Dónde</th><th>Cómo van los descuentos de la empresa</th></tr>
+  <tr><td class="et">Hoja de revisión (paso 3)</td><td>Una columna por categoría, solo las que tienen montos en el mes (opción A). <strong>«Comprimidos»</strong> las junta en una, «Descuentos de la empresa», con el detalle en la barra de fórmula; es solo cómo se ve. La celda topada se pinta en ámbar. Vista rápida «Descuentos».</td></tr>
+  <tr><td class="et">Planilla del Ministerio</td><td>«Otros descuentos» = anticipo + todos los descuentos de la empresa (decidido con Israel, a confirmar con Fabiola: el libro decía que no lleva préstamos ni multas).</td></tr>
+  <tr><td class="et">Formato estándar</td><td>Faltas y atrasos, Préstamos y Seguro de salud en su columna; Otros y las propias, con el anticipo, en «Otros descuentos».</td></tr>
+  <tr><td class="et">Recalcular</td><td>Los descuentos, sus montos, los préstamos, los individuales y los anticipos entran en la foto de la planilla, como los bonos: un cambio después de generar se avisa y se toma al recalcular.</td></tr>
+</table>
+
+<h2>Reglas</h2>
+<ol>
+  <li>Un descuento no se prorratea por días pagados.</li>
+  <li>Los descuentos de la empresa no pasan del tope del mes; lo que no entra pasa al siguiente y nunca se pierde.</li>
+  <li>El orden del tope es por categoría, configurable por empresa; dentro de una categoría, primero lo más antiguo.</li>
+  <li>Con «Pide respaldo firmado», sin autorización no se descuenta.</li>
+  <li>En un descuento variable, lo que RRHH deja vacío es «sin descuento este mes», no un monto que falta.</li>
+  <li>Las categorías de base son las columnas fijas de la descarga estándar y no se borran.</li>
+</ol>
+
+<h2>Lo que falta</h2>
+<ul>
+  <li>Con Fabiola: el 20 % (norma y base), si los anticipos cuentan para el tope, confirmar «Otros descuentos» del Ministerio, y validar las categorías y el orden.</li>
+  <li>La columna «Topado» en la carga mensual (está en el diseño; hoy lo topado se ve en el catálogo, la hoja y el préstamo).</li>
+</ul>
+
+</body>
+</html>

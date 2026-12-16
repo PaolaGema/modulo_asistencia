@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 1 · La planilla desglosada</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Planilla de sueldos · La planilla desglosada</h1>
+<p class="sub">Insumo para el PRD de la Etapa 1 · Módulo de Remuneración › Planilla de sueldos › Planilla del mes › Revisar · Construido en el prototipo</p>
+
+<div class="nota">
+  <p><strong>Antes se llamaba «hoja de revisión».</strong> Se cambió el 6 de octubre de 2026: a la gente de recursos humanos «hoja de planilla» le sonaba raro, y la especialista propuso «planilla desglosada» o «planilla de sueldos». La pantalla del paso 3 muestra la planilla desglosada, y la descarga de todas las columnas, en el paso 4 (Salidas), se llama «Planilla de sueldos».</p>
+</div>
+
+<p>El paso 3 de cada planilla, «Revisar y aprobar»: arriba lleva la barra con el estado y las acciones (ver «Planillas por mes»). Es una <strong>hoja con aspecto de Excel</strong>: una fila por persona y una columna por concepto, con toda la planilla desglosada. Es donde se revisa antes de aprobar.</p>
+
+<h2>Cómo se ve</h2>
+
+<ul>
+  <li><strong>El nombre de la persona y los encabezados quedan fijos</strong> al desplazarse, hacia abajo y hacia los costados.</li>
+  <li><strong>La fila de totales queda fija abajo</strong>, y suma lo que se está viendo.</li>
+  <li>Arriba de los encabezados, <strong>una franja de color por grupo de columnas</strong>.</li>
+  <li>Las columnas que van a la planilla del Ministerio llevan la marca <strong>«OVT»</strong>, de Oficina Virtual de Trámites.</li>
+</ul>
+
+<h2>Las columnas</h2>
+
+<p>65 columnas en ocho grupos. Entre ellas están las 44 de la planilla oficial del Ministerio.</p>
+
+<table>
+  <tr><th style="width:26%">Grupo</th><th>Qué columnas tiene</th></tr>
+  <tr><td><strong>Identificación</strong></td><td>Documento, nacimiento, apellidos y nombres, nacionalidad, sexo, jubilado, si aporta, discapacidad, tutor</td></tr>
+  <tr><td><strong>Vínculo y afiliación</strong></td><td>Ingreso, retiro, caja de salud, Gestora, número de asegurado, sucursal ante el Ministerio, sucursal de la Gestora, clasificación laboral, cargo, modalidad y tipo de contrato</td></tr>
+  <tr><td><strong>Ubicación</strong></td><td>Regional, sucursal, centro de trabajo, unidad de negocio y unidad organizacional, tal como están en Organización</td></tr>
+  <tr><td><strong>Tiempo</strong></td><td>Días pagados, horas pagadas</td></tr>
+  <tr><td><strong>Haberes</strong></td><td>Haber básico, haber ganado, antigüedad, bono, horas extra, recargos, dominicales, bonos del mes, total ganado</td></tr>
+  <tr><td><strong>Descuentos</strong></td><td>Los cuatro componentes de la Gestora y su total, el Solidario, los pasos del RC-IVA y su resultado, el anticipo, el total de descuentos</td></tr>
+  <tr><td><strong>Aportes patronales</strong></td><td>Aporte a la Caja de Salud</td></tr>
+  <tr><td><strong>Resultado</strong></td><td>Líquido pagable</td></tr>
+</table>
+
+<h2>Elegir qué se ve</h2>
+
+<table>
+  <tr><th style="width:26%">Herramienta</th><th>Qué hace</th></tr>
+  <tr><td><strong>Vistas rápidas</strong></td><td>Cambian el juego entero de columnas: <em>Cálculo</em> (lo esencial, la vista con la que abre), <em>Desglose</em> (los componentes de la Gestora y los pasos del RC-IVA), <em>Ubicación</em>, <em>Formato Ministerio</em> (las 44 oficiales) y <em>Todas</em>.</td></tr>
+  <tr><td><strong>Chips de grupo</strong></td><td>Prenden o apagan un grupo entero de un toque, y dicen cuántas de sus columnas están a la vista.</td></tr>
+  <tr><td><strong>Columnas</strong></td><td>Una lista con todas las columnas por grupo, para mostrar u ocultar de a una.</td></tr>
+</table>
+
+<p>La elección se recuerda: al volver a la planilla desglosada, se ven las mismas columnas.</p>
+
+<h2>La barra de fórmula: de dónde sale cada número</h2>
+
+<p>Al tocar una celda, una barra arriba de la tabla escribe <strong>la cuenta que produjo ese número</strong>, o de qué campo de la ficha sale. Sirve para verificar la planilla a mano sin salir de ella.</p>
+
+<div class="formula">Hernán · RC-IVA a retener    fx    3.692,31 − 429,00 = 3.263,31 (sin Formulario 110; nunca negativo)
+Ximena · Días pagados         fx    30 − 15 + 1 = 16 (ingresó el 15/10/2026, mes de 30 días)</div>
+
+<h2>Los colores de las celdas</h2>
+
+<table>
+  <tr><th style="width:26%">Color</th><th>Qué significa</th></tr>
+  <tr><td><strong>Texto azul</strong></td><td>Un número calculado por el sistema</td></tr>
+  <tr><td><strong>Fondo ámbar</strong></td><td>Una observación: el sistema asumió algo o hay que mirarlo. Por ejemplo, un ingreso a mitad de mes, un jubilado que no aporta, o la jornada que la ficha no dice y se asume de 8 horas.</td></tr>
+  <tr><td><strong>Fondo rojo, «Falta»</strong></td><td>Un dato que la planilla necesita y la ficha no tiene. La barra de fórmula dice cuál y dónde se completa.</td></tr>
+</table>
+
+<p>Arriba de la tabla, un aviso resume las observaciones del mes con el nombre de cada persona, para no tener que encontrarlas recorriendo la hoja.</p>
+
+<h2>Filtrar con los niveles de Organización</h2>
+
+<p>La planilla desglosada usa la misma barra de filtros que los pasos Personas y Novedades —un buscador por nombre o cargo, y <strong>regional, sucursal, centro de trabajo, unidad de negocio, unidad organizacional y cargo</strong>— y los filtros puestos en esos pasos siguen puestos acá. Las opciones no son una lista propia de Remuneración: son <strong>los mismos lugares de la estructura de Organización</strong>, con cuántas personas de la planilla hay en cada uno. Un lugar sin nadie aparece, apagado.</p>
+
+<ul>
+  <li><strong>Los filtros se combinan:</strong> regional Occidente más unidad de negocio Institucional.</li>
+  <li><strong>La regional no se guarda en la persona:</strong> se deduce de su sucursal, como manda el modelo de Organización.</li>
+  <li><strong>Una unidad incluye a sus hijas:</strong> filtrar por Marketing trae también a Marketing Digital.</li>
+  <li><strong>Los totales de abajo son los de lo filtrado</strong>, con la leyenda «de 6» para recordar que hay más.</li>
+  <li><strong>Una línea debajo de los filtros dice qué se está mirando</strong>, y cada filtro se quita desde ahí.</li>
+</ul>
+
+<div class="bien">
+  <p><strong>El filtro solo cambia lo que se mira.</strong> La planilla sigue siendo una, de toda la empresa. Lo mismo vale para las salidas: se pueden sacar de una regional o de una sucursal, pero lo aprobado es una sola planilla.</p>
+</div>
+
+<h2>Descargar</h2>
+
+<p><strong>«Descargar esta vista»</strong> baja las columnas y las filas que se están viendo, con una fila de totales, en tres formatos: <strong>Excel</strong> (los montos como números que se suman), <strong>PDF</strong> (en hoja apaisada, para archivar) o <strong>separado por comas</strong> (para otro sistema). Las mismas tres opciones tiene la hoja completa en el paso de Salidas.</p>
+
+<h2>Pendientes</h2>
+
+<table>
+  <tr><th style="width:38%">Pendiente</th><th>De qué se trata</th></tr>
+  <tr><td><strong>Comparar con el mes anterior</strong></td><td>Ver persona por persona qué cambió contra el mes pasado.</td></tr>
+  <tr><td><strong>La jornada en la ficha</strong></td><td>Las horas pagadas se asumen de 8 cuando la ficha no trae la jornada diaria.</td></tr>
+  <tr><td><strong>Editar en la planilla desglosada</strong></td><td>Hoy es para revisar; lo que se corrige se corrige en la ficha o en las novedades.</td></tr>
+</table>
+
+
+<h2>Actualización del 20/10/2026 · una sola barra y observaciones por tipo</h2>
+<p>Del HTML «Planilla de sueldos · Ejemplo de mejora» (v1 a v3), aprobado por Israel, pensado para empresas de 400 a 3.000 personas.</p>
+<ul>
+  <li><strong>Una sola barra sobre la hoja:</strong> buscar · <strong>Filtros</strong> (un panel con regional, sucursal, centro, unidad de negocio, área, cargo y observaciones; lo activo queda como chips que se quitan) · <strong>Vista</strong> (vistas rápidas, grupos de columnas y columnas una por una, en un menú) · Por categoría / Comprimidos · <strong>Descargar</strong>. Antes eran siete desplegables, tres filas de botones y los chips de grupo, y la hoja empezaba a mitad de pantalla.</li>
+  <li><strong>Páginas de a 50.</strong> El pie dice «1–50 de 2.500 personas» y aclara que los totales son de toda la planilla o del filtro, no de la página.</li>
+  <li><strong>Observaciones agrupadas por tipo</strong> (CU-REM-78): la cabecera dice cuántas y en cuántas personas; el panel las agrupa (falta un dato, pasan el tope, ingresos del mes, jubilados, sin autorización, variables pendientes, otros) con «Ver en la hoja», que filtra a ese tipo.</li>
+</ul>
+<h2>Actualización del 13/11/2026 · prueba por capas</h2>
+<table>
+<tr><th style="width:34%">Qué</th><th>Cómo quedó</th></tr>
+<tr><td><strong>Quien gana menos que el mínimo</strong></td><td>Se avisa <strong>antes de aprobar</strong>: la celda «Haber básico» en ámbar y un tipo nuevo en las observaciones, «Ganan menos que el salario mínimo». No bloquea (decisión del 06/10/2026). Antes solo aparecía al bajar la planilla del Ministerio, que es la que lo rechaza. CU-REM-78, escenario 4.</td></tr>
+<tr><td><strong>Días pagados imposibles</strong></td><td>Los días van enteros, de 0 a los del mes. Lo que se sale (31, −2, 12,5 o vacío) se acomoda y se dice por qué debajo de la celda. Antes la celda mostraba 31 mientras el cálculo usaba 30. CU-REM-11, escenario 3.</td></tr>
+<tr><td><strong>El menú «…» de la planilla</strong></td><td>Se cierra con Escape o al tocar fuera.</td></tr>
+</table>
+
+</body>
+</html>

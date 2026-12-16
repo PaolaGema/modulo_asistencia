@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Subsidios: bajas médicas y subsidios de maternidad</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  td.n { text-align: right; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<h1>Subsidios · Bajas médicas y subsidios de maternidad</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración › Subsidios · la planilla de sueldos (la marca de la baja) · Construido el 16/11/2026 (versión <code>aff4e04</code>)</p>
+
+<div class="aviso"><b>Todo se revisa con Fabiola, caso por caso</b> (Israel, 16/11: «construyamos sabiendo que debe ser revisado cada proceso de subsidio y cálculo, cada caso con Fabiola»). Lo que ella dijo y lo que Souly supone está marcado abajo.</div>
+
+<h2>Qué es</h2>
+<p>Dos cosas que comparten la palabra «subsidio» y que no cambian lo que se paga en la planilla de sueldos:</p>
+<ul>
+<li><b>Bajas médicas (incapacidad temporal).</b> La empresa paga el sueldo completo durante la baja, sin descuentos, y la Gestora y la Caja se declaran normal. Después presenta a la Caja de Salud una <b>planilla de incapacidad</b>, y la Caja le devuelve un porcentaje del haber básico desde el cuarto día. Lo devuelto queda como saldo a favor de la empresa contra sus aportes futuros (Fabiola, sesiones 04 y 05; libro RN-26 y V23).</li>
+<li><b>Subsidios de maternidad.</b> Prenatal (del 5.º al 9.º mes, en especie), natalidad (un pago, fuera de planilla), lactancia (mes a mes hasta el año, en especie) y sepelio. La planilla la arma el SEDES (Servicio Departamental de Salud): Souly registra, avisa y lista (Fabiola, 21/08).</li>
+</ul>
+<p>El subsidio de frontera queda para después: falta la norma.</p>
+
+<h2>Las decisiones</h2>
+<p>HTML «Subsidios y bajas médicas · Para decidir» (v1, 16/11/2026). Israel pidió construir; se tomó lo recomendado en las ocho.</p>
+<table>
+<tr><th>Código</th><th>Qué se decidió</th><th>Cómo quedó</th></tr>
+<tr><td>D1</td><td>A · Un menú «Subsidios» con pestañas</td><td>Bajas médicas, Maternidad, Planilla de incapacidad, Saldo con la Caja y Configuración. Reemplaza el grupo apagado de la demo del 22/10.</td></tr>
+<tr><td>D2</td><td>A · La registra el área de planillas, certificado opcional con aviso</td><td>«Sin el certificado, la Caja no devuelve nada». Se puede adjuntar después. El trabajador no la sube desde Mi espacio (otra etapa).</td></tr>
+<tr><td>D3</td><td>A · Marca en la planilla de sueldos y aviso</td><td>«De baja del 03/11 al 16/11» en Personas y Novedades; si se bajan los días pagados de alguien de baja: «el sueldo va completo».</td></tr>
+<tr><td>D4</td><td>A · Tres estados</td><td>Por presentar → Presentada (con fecha) → Devuelta (con lo que reconoció la Caja). Además se ven «En curso», «Nada que devolver» y «Anulada».</td></tr>
+<tr><td>D5</td><td>A · El saldo con la Caja solo se muestra</td><td>No se resta del aporte en Aportes patronales hasta que Fabiola diga cómo se aplica.</td></tr>
+<tr><td>D6</td><td>A · Montos en salarios mínimos</td><td>1 de fábrica para los cuatro subsidios; suben solos con el mínimo.</td></tr>
+<tr><td>D7</td><td>A · La lista del mes con «Entregado»</td><td>Por persona, con quién lo marcó y «Deshacer».</td></tr>
+<tr><td>D8</td><td>A · Avisos en «Por resolver» y el número del menú</td><td>7 días antes, configurable.</td></tr>
+</table>
+
+<h2>Bajas médicas: el cálculo</h2>
+<div class="formula">Devuelve la Caja = haber básico ÷ 30 × días que cubre × porcentaje del tipo de baja
+Días que cubre    = días de la baja (calendario) − los primeros días (3 de fábrica)
+Por mes           = cada mes lleva los días que caen en él; los primeros días son los del inicio
+La empresa pone   = haber ÷ 30 × días de la baja − lo que devuelve la Caja</div>
+<table>
+<tr><th>Ejemplo</th><th>Datos</th><th>Resultado</th></tr>
+<tr><td>B1 · enfermedad común</td><td>Daniela, haber 5.800, del 03/11 al 16/11 (14 días, cubre 11)</td><td>193,33 × 11 × 75 % = <b>1.595,00</b>; la empresa pone 1.111,67</td></tr>
+<tr><td>B2 · tres días</td><td>Rubén, del 10/11 al 12/11</td><td>0,00 · «Nada que devolver»: no se pide presentarla</td></tr>
+<tr><td>B3 · cruza dos meses</td><td>Rubén, haber 3.500, del 25/11 al 10/12</td><td>noviembre 3 días = 262,50 · diciembre 10 días = 875,00 · total <b>1.137,50</b></td></tr>
+<tr><td>B4 · maternidad, 90 días</td><td>Ximena, haber 7.600, del 01/12 al 28/02</td><td>con los 3 días: <b>19.836,00</b> (dic 6.384, ene 7.068, feb 6.384); sin ellos: 20.520,00</td></tr>
+<tr><td>B5 · accidente</td><td>Hernán, del 05/11 al 20/11</td><td>«Falta el %»: no se calcula hasta cargarlo en Configuración</td></tr>
+<tr><td>B6 · la Caja reconoce otro monto</td><td>Daniela, Souly calculó 1.595,00</td><td>se guarda lo reconocido (1.540,00); el saldo muestra la diferencia (−55,00)</td></tr>
+</table>
+<p>En la demo, el haber de Daniela es 5.900 y su baja da 1.622,50. Pruebas: <code>node herramientas/probar-subsidios.mjs</code> (34).</p>
+
+<h2>Las pantallas</h2>
+<ul>
+<li><b>Bajas médicas.</b> «Por resolver» arriba; filtros de Organización, búsqueda y estado; la lista con días que cubre la Caja, lo que devuelve y el estado. Cada fila abre su cálculo paso a paso, el certificado, las acciones del estado y su historial. «Registrar una baja» calcula en vivo y no deja guardar una baja que se cruza con otra de la misma persona.</li>
+<li><b>Maternidad.</b> «Lo que toca en [mes]» con «Marcar entregado»; los embarazos registrados (prenatal → nacimiento y natalidad → lactancia), con editar, cerrar e historial; los sepelios.</li>
+<li><b>Planilla de incapacidad.</b> Un mes: cada baja con sus días en el mes, los que cubre la Caja, el haber, el % y lo que devuelve; descarga en Excel, PDF o separado por comas; «Marcarlas presentadas hoy» para las terminadas. Es el formato de Souly hasta tener el de la Caja.</li>
+<li><b>Saldo con la Caja.</b> Lo reconocido, lo presentado esperando y lo por presentar; la lista de lo que reconoció la Caja contra lo calculado.</li>
+<li><b>Configuración.</b> Por tipo de baja el % y si aplican los primeros días; cuántos días no cubre la Caja; los montos en salarios mínimos; los días de aviso. Historial y deshacer.</li>
+</ul>
+
+<h2>Supuestos de Souly, a validar con Fabiola</h2>
+<ul>
+<li>El porcentaje del accidente de trabajo (sin valor de fábrica) y si hay otros tipos de baja.</li>
+<li>Que los tres primeros días se descuentan también en maternidad y accidente.</li>
+<li>Que el % es del haber básico ÷ 30 por día calendario (no del total ganado).</li>
+<li>Una planilla de incapacidad por mes: la baja que cruza dos meses se reparte.</li>
+<li>Cómo se aplica el saldo a favor con la Caja.</li>
+<li>Natalidad de 1 salario mínimo (ella dijo Bs 2.000); el sepelio (nunca hablado); el trabajador varón con la esposa embarazada; la lactancia como 12 entregas desde el mes del nacimiento.</li>
+</ul>
+
+<h2>Lo que queda fuera</h2>
+<ul>
+<li>El subsidio de frontera (falta la norma).</li>
+<li>El archivo con el formato de la Caja (se pide a Fabiola).</li>
+<li>Descontar el saldo con la Caja de los aportes (D5).</li>
+<li>Que el trabajador suba su certificado desde Mi espacio.</li>
+<li>La baja durante las vacaciones (prevalece la baja): con el módulo de Vacaciones.</li>
+<li>No se tocó la ficha (en producción).</li>
+</ul>
+
+<h2>Casos de QA</h2>
+<p>CU-REM-220 a 230 (FL-REM-13 · Subsidios).</p>
+</body>
+</html>

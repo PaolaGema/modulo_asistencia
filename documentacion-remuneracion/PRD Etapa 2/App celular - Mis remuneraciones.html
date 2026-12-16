@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · La app del celular: Mis remuneraciones</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  td.n { text-align: right; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<h1>La app del celular · Mis remuneraciones</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración, del lado del colaborador · App del celular › Zona HR › Mis remuneraciones · Construido el 26/11/2026 (<code>8dd2a7d</code>). Sale de las maquetas «App de Souly · Remuneración» v2 (26/11), repasadas con Refero, y de las decisiones de Israel del 26/11: <b>D1</b> (la entrada con la última boleta y dos entradas) y <b>D2</b> (la boleta se comparte y se descarga).</p>
+
+<h2>Qué es</h2>
+<p>Hasta el 26/11 la app de Souly no tenía nada de Remuneración: en la Zona HR, «Mis remuneraciones» era un ícono sin destino, y lo que se mostraba como «celular» (en el kit de marketing, el brochure o el video del pasante) era la web en una ventana angosta. Ahora el colaborador ve sus boletas y su RC-IVA <b>en la app</b>, con pantallas hechas para el teléfono.</p>
+<p>Lee y escribe lo mismo que la web (Mi espacio › Mis boletas y Mi RC-IVA): abrir una boleta la marca «vista» para el área, y el formulario que sube llega al Registro del RC-IVA «por verificar». La web no cambia.</p>
+
+<h2>Las pantallas</h2>
+<table>
+<tr><th>Pantalla</th><th>Qué muestra</th><th>Referencia</th></tr>
+<tr><td>Zona HR</td><td>«Mis remuneraciones» ahora abre. Un punto verde avisa que hay una boleta nueva.</td><td>—</td></tr>
+<tr><td>Mis remuneraciones (entrada)</td><td>Arriba, la última boleta publicada, de cualquier tipo, con su líquido, «Nueva» y «Ver boleta». Debajo, Mis boletas y Mi RC-IVA; Mi RC-IVA dice en una línea lo que importa (el plazo si se lo pidieron, el formulario por verificar o el saldo a favor) y lleva un punto naranja cuando le piden algo.</td><td>D1</td></tr>
+<tr><td>Mis boletas</td><td>El año en un selector. «Sueldo» con los meses y «Pagos del año» con aguinaldo, prima y retroactivo. La que se está corrigiendo aparece «En corrección», sin monto.</td><td>PayPal (documentos de impuestos)</td></tr>
+<tr><td>Una boleta</td><td>La boleta de la web y del PDF en su modo celular, como una hoja sobre fondo gris. Arriba: volver, «Compartir» y «Descargar». Abajo: «El área ve que la abrió el …» y «Descargar PDF».</td><td>Revolut (visor), Loowner (recibo) · D2</td></tr>
+<tr><td>Mi RC-IVA</td><td>Explica la sigla. Una sola tarjeta arriba con lo que tiene que hacer; si no paga RC-IVA, un mensaje tranquilo. El saldo a favor solo si tiene. Abajo, mes a mes.</td><td>—</td></tr>
+<tr><td>Formulario 110</td><td>Dos datos: la casilla 693 (con a cuántas facturas equivale) y la foto o el PDF. El botón siempre abajo.</td><td>REKKI (datos de la factura)</td></tr>
+<tr><td>Cómo subir la foto</td><td>Una hoja desde abajo: «Tomar foto», «Elegir de la galería», «Subir un PDF».</td><td>REKKI (subir una factura)</td></tr>
+<tr><td>Enviado</td><td>Los tres pasos: lo envió (hecho), el área lo revisa (en curso), entra en su planilla (falta), con lo que pasaría si se verifica. Mientras no se verifica, «Cambiar el formulario».</td><td>Coinbase (verificación en revisión)</td></tr>
+</table>
+
+<h2>Mis vacaciones y Mis préstamos y anticipos</h2>
+<p>Se sumaron el mismo 26/11, cuando Israel pidió revisar que el colaborador tenga en la app todo lo de su remuneración (eligió estas dos de cuatro propuestas; quedaron afuera «qué es cada renglón» de la boleta y la carga de montos de bonos en la app). Las dos son <b>solo para leer</b> y salen de lo que RRHH ya registra.</p>
+<table>
+<tr><th>Pantalla</th><th>Qué muestra</th></tr>
+<tr><td>Mis vacaciones</td><td>Los días que le quedan, o lo que va ganando antes de cumplir el año y desde qué fecha podrá usarlos. La gestión en curso, cada gestión (ganó, usó, le queda; lo usado se descuenta de la más antigua) y lo registrado, con las vacaciones programadas marcadas. La escala (15, 20 y 30 días) y que para pedirla hable con su jefe o el área. Es el kárdex de Remuneración › Vacaciones.</td></tr>
+<tr><td>Mis préstamos y anticipos</td><td>«Debe en total». Cada préstamo con su estado, lo pagado y lo que falta (con una barra), la cuota del mes y la última. Los descuentos «a una persona» en cuotas, lo adelantado de más por devolver, la quincena y los anticipos con su estado. Los pagados, al final. Sin nada: «No debe nada a la empresa». Lo pagado sale de las planillas aprobadas, como en Descuentos › Préstamos.</td></tr>
+</table>
+
+<h2>Las reglas</h2>
+<ul>
+<li><b>La boleta es la boleta.</b> No se rehace en tarjetas: es el mismo documento, con lo que la empresa configuró (el saldo del RC-IVA en el encabezado, el QR). Lo pidió Israel el 26/11.</li>
+<li><b>Solo lo publicado.</b> Igual que la web: el colaborador ve solo sus boletas, y solo las publicadas.</li>
+<li><b>Mi RC-IVA, según el caso:</b>
+  <table>
+  <tr><th>Caso</th><th>La tarjeta de arriba</th></tr>
+  <tr><td>Paga RC-IVA y no subió el formulario</td><td>La tarea: el pedido del área si lo hay («Faltan N días» solo en la última semana), la fecha límite, «Sin facturas paga Bs …», «Su saldo a favor ya cubre Bs …» (actualizado con la UFV), «Con unos Bs … en facturas paga Bs 0», el botón y «Si no usa la app, entréguelo al área».</td></tr>
+  <tr><td>Su saldo cubre todo</td><td>«Su saldo cubre todo: este mes no se le retiene nada.»</td></tr>
+  <tr><td>No paga RC-IVA</td><td>«Con su sueldo no paga RC-IVA. No necesita juntar facturas ni entregar el Formulario 110.» Puede subir uno igual.</td></tr>
+  <tr><td>Lo rechazaron</td><td>El motivo arriba y «Subir de nuevo».</td></tr>
+  <tr><td>Lo envió / se verificó / se aplicó</td><td>Los tres pasos con su estado.</td></tr>
+  </table>
+</li>
+<li><b>La foto</b> es obligatoria u opcional según Parámetros › RC-IVA, como en la web. Un monto muy grande para lo que paga pide marcar «Revisé el monto» (error de dedo).</li>
+</ul>
+
+<div class="aviso"><b>Para los desarrolladores:</b> «Compartir» abre el menú del teléfono con el PDF de la boleta (en iOS y Android, la hoja de compartir del sistema). El prototipo corre en una computadora y no tiene ese menú: avisa y deja «Descargar PDF». «Tomar foto» usa la cámara del teléfono.</div>
+
+<h2>Cómo se conecta con Remuneración</h2>
+<p>La app no tiene datos propios: <b>todo lo que muestra lo registra RR.HH. en Remuneración</b> y lo que escribe llega a las pantallas de RR.HH. La misma lógica la usan la web (Mi espacio › Mis boletas y Mi RC-IVA) y la app, en un solo archivo del prototipo: <code>src/pages/remuneracion/delColaborador.js</code> (<code>useMisBoletas</code>, <code>useMiRcIva</code>, <code>useMisVacaciones</code>, <code>useMisPrestamos</code>).</p>
+
+<h3>Quién es la persona</h3>
+<p>La cuenta del colaborador se une a su ficha por <code>colaboradorId</code> (el id de la persona en la planilla). Todo se filtra por ese id: <b>la app nunca recibe datos de otra persona</b>. Sin ficha unida, la app dice «Su cuenta no está unida a una ficha».</p>
+
+<h3>Qué lee y qué escribe cada pantalla</h3>
+<table>
+<tr><th>Pantalla</th><th>Lee (en el prototipo, la llave guardada)</th><th>Escribe</th><th>Dónde lo ve RR.HH.</th></tr>
+<tr><td>Mis boletas y la boleta</td><td>Las planillas <b>aprobadas</b> y congeladas: sueldo (<code>remuneracion_periodos</code> › <code>congelada.filas</code>), aguinaldo (<code>remuneracion_aguinaldos</code>), prima (<code>remuneracion_primas</code>) y retroactivo (<code>remuneracion_retroactivos</code>). El estado de cada boleta —publicada, retirada al reabrir, corregida— en su registro (<code>remuneracion_boletas</code>, <code>_boletas_aguinaldo</code>, <code>_boletas_prima</code>, <code>_boletas_retro</code>). Cómo se ve, en la configuración (<code>remuneracion_boleta_config</code>: qué datos muestra, el saldo del RC-IVA, el QR).</td><td>Al abrirla, la marca <b>«vista»</b>; al descargarla, <b>«descargada»</b> (fecha y hora, en el registro de la boleta, solo la primera vez).</td><td>Boletas de pago › Boletas del mes: «ya la vieron» / «sin ver».</td></tr>
+<tr><td>Mi RC-IVA</td><td>El mes que se está trabajando (la planilla abierta, o el siguiente a la última aprobada). El formulario de la persona en ese mes (<code>remuneracion_rciva_f110</code>), si RR.HH. se lo pidió (<code>remuneracion_rciva_pedidos</code>), la fecha límite y si la foto es obligatoria (<code>remuneracion_rciva_config</code>), el saldo a favor (lo que dejó la última planilla aprobada o el saldo inicial, <code>remuneracion_rciva_saldos_iniciales</code>), la alícuota de Parámetros y la estimación, calculada con la planilla del mes (con la foto de las fichas si ya se generó). El mes a mes, de las planillas aprobadas.</td><td>El <b>Formulario 110</b>: casilla 693, foto o PDF, «lo subió el trabajador», fecha; queda sin verificar.</td><td>RC-IVA › Registro: «Por verificar». RR.HH. lo verifica o lo rechaza con un motivo, y la app lo muestra.</td></tr>
+<tr><td>Mis vacaciones</td><td>La fecha de ingreso de la ficha (3.25), los movimientos (<code>remuneracion_vacaciones</code>: vacaciones, ajustes, saldo al empezar en Souly) y la configuración (<code>remuneracion_config_vacaciones</code>: si se puede usar antes del año). Es el mismo kárdex de RR.HH., con las programadas ya descontadas.</td><td>Nada.</td><td>Remuneración › Vacaciones.</td></tr>
+<tr><td>Mis préstamos y anticipos</td><td>Los préstamos (<code>remuneracion_prestamos</code>), los descuentos a una persona en cuotas (<code>remuneracion_descuentos_individuales</code>), los anticipos (<code>remuneracion_anticipos_puntuales</code>), la quincena de la ficha (3.65 haber, 3.69a/b/c) y su último pago (<code>remuneracion_quincena_pagos</code>). <b>Lo pagado no se guarda aparte</b>: sale de lo que cada planilla aprobada descontó.</td><td>Nada.</td><td>Descuentos › Préstamos, Descuentos a una persona y Anticipos.</td></tr>
+<tr><td>Zona HR (el punto verde)</td><td>Si hay una boleta publicada sin abrir.</td><td>Nada.</td><td>—</td></tr>
+</table>
+
+<h3>Los dos recorridos de ida y vuelta</h3>
+<p><b>La boleta:</b> RR.HH. aprueba la planilla → publica las boletas (a mano, al aprobar o en una fecha; con aviso por correo o WhatsApp si quiere) → la persona la ve en la app, con el punto verde → al abrirla, RR.HH. ve que la vio. Si RR.HH. reabre la planilla, la boleta pasa a «En corrección» en la app hasta que se publica de nuevo.</p>
+<p><b>El Formulario 110:</b> RR.HH. lo pide (o no) → la persona ve el plazo y la cuenta, y lo sube con la foto → en el Registro queda «Por verificar» → RR.HH. lo verifica (o lo rechaza con un motivo, y la persona ve el motivo y lo sube de nuevo) → entra en la planilla del mes → al aprobarse, «Aplicado».</p>
+
+<div class="aviso"><b>Para los desarrolladores:</b> en el prototipo todo vive en el navegador; en el sistema real, cada pantalla es una consulta al servidor <b>filtrada por la persona de la sesión</b>, y las únicas escrituras de la app son tres: «vista», «descargada» y el Formulario 110 (con su archivo). Las boletas se arman en el servidor con la misma plantilla del PDF y solo se entregan las publicadas. Los montos del préstamo, del saldo de vacaciones y del RC-IVA se calculan con las mismas reglas que las pantallas de RR.HH.: no se guardan copias en la app.</div>
+
+<h2>En la demo</h2>
+<p>Un usuario nuevo en «Ver la demo como»: <b>Lucía Fernández Romero · Colaboradora Mobile</b>, la misma Lucía de los casos de prueba, con la vista de teléfono. Tiene boletas de prima y aguinaldo, una boleta en corrección y saldo a favor del RC-IVA. Carlos, el otro colaborador del teléfono, no tiene ficha en la planilla: ve «Su cuenta no está unida a una ficha».</p>
+
+<h2>Casos de QA</h2>
+<p>Flujo FL-REM-21: CU-REM-268 a 275.</p>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 1 · La planilla del Ministerio</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Salidas · La planilla del Ministerio</h1>
+<p class="sub">Insumo para el PRD de la Etapa 1 · Módulo de Remuneración › Planilla de sueldos › Planilla del mes › Salidas · Construido en el prototipo</p>
+
+<p>El archivo que la empresa sube cada mes a la <strong>Oficina Virtual de Trámites del Ministerio de Trabajo</strong>. Es la meta de la Etapa 1: todo lo demás del módulo existe para que este archivo salga correcto.</p>
+
+<h2>De dónde sale</h2>
+
+<p>De una planilla <strong>aprobada</strong>. Se descarga en el paso 4, Salidas, de toda la empresa o de lo que muestren los filtros: las variables de Organización, combinadas y con varios valores, o una o varias <strong>sucursales ante el Ministerio</strong>. No se arma a mano ni se completa en una hoja aparte: cada columna sale de la ficha del colaborador, de los parámetros de la empresa o del cálculo de la planilla.</p>
+
+<h2>El formato, tal como lo pide el Ministerio</h2>
+
+<table>
+  <tr><th style="width:34%">Regla</th><th>Cómo sale</th></tr>
+  <tr><td class="et">Columnas</td><td>Las 46 oficiales, en el orden del instructivo, con la fila de títulos de la planilla real que el Ministerio aceptó</td></tr>
+  <tr><td class="et">Archivo</td><td>Texto separado por comas, en UTF-8</td></tr>
+  <tr><td class="et">Números</td><td>Sin separador de miles, con punto decimal y como mucho dos decimales: <code>38500</code>, <code>3263.31</code></td></tr>
+  <tr><td class="et">Fechas</td><td>Día, mes y año: <code>05/11/1972</code></td></tr>
+  <tr><td class="et">Sí y no</td><td>1 y 0 (jubilado, aporta, persona con discapacidad, tutor)</td></tr>
+  <tr><td class="et">Nombres y apellidos</td><td>En mayúsculas y <strong>sin tildes</strong>, porque el Ministerio los valida contra el registro de identidad. La Ñ se conserva: «GUTIERREZ», «MUÑOZ». En la ficha se siguen viendo bien escritos</td></tr>
+  <tr><td class="et">Carnet con complemento</td><td>Junto al número, con guion: <code>8812307-1E</code></td></tr>
+</table>
+
+<h2>De dónde sale cada dato codificado</h2>
+
+<table>
+  <tr><th style="width:30%">Columna</th><th style="width:30%">Código</th><th>De dónde sale</th></tr>
+  <tr><td>Tipo de documento</td><td>CI o PASAPORTE</td><td>La ficha. Otro documento no se puede declarar</td></tr>
+  <tr><td>País de nacionalidad</td><td>El nombre del país</td><td>La ficha: si es boliviana, BOLIVIA; si no, el país de su nacionalidad</td></tr>
+  <tr><td>Caja de salud</td><td>1 a 9</td><td>La ficha, con el código de Parámetros › Entidades</td></tr>
+  <tr><td>AFP a la que aporta</td><td>3 (Gestora Pública)</td><td>La ficha. Las administradoras privadas, 1 y 2, ya no operan</td></tr>
+  <tr><td>Número de asegurado</td><td>Solo dígitos</td><td>La ficha</td></tr>
+  <tr><td>Sucursal</td><td>El código de la empresa</td><td>La «Sucursal OVT» de la ficha, con el código de Parámetros › Entidades</td></tr>
+  <tr><td>Clasificación laboral</td><td>1 a 10</td><td>Parámetros › Generales: la de la empresa, igual para todos. Opcional</td></tr>
+  <tr><td>Modalidad y tipo de contrato</td><td>1 a 5 · 1 o 2</td><td>La ficha</td></tr>
+  <tr><td>Días y horas pagadas</td><td>Enteros</td><td>La planilla; las horas son por día (8 si la ficha no dice la jornada)</td></tr>
+</table>
+
+<h2>Los montos</h2>
+
+<table>
+  <tr><th style="width:30%">Columna</th><th>Qué va</th></tr>
+  <tr><td>Haber básico</td><td>Lo ganado por los días pagados: el haber del contrato ÷ 30 × días. En un mes completo es el del contrato; en el mes de ingreso, la parte que le toca</td></tr>
+  <tr><td>Bono de antigüedad</td><td>El calculado; si no le toca, 0 (es obligatorio aunque sea cero)</td></tr>
+  <tr><td>Horas extra, recargos, dominicales, bonos del mes</td><td>0 por ahora; llegan con el módulo de Asistencia</td></tr>
+  <tr><td>RC-IVA</td><td>El retenido; si no le toca, 0</td></tr>
+  <tr><td>Aporte caja de salud</td><td>El 10 % del total ganado, que paga la empresa</td></tr>
+  <tr><td>Aporte AFP</td><td>El aporte que se le descuenta para la Gestora: el 12,71 % del total ganado (quien pasa el tope de 60 salarios mínimos, con dos de sus componentes topados)</td></tr>
+  <tr><td>Otros descuentos</td><td>Todos los descuentos de la empresa del mes (préstamos, descuentos a una persona y los del catálogo). <strong>El anticipo no va</strong></td></tr>
+</table>
+
+<div class="bien">
+  <p><strong>Comprobado contra la planilla real</strong> de junio de una cadena de farmacias, que el Ministerio aceptó: el «aporte AFP» es exactamente el 12,71 % del total ganado y el «aporte caja de salud» exactamente el 10 %, en las ocho filas.</p>
+</div>
+
+<h3>El haber básico de quien entra a mitad de mes</h3>
+
+<p>El instructivo admite en «haber básico» tanto el sueldo del contrato como lo ganado por los días trabajados. <strong>La especialista lo cerró el 5 de octubre de 2026: va lo ganado.</strong> <em>«No le voy a decir que ganó 7.600 porque, si bien negocié, no le he pagado eso.»</em> El Ministerio lo entiende porque en la misma fila va la fecha de ingreso. Desde el mes siguiente va el sueldo completo.</p>
+
+<table>
+  <tr><th style="width:42%">Ejemplo: entra el 15 de octubre con Bs 7.600</th><th>En la planilla del Ministerio</th></tr>
+  <tr><td>Días pagados en octubre</td><td>16 (del 15 al 30, contando los dos días)</td></tr>
+  <tr><td>Haber básico en octubre</td><td><strong>4.053,33</strong> (7.600 ÷ 30 × 16)</td></tr>
+  <tr><td>Haber básico en noviembre</td><td>7.600,00</td></tr>
+</table>
+
+<p>La regla no tiene excepción: en «haber básico» va siempre lo ganado por los días pagados, que en un mes completo es el sueldo del contrato. Cuando se construya el retiro a mitad de mes, sale igual. Las faltas no lo afectan: se descuentan aparte, sin bajar los días pagados. En la planilla de sueldos se siguen viendo las dos columnas, «Haber básico» (el del contrato) y «Haber ganado»; en la vista «Formato Ministerio» va el ganado.</p>
+
+<div class="aviso">
+  <p><strong>Un supuesto, todavía sin respuesta:</strong> el Aporte Nacional Solidario no tiene columna propia. Hoy no se declara en esta planilla, y «otros descuentos» lleva solo los descuentos de la empresa.</p>
+</div>
+
+<div class="nota">
+  <p><strong>Cambió el 3 de noviembre de 2026: el anticipo de quincena salió de esta planilla.</strong> Es un adelanto del mismo sueldo, y al Ministerio se le declara como si no lo hubiera (lo dijo la especialista el 24 de octubre). «Otros descuentos» lleva los descuentos de la empresa, como se decidió el 20 de octubre. Las dos cosas están por confirmar con ella.</p>
+</div>
+
+<h2>La validación antes de descargar</h2>
+
+<p>Si a alguien le falta un dato obligatorio, el Ministerio rechaza la carga. Por eso <strong>el botón de descarga no se habilita</strong> hasta que no falte nada, y una tabla dice a quién le falta qué, con un botón para abrir su ficha:</p>
+
+<table>
+  <tr><th style="width:40%">Se revisa</th><th>Qué dice si falla</th></tr>
+  <tr><td>Tipo y número de documento</td><td>Que falta, o que el Ministerio solo acepta CI o pasaporte</td></tr>
+  <tr><td>Fecha de nacimiento, apellido, nombre, sexo, fecha de ingreso</td><td>Que falta en su ficha</td></tr>
+  <tr><td>País de nacionalidad</td><td>Que falta, o que hay que revisarlo si el sistema no reconoce el país</td></tr>
+  <tr><td>Caja de salud, número de asegurado, sucursal ante el Ministerio</td><td>Que falta en su ficha</td></tr>
+  <tr><td>Gestora</td><td>Que tiene que ser una de las tres que el Ministerio admite</td></tr>
+  <tr><td>Modalidad y tipo de contrato</td><td>Que falta en su ficha</td></tr>
+</table>
+
+<div class="formula">Planilla aprobada   ·   sin datos faltantes   ·   con personas   →   se puede descargar
+Si falta cualquiera de las tres, el botón queda apagado y dice por qué.</div>
+
+<h3>Lo que solo se avisa, sin bloquear</h3>
+
+<p>La plataforma del Ministerio no acepta declarar un haber menor al salario mínimo, salvo por la fecha de ingreso. Si el <strong>haber del contrato</strong> de alguien es menor al mínimo vigente, aparece la tabla «Para revisar antes de subirla» con la persona, el motivo y el botón para abrir su ficha. <strong>La descarga sigue habilitada</strong>: es una decisión de producto, para no frenar al usuario por algo que puede tener una explicación. Se compara el haber del contrato y no el ganado, así que quien entra a mitad de mes no dispara el aviso.</p>
+
+<h2>Tres formatos de descarga</h2>
+
+<table>
+  <tr><th style="width:30%">Formato</th><th>Para qué</th></tr>
+  <tr><td><strong>Para subir a la OVT</strong> (separado por comas)</td><td>El archivo que se carga en el Ministerio, con el formato del instructivo. Lleva al principio la marca de UTF-8, que es la que pone Excel al guardar en ese formato, para que los acentos de los títulos se lean bien</td></tr>
+  <tr><td><strong>Excel</strong></td><td>Para revisarla o completarla: las 46 columnas una por celda, la fila de títulos fija, los montos como números que se suman, y los códigos con ceros adelante («001») conservados como texto</td></tr>
+  <tr><td><strong>PDF</strong></td><td>Para archivar o firmar: la planilla en hoja apaisada, desde el cuadro de impresión del navegador</td></tr>
+</table>
+
+<div class="aviso">
+  <p><strong>Por qué no alcanza con el archivo separado por comas:</strong> Excel en español espera punto y coma, así que al abrir directamente el archivo para la OVT pone todo en una sola columna. Para mirar la planilla se usa el formato Excel; el separado por comas es para subirlo.</p>
+</div>
+
+<p>Los tres siguen la misma regla: se habilitan con la planilla aprobada y sin datos faltantes.</p>
+
+<h2>Por sucursal ante el Ministerio</h2>
+
+<p>La planilla se calcula y se aprueba <strong>una sola vez para toda la empresa</strong>. Al descargarla, sale lo que muestran los filtros del paso: toda la empresa, o las regionales, sucursales, áreas o cargos marcados, o <strong>una o varias sucursales ante el Ministerio</strong>. La especialista lo explicó así: cuando el Ministerio audita, <em>«te auditan hoy la agencia de Cochabamba… no es necesario La Paz ni Santa Cruz»</em>.</p>
+
+<p>Las sucursales ante el Ministerio son las de Parámetros › Entidades, y cada persona tiene la suya en el campo «Sucursal OVT» de su ficha: es el código que va en la columna «Sucursal» del archivo. <strong>No siempre coinciden con las de Organización</strong>: dos sucursales de La Paz pueden declararse juntas bajo «001 · La Paz». Por eso es un filtro aparte, debajo de los de Organización.</p>
+
+<table>
+  <tr><th style="width:40%">Se elige</th><th>Sale</th></tr>
+  <tr><td>Toda la empresa</td><td>Las siete personas · <code>planilla-ovt-2026-10.csv</code></td></tr>
+  <tr><td>Ministerio: 003 · Cochabamba</td><td>Solo Daniela, numerada como 1 · <code>planilla-ovt-2026-10-ministerio-003-cochabamba.csv</code></td></tr>
+  <tr><td>Ministerio: 002 · Santa Cruz</td><td>Hernán, Lucía y Andrés</td></tr>
+</table>
+
+<p>Cada filtro muestra cuántas personas tiene cada opción y apaga las que no tienen a nadie. Lo elegido se ve como etiquetas que se quitan, y el nombre del archivo y el título del PDF lo llevan. Hasta el 9 de noviembre de 2026 era un solo desplegable con tres grupos (regional, sucursal y sucursal ante el Ministerio), un valor por vez.</p>
+
+<h2>Ver cómo sale</h2>
+
+<p>Antes de descargar se puede abrir una vista con las 46 columnas exactamente como van en el archivo, con sus códigos. Sirve para revisar sin abrir el archivo en otro programa.</p>
+
+<h2>El aviso del mínimo, también antes de aprobar (13/11/2026)</h2>
+<p>El aviso de quien gana menos que el salario mínimo sigue sin bloquear la descarga, pero desde el 13/11/2026 aparece también <strong>antes de aprobar</strong>, en las observaciones del mes y en la celda del haber (CU-REM-78). Así se corrige a tiempo y no recién al bajar el archivo.</p>
+
+<h2>Pendientes</h2>
+
+<table>
+  <tr><th style="width:38%">Pendiente</th><th>De qué se trata</th></tr>
+  <tr><td><strong>El retiro a mitad de mes</strong></td><td>Las columnas de fecha y motivo de retiro salen vacías: todavía no hay dónde registrar un retiro con el motivo oficial, y quien se retira no entra a la planilla de ese mes.</td></tr>
+  <tr><td><strong>La respuesta de la especialista sobre el Aporte Solidario</strong></td><td>Si va en «otros descuentos» o no se declara en esta planilla.</td></tr>
+  <tr><td><strong>La entrada «Declaraciones › Planilla del Ministerio»</strong></td><td>Hoy el archivo se saca desde cada planilla. Esa entrada del menú va a listar los meses con su estado de presentación.</td></tr>
+  <tr><td><strong>La jornada en la ficha</strong></td><td>Las horas pagadas se asumen de 8 cuando la ficha no dice la jornada diaria.</td></tr>
+  <tr><td><strong>La descarga en texto plano (TXT)</strong></td><td>La especialista dijo que algunas plataformas solo aceptan TXT. <strong>Esta planilla no lo necesita</strong>: el instructivo del Ministerio pide CSV. El TXT se construye con la salida que lo pida (probablemente la Gestora), con el formato exacto de esa plataforma. Se le pidió un ejemplo real a la especialista.</td></tr>
+</table>
+
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Saldos a favor, el panel de cada persona</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Saldos a favor · el panel de cada persona</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración › RC-IVA › Saldos a favor · Construido el 29/10/2026. Sale del HTML «Saldos a favor · Propuestas del desglose», armado con referencias de Refero (Mercury, Manus); Israel eligió la opción B y la lista nueva.</p>
+
+<h2>Qué es</h2>
+<p>El desglose de una persona era una planilla chica de ocho columnas que mezclaba el impuesto con el saldo, sin signos y sin decir qué iba a pasar. Ahora la lista dice el último movimiento de cada saldo y qué pasa con él el mes que viene, y el detalle se abre en un panel al costado, con el saldo como protagonista y sus movimientos de arriba abajo.</p>
+
+<h2>Decisiones</h2>
+<table>
+  <tr><th>Tema</th><th>Decisión</th></tr>
+  <tr><td class="et">El detalle, aparte</td><td>Un panel a la derecha, como el detalle de un gasto en Mercury. La lista no se mueve; con el panel abierto queda en persona y saldo. Se cierra con la ✕ o Escape.</td></tr>
+  <tr><td class="et">Primero, el saldo y qué va a pasar</td><td>El saldo grande y el mes que viene estimado con el sueldo de hoy (cuánto cubre, cuánto se retendría, cuántas facturas harían falta), antes que la historia.</td></tr>
+  <tr><td class="et">Movimientos, no columnas</td><td>Cada mes es una lista de movimientos con signo y el saldo que queda: saldo inicial, actualización con la UFV, lo que sobró del formulario, lo usado. Como el libro de movimientos de Mercury y el «−32» de Manus.</td></tr>
+  <tr><td class="et">La cuenta, a un toque</td><td>Cada mes se abre y muestra su cuenta: impuesto, formulario, saldo usado, retenido y lo que sobró.</td></tr>
+  <tr><td class="et">La lista</td><td>«Último movimiento» y «En {mes}» reemplazan «Para la planilla de» y «Saldo inicial». El saldo inicial por entrar se suma al saldo y es un movimiento más.</td></tr>
+  <tr><td class="et">Sin gráfico</td><td>Mercury tiene un gráfico de la historia del saldo; repetiría lo que dice la lista de movimientos.</td></tr>
+</table>
+
+<h2>Los movimientos de un mes</h2>
+<p>Salen de la fila de la planilla (aprobada o la del mes abierto), sin guardar nada:</p>
+<div class="formula">saldo que trae (sin el saldo inicial)
++ saldo inicial registrado para ese mes
++ actualización con la UFV (mantenimiento de valor)
++ lo que sobró del Formulario 110 (casilla 693 − impuesto)
+− lo usado para el RC-IVA del mes
+= saldo para el mes siguiente</div>
+<p>Ejemplo, Lucía en noviembre: «Sobró del Formulario 110 · 700,00 del formulario − 356,17 de impuesto · +343,83 · queda 343,83».</p>
+
+<h2>La lista</h2>
+<table>
+  <tr><th>Columna</th><th>Qué dice</th></tr>
+  <tr><td class="et">Saldo a favor</td><td>El del cierre de la última planilla aprobada, más el saldo inicial por entrar («con saldo inicial»).</td></tr>
+  <tr><td class="et">Último movimiento</td><td>«+343,83 · noviembre · sobró del formulario»; «Saldo inicial · entra en diciembre»; o «Sin saldo · el formulario de noviembre no alcanzó».</td></tr>
+  <tr><td class="et">En diciembre</td><td>«Se usa todo · cubre ≈ 343,83 de 356,17», «Se usa una parte», «No se usa» o «—».</td></tr>
+</table>
+
+<h2>Lo que no cambia</h2>
+<ul>
+  <li>Las cuatro cifras de arriba, los filtros «Con saldo» y «Con movimientos», la búsqueda y el orden por saldo.</li>
+  <li>Registrar un saldo inicial: la misma ventana; desde el panel se abre con la persona elegida.</li>
+</ul>
+
+<h2>Casos de QA</h2>
+<p>CU-REM-127 (la lista) y CU-REM-128 (el panel). CU-REM-106 sigue valiendo para el saldo inicial.</p>
+
+</body>
+</html>

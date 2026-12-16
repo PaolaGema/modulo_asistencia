@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Bonos · Catálogo de bonos y un bono</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Bonos · Catálogo de bonos y un bono</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración › Bonos › Catálogo de bonos · Construido en el prototipo · Rediseñado el 20/10/2026</p>
+
+<p>Son los bonos que <strong>la empresa decide pagar</strong>, aparte de los que manda la ley (el de antigüedad, que vive en Parámetros › Bonos de ley). Se configuran una vez, se asignan a quien le tocan y <strong>salen solos en la planilla de cada mes</strong>. Ejemplos: responsabilidad para las jefaturas, movilidad para una sucursal, un porcentaje de producción para la planta, la comisión de ventas, un premio por un proyecto.</p>
+
+<div class="bien"><p><strong>Todo bono va al total ganado.</strong> Cotiza a la Gestora y a la Caja de Salud y entra al cálculo del impuesto RC-IVA. No hay bonos «que no cotizan»: la Ley 065 de Pensiones cuenta como ganado todo lo que se paga por el trabajo. En la planilla del Ministerio de Trabajo, todos van a «Otros bonos y pagos»; «Bono producción» es una columna fija del formato y va en 0.</p></div>
+
+<h2>Dónde vive</h2>
+<p>En el menú de Remuneración, la entrada <strong>Bonos</strong> tiene dos pantallas, con nombres que dicen qué se hace en cada una:</p>
+<ul>
+  <li><strong>Catálogo de bonos</strong>: los bonos que paga la empresa. Se configuran una vez. Es esta sección.</li>
+  <li><strong>Carga mensual</strong>: la tarea de cada mes, cargar los montos de los bonos variables, como las comisiones. Tiene su propia sección.</li>
+</ul>
+<p>Hasta el 20/10/2026 se llamaban «Bonos de la empresa» y «Montos del mes»; se cambiaron porque no se entendía la diferencia. La forma de calcular «Monto del mes» pasó a llamarse <strong>Variable</strong>, por la misma razón: un bono variable se carga en la carga mensual de bonos variables.</p>
+
+<h2>El catálogo</h2>
+<p>Una tabla pensada para empresas de 100 a 2.500 personas: <strong>un dato por columna</strong>, sin rayas verticales, y cada bono en una sola línea.</p>
+<table>
+  <tr><th>Columna</th><th>Qué muestra</th></tr>
+  <tr><td class="et">Bono</td><td>El nombre. Si el bono tiene descripción, un ícono de información al lado: al tocarlo, un globo la muestra sin abrir el bono.</td></tr>
+  <tr><td class="et">Cálculo</td><td>Una etiqueta de color (Fijo, % haber, Variable) y el valor: 500, 5 %.</td></tr>
+  <tr><td class="et">Vigencia</td><td>«Desde oct 2026», «oct 2026 – mar 2027» con una barrita de avance, o «Solo nov 2026».</td></tr>
+  <tr><td class="et">Personas</td><td>Solo el número. A quién le toca —la regla— se lee al pasar el mouse.</td></tr>
+  <tr><td class="et">El mes</td><td>Lo que suma en el mes. En los variables, lo aceptado hasta hoy y cuántos están cargados («252/412»).</td></tr>
+  <tr><td class="et">Costo</td><td>Lo que le cuesta a la empresa: el monto más la Caja de Salud y el aporte patronal a la Gestora.</td></tr>
+</table>
+<ul>
+  <li>Los bonos van <strong>agrupados</strong>: «Corren en octubre» y «No corren en octubre». Con muchos, cada grupo muestra los primeros ocho y «Ver más». Al pie, el total del mes.</li>
+  <li>Arriba, una franja con los bonos activos, las personas con bono en el mes y lo que cuestan, y un <strong>aviso de lo que falta cargar</strong> en los bonos variables («Faltan 148 montos por cargar en 2 bonos variables»), con el enlace a la carga mensual.</li>
+  <li>Filtros con su cuenta: Activos, Variables, Con montos pendientes y Desactivados; filtro por sucursal; buscador por nombre o descripción; orden por nombre o por monto.</li>
+  <li>Un bono no se borra: se <strong>desactiva</strong> desde el propio bono. Las planillas aprobadas lo siguen mostrando como se pagó.</li>
+</ul>
+
+<h2>Crear o editar un bono</h2>
+<p>Es <strong>una pantalla propia</strong>, con cuatro bloques numerados a la izquierda y, a la derecha, <strong>«Así queda»</strong>: lo elegido dicho en palabras, lo que le cuesta a la empresa, el botón Guardar y, si falta algo, qué falta.</p>
+
+<h3>1 · Qué bono es</h3>
+<table>
+  <tr><th>Dato</th><th>Qué es</th></tr>
+  <tr><td class="et">Nombre</td><td>Texto libre: responsabilidad, comisión, objetivo, producción, cumplimiento… Es como sale en la planilla de sueldos.</td></tr>
+  <tr><td class="et">Descripción (opcional)</td><td>Hasta 300 caracteres: para qué es, de dónde sale el monto o quién lo aprueba. La ven Recursos Humanos, quien aprueba la planilla y los responsables que cargan los montos.</td></tr>
+  <tr><td class="et">Cómo se calcula</td><td>Monto fijo · % del haber básico · Variable.</td></tr>
+</table>
+<table>
+  <tr><th>Forma</th><th>Cómo funciona</th><th>¿Se prorratea?</th></tr>
+  <tr><td class="et">Monto fijo</td><td>El mismo monto todos los meses</td><td>Sí, por días pagados</td></tr>
+  <tr><td class="et">% del haber básico</td><td>Un porcentaje del sueldo del contrato</td><td>Sí, por días pagados</td></tr>
+  <tr><td class="et">Variable</td><td>Cambia cada mes y se carga en la carga mensual</td><td>No: lo cargado ya es lo que corresponde</td></tr>
+</table>
+<div class="formula">bono fijo o de porcentaje, mes completo = monto  (o haber básico × porcentaje)
+con menos días pagados             = monto ÷ días del mes × días pagados</div>
+<p><strong>Ejemplo.</strong> Una persona que ingresa el 15 de octubre tiene 16 días pagados. Con un bono de movilidad de Bs 300, cobra 300 ÷ 30 × 16 = <strong>Bs 160</strong>.</p>
+
+<h3>2 · Cuándo corre</h3>
+<p>Primero el <strong>mes desde el que corre</strong>; después, <strong>¿termina?</strong>: No, es indefinido · Sí, tiene fin · Solo ese mes. Si tiene fin, se escribe como <strong>«Hasta el mes»</strong> o como <strong>«Durante n meses»</strong>, y el otro se completa solo. Debajo, el resultado en palabras: «octubre de 2026 – diciembre de 2026 · 3 meses».</p>
+<div class="nota"><p><strong>Piso de fechas.</strong> Un bono no puede empezar en un mes cuya planilla ya está aprobada: esa planilla no se recalcula. El sistema lo dice: «Septiembre de 2026 ya está aprobada: el bono puede correr desde octubre».</p></div>
+
+<h3>3 · A quién le toca</h3>
+<p>Tres modos: <strong>Toda la empresa</strong>, <strong>Según Organización</strong> o <strong>Solo con nombre</strong> (para bonos de pocas personas). Arriba, una oración dice la regla en palabras: «Le toca a quien está en Gerencia de Ventas (y sus unidades) <strong>y</strong> trabaja en Oriente, Occidente <strong>o</strong> Valles; más 5 con nombre, menos 3».</p>
+<p>Los criterios, las tablas de personas y la ventana para elegir entre 1.000 se describen en la sección <strong>«Bonos y descuentos - A quién le toca»</strong> (21/10/2026), que reemplaza lo que decía acá.</p>
+
+<h3>4 · Quién carga los montos (solo en los variables)</h3>
+<p>Ver la sección «Carga mensual de bonos variables».</p>
+
+<h2>Lo que le cuesta a la empresa</h2>
+<p>Un bono no le cuesta a la empresa solo su monto: por ir al total ganado, arrastra la Caja de Salud y el aporte patronal a la Gestora. Las tasas salen de Parámetros › Aportes patronales.</p>
+<div class="formula">costo = monto + monto × Caja de Salud (10 %) + monto × aporte patronal a la Gestora (7,21 %)</div>
+<p><strong>Ejemplo.</strong> Responsabilidad, Bs 500 a 3 personas: Bs 1.500 + Bs 150 + Bs 108,15 = <strong>Bs 1.758,15</strong> al mes. En los variables, «Así queda» dice cuánto paga la empresa por cada Bs 100: Bs 117,21. Sin provisiones de aguinaldo ni indemnización, que llegan con la Etapa 3.</p>
+
+<h2>Reglas</h2>
+<ul>
+  <li>Todo bono va al total ganado y cotiza.</li>
+  <li>Se prorratea solo por días pagados; lo que depende de la asistencia espera ese módulo.</li>
+  <li>No se borra: se desactiva.</li>
+  <li>Los cambios corren desde la próxima vez que se genere o recalcule la planilla; una planilla aprobada no se mueve.</li>
+  <li>Los cargos externos no cobran bonos.</li>
+</ul>
+
+<h2>Con qué se conecta</h2>
+<ul>
+  <li><strong>Organización</strong>: la estructura, el organigrama y los niveles de mando con los que se asigna.</li>
+  <li><strong>La ficha del colaborador</strong>: el haber básico, para los de porcentaje.</li>
+  <li><strong>Parámetros › Aportes patronales</strong>: las tasas del costo.</li>
+  <li><strong>La planilla del mes</strong> y sus salidas.</li>
+</ul>
+
+<h2>Lo que queda para después</h2>
+<ul>
+  <li><strong>Más formas de calcular con la asistencia</strong>: prorratear un bono fijo por días trabajados, bonos de puntualidad.</li>
+  <li><strong>Bonos que no pueden ir juntos</strong> (por ejemplo, turno noche y turno día): un aviso al asignar.</li>
+  <li><strong>Plantillas de bonos típicos</strong> para la primera vez que la empresa entra.</li>
+</ul>
+
+<div class="bien"><p><strong>Respondido por la especialista.</strong> El transporte, la alimentación y el refrigerio pagados en dinero no se registran en el sistema: las empresas los pagan por fuera, como devolución de viáticos o pago a un proveedor. Lo que se carga como bono va al total ganado y cotiza. Y todos los bonos van a «Otros bonos y pagos».</p></div>
+
+</body>
+</html>

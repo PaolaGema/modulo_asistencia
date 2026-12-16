@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 1 · Sección Aportes patronales</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Sección Aportes patronales</h1>
+<p class="sub">Insumo para el PRD de la Etapa 1 · Módulo de Remuneración › Parámetros › Aportes patronales · Construido en el prototipo</p>
+
+<p>Son los aportes que <strong>paga la empresa</strong> por cada trabajador, además de su sueldo: a la Caja de Salud y a la Gestora. <strong>No se le descuentan al colaborador</strong> y no cambian su líquido pagable: son costo de la empresa.</p>
+
+<div class="formula">aporte a la Caja de Salud   = total ganado × 10 %
+aporte patronal a la Gestora = total ganado × (1,71 % + 2 % + 3,5 %) = total ganado × 7,21 %</div>
+
+<p>Tienen su propia pestaña en Parámetros, entre Descuentos y RC-IVA. No van junto a los descuentos porque eso haría parecer que al trabajador le descuentan más de lo que le descuentan.</p>
+
+<h2>Parámetro 1 · Aporte patronal a la Caja de Salud</h2>
+
+<table>
+  <tr><td class="et">Qué es</td><td>El seguro de salud del trabajador, que paga entero la empresa</td></tr>
+  <tr><td class="et">Valor</td><td><strong>10 %</strong> del total ganado</td></tr>
+  <tr><td class="et">Qué se edita</td><td>La tasa, con fecha de vigencia</td></tr>
+  <tr><td class="et">Dónde se usa</td><td>La columna «Aporte caja de salud» de la planilla del Ministerio, y el grupo de aportes patronales de la planilla de sueldos</td></tr>
+  <tr><td class="et">Estado del respaldo</td><td>La tasa más sólida que tenemos: la especialista la dijo igual en tres sesiones, y está <strong>comprobada contra una planilla real</strong> (10 % exacto en cada fila). Falta la norma de la Caja</td></tr>
+</table>
+
+<div class="nota">
+  <p>Hasta esta versión, el 10 % estaba escrito en el sistema. Ahora es un parámetro como los demás: si cambia, se carga con su fecha y las planillas anteriores siguen con la tasa que regía.</p>
+</div>
+
+<h2>Parámetro 2 · Aporte patronal a la Gestora</h2>
+
+<table>
+  <tr><td class="et">Qué es</td><td>Lo que la empresa aporta al sistema de pensiones, aparte del aporte que se le descuenta al trabajador</td></tr>
+  <tr><td class="et">Valor</td><td><strong>7,21 %</strong> del total ganado</td></tr>
+  <tr><td class="et">Qué se edita</td><td><strong>Los tres componentes</strong>, con fecha de vigencia. El total no se guarda: se calcula</td></tr>
+  <tr><td class="et">Estado del respaldo</td><td>Infografía oficial de la Gestora, que cita la Ley 035 sin artículo ni fecha. Falta la norma</td></tr>
+</table>
+
+<table>
+  <tr><th>Componente</th><th style="width:14%">Tasa</th><th style="width:14%">Tope</th><th>Qué es</th></tr>
+  <tr><td>Riesgo profesional</td><td>1,71 %</td><td>Sin tope</td><td>Seguro de accidentes de trabajo y enfermedad profesional</td></tr>
+  <tr><td>Provivienda</td><td>2 %</td><td>Sin tope</td><td>Aporte para vivienda</td></tr>
+  <tr><td>Aporte patronal solidario</td><td>3,5 %</td><td>Sin tope</td><td>Subió de 3 % a 3,5 %. No es el Aporte Nacional Solidario</td></tr>
+  <tr><th>Total</th><th>7,21 %</th><th></th><th></th></tr>
+</table>
+
+<h3>Por qué se editan los componentes y no el total</h3>
+
+<p>Por lo mismo que en el aporte del trabajador, y este aporte es el ejemplo: <strong>cuando subió medio punto, subió un solo componente</strong> —el patronal solidario, de 3 % a 3,5 %— y no «el total». Editando un total suelto se pierde qué cambió.</p>
+
+<div class="alerta">
+  <p><strong>Dos «solidarios» que no son lo mismo.</strong> El <strong>aporte patronal solidario</strong> (3,5 %) lo paga la empresa por todos sus trabajadores. El <strong>Aporte Nacional Solidario</strong> se le descuenta al trabajador, y solo a los sueldos altos.</p>
+</div>
+
+<h2>El tope de 60 salarios mínimos: sin confirmar</h2>
+
+<p>La Gestora confirmó a qué aportes <em>del trabajador</em> alcanza el tope (solo a la renta de vejez y a la comisión). <strong>Si alcanza a los aportes patronales no se sabe</strong>: se le preguntó a la especialista el 6 de octubre de 2026.</p>
+
+<p>Mientras tanto, los tres componentes van <strong>sin tope</strong>. Cada uno tiene la misma marca «con tope» que el aporte del trabajador, así que la respuesta se carga en la pantalla, con su fecha, sin cambiar el sistema. Solo afecta a quien gana más de Bs 198.000.</p>
+
+<h2>En la planilla de sueldos</h2>
+
+<p>El grupo «Aportes patronales» muestra, por persona, el aporte a la Caja, los tres componentes de la Gestora patronal y su total. Al tocar una celda se ve de dónde sale el número. <strong>Ninguno toca el líquido pagable.</strong></p>
+
+<table>
+  <tr><th style="width:34%">Persona (total ganado)</th><th>Caja de Salud</th><th>Gestora patronal</th></tr>
+  <tr><td>Hernán (Bs 42.658)</td><td>4.265,80</td><td>729,45 + 853,16 + 1.493,03 = <strong>3.075,64</strong></td></tr>
+  <tr><td>Andrés (Bs 250.000)</td><td>25.000,00</td><td>4.275,00 + 5.000,00 + 8.750,00 = <strong>18.025,00</strong></td></tr>
+  <tr><td>Mario, jubilado que no aporta (Bs 9.866)</td><td>986,60</td><td>0 (supuesto)</td></tr>
+</table>
+
+<div class="aviso">
+  <p><strong>Supuesto:</strong> a quien no aporta a la Gestora —el jubilado que sigue trabajando— tampoco se le calcula el aporte patronal. No está confirmado; depende de la misma pregunta pendiente sobre los jubilados.</p>
+</div>
+
+<h2>Reglas de comportamiento</h2>
+
+<ol>
+  <li><strong>Se cargan, no se eligen.</strong> Las tasas las fija la ley; la empresa solo las mantiene al día.</li>
+  <li><strong>Versionan, no pisan.</strong> Un valor nuevo entra con su fecha y el anterior queda vigente hasta el día antes.</li>
+  <li><strong>No recalculan lo cerrado.</strong> Una planilla aprobada conserva los aportes con los que se aprobó.</li>
+  <li><strong>Se cambian como los parámetros generales</strong> (sección «Cómo se cambia un parámetro»): cada uno es una fila con lo que rige —las tablas se leen enteras debajo—, y se cambia con <em>Cambiar</em> en un panel lateral. Nada se guarda sin <em>Revisar el cambio</em>, que dice componente por componente o tramo por tramo qué cambia. Una tasa que se mueve más de un 25 %, un cambio de la marca de tope o un tramo que se quita piden marcar que se revisó. La fecha no puede caer en un mes con la planilla aprobada, y después de guardar se puede deshacer.</li>
+</ol>
+
+<h2>Pendientes</h2>
+
+<table>
+  <tr><th style="width:38%">Pendiente</th><th>De qué se trata</th></tr>
+  <tr><td><strong>El tope en los aportes patronales</strong></td><td>Si el tope de 60 salarios mínimos alcanza a alguno de los tres componentes. Preguntado a la especialista; hoy van sin tope.</td></tr>
+  <tr><td><strong>El solidario minero</strong></td><td>Subió de 2 % a 2,30 %. Se deja para después, junto con los tipos de asegurado. Falta aclarar si lo paga la empresa o el trabajador: la infografía dice «del empleador» y la especialista dijo «laboral».</td></tr>
+  <tr><td><strong>El reporte de costo empleador</strong></td><td>Lo que cuesta cada persona a la empresa: estos aportes más las provisiones de indemnización y aguinaldo (8,33 % cada una). Lo pidió la especialista para una etapa posterior.</td></tr>
+  <tr><td><strong>El aporte de formación laboral</strong></td><td>Se mencionó sin cifra. No está en la pantalla.</td></tr>
+</table>
+
+</body>
+</html>

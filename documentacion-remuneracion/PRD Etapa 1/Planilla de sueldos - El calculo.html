@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 1 · El cálculo de la planilla</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Planilla de sueldos · El cálculo</h1>
+<p class="sub">Insumo para el PRD de la Etapa 1 · Módulo de Remuneración › Planilla de sueldos · Construido en el prototipo</p>
+
+<p>Lo que la planilla calcula para cada persona, en orden. Lee los datos de la <strong>ficha del colaborador</strong> —haber básico, fecha de ingreso, si está sujeto a bono, si aporta a la Gestora, la quincena— y los <strong>parámetros de la empresa</strong> vigentes al último día del mes. La planilla no inventa ni guarda datos de la persona: los lee.</p>
+
+<div class="formula">haber ganado     = haber básico ÷ días del mes × días pagados
+bono antigüedad  = 3 salarios mínimos × porcentaje de su tramo        (si está sujeto)
+total ganado     = haber ganado + bono + bonos de la empresa
+base con tope    = el menor entre el total ganado y 60 salarios mínimos
+Gestora          = base con tope × (10 % + 0,5 %)                    (si aporta)
+                 + total ganado × (1,71 % + 0,5 %)
+Solidario        = por tramos sobre el total ganado, sin tope        (si aporta)
+RC-IVA           = (total ganado − Gestora − Solidario − 2 mínimos) × 13 % − 13 % de 1 mínimo
+                   − facturas del Formulario 110 y saldo a favor        (Etapa 2)
+descuentos       = Gestora + Solidario + RC-IVA + descuentos de la empresa
+líquido pagable  = total ganado − descuentos
+a pagar          = líquido pagable − anticipos del mes − lo que se recupera</div>
+
+<div class="nota">
+  <p><strong>Cambió el 3 de noviembre de 2026: el anticipo ya no resta del líquido pagable.</strong> El líquido es el sueldo del mes, el que va a la boleta y al Excel de sueldos. La quincena y los anticipos puntuales son un adelanto de ese mismo sueldo: se restan después, en <strong>«A pagar»</strong>, que es lo único que falta depositar. Sin anticipos, los dos totales dan lo mismo. El detalle está en la sección «Anticipos · Líquido pagable, a pagar y la quincena pagada» de la Etapa 2.</p>
+</div>
+
+<h2>Los días pagados</h2>
+
+<p>Son 30 —con base de mes de 30 días— <strong>salvo en el mes de ingreso o de retiro</strong>. <strong>No se descuentan por faltas:</strong> las faltas se descuentan aparte, sin tocar los días pagados.</p>
+
+<p><strong>Quien entra a mitad de mes cobra desde su día de ingreso</strong> hasta el 30, contando los dos días. Nunca menos de un día. Los días se pueden corregir a mano en el paso de novedades.</p>
+
+<table>
+  <tr><th style="width:36%">Caso</th><th>Resultado</th></tr>
+  <tr><td>Ingresa el 15, haber Bs 7.600</td><td>16 días · haber ganado Bs 7.600 ÷ 30 × 16 = <strong>Bs 4.053,33</strong></td></tr>
+  <tr><td>Ingresa el 31 de un mes de 31 días</td><td>1 día</td></tr>
+</table>
+
+<h2>El bono de antigüedad</h2>
+
+<p>Tres salarios mínimos por el porcentaje del tramo de antigüedad de la persona. Solo si su ficha dice que está sujeta a bono. <strong>No se prorratea por faltas</strong>: solo en el mes de retiro.</p>
+
+<table>
+  <tr><th style="width:36%">Antigüedad</th><th>Bono con el mínimo de Bs 3.300</th></tr>
+  <tr><td>Menos de 2 años</td><td>Sin bono</td></tr>
+  <tr><td>7 años (tramo del 11 %)</td><td>Bs 1.089</td></tr>
+  <tr><td>22 años (tramo del 42 %)</td><td>Bs 4.158</td></tr>
+</table>
+
+<h2>Los aportes: Gestora y Aporte Nacional Solidario</h2>
+
+<p>Los dos se calculan sobre el <strong>total ganado</strong>. Hay un techo de 60 salarios mínimos (Bs 198.000), pero <strong>solo alcanza a dos de los cuatro componentes de la Gestora</strong>: la renta de vejez (10 %) y la comisión (0,5 %). El riesgo común (1,71 %), el aporte solidario del asegurado (0,5 %) y el Aporte Nacional Solidario van sobre todo lo ganado, sin techo. Lo confirmó la Gestora a pedido de la especialista, en la reunión del 5 de octubre de 2026.</p>
+
+<table>
+  <tr><th style="width:36%">Caso</th><th>Gestora</th><th>Solidario</th></tr>
+  <tr><td>Total ganado Bs 14.500</td><td>Bs 1.842,95</td><td>Bs 17,25 (1,15 % de lo que pasa de Bs 13.000)</td></tr>
+  <tr><td>Total ganado Bs 42.658</td><td>Bs 5.421,83</td><td>Bs 2.233,77</td></tr>
+  <tr><td>Total ganado Bs 250.000</td><td>Bs 26.315,00</td><td>Bs 40.322,50 (sobre los 250.000)</td></tr>
+</table>
+
+<h3>Quien gana más que el tope</h3>
+
+<p>El caso de un gerente con un total ganado de Bs 250.000:</p>
+
+<table>
+  <tr><th style="width:42%">Componente de la Gestora</th><th>Base</th><th>Monto</th></tr>
+  <tr><td>Renta de vejez · 10 %</td><td>Bs 198.000 (con tope)</td><td>19.800,00</td></tr>
+  <tr><td>Riesgo común · 1,71 %</td><td>Bs 250.000 (sin tope)</td><td>4.275,00</td></tr>
+  <tr><td>Comisión de la Gestora · 0,5 %</td><td>Bs 198.000 (con tope)</td><td>990,00</td></tr>
+  <tr><td>Aporte solidario del asegurado · 0,5 %</td><td>Bs 250.000 (sin tope)</td><td>1.250,00</td></tr>
+  <tr><td><strong>Aporte a la Gestora</strong></td><td></td><td><strong>26.315,00</strong></td></tr>
+</table>
+
+<p>Qué componente lleva tope se marca en Parámetros, junto con su tasa y su fecha de vigencia: si la norma vuelve a cambiar, se corrige ahí, sin tocar el cálculo.</p>
+
+<h3>Cómo se suman los tramos del Solidario</h3>
+
+<p>Cada tasa se aplica <strong>sobre todo lo que pasa de su piso</strong>, y los tres resultados se suman. Las tasas son las de la infografía oficial de la Gestora, que cita la Ley 035 y las presenta como un incremento sobre las anteriores (1 %, 5 % y 10 %).</p>
+
+<table>
+  <tr><th style="width:42%">Tramo</th><th>Total ganado Bs 37.000</th><th>Total ganado Bs 16.874</th></tr>
+  <tr><td>Lo que pasa de Bs 13.000, al 1,15 %</td><td>24.000 × 1,15 % = 276,00</td><td>3.874 × 1,15 % = 44,55</td></tr>
+  <tr><td>Lo que pasa de Bs 25.000, al 5,74 %</td><td>12.000 × 5,74 % = 688,80</td><td>—</td></tr>
+  <tr><td>Lo que pasa de Bs 35.000, al 11,48 %</td><td>2.000 × 11,48 % = 229,60</td><td>—</td></tr>
+  <tr><td><strong>Aporte Nacional Solidario</strong></td><td><strong>1.194,40</strong></td><td><strong>44,55</strong></td></tr>
+  <tr><td>Con las tasas anteriores (1 · 5 · 10 %)</td><td>1.040,00</td><td>38,74</td></tr>
+</table>
+
+<p><strong>Confirmado con la especialista el 5 de octubre de 2026:</strong> los tramos se suman así, y las tasas vigentes son las incrementadas. Lo comprobó con una declaración real suya, la de Bs 16.874, que dio Bs 44,55. Las tasas se cargan en Parámetros con su fecha de vigencia, así que cambiarlas no toca el cálculo.</p>
+
+<div class="aviso">
+  <p><strong>El 12,71 % es la tasa del asegurado dependiente.</strong> Minero, estacional y consultor en línea tienen tasas propias que todavía no tenemos: el sistema usa la del dependiente y avisa. Y un jubilado que sigue trabajando, por ahora, no aporta: es un supuesto que falta confirmar con la especialista.</p>
+</div>
+
+<h2>El RC-IVA</h2>
+
+<p>La base es el cálculo <strong>de quien no presentó facturas</strong> en el Formulario 110: sin crédito fiscal más allá del 13 % de un salario mínimo. Es lo que paga quien no presenta nada, y es lo que muestra el ejemplo. Las facturas del formulario y el saldo a favor que pasa de un mes a otro se restan encima de este número: están en la sección «RC-IVA · Formulario 110, saldo a favor y UFV» de la Etapa 2.</p>
+
+<table>
+  <tr><th style="width:30%">Paso</th><th>Ejemplo: total ganado Bs 42.658</th></tr>
+  <tr><td>Neto</td><td>42.658 − 5.421,83 − 2.233,77 = Bs 35.002,40</td></tr>
+  <tr><td>Sujeto a impuesto</td><td>35.002,40 − 2 × 3.300 = Bs 28.402,40</td></tr>
+  <tr><td>Impuesto (13 %)</td><td>Bs 3.692,31</td></tr>
+  <tr><td>Crédito de un mínimo</td><td>− Bs 429</td></tr>
+  <tr><td><strong>RC-IVA a retener</strong></td><td><strong>Bs 3.263,31</strong></td></tr>
+</table>
+
+<ul>
+  <li><strong>Nunca da negativo.</strong> Con un neto de Bs 9.866 el impuesto es Bs 424,58, menor que el crédito: el RC-IVA es cero.</li>
+  <li><strong>En la práctica paga quien tiene un neto mayor a 3 salarios mínimos</strong> (Bs 9.900).</li>
+  <li><strong>Verificado al centavo</strong> contra el Excel de la especialista: con un total ganado de Bs 13.667 da Bs 262,89.</li>
+</ul>
+
+<h2>El líquido pagable, con los casos de prueba</h2>
+
+<table>
+  <tr><th>Persona</th><th>Total ganado</th><th>Gestora</th><th>Solidario</th><th>RC-IVA</th><th>Líquido</th></tr>
+  <tr><td>Ingresó el 15, haber Bs 7.600</td><td>4.053,33</td><td>515,18</td><td>—</td><td>—</td><td>3.538,15</td></tr>
+  <tr><td>Haber Bs 38.500, 22 años</td><td>42.658,00</td><td>5.421,83</td><td>2.233,77</td><td>3.263,31</td><td>31.739,09</td></tr>
+  <tr><td>Jubilado, haber Bs 6.500, 16 años</td><td>9.866,00</td><td>—</td><td>—</td><td>—</td><td>9.866,00</td></tr>
+  <tr><td>Haber Bs 14.500, menos de 2 años</td><td>14.500,00</td><td>1.842,95</td><td>17,25</td><td>356,17</td><td>12.283,63</td></tr>
+  <tr><td>Haber Bs 3.500, 7 años</td><td>4.589,00</td><td>583,26</td><td>—</td><td>—</td><td>4.005,74</td></tr>
+  <tr><td>Haber Bs 5.800, 4 años</td><td>6.295,00</td><td>800,09</td><td>—</td><td>—</td><td>5.494,91</td></tr>
+  <tr><td><strong>Total</strong></td><td><strong>81.961,33</strong></td><td colspan="3"><strong>Descuentos 15.033,81</strong></td><td><strong>66.927,52</strong></td></tr>
+</table>
+
+<h2>Pendientes</h2>
+
+<table>
+  <tr><th style="width:38%">Pendiente</th><th>De qué se trata</th></tr>
+  <tr><td><strong>Las novedades del mes</strong></td><td>Horas extra, recargo nocturno, dominicales, faltas y licencias. Hoy se corrigen a mano los días pagados; la carga por Excel y la conexión con Asistencia esperan las preguntas a la especialista.</td></tr>
+  <tr><td><strong>El aumento con fecha futura</strong></td><td>Un aumento cargado el 20 de octubre que rige desde noviembre: la ficha necesita, como mínimo, el valor vigente y uno pendiente con su fecha.</td></tr>
+  <tr><td><strong>El reporte de costo empleador</strong></td><td>Los aportes patronales ya son parámetros y se ven en la planilla desglosada (ver la sección Aportes patronales). Falta el reporte que los junta con las provisiones de indemnización y aguinaldo.</td></tr>
+</table>
+
+
+<h2>Quien se va: hasta su último día (25/11/2026)</h2>
+<div class="aviso"><b>Regla.</b> Quien se retira cobra hasta su último día, con sus días ese mes, y desde el mes siguiente ya no entra a la planilla. Vale para un retiro registrado en Remuneración › Retiros y también para la baja de la ficha cuando tiene fecha. Sin fecha en la ficha, la persona no entra.</div>
+<p>Antes, quien la ficha daba de baja quedaba fuera de toda planilla, también de los meses que sí trabajó: al recalcular octubre salía alguien que se fue en enero. Caso de QA: CU-REM-266.</p>
+
+</body>
+</html>

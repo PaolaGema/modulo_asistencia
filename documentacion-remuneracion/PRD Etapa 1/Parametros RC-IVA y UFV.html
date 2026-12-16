@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 1 · Parámetros del RC-IVA y de la UFV</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Parámetros del RC-IVA y de la UFV</h1>
+<p class="sub">Insumo para el PRD de la Etapa 1 · Módulo de Remuneración › Parámetros › RC-IVA · La sección está construida en el prototipo · Al día con el prototipo del 29/10/2026</p>
+
+<p>Son los dos parámetros que necesita el <strong>RC-IVA</strong> —el Régimen Complementario al Impuesto al Valor Agregado, el impuesto que se le retiene al colaborador sobre su ingreso—. <strong>Los dos viven dentro de la misma sección</strong>, cada uno en su fila: la alícuota del impuesto y la Unidad de Fomento a la Vivienda, con su histórico debajo.</p>
+
+<div class="nota">
+  <p><strong>Por qué una sola sección y no dos pantallas.</strong> La Unidad de Fomento a la Vivienda sirve a un solo cálculo, el del RC-IVA. Suelta en el menú no se ve de quién es; adentro de su sección, sí. Es la misma forma que ya tiene <em>Parámetros generales</em>, que guarda dos parámetros en dos tarjetas.</p>
+  <p><strong>Lo que eso cuesta, y cómo se compensa.</strong> La Unidad de Fomento a la Vivienda queda un clic más adentro, y es lo único que se toca todos los meses. Lo compensa la planilla: desde el 22/10/2026 no se aprueba sin la UFV inicial y la final, y su franja avisa cuál falta y lleva a cargarla. El camino de todos los meses no es el menú. (Se había pensado un paso obligatorio al abrir la planilla; se resolvió así.)</p>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     PARTE 1 · RC-IVA
+     ══════════════════════════════════════════════════════════════════ -->
+
+<h1 style="margin-top:36px">Parte 1 · El parámetro de la alícuota</h1>
+
+<p>La sección guarda <strong>lo que la ley fija y la empresa solo mantiene al día</strong>. Es una de las cinco secciones de configuración de la Etapa 1, y lo que venga después del RC-IVA (el tratamiento de los saldos a favor, el Formulario 110) aterriza ahí y no en otro lado.</p>
+
+<!-- ============ CAMPO 1 ============ -->
+<h2>Campo · Alícuota del RC-IVA</h2>
+
+<table>
+  <tr><td class="et">Tipo</td><td>Porcentaje. Mayor a cero y hasta cien</td></tr>
+  <tr><td class="et">Nivel</td><td>Nacional — igual para todo el país, como el salario mínimo</td></tr>
+  <tr><td class="et">Quién lo decide</td><td><strong>La ley.</strong> No es una decisión de la empresa</td></tr>
+  <tr><td class="et">Se carga o se elige</td><td><strong>Se carga.</strong> No hay opciones que comparar: hay un valor vigente y el botón <em>Cambiar</em> para registrar el siguiente, con revisión</td></tr>
+  <tr><td class="et">Valor vigente</td><td>13 %</td></tr>
+  <tr><td class="et">Comportamiento</td><td><strong>Versiona con fecha de vigencia</strong> — no se pisa</td></tr>
+  <tr><td class="et">Estado del respaldo</td><td>El valor está comprobado en la declaración real; <strong>el texto de la norma que lo fija no está archivado</strong></td></tr>
+</table>
+
+<h3>Concepto</h3>
+
+<p>El porcentaje del impuesto. La empresa no lo negocia ni lo interpreta: lo fija el Estado y es el mismo para todos. Lo único que hace la empresa es tenerlo al día y, sobre todo, <strong>conservar los anteriores con su fecha</strong>.</p>
+
+<p>Es improbable que cambie —el 13 % lleva décadas— pero «improbable» no es «imposible», y el día que cambie, el historial es la diferencia entre poder reconstruir una planilla cerrada y no poder. Por eso versiona en lugar de pisarse, igual que el salario mínimo nacional.</p>
+
+<h3>Con qué se enlaza</h3>
+
+<p><strong>Un solo parámetro con tres usos en la misma cadena.</strong> Conviene dejarlo escrito porque parecen tres parámetros distintos que casualmente valen lo mismo. Si la alícuota cambiara, cambian los tres a la vez:</p>
+
+<div class="formula">1) impuesto bruto = importe sujeto a impuesto        x 13 %
+2) crédito mínimo = un salario mínimo nacional      x 13 %   &lt;- lo recibe todo trabajador, sin presentar facturas
+3) crédito fiscal = facturas del Formulario 110     x 13 %</div>
+
+<ul>
+  <li><strong>Con el salario mínimo nacional</strong>, que es otro parámetro de la misma naturaleza y vive en Parámetros generales: el crédito automático es el 13 % de un salario mínimo.</li>
+  <li><strong>Con la planilla tributaria</strong>, donde el resultado se declara. Las columnas de la declaración real se llaman <em>Impuesto RC-IVA</em> y <em>13 % de Un (1) SMN</em>.</li>
+  <li><strong>Con la planilla mensual de sueldos</strong>, porque el RC-IVA es una de las tres columnas de descuento del colaborador, junto al aporte a la Gestora Pública y al Aporte Nacional Solidario.</li>
+</ul>
+
+<h3>Qué información falta para cerrarlo</h3>
+
+<ol>
+  <li><strong>El texto de la norma que fija el 13 %.</strong> Tenemos el valor comprobado en la planilla tributaria real de julio de 2026 —trae la columna <em>13 % de Un (1) SMN</em>— pero no la norma archivada. Conviene guardarla igual que las demás.</li>
+</ol>
+
+<!-- ============ CAMPO 2 ============ -->
+<h2>Campo · Vigente desde</h2>
+
+<table>
+  <tr><td class="et">Tipo</td><td>Fecha</td></tr>
+  <tr><td class="et">Obligatorio</td><td>Sí, al registrar una alícuota nueva</td></tr>
+  <tr><td class="et">Regla</td><td>Debe ser <strong>posterior</strong> a la fecha de la alícuota vigente</td></tr>
+</table>
+
+<h3>Concepto</h3>
+
+<p>La fecha desde la que rige esa alícuota. Es lo que permite decir que <strong>la planilla de un mes se calcula con la alícuota que regía ese mes</strong>, no con la de hoy.</p>
+
+<p>La regla de que la fecha sea posterior a la vigente no es un capricho de validación: si se pudiera cargar una fecha vieja, se cambiaría <strong>en silencio</strong> con qué número se calculó un mes ya cerrado.</p>
+
+<div class="aviso">
+  <p><strong>Caso particular del valor inicial.</strong> El 13 % arranca <strong>sin</strong> fecha de vigencia, y la pantalla lo dice con esas palabras: <em>«es el valor con el que se abrió la empresa»</em>. Es deliberado — tenemos el valor comprobado en la declaración real, pero no la norma que lo fija, y preferimos decirlo antes que inventar una fecha de vigencia que no podemos respaldar.</p>
+</div>
+
+<h3>Con qué se enlaza</h3>
+
+<ul>
+  <li><strong>Con la fecha de corte de cada planilla</strong>: es la que decide qué alícuota le toca.</li>
+  <li><strong>Con el historial</strong>: la alícuota anterior no se borra, queda vigente hasta el día antes.</li>
+</ul>
+
+<!-- ============ REGLAS ============ -->
+<h2>Reglas de comportamiento de la sección</h2>
+
+<ol>
+  <li><strong>Se carga, no se elige.</strong> No hay opciones que comparar: hay un valor vigente y el botón <em>Cambiar</em> para registrar el siguiente cuando salga un decreto que lo modifique. Pasa por <em>Revisar el cambio</em>, como los parámetros generales.</li>
+  <li><strong>Versiona, no pisa.</strong> Cada alícuota nueva entra como fila; la anterior queda vigente hasta el día antes.</li>
+  <li><strong>No recalcula lo cerrado.</strong> Vale para las planillas que se generen desde la fecha del cambio; las ya cerradas quedan con la alícuota que tenían.</li>
+  <li><strong>Una alícuota con fecha futura queda cargada y a la vista, pero no rige.</strong> Es el caso del decreto que sale antes de entrar en vigencia, y la pantalla lo dice: <em>«cargada y todavía sin regir»</em>.</li>
+</ol>
+
+<!-- ============ LO QUE NO VA ============ -->
+<h2>Lo que <em>no</em> se configura acá, aunque lo parezca</h2>
+
+<table>
+  <tr><th style="width:34%">No es parámetro de esta sección</th><th>Por qué</th></tr>
+  <tr>
+    <td><strong>La deducción de dos salarios mínimos</strong> de la base imponible</td>
+    <td>La cierra el formato oficial de la declaración, que rotula la columna <em>Dos (2) SMN Imponibles</em>. Hubo una discusión sobre si eran dos o tres y quedó resuelta en dos, así que no hay nada que interpretar.</td>
+  </tr>
+  <tr>
+    <td><strong>El saldo a favor de cada colaborador</strong> — el monto y la fecha desde la que se quiere empezar a usarlo</td>
+    <td>Es dato de la persona, no de la empresa. Puede llegar acumulado de otra empresa, con el certificado de uso de crédito fiscal. <strong>Desde el 22/10/2026 se registra como saldo inicial en RC-IVA › Saldos a favor</strong>, con su certificado, y no en la ficha (sección «RC-IVA: Formulario 110, saldo a favor y UFV» de la Etapa 2).</td>
+  </tr>
+  <tr>
+    <td><strong>El código de dependiente del RC-IVA</strong></td>
+    <td>Lo genera Impuestos para cada trabajador. Es único y portable: si la persona cambia de empresa, su código la acompaña. También es dato de la ficha.</td>
+  </tr>
+  <tr>
+    <td><strong>El saldo a favor y su actualización</strong></td>
+    <td>La Unidad de Fomento a la Vivienda sí es parámetro de esta sección (Parte 2), pero el saldo de cada persona sobre el que se aplica no lo es: <strong>sale de las planillas aprobadas</strong> y se ve en RC-IVA › Saldos a favor (desde el 22/10/2026).</td>
+  </tr>
+  <tr>
+    <td><strong>Un «mínimo no imponible personalizado»</strong></td>
+    <td>Campo que existe en el sistema que usan hoy y que <strong>no debe replicarse</strong>: no existe en la norma, la estructura impositiva no es negociable, y hay sospecha de que se creó para evadir.</td>
+  </tr>
+</table>
+
+<h2>Lo que le falta a esta sección</h2>
+
+<table>
+  <tr><th style="width:34%">Qué falta</th><th>Por qué importa</th></tr>
+  <tr>
+    <td><strong>La captura del Formulario 110</strong></td>
+    <td>Son las facturas que presenta el trabajador y que Recursos Humanos debe fiscalizar (firmadas, completas, sin tachaduras). No es parametrización: es un dato que entra cada mes. <strong>Construida el 22/10/2026:</strong> RC-IVA › Registro del Formulario 110 (se carga la casilla 693; lo sube el trabajador o lo carga el área, y se verifica).</td>
+  </tr>
+  <tr>
+    <td><strong>El tratamiento de los saldos a favor</strong></td>
+    <td>La declaración real los lleva <strong>de dos lados</strong> —saldo a favor del fisco y saldo a favor del dependiente— con saldo utilizado y saldo para el mes siguiente. No es un solo acumulador. <strong>Construido el 22/10/2026</strong> con esos dos lados, el saldo utilizado y el saldo para el mes siguiente, actualizado con la UFV.</td>
+  </tr>
+</table>
+
+<div class="nota">
+  <p><strong>Para calibrar la expectativa.</strong> En la planilla tributaria real de julio de 2026, <strong>las noventa filas dan cero</strong>. No es un error: con un salario mínimo de Bs 3.300, la deducción de dos salarios mínimos es Bs 6.600, y ningún trabajador de esa planilla llega a un ingreso neto de 6.600. En una planilla de sueldos operativos el RC-IVA es casi siempre cero, y <strong>el trabajo real del módulo está en el arrastre de saldos, no en la retención</strong>.</p>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     PARTE 2 · UFV
+     ══════════════════════════════════════════════════════════════════ -->
+
+<h1 style="margin-top:44px">Parte 2 · El parámetro de la UFV</h1>
+
+<p>La <strong>Unidad de Fomento a la Vivienda</strong> es un índice que publica el <strong>Banco Central de Bolivia todos los días</strong>. El sistema la necesita para <strong>actualizar el saldo a favor del RC-IVA</strong> que cada colaborador arrastra de un mes al siguiente: ese saldo no se traslada nominal, se actualiza por la variación del índice. Es lo que la declaración llama <em>mantenimiento de valor</em>.</p>
+
+<div class="alerta">
+  <p><strong>No es un paso del cálculo: es una parametrización previa.</strong> Si no está cargada antes de correr la planilla, todo el cálculo sale mal y hay que reprocesar. Así lo corrigió la especialista al revisar los flujos, y así funciona en el sistema que usan hoy: se coloca al iniciar la planilla, junto con la fecha de corte.</p>
+</div>
+
+<div class="aviso">
+  <p><strong>Su alcance es más amplio de lo que parece.</strong> La Unidad de Fomento a la Vivienda entra en una sola fórmula —la del RC-IVA— pero su efecto llega a toda la planilla: actualiza el saldo a favor, el saldo cambia el crédito fiscal, el crédito fiscal cambia el descuento de RC-IVA y el descuento cambia <strong>el líquido pagable</strong> de la persona. Impacta la planilla mensual <strong>y</strong> la tributaria. También puede dejar al colaborador con saldo a favor, en cuyo caso no se le descuenta nada.</p>
+</div>
+
+<!-- ============ CAMPO 1 ============ -->
+<h2>Campo · Fecha del valor</h2>
+
+<table>
+  <tr><td class="et">Tipo</td><td>Fecha</td></tr>
+  <tr><td class="et">Obligatorio</td><td>Sí</td></tr>
+  <tr><td class="et">Regla</td><td><strong>No puede repetirse.</strong> Sí se admite una fecha anterior a la última cargada</td></tr>
+</table>
+
+<h3>Concepto</h3>
+
+<p>El día al que corresponde ese valor del índice. Es la diferencia de fondo con el salario mínimo: <strong>el índice no vale para un período, vale para un día</strong>. Cada día tiene el suyo.</p>
+
+<p>Una fecha repetida es el único choque posible: dos valores distintos para el mismo día dejarían el cálculo dependiendo de cuál se leyó primero.</p>
+
+<div class="bien">
+  <p><strong>Se puede cargar una fecha anterior a la última</strong>, al revés que en el salario mínimo, donde está prohibido. Acá hace falta: es lo que permite reprocesar un mes viejo al que le faltaba el dato.</p>
+</div>
+
+<h3>Con qué se enlaza</h3>
+
+<ul>
+  <li><strong>Con la fecha de corte de la planilla.</strong> La planilla de un mes se calcula con el índice de <em>su</em> fecha de corte, no con el último que haya cargado.</li>
+  <li><strong>Con la fecha de corte del mes anterior</strong>, que es el otro extremo de la fórmula de actualización.</li>
+</ul>
+
+<h3>Qué información falta para cerrarlo</h3>
+
+<ol>
+  <li><strong>Qué hacer si la fecha de corte cae en día no hábil.</strong> La fecha de corte de una planilla debe ser día hábil. Hoy la pantalla solo avisa si la fecha cae en fin de semana, y <strong>no conoce feriados</strong>, porque el calendario oficial de feriados todavía no existe en el sistema.</li>
+</ol>
+
+<!-- ============ CAMPO 2 ============ -->
+<h2>Campo · UFV (el valor)</h2>
+
+<table>
+  <tr><td class="et">Tipo</td><td>Numérico con <strong>cinco decimales</strong></td></tr>
+  <tr><td class="et">Obligatorio</td><td>Sí, mayor a cero</td></tr>
+  <tr><td class="et">Nivel</td><td>Nacional — lo publica el Banco Central, no lo decide la empresa</td></tr>
+  <tr><td class="et">Origen</td><td>El usuario lo busca en el Banco Central de Bolivia y lo carga a mano</td></tr>
+  <tr><td class="et">Ejemplos reales</td><td>3,29380 (cierre de junio de 2026) y 3,32078 (cierre de julio de 2026)</td></tr>
+</table>
+
+<h3>Concepto</h3>
+
+<p>El valor del índice para esa fecha. Los cinco decimales no son un lujo: así los declara la planilla tributaria, y redondear antes de tiempo es una fuente clásica de descuadres de centavos.</p>
+
+<h3>Con qué se enlaza</h3>
+
+<p>Con el saldo a favor que viene del mes anterior, en la cadena del RC-IVA:</p>
+
+<div class="formula">saldo actualizado = saldo del período anterior x (UFV actual / UFV anterior)</div>
+
+<ul>
+  <li><strong>UFV actual:</strong> la de la fecha de corte de esta planilla.</li>
+  <li><strong>UFV anterior:</strong> la del cierre del período anterior — es decir, el valor que se cargó el mes pasado.</li>
+</ul>
+
+<p>Ese saldo actualizado se suma al crédito fiscal —el 13 % de las facturas del Formulario 110— y se resta del impuesto. En la declaración real esto aparece como las columnas <em>Mantenimiento de valor saldo período anterior</em> y <em>saldo del período anterior actualizado</em>.</p>
+
+<h3>Qué información falta para cerrarlo</h3>
+
+<ol>
+  <li><strong>La ruta exacta dentro del Banco Central de Bolivia.</strong> Es la pieza que decide si esto se automatiza o queda como carga manual para siempre. Quedó anotada como verificación pendiente desde la revisión de los flujos: <em>«el valor puntual no importa —cambia todos los días—, pero la fuente sí»</em>.</li>
+</ol>
+
+<!-- ============ CAMPO 3 ============ -->
+<h2>Campo · Usada en</h2>
+
+<table>
+  <tr><td class="et">Tipo</td><td>Texto — el nombre de la planilla</td></tr>
+  <tr><td class="et">Quién lo llena</td><td><strong>El sistema.</strong> El usuario no lo escribe</td></tr>
+  <tr><td class="et">Efecto</td><td>Mientras está vacío, el valor se puede corregir. Una vez usado, <strong>queda bloqueado</strong></td></tr>
+</table>
+
+<h3>Concepto</h3>
+
+<p>La planilla que ya consumió ese valor. Es lo que convierte al histórico en algo útil y no en una lista de números: permite decir <strong>con qué índice se calculó una planilla vieja</strong>, que es exactamente lo que pide una auditoría.</p>
+
+<p>Y es el campo que sostiene la regla más importante de la sección: un valor que ya usó una planilla cerrada no se edita, porque cambiarlo cambiaría lo que se le pagó a la gente ese mes.</p>
+
+<h3>Con qué se enlaza</h3>
+
+<ul>
+  <li><strong>Con la corrida</strong>, el proceso de generar una planilla, que es quien lo escribe.</li>
+</ul>
+
+<!-- ============ LECTURA ============ -->
+<h2>Lectura · Último valor cargado</h2>
+
+<p>No es un campo: es lo que la pantalla muestra en grande. Y muestra el <strong>último valor cargado</strong> porque eso es lo que alguien viene a comprobar antes de correr una planilla: si el del día ya está o todavía no.</p>
+
+<!-- ============ REGLAS ============ -->
+<h2>Reglas de comportamiento de la sección</h2>
+
+<ol>
+  <li><strong>Es el valor de un día puntual, no «vigente desde».</strong> No se hereda hacia adelante: si falta el del día de corte, el sistema lo pide; no usa el de ayer en silencio, porque el de ayer da un número distinto y nadie se enteraría.</li>
+  <li><strong>Un valor ya usado por una planilla cerrada no se edita.</strong> Si hay que corregirlo, se reprocesa esa planilla.</li>
+  <li><strong>Los valores que todavía no se usaron sí se corrigen</strong>, en fecha y en monto.</li>
+  <li><strong>No se borra nada.</strong> Corregir sí, eliminar no: un valor de más no molesta, uno borrado rompe la trazabilidad.</li>
+  <li><strong>Se registra y se corrige en un panel lateral, con revisión.</strong> <em>Registrar</em> abre el alta; el lápiz de una fila sin usar, la corrección. Lo tipeado se lee de vuelta y se compara con la UFV del día más cercano: de un día al otro se mueve centésimas, así que <strong>más de un 2 % de diferencia pide marcar «Revisé el valor»</strong> (es casi seguro un dígito corrido). <strong>Desde el 29/10/2026, también un valor menor que el de la fecha anterior</strong> pide esa marca, aunque la baja sea chica: la UFV casi nunca baja. En la tabla por planilla, una variación negativa va en ámbar. La fecha no tiene el piso de los meses aprobados, porque cargar un día viejo para reprocesar un mes es a propósito. Después de guardar se puede deshacer.</li>
+</ol>
+
+<!-- ============ DOS CAMINOS ============ -->
+<h2>Los dos caminos de carga</h2>
+
+<p>El mismo dato entra por dos puertas, y las dos escriben en el mismo lugar: lo que se cargue en la corrida aparece en este histórico, y al revés.</p>
+
+<table>
+  <tr><th style="width:26%">Camino</th><th style="width:44%">Cuándo</th><th>Estado</th></tr>
+  <tr>
+    <td><strong>La fila de la UFV, dentro de la sección RC-IVA</strong></td>
+    <td>Por adelantado, cuando el usuario quiera. También es donde corrige un valor y consulta el histórico.</td>
+    <td>Construido</td>
+  </tr>
+  <tr>
+    <td><strong>El paso obligatorio de la corrida</strong></td>
+    <td>Al abrir una planilla nueva: el sistema pide el índice de la fecha de corte y <strong>no deja avanzar sin él</strong>. Si ya está cargado, solo lo muestra y lo confirma.</td>
+    <td><strong>Resuelto de otra forma</strong> (22/10/2026): la planilla no se aprueba sin las dos UFV, y su franja lleva a cargarlas</td>
+  </tr>
+</table>
+
+<h2>Lo que le falta a esta sección</h2>
+
+<table>
+  <tr><th style="width:34%">Qué falta</th><th>Por qué importa</th></tr>
+  <tr>
+    <td><strong>La ruta exacta del Banco Central de Bolivia</strong></td>
+    <td>Decide si el valor se trae automáticamente o se carga a mano para siempre. La pantalla está hecha para que «traerlo del Banco Central» sea después un botón más al lado de «Registrar UFV», no un rediseño.</td>
+  </tr>
+  <tr>
+    <td><strong>Qué hacer si la fecha de corte cae en feriado</strong></td>
+    <td>La fecha de corte debe ser día hábil. Hoy el sistema distingue fin de semana, pero no feriados.</td>
+  </tr>
+  <tr>
+    <td><strong>El calendario oficial de feriados</strong></td>
+    <td>No existe todavía en el sistema. Lo necesita esta sección, y también el cálculo de recargos por trabajo en feriado.</td>
+  </tr>
+  <tr>
+    <td><strong>El paso obligatorio dentro de la corrida</strong></td>
+    <td>Es el camino que garantiza que nadie corra una planilla sin el dato. <strong>Resuelto de otra forma el 22/10/2026:</strong> la planilla se genera igual, pero no se aprueba sin la UFV inicial y la final; la franja de la planilla lo avisa y lleva a cargarla.</td>
+  </tr>
+</table>
+
+<div class="nota">
+  <p><strong>Decisión tomada:</strong> por ahora la carga es <strong>manual</strong>. La automatización queda supeditada a confirmar la fuente en el Banco Central.</p>
+</div>
+
+</body>
+</html>

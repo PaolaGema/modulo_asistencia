@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 1 · Parámetros › Entidades</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Parámetros · Entidades</h1>
+<p class="sub">Insumo para el PRD de la Etapa 1 · Módulo de Remuneración › Parámetros › Entidades · Construido en el prototipo</p>
+
+<p>Los datos de la empresa ante las entidades a las que se declara: el Ministerio de Trabajo, la Caja de Salud y la Gestora. La planilla del Ministerio y las declaraciones los piden <strong>codificados</strong>, y cada empresa tiene los suyos. Esta pestaña es donde la empresa los carga, y de acá los elige la ficha de cada colaborador.</p>
+
+<h2>Tres tablas iguales</h2>
+
+<p>Las tres tienen las mismas columnas, la misma forma de editarse y las mismas reglas. Lo único que cambia es a qué campo de la ficha alimentan y adónde llega ese dato.</p>
+
+<table>
+  <tr><th style="width:24%">Tabla</th><th style="width:26%">De dónde salen las filas</th><th style="width:25%">Campo de la ficha que alimenta</th><th>Adónde llega</th></tr>
+  <tr><td><strong>Ministerio de Trabajo · sucursales</strong></td><td>Las carga la empresa: es la numeración con la que registró sus sucursales en el Ministerio</td><td>Sucursal OVT <em>(Oficina Virtual de Trámites)</em></td><td>Columna «Sucursal» de la planilla del Ministerio</td></tr>
+  <tr><td><strong>Caja de Salud · cajas</strong></td><td>El catálogo oficial de nueve cajas del instructivo del Ministerio. La empresa activa las que usa</td><td>Caja de salud</td><td>Columna «Caja de salud» de la planilla del Ministerio</td></tr>
+  <tr><td><strong>Gestora · sucursales</strong></td><td>Las carga la empresa</td><td>Sucursal Gestora</td><td>La declaración de pensiones, en una etapa siguiente</td></tr>
+</table>
+
+<div class="nota">
+  <p><strong>En Parámetros va solo la Gestora, sin «En proceso».</strong> La especialista lo confirmó el 5 de octubre de 2026: «En proceso» no es una gestora, es el estado de un alta que todavía no tiene su número de afiliado (NUA/CUA), y por eso vive en el campo «Gestora» de la ficha. Si la norma cambia y la Gestora pasa a llamarse de otra forma, se cambia acá. Quien tiene «En proceso» no se puede declarar al Ministerio hasta tener su NUA/CUA: la planilla del Ministerio lo avisa con un mensaje propio.</p>
+</div>
+
+<h3>Las columnas</h3>
+
+<table>
+  <tr><th style="width:24%">Columna</th><th>Qué es</th></tr>
+  <tr><td class="et">Nombre</td><td>Cómo se llama la sucursal o la caja</td></tr>
+  <tr><td class="et">Código</td><td>El código con el que se declara. No se repite ni queda vacío</td></tr>
+  <tr><td class="et">Estado</td><td>Activa o inactiva. Solo las activas se ofrecen para elegir en la ficha</td></tr>
+  <tr><td class="et">En fichas</td><td>Informativa: cuántas personas la tienen elegida en su ficha. No se edita</td></tr>
+</table>
+
+<h2>Cómo se edita</h2>
+
+<p>Igual que la escala del bono: <strong>«Editar»</strong> abre la tabla en campos, se agregan filas con <strong>«Añadir»</strong>, y al final se <strong>guarda o se descarta</strong> la tabla entera. Mientras se edita, salir de la pantalla pregunta antes.</p>
+
+<h2>Reglas</h2>
+
+<table>
+  <tr><th style="width:36%">Regla</th><th>Por qué</th></tr>
+  <tr><td><strong>No se guarda con un código vacío o repetido</strong></td><td>Dos sucursales con el mismo código romperían la declaración. El aviso dice cuál está repetido, de a un aviso por vez.</td></tr>
+  <tr><td><strong>Una fila que alguien tiene en su ficha no se quita: se inactiva</strong></td><td>Borrarla dejaría la ficha apuntando a algo que ya no existe. Inactiva, deja de ofrecerse para elegir, pero quien ya la tenía la sigue mostrando, con un aviso.</td></tr>
+  <tr><td><strong>Renombrar o recodificar actualiza las fichas</strong></td><td>La ficha guarda «código · nombre». Si la empresa renombra la sucursal 002 de «Santa Cruz» a «Santa Cruz · Equipetrol», las fichas que la tenían pasan a decir lo nuevo.</td></tr>
+  <tr><td><strong>La planilla lee la ficha por el código</strong></td><td>Al Ministerio va el código. Si la ficha dice algo que ya no existe en la tabla, la celda de la planilla sale en rojo y dice qué pasa.</td></tr>
+</table>
+
+<div class="nota">
+  <p><strong>La sucursal ante el Ministerio es un catálogo propio, no la sucursal de Organización.</strong> Organización tiene sus propias sucursales, con las que se arma la estructura y se filtra la planilla. La que se declara al Ministerio es la que la empresa registró allá, y puede no coincidir una a una con la estructura interna.</p>
+</div>
+
+<h2>Lo que arranca cargado</h2>
+
+<table>
+  <tr><th style="width:24%">Tabla</th><th>Filas iniciales</th></tr>
+  <tr><td>Ministerio</td><td>001 La Paz · 002 Santa Cruz · 003 Cochabamba · 010 El Alto <em>(de ejemplo: cada empresa carga los suyos)</em></td></tr>
+  <tr><td>Cajas</td><td>Las nueve oficiales, con la Caja Nacional de Salud activa y las demás inactivas</td></tr>
+  <tr><td>Gestora</td><td>01 La Paz · 02 Santa Cruz · 03 Cochabamba <em>(códigos de ejemplo: no tenemos la codificación real de la Gestora)</em></td></tr>
+</table>
+
+<h2>Cambiar algo que ya usan personas (13/11/2026)</h2>
+<p>Desde la prueba por capas (versión <code>fed25e7</code>), cambiar el <strong>código, el nombre o el estado</strong> de una sucursal o caja que ya está en alguna ficha <strong>pide confirmar</strong> antes de guardar. La ventana dice qué cambia y a cuántas personas toca («La Paz: código 001 → 011 · 2 personas»), que se actualiza su ficha, que las planillas que se generen o recalculen desde ahora lo llevan y que <strong>las aprobadas no cambian</strong>. Después de guardar aparece <strong>«Deshacer»</strong>, que devuelve la tabla y las fichas como estaban. Lo que nadie usa se guarda sin preguntar. Vale para las tres tablas. Caso de QA: CU-REM-03, escenario 7.</p>
+
+<h2>Pendientes</h2>
+
+<table>
+  <tr><th style="width:38%">Pendiente</th><th>De qué se trata</th></tr>
+  <tr><td><strong>La codificación real de la Gestora</strong></td><td>Con qué códigos identifica la Gestora sus oficinas.</td></tr>
+  <tr><td><strong>La sucursal de la Caja de Salud</strong></td><td>La ficha también pide en qué oficina de la caja está afiliada la persona. Por ahora se queda con su lista fija; se arma con esta misma lógica cuando lleguemos a la declaración de la Caja.</td></tr>
+  <tr><td><strong>El número de empleador</strong></td><td>La empresa tiene un número de empleador ante cada entidad, y las declaraciones lo piden. Todavía no tiene dónde cargarse.</td></tr>
+</table>
+
+</body>
+</html>

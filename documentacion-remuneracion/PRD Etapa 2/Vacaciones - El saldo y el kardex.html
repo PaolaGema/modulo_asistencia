@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Vacaciones: el saldo y el kárdex</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  td.n { text-align: right; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<h1>Vacaciones · El saldo y el kárdex</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Remuneración › Vacaciones · Construido el 23/11/2026 (versión <code>a0561b4</code>)</p>
+<div class="nota">No toca lo entregado a TI salvo el menú y las rutas: es una pantalla nueva. El finiquito la va a leer (vacacionAlRetiro).</div>
+<h2>Qué es</h2>
+<p>Una «minisección» de Planillas, aunque la empresa no compre Asistencia (Fabiola, 21/11): el saldo de cada persona con su kárdex. El saldo es el que se arrastra al finiquito.</p>
+<h2>Las reglas</h2>
+<table>
+<tr><th>Regla</th><th>Cómo quedó</th><th>De dónde</th></tr>
+<tr><td>Escala</td><td>15 días hábiles en las gestiones 1.ª a 4.ª, 20 desde la 5.ª, 30 desde la 10.ª</td><td>P1 opción B; foto del Salar F48 (la 10.ª por analogía)</td></tr>
+<tr><td>Gestión</td><td>De aniversario a aniversario desde la fecha de ingreso</td><td>F48, S15 02:44:07</td></tr>
+<tr><td>En curso</td><td>escala × días transcurridos ÷ 360, con 5 decimales</td><td>P7; F48: 20 × 320 ÷ 360 = 17,77778</td></tr>
+<tr><td>Antes del año</td><td>No hay vacación; la empresa puede permitir usarla</td><td>P2, P8</td></tr>
+<tr><td>Lo usado</td><td>Se descuenta de la gestión más antigua</td><td>Kárdex real (caso 3, sin confirmar)</td></tr>
+<tr><td>Sábado</td><td>Medio día, completo o no cuenta: lo elige la empresa, sin opción de fábrica</td><td>C8; D7 de Israel</td></tr>
+<tr><td>Baja médica en plena vacación</td><td>La ajusta el usuario («Ajustar el saldo»)</td><td>C7; Israel 23/11</td></tr>
+<tr><td>Saldo al empezar en Souly</td><td>Reemplaza lo ganado y usado antes de su fecha</td><td>Pendiente con Fabiola; necesario para no contar 18 gestiones sin usar</td></tr>
+</table>
+<h2>La pantalla</h2>
+<ul>
+<li>La lista: ingreso, ganados, usados, saldo y «vale hoy»; filtros y páginas; avisos de saldo inicial faltante y del sábado.</li>
+<li>El kárdex al abrir la fila: gestiones, movimientos, y los botones Registrar una vacación, Ajustar el saldo y Saldo al empezar en Souly.</li>
+<li>La ventana sugiere los días hábiles y muestra cómo queda el saldo antes de guardar (referencia Refero: «Register time-off» de Aboard HR).</li>
+</ul>
+<h2>Lo que falta</h2>
+<ul><li>Pedir la vacación desde el celular y que la apruebe el jefe (módulo de Asistencia).</li><li>Vacaciones colectivas en lote.</li><li>El saldo en la boleta (P10) y la provisión (P11).</li></ul>
+<p>Casos de QA: CU-REM-240 a 243 (FL-REM-16).</p>
+
+
+<h2>La vacación registrada por adelantado (25/11)</h2>
+<p>Una vacación con fecha posterior a hoy cuenta desde que se registra: son días comprometidos. Baja el saldo y aparece en los movimientos con la marca «programada». Antes no se veía hasta que llegaba la fecha, y parecía que no se había guardado.</p>
+<div class="formula">Ejemplo: Adriana Áñez, saldo 130,56 días, hoy 25/11/2026
+Registrar del 07 al 09/12/2026 → 3 días hábiles → saldo 127,56</div>
+<p>El finiquito no la cuenta si cae después del retiro: suma lo tomado hasta el último día. Caso de QA: CU-REM-264.</p>
+
+</body>
+</html>

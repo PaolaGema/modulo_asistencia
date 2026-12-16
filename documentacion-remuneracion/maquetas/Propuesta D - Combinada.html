@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuesta D · Combinada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun.css">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+  /* ── EL MENÚ: rótulos dentro de Parámetros ── */
+  .rotulo-sub {
+    font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--tenue); padding: 10px 12px 3px 39px;
+  }
+
+  /* ── LA LISTA DE PLANILLAS ── */
+  .fila-mes td { padding-top: 14px; padding-bottom: 14px; }
+  .fila-mes.en-curso td { background: var(--verde-tinte); }
+  .fila-mes.en-curso td:first-child { box-shadow: inset 4px 0 0 var(--verde); }
+  .puntos { display: inline-flex; gap: 5px; align-items: center; }
+  .puntos span { width: 9px; height: 9px; border-radius: 50%; background: #E2E8F0; }
+  .puntos span.si { background: var(--verde); }
+  .puntos span.ahora { background: var(--navy); box-shadow: 0 0 0 3px rgba(12,45,64,.15); }
+  .puntos small { margin-left: 6px; color: var(--apagado); font-size: 12px; }
+  .variacion { font-size: 12px; font-weight: 600; }
+  .variacion.sube { color: var(--verde-fuerte); }
+  .variacion.igual { color: var(--tenue); }
+  .anio { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--apagado); background: #F8FAFC !important; padding: 8px 14px !important; }
+
+  /* ── LA CABECERA DE UNA PLANILLA ── */
+  .cab-planilla { display: flex; align-items: flex-start; gap: 20px; flex-wrap: wrap; margin-bottom: 18px; }
+  .cab-planilla .datos { display: flex; gap: 22px; color: var(--apagado); font-size: 13px; margin-top: 6px; flex-wrap: wrap; }
+  .cab-planilla .datos b { color: var(--texto); font-weight: 600; }
+  .mini-kpis { display: flex; gap: 10px; margin-left: auto; }
+  .mini-kpis .kpi { padding: 12px 16px; border-radius: 12px; min-width: 150px; }
+  .mini-kpis .kpi .v { font-size: 18px; margin: 3px 0 0; }
+
+  /* ── LA HOJA DE REVISIÓN, CON ASPECTO DE EXCEL ── */
+  .hoja-barra { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .hoja-barra .buscar {
+    display: flex; align-items: center; gap: 8px; border: 1px solid var(--borde-fuerte); border-radius: 9px;
+    padding: 7px 11px; background: #fff; min-width: 230px;
+  }
+  .hoja-barra .buscar input { border: none; outline: none; font: inherit; font-size: 13px; width: 100%; }
+  .hoja-barra .buscar svg { width: 15px; color: var(--tenue); }
+  select.sel { font: inherit; font-size: 13px; padding: 7px 10px; border: 1px solid var(--borde-fuerte); border-radius: 9px; background: #fff; color: var(--texto); }
+  .vistas-rapidas { display: inline-flex; border: 1px solid var(--borde-fuerte); border-radius: 9px; overflow: hidden; }
+  .vistas-rapidas button { border: none; background: #fff; padding: 7px 12px; font: inherit; font-size: 12.5px; cursor: pointer; color: var(--apagado); border-right: 1px solid var(--borde-fuerte); }
+  .vistas-rapidas button:last-child { border-right: none; }
+  .vistas-rapidas button.activa { background: var(--navy); color: #fff; }
+  .grupos-col { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .grupo-col {
+    border: 1px solid var(--borde-fuerte); background: #fff; border-radius: 999px; padding: 4px 11px;
+    font-size: 12px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; color: var(--apagado);
+  }
+  .grupo-col.on { color: var(--texto); border-color: transparent; }
+  .grupo-col i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+  .grupo-col .cuenta { color: var(--tenue); font-size: 11px; }
+
+  .panel-columnas {
+    position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; width: 340px; max-height: 460px; overflow: auto;
+    background: #fff; border: 1px solid var(--borde); border-radius: 14px; box-shadow: 0 12px 34px rgba(12,45,64,.16); padding: 10px 6px;
+  }
+  .panel-columnas h4 { margin: 10px 10px 4px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--apagado); display: flex; justify-content: space-between; }
+  .panel-columnas h4 button { border: none; background: none; color: var(--azul); font: inherit; font-size: 11.5px; cursor: pointer; text-transform: none; letter-spacing: 0; }
+  .panel-columnas label { display: flex; align-items: center; gap: 9px; padding: 5px 10px; font-size: 13px; border-radius: 7px; cursor: pointer; }
+  .panel-columnas label:hover { background: var(--hover); }
+  .panel-columnas .ovt { margin-left: auto; }
+
+  .barra-formula {
+    display: flex; align-items: stretch; border: 1px solid #D0D7E2; border-bottom: none; border-radius: 10px 10px 0 0;
+    background: #fff; font-size: 13px; min-height: 36px;
+  }
+  .barra-formula .ref { padding: 8px 12px; border-right: 1px solid #D0D7E2; min-width: 210px; font-weight: 600; background: #F8FAFC; border-radius: 10px 0 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .barra-formula .fx { padding: 8px 10px; color: var(--tenue); font-style: italic; border-right: 1px solid #D0D7E2; }
+  .barra-formula .contenido-fx { padding: 8px 12px; color: var(--texto); font-variant-numeric: tabular-nums; }
+
+  .hoja { border: 1px solid #D0D7E2; border-radius: 0 0 10px 10px; overflow: auto; max-height: 520px; background: #fff; }
+  table.excel { border-collapse: separate; border-spacing: 0; font-size: 12.5px; min-width: 100%; }
+  .excel th, .excel td { border-right: 1px solid #E3E8EF; border-bottom: 1px solid #E3E8EF; padding: 7px 10px; white-space: nowrap; }
+  .excel thead th { position: sticky; background: #F1F4F8; color: #334155; font-weight: 600; z-index: 3; }
+  .excel thead tr.g th { top: 0; height: 30px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; text-align: center; color: #fff; }
+  .excel thead tr.c th { top: 30px; font-size: 12px; text-align: left; vertical-align: bottom; max-width: 150px; white-space: normal; line-height: 1.25; min-width: 92px; }
+  .excel thead tr.c th.num { text-align: right; }
+  .excel thead tr.c th .marca-ovt { display: inline-block; font-size: 9.5px; font-weight: 700; color: var(--verde-fuerte); background: #E7FAF1; border-radius: 4px; padding: 0 4px; margin-left: 4px; vertical-align: 1px; }
+  .excel .fija1, .excel .fija2 { position: sticky; z-index: 2; background: #fff; }
+  .excel .fija1 { left: 0; min-width: 42px; width: 42px; text-align: center; color: var(--tenue); background: #F8FAFC; }
+  .excel .fija2 { left: 42px; min-width: 210px; box-shadow: 1px 0 0 #CBD5E1; }
+  .excel thead .fija1, .excel thead .fija2 { z-index: 5; background: #F1F4F8; }
+  .excel tbody tr:hover td { background: #F6FAFF; }
+  .excel tbody tr:hover td.fija1 { background: #EEF4FB; }
+  .excel td.sel { outline: 2px solid var(--verde); outline-offset: -2px; background: #F0FFF8 !important; }
+  .excel td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .excel td.calc { color: #1e40af; }
+  .excel td.vacio { color: var(--tenue); text-align: center; }
+  .excel td.falta { background: #FEF2F2; color: var(--rojo); text-align: center; }
+  .excel td.ojo { background: #FFFBEB; }
+  .excel td.fuerte-c { font-weight: 700; }
+  .excel td.liq { font-weight: 700; color: var(--verde-fuerte); }
+  .excel tfoot td { position: sticky; bottom: 0; background: #F1F4F8; font-weight: 700; z-index: 2; border-top: 2px solid #CBD5E1; }
+  .excel tfoot td.fija1, .excel tfoot td.fija2 { z-index: 4; background: #E9EEF5; }
+  .leyenda { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--apagado); margin-top: 10px; }
+  .leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+  .leyenda i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid #E3E8EF; }
+
+  /* Los colores de cada grupo de columnas, para la fila de arriba de la hoja */
+  .gc-id { background: #475569; } .gc-vin { background: #0e7490; } .gc-tie { background: #7c3aed; }
+  .gc-hab { background: #0C2D40; } .gc-des { background: #b45309; } .gc-pat { background: #be185d; } .gc-res { background: #00875A; }
+
+  /* ── PARÁMETROS ── */
+  .param-cab { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .etiqueta-grupo { font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #EEF1F5; color: var(--apagado); }
+  .vigente { font-size: 12px; font-weight: 600; color: var(--verde-fuerte); }
+
+  /* ── LAS TABLAS EDITABLES DE ENTIDADES ── */
+  .cab-ent { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+  .cab-ent h2 { margin: 0; }
+  .cab-ent p { margin: 3px 0 0; color: var(--apagado); font-size: 13px; }
+  .cab-ent .acciones { margin-left: auto; flex-shrink: 0; }
+  .btn-chico { padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
+  .origen { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; margin-left: 8px; vertical-align: 2px; }
+  .origen.oficial { background: #E7FAF1; color: var(--verde-fuerte); }
+  .origen.empresa { background: var(--azul-bg); color: var(--azul); }
+  table.editable { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .editable th { background: var(--cabecera-tabla); text-align: left; padding: 0; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: #475569; }
+  .editable th input { text-transform: uppercase; letter-spacing: .04em; font-weight: 600; font-size: 11.5px; color: #475569; background: transparent; }
+  .editable td { padding: 0; border-top: 1px solid var(--borde); }
+  .editable input, .editable select {
+    width: 100%; border: 1px solid transparent; background: transparent; font: inherit; color: inherit;
+    padding: 9px 12px; border-radius: 6px; outline: none;
+  }
+  .editable input:hover, .editable select:hover { border-color: var(--borde-fuerte); background: #fff; }
+  .editable input:focus, .editable select:focus { border-color: var(--verde); background: #fff; box-shadow: 0 0 0 3px var(--green-halo, rgba(0,224,145,.22)); }
+  .editable th.nueva input { color: var(--azul); }
+  .editable .col-cod { width: 90px; }
+  .editable .col-x { width: 44px; text-align: center; }
+  .editable .quitar { border: none; background: none; color: var(--tenue); cursor: pointer; font-size: 15px; padding: 6px; border-radius: 6px; }
+  .editable .quitar:hover { color: var(--rojo); background: #FEF2F2; }
+  .editable tr.nueva td { background: #F6FFFB; }
+</style>
+</head>
+<body>
+
+<div class="barra-propuesta">
+  <b>Propuesta D · Combinada</b><span class="sep">|</span>
+  <span>Secciones de B, parámetros juntos, lista y detalle de A, revisión como hoja de Excel.</span>
+  <nav>
+    <a href="Propuesta A - Por proceso.html">A</a>
+    <a href="Propuesta B - Salar ordenado.html">B</a>
+    <a href="Propuesta C - Mes en curso.html">C</a>
+    <a class="actual" href="Propuesta D - Combinada.html">D · Combinada</a>
+  </nav>
+</div>
+
+<div class="app">
+  <aside class="riel"></aside>
+
+  <aside class="panel">
+    <div class="panel-titulo">Remuneración</div>
+    <nav id="menu">
+      <!-- 1 · PARÁMETROS: una sola entrada; los grupos son pestañas dentro de la pantalla -->
+      <button class="item-menu" data-ir="parametros"><i data-lucide="sliders-horizontal"></i> Parámetros</button>
+
+      <!-- 2 · LAS SECCIONES DE TRABAJO, como en B, ya sin sus parámetros -->
+      <button class="item-menu abierto" data-grupo="g-planilla"><i data-lucide="table-2"></i> Planilla de sueldos <i data-lucide="chevron-right" class="flecha"></i></button>
+      <div id="g-planilla">
+        <button class="item-menu sub" data-ir="planillas">Planillas <span class="chip borrador" style="font-size:11px">Oct</span></button>
+      </div>
+
+      <button class="item-menu" data-grupo="g-bonos"><i data-lucide="circle-plus"></i> Bonos <i data-lucide="chevron-right" class="flecha"></i></button>
+      <div id="g-bonos" style="display:none">
+        <button class="item-menu sub prox">Bonos de la empresa</button>
+        <button class="item-menu sub prox">Programar por lote</button>
+      </div>
+
+      <button class="item-menu" data-grupo="g-desc"><i data-lucide="circle-minus"></i> Descuentos <i data-lucide="chevron-right" class="flecha"></i></button>
+      <div id="g-desc" style="display:none">
+        <button class="item-menu sub prox">Anticipos de quincena</button>
+        <button class="item-menu sub prox">Descuentos de la empresa</button>
+      </div>
+
+      <button class="item-menu" data-grupo="g-rciva"><i data-lucide="percent"></i> RC-IVA <i data-lucide="chevron-right" class="flecha"></i></button>
+      <div id="g-rciva" style="display:none">
+        <button class="item-menu sub prox">Descargos del Form. 110</button>
+        <button class="item-menu sub prox">Saldos a favor</button>
+      </div>
+
+      <button class="item-menu" data-grupo="g-boletas"><i data-lucide="receipt"></i> Boletas de pago <i data-lucide="chevron-right" class="flecha"></i></button>
+      <div id="g-boletas" style="display:none">
+        <button class="item-menu sub" data-ir="boletas">Consultar y exportar</button>
+      </div>
+
+      <button class="item-menu" data-grupo="g-decl"><i data-lucide="landmark"></i> Declaraciones <i data-lucide="chevron-right" class="flecha"></i></button>
+      <div id="g-decl" style="display:none">
+        <button class="item-menu sub" data-ir="declaraciones">Planilla del Ministerio</button>
+        <button class="item-menu sub prox">Gestora</button>
+        <button class="item-menu sub prox">Caja de Salud</button>
+        <button class="item-menu sub prox">Planilla tributaria</button>
+      </div>
+
+      <button class="item-menu" data-grupo="g-rep"><i data-lucide="chart-column"></i> Reportes <i data-lucide="chevron-right" class="flecha"></i></button>
+      <div id="g-rep" style="display:none">
+        <button class="item-menu sub prox">Totales por mes</button>
+        <button class="item-menu sub prox">Por sucursal y regional</button>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="cuerpo">
+    <header class="cabecera"></header>
+    <div class="contenido">
+
+      <!-- ═══════════════ PLANILLAS (la lista) ═══════════════ -->
+      <section class="vista" id="planillas">
+        <div class="miga">Planilla de sueldos › Planillas</div>
+        <div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap">
+          <div style="flex:1"><h1>Planillas</h1><p class="bajada">Una por mes, de toda la empresa. El mes en curso va arriba y resaltado.</p></div>
+          <div class="acciones">
+            <select class="sel"><option>2026</option><option>2025</option></select>
+            <button class="btn btn-primario" disabled title="Hay que aprobar octubre antes"><i data-lucide="plus"></i> Generar siguiente · noviembre 2026</button>
+          </div>
+        </div>
+        <div data-pestanas>
+          <div class="pestanas">
+            <button class="pestana activa" data-p="sueldos">Sueldos</button>
+            <button class="pestana" data-p="otras">Aguinaldo · Prima · Retroactivo</button>
+          </div>
+          <div data-pestana="sueldos" id="lista-meses"></div>
+          <div data-pestana="otras" style="display:none"><div class="tarjeta" style="color:var(--apagado)">Etapa siguiente. Comparten las primeras 24 columnas con la de sueldos, así que viven en la misma lista, como otro tipo de planilla.</div></div>
+        </div>
+        <div class="nota">De A, con tres mejoras: cada fila enseña <b>en qué paso va</b> (los cinco puntos), la <b>variación contra el mes anterior</b> y los <b>descuentos</b>, además del líquido. Los meses se agrupan por año. Toda la fila se abre.</div>
+      </section>
+
+      <!-- ═══════════════ UNA PLANILLA ═══════════════ -->
+      <section class="vista" id="planilla-oct" data-menu="planillas">
+        <div class="miga"><a data-ir="planillas">Planilla de sueldos › Planillas</a> › Octubre 2026</div>
+        <div class="cab-planilla">
+          <div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <h1 style="margin:0">Planilla de octubre 2026</h1> <span class="chip borrador">Borrador</span>
+            </div>
+            <div class="datos">
+              <span>Período <b>01/10 – 31/10/2026</b></span>
+              <span>Generada <b>28/10 09:12</b> por Juan Pérez</span>
+              <span>Fecha de pago <b>31/10/2026</b></span>
+            </div>
+          </div>
+          <div class="mini-kpis" id="mini-kpis"></div>
+        </div>
+
+        <div id="pasos-oct">
+          <div class="pasos"></div>
+
+          <div data-paso="0">
+            <div class="rejilla k4" style="margin-bottom:16px">
+              <div class="kpi"><div class="t">Entran solos</div><div class="v">5</div><div class="p">Activos al 31/10</div></div>
+              <div class="kpi"><div class="t">Ingresos del mes</div><div class="v">1</div><div class="p">Ximena · 15/10</div></div>
+              <div class="kpi"><div class="t">Retiros del mes</div><div class="v">0</div><div class="p">—</div></div>
+              <div class="kpi"><div class="t">Excluidos a mano</div><div class="v">0</div><div class="p">Con motivo</div></div>
+            </div>
+            <div id="tabla-personas"></div>
+            <div class="acciones derecha" style="margin-top:18px"><button class="btn btn-primario" data-a-paso="1">Siguiente: novedades <i data-lucide="arrow-right"></i></button></div>
+          </div>
+
+          <div data-paso="1">
+            <div class="aviso info"><i data-lucide="info"></i><span>Lo propio del mes. Hoy se carga a mano o con un Excel; cuando exista el módulo de Asistencia, llega solo.</span></div>
+            <div id="tabla-novedades"></div>
+            <div class="acciones derecha" style="margin-top:18px">
+              <button class="btn btn-sec"><i data-lucide="upload"></i> Cargar desde Excel</button>
+              <button class="btn btn-primario" data-a-paso="2">Siguiente: revisar <i data-lucide="arrow-right"></i></button>
+            </div>
+          </div>
+
+          <!-- PASO 3 · REVISAR: LA HOJA -->
+          <div data-paso="2">
+            <div class="aviso"><i data-lucide="alert-triangle"></i><span><b>3 observaciones.</b> Ximena ingresó el 15/10 (16 días). Mario es jubilado y no aporta a la Gestora. <b>Nadie tiene «clasificación laboral»</b>: la ficha no tiene ese campo y la planilla del Ministerio lo exige.</span></div>
+
+            <div class="hoja-barra">
+              <label class="buscar"><i data-lucide="search"></i><input id="buscar" placeholder="Buscar persona o cargo"></label>
+              <select class="sel" id="segmento" title="Ver una parte de la planilla — no cambia la planilla, solo lo que se mira">
+                <option value="todo">Toda la empresa</option>
+                <optgroup label="Regional">
+                  <option value="r-occ">Occidente</option>
+                  <option value="r-ori">Oriente</option>
+                </optgroup>
+                <optgroup label="Sucursal del Ministerio">
+                  <option value="001">001 · La Paz</option>
+                  <option value="002">002 · Santa Cruz</option>
+                  <option value="010">010 · El Alto</option>
+                </optgroup>
+              </select>
+              <div class="vistas-rapidas" id="vistas">
+                <button data-v="calculo" class="activa">Cálculo</button>
+                <button data-v="desglose">Desglose</button>
+                <button data-v="ministerio">Formato Ministerio</button>
+                <button data-v="todo">Todas</button>
+              </div>
+              <div style="position:relative;margin-left:auto" class="acciones">
+                <button class="btn btn-sec" id="btn-columnas"><i data-lucide="columns-3"></i> Columnas <span id="cuenta-col" class="chip prox" style="font-size:11px"></span></button>
+                <button class="btn btn-sec"><i data-lucide="file-spreadsheet"></i> Descargar esta vista</button>
+                <div class="panel-columnas" id="panel-columnas" style="display:none"></div>
+              </div>
+            </div>
+            <div class="grupos-col" id="grupos-col"></div>
+
+            <div class="barra-formula">
+              <div class="ref" id="fx-ref">Toca una celda</div>
+              <div class="fx">fx</div>
+              <div class="contenido-fx" id="fx-txt">Aquí se ve de dónde sale cada número.</div>
+            </div>
+            <div class="hoja"><table class="excel" id="hoja"></table></div>
+            <div class="leyenda">
+              <span><i style="background:#fff"></i> Dato de la ficha</span>
+              <span><i style="background:#fff;border-color:#93c5fd"></i><b style="color:#1e40af;font-weight:500">Azul</b> = calculado</span>
+              <span><i style="background:#FFFBEB"></i> Con observación</span>
+              <span><i style="background:#FEF2F2"></i> Falta en la ficha</span>
+              <span><b style="color:var(--verde-fuerte);font-size:10px;background:#E7FAF1;padding:0 4px;border-radius:4px">OVT</b> Va a la planilla del Ministerio</span>
+            </div>
+
+            <div class="acciones derecha" style="margin-top:18px">
+              <button class="btn btn-sec"><i data-lucide="git-compare"></i> Comparar con septiembre</button>
+              <button class="btn btn-primario" data-a-paso="3">Enviar a aprobación <i data-lucide="send"></i></button>
+            </div>
+            <div class="nota">La revisión es una <b>hoja</b>: una fila por persona y una columna por concepto, con las dos primeras columnas y los encabezados fijos. Las <b>vistas rápidas</b> cambian el juego de columnas (el cálculo, el desglose de la Gestora y del RC-IVA, o las columnas exactas del Ministerio), y <b>Columnas</b> deja ocultar o mostrar una por una. Tocar una celda escribe arriba <b>de dónde sale el número</b>, para poder verificarlo a mano. El selector de sucursal o regional <b>solo filtra lo que se mira</b>: la planilla sigue siendo una (falta confirmarlo con Fabiola).</div>
+          </div>
+
+          <div data-paso="3" id="panel-aprobar"></div>
+
+          <div data-paso="4">
+            <div class="aviso info"><i data-lucide="filter"></i><span>Cada salida se puede sacar de <b>toda la empresa</b> o de una <b>regional o sucursal</b>. La planilla calculada y aprobada sigue siendo una sola.</span></div>
+            <div id="panel-salidas"></div>
+          </div>
+        </div>
+        <div class="nota">El detalle de A, con más arriba: el <b>período, la fecha de pago y quién la generó</b>, y los totales siempre a la vista mientras se recorren los pasos.</div>
+      </section>
+
+      <!-- ═══════════════ PARÁMETROS: una pantalla, cinco pestañas ═══════════════ -->
+      <section class="vista" id="parametros">
+        <div class="miga">Parámetros</div>
+        <h1>Parámetros</h1>
+        <p class="bajada">Todo lo que se configura una vez, agrupado según la sección a la que pertenece.</p>
+        <div data-pestanas>
+          <div class="pestanas"><button class="pestana activa" data-p="generales">Generales <span style="color:var(--tenue);font-size:12px">3</span></button><button class="pestana " data-p="bonos">Bonos <span style="color:var(--tenue);font-size:12px">1</span></button><button class="pestana " data-p="descuentos">Descuentos <span style="color:var(--tenue);font-size:12px">3</span></button><button class="pestana " data-p="rciva">RC-IVA <span style="color:var(--tenue);font-size:12px">1</span></button><button class="pestana " data-p="entidades">Entidades <span style="color:var(--tenue);font-size:12px">5</span></button></div>
+          <div data-pestana="generales" ><div class="tarjeta">
+        <h2 style="margin-bottom:4px">Salario mínimo</h2>
+        <p class="bajada" style="font-size:13.5px;margin-bottom:14px">Lo fija el Gobierno cada año. Se carga con su fecha; no se pisa.</p>
+        <div class="tabla-envoltura" style="max-width:620px"><table class="tabla">
+          <thead><tr><th>Desde</th><th class="num">Valor</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>01/01/2026</td><td class="num fuerte">Bs 3.300,00</td><td><span class="vigente">Vigente</span></td></tr>
+            <tr><td>01/01/2025</td><td class="num">Bs 2.750,00</td><td class="tenue">Histórico</td></tr>
+          </tbody>
+        </table></div>
+        <div class="nota">Hoy vive en «Parámetros generales» del prototipo junto con las bases. Acá cada parámetro es <b>una tarjeta dentro de la pestaña de su grupo</b>.</div>
+      </div><div class="tarjeta">
+        <h2 style="margin-bottom:4px">Bases de cálculo</h2>
+        <p class="bajada" style="font-size:13.5px;margin-bottom:14px">Cómo se cuentan el año y el mes. Decisión de la empresa.</p>
+        <div class="rejilla k2" style="max-width:620px">
+          <div class="campo"><label>Base del año (antigüedad)</label><div class="valor">360 días</div></div>
+          <div class="campo"><label>Base del mes (haber ganado)</label><div class="valor">30 días</div></div>
+        </div>
+      </div><div class="tarjeta">
+        <h2 style="margin-bottom:4px">UFV</h2>
+        <p class="bajada" style="font-size:13.5px;margin-bottom:14px">La publica el Banco Central cada día. La planilla usa la del último día del mes.</p>
+        <div class="tabla-envoltura" style="max-width:620px"><table class="tabla">
+          <thead><tr><th>Fecha</th><th class="num">Valor</th><th>Usada en</th></tr></thead>
+          <tbody>
+            <tr><td>31/07/2026</td><td class="num fuerte">3,32078</td><td class="tenue">—</td></tr>
+            <tr><td>30/06/2026</td><td class="num">3,29380</td><td>Planilla de junio 2026</td></tr>
+          </tbody>
+        </table></div>
+        <div class="nota">Sale de RC-IVA y pasa a <b>Generales</b>: también la usan los retroactivos y el saldo a favor. Antes se probó meterla dentro de RC-IVA; acá queda como una tarjeta más de Generales.</div>
+      </div></div><div data-pestana="bonos" style="display:none"><div class="tarjeta">
+        <h2 style="margin-bottom:4px">Bono de antigüedad</h2>
+        <p class="bajada" style="font-size:13.5px;margin-bottom:14px">Base de <b>3 salarios mínimos</b> (Bs 9.900) por el porcentaje de la escala.</p>
+        <div class="tabla-envoltura" style="max-width:620px"><table class="tabla">
+          <thead><tr><th>Antigüedad</th><th class="num">Porcentaje</th><th class="num">Bono</th></tr></thead>
+          <tbody id="escala"></tbody>
+        </table></div>
+      </div></div><div data-pestana="descuentos" style="display:none"><div class="tarjeta">
+        <h2 style="margin-bottom:4px">Gestora</h2>
+        <p class="bajada" style="font-size:13.5px;margin-bottom:14px">Lo editable son los componentes; el total se calcula.</p>
+        <div class="tabla-envoltura" style="max-width:620px"><table class="tabla">
+          <thead><tr><th>Componente</th><th class="num">Porcentaje</th></tr></thead>
+          <tbody>
+            <tr><td>Renta de vejez</td><td class="num">10,00 %</td></tr>
+            <tr><td>Riesgo común</td><td class="num">1,71 %</td></tr>
+            <tr><td>Comisión de la Gestora</td><td class="num">0,50 %</td></tr>
+            <tr><td>Aporte solidario del asegurado</td><td class="num">0,50 %</td></tr>
+          </tbody>
+          <tfoot><tr><td>Total que se descuenta</td><td class="num">12,71 %</td></tr></tfoot>
+        </table></div>
+      </div><div class="tarjeta">
+        <h2 style="margin-bottom:4px">Aporte Nacional Solidario</h2>
+        <p class="bajada" style="font-size:13.5px;margin-bottom:14px">Por tramos, sobre lo que pasa de cada piso.</p>
+        <div class="tabla-envoltura" style="max-width:620px"><table class="tabla">
+          <thead><tr><th>Sobre lo que pasa de</th><th class="num">Tasa del tramo</th></tr></thead>
+          <tbody><tr><td>Bs 13.000</td><td class="num">1,15 %</td></tr><tr><td>Bs 25.000</td><td class="num">5,74 %</td></tr><tr><td>Bs 35.000</td><td class="num">11,48 %</td></tr></tbody>
+        </table></div>
+      </div><div class="tarjeta">
+        <h2 style="margin-bottom:4px">Tope de aportes</h2>
+        <p class="bajada" style="font-size:13.5px;margin-bottom:14px"><b>60 salarios mínimos</b> = Bs 198.000. Por encima, no se aporta más.</p>
+        <div class="aviso"><i data-lucide="help-circle"></i><span>Supuesto, sin confirmar con Fabiola: si el tope alcanza también al Aporte Nacional Solidario y qué monto se declara.</span></div>
+      </div></div><div data-pestana="rciva" style="display:none"><div class="tarjeta">
+        <h2 style="margin-bottom:4px">Alícuota y mínimos</h2>
+        <p class="bajada" style="font-size:13.5px;margin-bottom:14px">El 13 % y los dos mínimos que entran en el cálculo.</p>
+        <div class="rejilla k3" style="max-width:820px">
+          <div class="campo"><label>Alícuota</label><div class="valor">13 %</div></div>
+          <div class="campo"><label>Mínimo no imponible</label><div class="valor">2 salarios mínimos · fijo</div></div>
+          <div class="campo"><label>Crédito sin facturas</label><div class="valor">13 % de 1 salario mínimo · fijo</div></div>
+        </div>
+      </div></div><div data-pestana="entidades" style="display:none">
+            <div class="aviso info"><i data-lucide="info"></i><span>Las cajas de salud y las Gestoras traen el <b>catálogo oficial</b> del instructivo del Ministerio; las sucursales las <b>codifica la empresa</b>. En todas se pueden agregar filas y columnas.</span></div>
+            <div id="entidades"></div>
+            <div class="nota">Una tabla por catálogo, como las cinco pantallas del Salar (Sucursales ministerio · Cajas de salud · Sucursales caja · AFPs · Sucursales AFP), pero en una sola pestaña. Las celdas se editan en el lugar; <b>«+ Fila»</b> agrega un registro y <b>«+ Columna»</b> un dato más para todas las filas (el nombre de la columna también se escribe en el lugar).</div>
+          </div>
+        </div>
+        <div class="nota">El menú tiene <b>una sola entrada</b> y los grupos pasan a ser <b>pestañas horizontales</b>, como en «Planillas» de la propuesta A. Dentro de cada pestaña, los parámetros del grupo van uno debajo del otro, en tarjetas: <b>no hay un segundo nivel de pestañas</b> (ya se probaron subpestañas dentro de RC-IVA y no gustaron). El número al lado de cada pestaña dice cuántos parámetros tiene.</div>
+      </section>
+
+      <!-- ═══════════════ BOLETAS Y DECLARACIONES ═══════════════ -->
+      <section class="vista" id="boletas">
+        <div class="miga">Boletas de pago</div>
+        <h1>Boletas de pago</h1>
+        <p class="bajada">Por mes y por persona. Se emiten al aprobar la planilla.</p>
+        <div class="acciones" style="margin-bottom:14px">
+          <select class="sel"><option>Octubre 2026</option></select>
+          <select class="sel"><option>Toda la empresa</option><option>001 · La Paz</option><option>002 · Santa Cruz</option><option>010 · El Alto</option></select>
+        </div>
+        <div class="rejilla" style="grid-template-columns:1.3fr 1fr;align-items:start">
+          <div id="lista-boletas"></div>
+          <div id="boleta-ejemplo"></div>
+        </div>
+      </section>
+      <section class="vista" id="declaraciones">
+        <div class="miga">Declaraciones › Planilla del Ministerio</div>
+        <h1>Planilla del Ministerio</h1>
+        <p class="bajada">Mes por mes. Se descarga de toda la empresa o de una sucursal.</p>
+        <div class="tabla-envoltura"><table class="tabla">
+          <thead><tr><th>Mes</th><th>Estado</th><th></th></tr></thead>
+          <tbody>
+            <tr><td class="fuerte">Octubre 2026</td><td><span class="chip borrador">Esperando aprobación</span></td><td class="num"><button class="btn btn-sec" disabled><i data-lucide="download"></i> Descargar</button></td></tr>
+            <tr><td class="fuerte">Septiembre 2026</td><td><span class="chip declarada">Presentada 08/10</span></td><td class="num"><button class="btn btn-sec"><i data-lucide="download"></i> Descargar</button></td></tr>
+            <tr><td class="fuerte">Agosto 2026</td><td><span class="chip declarada">Presentada 07/09</span></td><td class="num"><button class="btn btn-sec"><i data-lucide="download"></i> Descargar</button></td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script src="comun.js"></script>
+<script>
+/* ═════════════ LOS DATOS DE LA FICHA de los cinco casos (los mismos del prototipo) ═════════════ */
+const FICHA = {
+  70: { tipoDoc: 'CI', doc: '7845120', exp: 'LP', nac: '22/04/1998', apP: 'Gutiérrez', apM: 'Choque', nom: 'Ximena', nacio: 'Bolivia', sexo: 'F', jub: 'No', aporta: 'Sí', disc: 'No', tutor: 'No',
+        ingreso: '15/10/2026', caja: '1 · CNS', afp: 'Gestora', nua: '4110-2287-63', suc: '001', reg: 'r-occ', modal: '1 · Indefinido', tipoC: '1 · Escrito' },
+  71: { tipoDoc: 'CI', doc: '3318476', exp: 'CB', nac: '05/11/1972', apP: 'Salazar', apM: 'Vargas', nom: 'Hernán', nacio: 'Bolivia', sexo: 'M', jub: 'No', aporta: 'Sí', disc: 'No', tutor: 'No',
+        ingreso: '01/03/2004', caja: '1 · CNS', afp: 'Gestora', nua: '1998-3318-47', suc: '001', reg: 'r-occ', modal: '1 · Indefinido', tipoC: '1 · Escrito' },
+  72: { tipoDoc: 'CI', doc: '1574032', exp: 'OR', nac: '17/08/1959', apP: 'Quiroga', apM: 'Arce', nom: 'Mario', nacio: 'Bolivia', sexo: 'M', jub: 'Sí', aporta: 'No', disc: 'No', tutor: 'No',
+        ingreso: '03/05/2010', caja: '1 · CNS', afp: '—', nua: '0874-1574-03', suc: '001', reg: 'r-occ', modal: '1 · Indefinido', tipoC: '1 · Escrito' },
+  73: { tipoDoc: 'Pasaporte', doc: 'AAG492118', exp: '', nac: '09/02/1990', apP: 'Fernández', apM: 'Romero', nom: 'Lucía', nacio: 'Argentina', sexo: 'F', jub: 'No', aporta: 'Sí', disc: 'No', tutor: 'No',
+        ingreso: '01/02/2026', caja: '1 · CNS', afp: 'Gestora', nua: '5520-4921-18', suc: '002', reg: 'r-ori', modal: '2 · Plazo fijo', tipoC: '1 · Escrito' },
+  74: { tipoDoc: 'CI', doc: '8812307-1E', exp: 'LP', nac: '01/12/1994', apP: 'Condori', apM: 'Mamani', nom: 'Rubén', nacio: 'Bolivia', sexo: 'M', jub: 'No', aporta: 'Sí', disc: 'Sí', tutor: 'No',
+        ingreso: '01/08/2019', caja: '1 · CNS', afp: 'Gestora', nua: '3307-8812-30', suc: '010', reg: 'r-occ', modal: '1 · Indefinido', tipoC: '1 · Escrito' },
+}
+const SUCURSAL = { '001': '001 · La Paz', '002': '002 · Santa Cruz', '010': '010 · El Alto' }
+const SMN = 3300
+const r2 = n => Math.round(n * 100) / 100
+
+/* Cada fila de la hoja: la ficha más el cálculo. El cálculo se rehace aquí —con las mismas
+   reglas del motor— para poder enseñar cada paso en la barra de fórmula. */
+const FILAS = PERSONAS.map(p => {
+  const f = FICHA[p.id]
+  const hg = r2(p.haber / 30 * p.dias)
+  const tg = r2(hg + p.bono)
+  const base = Math.min(tg, 60 * SMN)
+  const gestora = p.gestora || 0
+  const vejez = f.aporta === 'Sí' ? r2(base * 0.10) : 0
+  const riesgo = f.aporta === 'Sí' ? r2(base * 0.0171) : 0
+  const comision = f.aporta === 'Sí' ? r2(base * 0.005) : 0
+  const solAseg = f.aporta === 'Sí' ? r2(gestora - vejez - riesgo - comision) : 0
+  const neto = r2(tg - gestora - p.solidario)
+  const sujeto = r2(Math.max(0, neto - 2 * SMN))
+  const impuesto = r2(sujeto * 0.13)
+  const credito = r2(SMN * 0.13)
+  const desc = r2(gestora + p.solidario + p.rciva)
+  return { ...p, ...f, hg, tg, base, gestora, vejez, riesgo, comision, solAseg, neto, sujeto, impuesto, credito, desc, caja10: r2(tg * 0.10) }
+})
+
+/* ═════════════ LAS COLUMNAS ═════════════
+   g: grupo · ovt: va a la planilla del Ministerio · n: numérica (se suma) · c: calculada (azul)
+   f: de dónde sale el número, para la barra de fórmula. */
+const GRUPOS = {
+  id:  { t: 'Identificación', c: 'gc-id', color: '#475569' },
+  vin: { t: 'Vínculo y afiliación', c: 'gc-vin', color: '#0e7490' },
+  tie: { t: 'Tiempo', c: 'gc-tie', color: '#7c3aed' },
+  hab: { t: 'Haberes', c: 'gc-hab', color: '#0C2D40' },
+  des: { t: 'Descuentos', c: 'gc-des', color: '#b45309' },
+  pat: { t: 'Aportes patronales', c: 'gc-pat', color: '#be185d' },
+  res: { t: 'Resultado', c: 'gc-res', color: '#00875A' },
+}
+const cero = () => 0
+const COLS = [
+  { k: 'tipoDoc', l: 'Tipo de documento', g: 'id', ovt: 1 },
+  { k: 'doc', l: 'Número de documento', g: 'id', ovt: 1 },
+  { k: 'exp', l: 'Expedido', g: 'id', ovt: 1, vacioOk: 'Pasaporte: no lleva extensión' },
+  { k: 'nac', l: 'Fecha de nacimiento', g: 'id', ovt: 1 },
+  { k: 'apP', l: 'Apellido paterno', g: 'id', ovt: 1 },
+  { k: 'apM', l: 'Apellido materno', g: 'id', ovt: 1 },
+  { k: 'nom', l: 'Nombres', g: 'id', ovt: 1 },
+  { k: 'nacio', l: 'País de nacionalidad', g: 'id', ovt: 1 },
+  { k: 'sexo', l: 'Sexo', g: 'id', ovt: 1 },
+  { k: 'jub', l: 'Jubilado', g: 'id', ovt: 1 },
+  { k: 'aporta', l: '¿Aporta a la Gestora?', g: 'id', ovt: 1 },
+  { k: 'disc', l: 'Persona con discapacidad', g: 'id', ovt: 1 },
+  { k: 'tutor', l: 'Tutor de persona con discapacidad', g: 'id', ovt: 1 },
+
+  { k: 'ingreso', l: 'Fecha de ingreso', g: 'vin', ovt: 1 },
+  { k: 'retiro', l: 'Fecha de retiro', g: 'vin', ovt: 1, v: () => '' , vacioOk: 'Sin retiro este mes' },
+  { k: 'motivo', l: 'Motivo de retiro', g: 'vin', ovt: 1, v: () => '', vacioOk: 'Sin retiro este mes' },
+  { k: 'caja', l: 'Caja de salud', g: 'vin', ovt: 1 },
+  { k: 'afp', l: 'Gestora (AFP)', g: 'vin', ovt: 1 },
+  { k: 'nua', l: 'NUA / CUA', g: 'vin', ovt: 1 },
+  { k: 'suc', l: 'Sucursal', g: 'vin', ovt: 1, v: r => SUCURSAL[r.suc] },
+  { k: 'clasif', l: 'Clasificación laboral', g: 'vin', ovt: 1, v: () => null, falta: 'La ficha no tiene este campo y el Ministerio lo exige' },
+  { k: 'cargo', l: 'Cargo', g: 'vin', ovt: 1 },
+  { k: 'modal', l: 'Modalidad de contrato', g: 'vin', ovt: 1 },
+  { k: 'tipoC', l: 'Tipo de contrato', g: 'vin', ovt: 1 },
+
+  { k: 'dias', l: 'Días pagados', g: 'tie', ovt: 1, n: 1, ojo: r => r.id === 70 && 'Ingresó el 15/10: del 15 al 30 son 16 días', f: r => r.id === 70 ? '30 − 15 + 1 = 16 (ingresó el 15/10, mes de 30 días)' : 'Mes completo, base 30' },
+  { k: 'horas', l: 'Horas pagadas', g: 'tie', ovt: 1, n: 1, v: () => 8, f: () => 'Jornada diaria de la ficha: 8 horas' },
+
+  { k: 'haber', l: 'Haber básico', g: 'hab', ovt: 1, n: 1, f: () => 'Ficha › Remuneración › Haber básico' },
+  { k: 'hg', l: 'Haber ganado', g: 'hab', n: 1, c: 1, f: r => `${bs(r.haber)} ÷ 30 × ${r.dias} días = ${bs(r.hg)}` },
+  { k: 'anios', l: 'Años de antigüedad', g: 'hab', c: 1, f: r => `Desde ${r.ingreso} hasta el 31/10/2026, año de 360 días` },
+  { k: 'bono', l: 'Bono de antigüedad', g: 'hab', ovt: 1, n: 1, c: 1, f: r => r.bono ? `3 × ${bs(SMN)} × ${r.bono / 99}% (tramo de ${r.anios} años) = ${bs(r.bono)}` : 'Menos de 2 años: sin bono' },
+  { k: 'he', l: 'Horas extra', g: 'hab', ovt: 1, n: 1, v: cero, f: () => 'Novedades del mes' },
+  { k: 'mhe', l: 'Monto horas extra', g: 'hab', ovt: 1, n: 1, v: cero, f: () => 'Novedades del mes' },
+  { k: 'hrn', l: 'Horas recargo nocturno', g: 'hab', ovt: 1, n: 1, v: cero },
+  { k: 'mrn', l: 'Monto horas extra nocturnas', g: 'hab', ovt: 1, n: 1, v: cero },
+  { k: 'hed', l: 'Horas extra dominicales', g: 'hab', ovt: 1, n: 1, v: cero },
+  { k: 'mhed', l: 'Monto horas extra dominicales', g: 'hab', ovt: 1, n: 1, v: cero },
+  { k: 'dt', l: 'Domingos trabajados', g: 'hab', ovt: 1, n: 1, v: cero },
+  { k: 'mdt', l: 'Monto domingo trabajado', g: 'hab', ovt: 1, n: 1, v: cero },
+  { k: 'nd', l: 'Nro. dominicales', g: 'hab', ovt: 1, n: 1, v: cero },
+  { k: 'sd', l: 'Salario dominical', g: 'hab', ovt: 1, n: 1, v: cero },
+  { k: 'bp', l: 'Bono producción', g: 'hab', ovt: 1, n: 1, v: cero },
+  { k: 'sf', l: 'Subsidio frontera', g: 'hab', ovt: 1, n: 1, v: cero },
+  { k: 'ob', l: 'Otros bonos y pagos', g: 'hab', ovt: 1, n: 1, v: cero },
+  { k: 'tg', l: 'Total ganado', g: 'hab', n: 1, c: 1, fuerte: 1, f: r => `${bs(r.hg)} haber ganado + ${bs(r.bono)} bono = ${bs(r.tg)}` },
+
+  { k: 'vejez', l: 'Gestora · renta de vejez 10 %', g: 'des', n: 1, c: 1, f: r => `${bs(r.base)} × 10 % = ${bs(r.vejez)}` },
+  { k: 'riesgo', l: 'Gestora · riesgo común 1,71 %', g: 'des', n: 1, c: 1, f: r => `${bs(r.base)} × 1,71 % = ${bs(r.riesgo)}` },
+  { k: 'comision', l: 'Gestora · comisión 0,5 %', g: 'des', n: 1, c: 1, f: r => `${bs(r.base)} × 0,5 % = ${bs(r.comision)}` },
+  { k: 'solAseg', l: 'Gestora · aporte solidario 0,5 %', g: 'des', n: 1, c: 1, f: r => `${bs(r.base)} × 0,5 % = ${bs(r.solAseg)} (el último componente absorbe el redondeo, para que los cuatro sumen el 12,71 %)` },
+  { k: 'gestora', l: 'Aporte a la Gestora (12,71 %)', g: 'des', ovt: 1, n: 1, c: 1, fuerte: 1, ojo: r => r.jub === 'Sí' && 'Jubilado: no aporta (supuesto, falta confirmar)', f: r => r.aporta === 'Sí' ? `${bs(r.base)} × 12,71 % = ${bs(r.gestora)} (tope: 60 mínimos = Bs 198.000)` : 'No aporta: jubilado' },
+  { k: 'solidario', l: 'Aporte Nacional Solidario', g: 'des', n: 1, c: 1, f: r => r.solidario ? `Por tramos sobre lo que pasa de Bs 13.000 = ${bs(r.solidario)}` : 'Gana menos de Bs 13.000' },
+  { k: 'neto', l: 'RC-IVA · neto', g: 'des', n: 1, c: 1, f: r => `${bs(r.tg)} − ${bs(r.gestora)} − ${bs(r.solidario)} = ${bs(r.neto)}` },
+  { k: 'sujeto', l: 'RC-IVA · sujeto a impuesto', g: 'des', n: 1, c: 1, f: r => `${bs(r.neto)} − 2 × ${bs(SMN)} = ${bs(r.sujeto)}` },
+  { k: 'impuesto', l: 'RC-IVA · impuesto 13 %', g: 'des', n: 1, c: 1, f: r => `${bs(r.sujeto)} × 13 % = ${bs(r.impuesto)}` },
+  { k: 'credito', l: 'RC-IVA · crédito de 1 mínimo', g: 'des', n: 1, c: 1, f: () => `${bs(SMN)} × 13 % = ${bs(r2(SMN * 0.13))}` },
+  { k: 'rciva', l: 'RC-IVA a retener', g: 'des', ovt: 1, n: 1, c: 1, fuerte: 1, f: r => `${bs(r.impuesto)} − ${bs(r.credito)} = ${bs(r.rciva)} (sin Form. 110; nunca negativo)` },
+  { k: 'anticipo', l: 'Anticipo de quincena', g: 'des', n: 1, v: cero, f: () => 'Ficha › Anticipo de quincena: no recibe' },
+  { k: 'desc', l: 'Total descuentos', g: 'des', n: 1, c: 1, fuerte: 1, f: r => `${bs(r.gestora)} + ${bs(r.solidario)} + ${bs(r.rciva)} = ${bs(r.desc)}` },
+
+  { k: 'caja10', l: 'Aporte Caja de Salud (10 %)', g: 'pat', ovt: 1, n: 1, c: 1, f: r => `${bs(r.tg)} × 10 % = ${bs(r.caja10)} · lo paga la empresa` },
+
+  { k: 'liquido', l: 'Líquido pagable', g: 'res', n: 1, c: 1, liq: 1, f: r => `${bs(r.tg)} − ${bs(r.desc)} = ${bs(r.liquido)}` },
+]
+
+const VISTAS = {
+  calculo: ['suc', 'dias', 'haber', 'hg', 'anios', 'bono', 'tg', 'gestora', 'solidario', 'rciva', 'anticipo', 'desc', 'liquido'],
+  desglose: ['dias', 'haber', 'hg', 'bono', 'tg', 'vejez', 'riesgo', 'comision', 'solAseg', 'gestora', 'solidario', 'neto', 'sujeto', 'impuesto', 'credito', 'rciva', 'desc', 'liquido'],
+  ministerio: COLS.filter(c => c.ovt).map(c => c.k),
+  todo: COLS.map(c => c.k),
+}
+let visibles = new Set(VISTAS.calculo)
+let segmento = 'todo'
+let busqueda = ''
+
+const valor = (c, r) => c.v ? c.v(r) : r[c.k]
+/* Las columnas que cuentan días, horas o veces: se escriben sin decimales. */
+const ENTEROS = new Set(['dias', 'horas', 'anios', 'he', 'hrn', 'hed', 'dt', 'nd'])
+
+function filasVisibles() {
+  return FILAS.filter(r => {
+    if (segmento !== 'todo' && r.suc !== segmento && r.reg !== segmento) return false
+    if (busqueda && !`${r.nombre} ${r.cargo}`.toLowerCase().includes(busqueda)) return false
+    return true
+  })
+}
+
+function dibujarHoja() {
+  const cols = COLS.filter(c => visibles.has(c.k))
+  const filas = filasVisibles()
+  // Fila 1: los grupos, con su color
+  let grupos = '<th class="fija1" style="background:#E2E8F0"></th><th class="fija2" style="background:#E2E8F0;color:#334155">Colaborador</th>'
+  let i = 0
+  while (i < cols.length) {
+    const g = cols[i].g; let n = 0
+    while (i < cols.length && cols[i].g === g) { n++; i++ }
+    grupos += `<th colspan="${n}" class="${GRUPOS[g].c}">${GRUPOS[g].t}</th>`
+  }
+  const cab = '<th class="fija1">#</th><th class="fija2">Nombre y cargo</th>' +
+    cols.map(c => `<th class="${c.n ? 'num' : ''}">${c.l}${c.ovt ? '<span class="marca-ovt">OVT</span>' : ''}</th>`).join('')
+  const cuerpo = filas.map((r, fi) => '<tr>' +
+    `<td class="fija1">${fi + 1}</td><td class="fija2"><b>${r.nombre}</b><br><span style="color:var(--apagado);font-size:11.5px">${r.cargo}</span></td>` +
+    cols.map(c => {
+      const v = valor(c, r)
+      const ojo = c.ojo && c.ojo(r)
+      let clase = [c.n ? 'num' : '', c.c ? 'calc' : '', c.fuerte ? 'fuerte-c' : '', c.liq ? 'liq' : '', ojo ? 'ojo' : ''].join(' ')
+      let txt
+      if (v === null) { clase += ' falta'; txt = 'Falta' }
+      else if (v === '' || v === undefined) { clase += ' vacio'; txt = '—' }
+      else if (c.n && typeof v === 'number') txt = ENTEROS.has(c.k) ? String(v) : bs(v)
+      else txt = v
+      if (c.k === 'gestora' && r.aporta === 'No') { clase += ' vacio'; txt = '—' }
+      return `<td class="${clase}" data-k="${c.k}" data-id="${r.id}">${txt}</td>`
+    }).join('') + '</tr>').join('')
+  const pie = `<td class="fija1"></td><td class="fija2">Total · ${filas.length} ${filas.length === 1 ? 'persona' : 'personas'}</td>` +
+    cols.map(c => {
+      if (!c.n || ['dias', 'horas', 'anios'].includes(c.k)) return '<td></td>'
+      if (ENTEROS.has(c.k)) return `<td class="num">${filas.reduce((a, r) => a + (Number(valor(c, r)) || 0), 0)}</td>`
+      const s = r2(filas.reduce((a, r) => a + (Number(valor(c, r)) || 0), 0))
+      return `<td class="num ${c.liq ? 'liq' : ''}">${bs(s)}</td>`
+    }).join('')
+  document.getElementById('hoja').innerHTML =
+    `<thead><tr class="g">${grupos}</tr><tr class="c">${cab}</tr></thead><tbody>${cuerpo}</tbody><tfoot><tr>${pie}</tr></tfoot>`
+  document.getElementById('cuenta-col').textContent = `${cols.length} de ${COLS.length}`
+  dibujarGrupos()
+  dibujarPanel()
+}
+
+/* Los chips de grupo: encienden o apagan un grupo entero de un toque. */
+function dibujarGrupos() {
+  document.getElementById('grupos-col').innerHTML = Object.entries(GRUPOS).map(([k, g]) => {
+    const todas = COLS.filter(c => c.g === k)
+    const on = todas.filter(c => visibles.has(c.k)).length
+    return `<button class="grupo-col ${on ? 'on' : ''}" data-g="${k}" style="${on ? `background:${g.color}14` : ''}">
+      <i style="background:${on ? g.color : '#CBD5E1'}"></i>${g.t} <span class="cuenta">${on}/${todas.length}</span></button>`
+  }).join('')
+}
+
+/* El panel de columnas: una casilla por columna, agrupadas. */
+function dibujarPanel() {
+  document.getElementById('panel-columnas').innerHTML = Object.entries(GRUPOS).map(([k, g]) => `
+    <h4><span style="color:${g.color}">${g.t}</span><button data-todas="${k}">Todas</button></h4>
+    ${COLS.filter(c => c.g === k).map(c => `
+      <label><input type="checkbox" data-col="${c.k}" ${visibles.has(c.k) ? 'checked' : ''}> ${c.l}
+      ${c.ovt ? '<span class="ovt marca-ovt" style="font-size:9.5px;font-weight:700;color:var(--verde-fuerte);background:#E7FAF1;border-radius:4px;padding:0 4px">OVT</span>' : ''}</label>`).join('')}`).join('')
+}
+
+function marcarVista(v) {
+  document.querySelectorAll('#vistas button').forEach(b => b.classList.toggle('activa', b.dataset.v === v))
+}
+
+document.getElementById('vistas').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return
+  visibles = new Set(VISTAS[b.dataset.v]); marcarVista(b.dataset.v); dibujarHoja()
+}
+document.getElementById('grupos-col').onclick = e => {
+  const b = e.target.closest('[data-g]'); if (!b) return
+  const todas = COLS.filter(c => c.g === b.dataset.g)
+  const algunas = todas.some(c => visibles.has(c.k))
+  todas.forEach(c => algunas ? visibles.delete(c.k) : visibles.add(c.k))
+  marcarVista(null); dibujarHoja()
+}
+document.getElementById('btn-columnas').onclick = e => {
+  e.stopPropagation()
+  const p = document.getElementById('panel-columnas'); p.style.display = p.style.display === 'none' ? '' : 'none'
+}
+document.getElementById('panel-columnas').addEventListener('click', e => {
+  e.stopPropagation()
+  const t = e.target.closest('[data-todas]')
+  if (t) { COLS.filter(c => c.g === t.dataset.todas).forEach(c => visibles.add(c.k)); marcarVista(null); dibujarHoja() }
+})
+document.getElementById('panel-columnas').addEventListener('change', e => {
+  const k = e.target.dataset.col; if (!k) return
+  e.target.checked ? visibles.add(k) : visibles.delete(k); marcarVista(null); dibujarHoja()
+})
+document.addEventListener('click', () => { document.getElementById('panel-columnas').style.display = 'none' })
+document.getElementById('segmento').onchange = e => { segmento = e.target.value; dibujarHoja() }
+document.getElementById('buscar').oninput = e => { busqueda = e.target.value.trim().toLowerCase(); dibujarHoja() }
+
+/* La barra de fórmula: tocar una celda dice qué es y de dónde sale. */
+document.getElementById('hoja').addEventListener('click', e => {
+  const td = e.target.closest('td[data-k]'); if (!td) return
+  document.querySelectorAll('#hoja td.sel').forEach(x => x.classList.remove('sel'))
+  td.classList.add('sel')
+  const c = COLS.find(x => x.k === td.dataset.k)
+  const r = FILAS.find(x => String(x.id) === td.dataset.id)
+  document.getElementById('fx-ref').textContent = `${r.nom} · ${c.l}`
+  let txt = c.f ? c.f(r) : (valor(c, r) === null ? c.falta : (c.vacioOk && !valor(c, r)) ? c.vacioOk : 'Dato de la ficha del colaborador')
+  const ojo = c.ojo && c.ojo(r)
+  if (ojo) txt += ` · ⚠ ${ojo}`
+  document.getElementById('fx-txt').textContent = txt
+})
+
+/* ═════════════ LA LISTA DE PLANILLAS ═════════════ */
+const PASO_DE = { borrador: 2, revision: 3, aprobada: 4, declarada: 5 }
+const puntos = (e) => {
+  const n = PASO_DE[e]
+  return `<span class="puntos">${[0, 1, 2, 3, 4].map(i => `<span class="${i < n ? 'si' : i === n ? 'ahora' : ''}"></span>`).join('')}<small>${e === 'declarada' ? 'Completa' : `Paso ${n + 1} de 5`}</small></span>`
+}
+const varia = (m, i) => {
+  const prev = MESES[i + 1]; if (!prev) return '<span class="variacion igual">—</span>'
+  const d = (m.tg - prev.tg) / prev.tg * 100
+  return Math.abs(d) < 0.05 ? '<span class="variacion igual">= sin cambio</span>' : `<span class="variacion sube">${d > 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(1).replace('.', ',')} %</span>`
+}
+document.getElementById('lista-meses').innerHTML = `
+  <div class="tabla-envoltura"><table class="tabla">
+    <thead><tr><th>Mes</th><th>Estado</th><th>Avance</th><th class="num">Personas</th><th class="num">Total ganado</th><th class="num">Descuentos</th><th class="num">Líquido pagable</th><th>Contra el mes anterior</th><th></th></tr></thead>
+    <tbody>
+      <tr><td colspan="9" class="anio">2026</td></tr>
+      ${MESES.map((m, i) => `
+      <tr class="fila-mes fila-clic ${i === 0 ? 'en-curso' : ''}" ${i === 0 ? 'data-ir="planilla-oct"' : ''}>
+        <td><div class="fuerte">${m.mes}</div><div style="color:var(--apagado);font-size:12px">${m.fecha}</div></td>
+        <td>${chip(m.estado)}</td>
+        <td>${puntos(m.estado)}</td>
+        <td class="num">${m.personas}</td>
+        <td class="num">${bs(m.tg)}</td>
+        <td class="num">${bs(r2(m.tg - m.liquido))}</td>
+        <td class="num liquido">${bs(m.liquido)}</td>
+        <td>${varia(m, i)}</td>
+        <td class="num"><i data-lucide="chevron-right" style="width:16px;color:var(--tenue)"></i></td>
+      </tr>`).join('')}
+    </tbody>
+  </table></div>`
+
+/* ═════════════ EL RESTO ═════════════ */
+document.getElementById('mini-kpis').innerHTML =
+  `<div class="kpi"><div class="t">Total ganado</div><div class="v">Bs ${bs(TOT.tg)}</div></div>` +
+  `<div class="kpi"><div class="t">Descuentos</div><div class="v">Bs ${bs(TOT.descuentos)}</div></div>` +
+  `<div class="kpi"><div class="t">Líquido</div><div class="v" style="color:var(--verde-fuerte)">Bs ${bs(TOT.liquido)}</div></div>`
+document.getElementById('tabla-personas').innerHTML = tablaPersonasMes()
+document.getElementById('tabla-novedades').innerHTML = tablaNovedades()
+document.getElementById('panel-aprobar').innerHTML = aprobarHTML()
+document.getElementById('panel-salidas').innerHTML = salidasHTML().replace(/<button class="btn btn-primario" disabled/g,
+  '<select class="sel" style="width:100%"><option>Toda la empresa</option><option>Regional Occidente</option><option>Regional Oriente</option><option>001 · La Paz</option><option>002 · Santa Cruz</option><option>010 · El Alto</option></select><button class="btn btn-primario" disabled')
+document.getElementById('lista-boletas').innerHTML = listaBoletas()
+document.getElementById('boleta-ejemplo').innerHTML = boletaHTML(PERSONAS[1])
+document.getElementById('escala').innerHTML = [[0, 0, 'Menos de 2 años'], [2, 5], [5, 11], [8, 18], [11, 26], [15, 34], [20, 42], [25, 50, '25 años o más']]
+  .map(([d, p, txt], i, a) => `<tr><td>${txt || `De ${d} a menos de ${a[i + 1][0]} años`}</td><td class="num">${p} %</td><td class="num">${bs(3 * SMN * p / 100)}</td></tr>`).join('')
+
+/* ═════════════ ENTIDADES: una tabla editable por catálogo ═════════════
+   Columnas con tipo: texto, o lista (`opciones`). Las celdas se escriben en el lugar y el
+   estado se actualiza sin volver a dibujar —redibujar en cada letra perdería el cursor—;
+   solo agregar o quitar filas y columnas vuelve a dibujar la tabla. */
+const ESTADOS = ['Vigente', 'Inactiva']
+const USO = ['La usa la empresa', 'No la usa']
+const DEPTOS = ['La Paz', 'Santa Cruz', 'Cochabamba', 'Oruro', 'Potosí', 'Tarija', 'Chuquisaca', 'Beni', 'Pando']
+const ENTIDADES = [
+  { id: 'suc-ovt', titulo: 'Sucursales ante el Ministerio', origen: 'empresa',
+    desc: 'El código que va en la columna «Sucursal» de la planilla OVT. Lo pone la empresa.',
+    cols: [{ t: 'Código', cod: 1 }, { t: 'Nombre' }, { t: 'Departamento', op: DEPTOS }, { t: 'Dirección' }, { t: 'Estado', op: ESTADOS }],
+    filas: [['001', 'La Paz', 'La Paz', 'Av. Arce 2631', 'Vigente'], ['002', 'Santa Cruz', 'Santa Cruz', 'Av. San Martín 155', 'Vigente'], ['010', 'El Alto', 'La Paz', 'Av. 6 de Marzo 1220', 'Vigente']] },
+  { id: 'cajas', titulo: 'Cajas de salud', origen: 'oficial',
+    desc: 'Los 9 códigos del instructivo del Ministerio. Se marca cuáles usa la empresa.',
+    cols: [{ t: 'Código', cod: 1 }, { t: 'Nombre' }, { t: 'Sigla' }, { t: 'Uso', op: USO }],
+    filas: [['1', 'Caja Nacional de Salud', 'C.N.S.', 'La usa la empresa'], ['2', 'Caja Petrolera de Salud', 'C.P.S.', 'No la usa'], ['3', 'Caja de Salud de Caminos', '', 'No la usa'],
+      ['4', 'Caja Bancaria Estatal de Salud', 'C.B.E.S.', 'No la usa'], ['5', 'Caja de Salud de la Banca Privada', 'C.S.B.P.', 'No la usa'], ['6', 'Caja de Salud Cordes', '', 'No la usa'],
+      ['7', 'Seguro Social Universitario', 'S.I.S.S.U.B.', 'No la usa'], ['8', 'Corporación del Seguro Social Militar', 'COSSMIL', 'No la usa'], ['9', 'Seguro Integral de Salud', 'SINEC', 'No la usa']] },
+  { id: 'suc-caja', titulo: 'Sucursales de la Caja', origen: 'empresa',
+    desc: 'Dónde está afiliada la empresa en cada caja, con su número de empleador.',
+    cols: [{ t: 'Código', cod: 1 }, { t: 'Caja', op: ['Caja Nacional de Salud', 'Caja Petrolera de Salud', 'Caja de Salud de la Banca Privada'] }, { t: 'Departamento', op: DEPTOS }, { t: 'N° de empleador' }, { t: 'Estado', op: ESTADOS }],
+    filas: [['01', 'Caja Nacional de Salud', 'La Paz', '01-730-00412', 'Vigente'], ['02', 'Caja Nacional de Salud', 'Santa Cruz', '', 'Vigente']] },
+  { id: 'gestoras', titulo: 'Gestoras (AFP)', origen: 'oficial',
+    desc: 'El instructivo trae 1 y 2 (las AFP privadas); la planilla real declara 3, que es la Gestora Pública.',
+    cols: [{ t: 'Código', cod: 1 }, { t: 'Nombre' }, { t: 'Estado', op: ESTADOS }],
+    filas: [['1', 'AFP Previsión', 'Inactiva'], ['2', 'AFP Futuro', 'Inactiva'], ['3', 'Gestora Pública de la Seguridad Social', 'Vigente']] },
+  { id: 'suc-gestora', titulo: 'Sucursales de la Gestora', origen: 'empresa',
+    desc: 'La oficina de la Gestora a la que se reporta cada grupo de colaboradores.',
+    cols: [{ t: 'Código', cod: 1 }, { t: 'Nombre' }, { t: 'Departamento', op: DEPTOS }, { t: 'Estado', op: ESTADOS }],
+    filas: [['LP', 'Gestora La Paz', 'La Paz', 'Vigente'], ['SC', 'Gestora Santa Cruz', 'Santa Cruz', 'Vigente']] },
+]
+const celda = (col, v, fi, ci) => col.op
+  ? `<select data-f="${fi}" data-c="${ci}">${['', ...col.op].map(o => `<option ${o === v ? 'selected' : ''}>${o}</option>`).join('')}</select>`
+  : `<input data-f="${fi}" data-c="${ci}" value="${(v || '').replace(/"/g, '&quot;')}" placeholder="${col.cod ? '—' : ''}">`
+function dibujarEntidad(e) {
+  const caja = document.getElementById('ent-' + e.id)
+  caja.innerHTML = `
+    <div class="cab-ent">
+      <div><h2>${e.titulo}<span class="origen ${e.origen}">${e.origen === 'oficial' ? 'Catálogo oficial' : 'Lo define la empresa'}</span></h2><p>${e.desc}</p></div>
+      <div class="acciones">
+        <button class="btn btn-sec btn-chico" data-mas-col>+ Columna</button>
+        <button class="btn btn-primario btn-chico" data-mas-fila>+ Fila</button>
+      </div>
+    </div>
+    <div class="tabla-envoltura"><table class="editable">
+      <thead><tr>${e.cols.map((c, ci) => `<th class="${c.cod ? 'col-cod' : ''} ${c.nueva ? 'nueva' : ''}"><input data-titulo="${ci}" value="${c.t}" ${c.nueva ? '' : 'readonly'}></th>`).join('')}<th class="col-x"></th></tr></thead>
+      <tbody>${e.filas.map((f, fi) => `<tr class="${f.nueva ? 'nueva' : ''}">${e.cols.map((c, ci) => `<td class="${c.cod ? 'col-cod' : ''}">${celda(c, f[ci], fi, ci)}</td>`).join('')}
+        <td class="col-x"><button class="quitar" data-quitar="${fi}" title="Quitar fila">✕</button></td></tr>`).join('')}</tbody>
+    </table></div>
+    <div style="color:var(--tenue);font-size:12px;margin-top:8px">${e.filas.length} ${e.filas.length === 1 ? 'fila' : 'filas'} · ${e.cols.length} columnas</div>`
+  caja.onclick = ev => {
+    if (ev.target.closest('[data-mas-fila]')) {
+      const f = e.cols.map(() => ''); f.nueva = true; e.filas.push(f); dibujarEntidad(e)
+      caja.querySelector('tbody tr:last-child input, tbody tr:last-child select')?.focus()
+    } else if (ev.target.closest('[data-mas-col]')) {
+      e.cols.push({ t: 'Columna nueva', nueva: true }); e.filas.forEach(f => f.push('')); dibujarEntidad(e)
+      const th = caja.querySelectorAll('thead input'); th[th.length - 1].select()
+    } else if (ev.target.closest('[data-quitar]')) {
+      e.filas.splice(Number(ev.target.closest('[data-quitar]').dataset.quitar), 1); dibujarEntidad(e)
+    }
+  }
+  caja.oninput = ev => {
+    const t = ev.target
+    if (t.dataset.titulo !== undefined) e.cols[t.dataset.titulo].t = t.value
+    else if (t.dataset.f !== undefined) e.filas[t.dataset.f][t.dataset.c] = t.value
+  }
+}
+document.getElementById('entidades').innerHTML = ENTIDADES.map(e => `<div class="tarjeta" id="ent-${e.id}"></div>`).join('')
+ENTIDADES.forEach(dibujarEntidad)
+
+dibujarHoja()
+pasoAPaso(document.getElementById('pasos-oct'), [
+  { t: 'Personas', d: 'Quién entra' },
+  { t: 'Novedades', d: 'Lo propio del mes' },
+  { t: 'Revisar', d: 'La hoja completa' },
+  { t: 'Aprobar', d: 'Se congela' },
+  { t: 'Salidas', d: 'Ministerio, boletas' },
+], 2)
+arrancar('planilla-oct')
+</script>
+</body>
+</html>

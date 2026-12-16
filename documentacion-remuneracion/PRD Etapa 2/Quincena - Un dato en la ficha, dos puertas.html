@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Quincena: un dato en la ficha, dos puertas</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  td.n { text-align: right; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<h1>Quincena · un dato en la ficha, dos puertas</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración › Descuentos › Anticipos › Quincena · Construido el 05/11/2026. Sale de la decisión P2 («reglas de quincena», 03/11) y del HTML «Qué cambia fuera de Planillas», versión 2: Israel eligió la opción D el 04/11.</p>
+
+<h2>Qué es</h2>
+<p>La quincena de cada persona es <b>un solo dato, guardado en su ficha</b> (Remuneración › «¿Recibe anticipo de quincena?», «Tipo de anticipo» y «Valor»). Se edita por dos puertas: <b>la ficha</b>, de a una persona, y <b>Descuentos › Anticipos › Quincena</b>, de a una o de a muchas. Las dos escriben el mismo dato, así que nunca dicen cosas distintas.</p>
+<p>No hay una regla de la empresa que se herede: respeta la decisión del 23/09 de sacar la herencia empresa/persona de la ficha. Quien entra a la empresa viene <b>sin quincena</b> (el valor de fábrica de la ficha es «No» y el campo no es obligatorio) hasta que alguien la configure.</p>
+<div class="bien"><b>La ficha no cambia:</b> ni sus campos, ni el alta, ni la carga masiva de Gestión de Personas. No hay nada que avisar a desarrollo ni datos que pasar.</div>
+
+<h2>Lo que se suma a Quincena</h2>
+<table>
+  <tr><th>Pieza</th><th>Qué hace</th></tr>
+  <tr><td class="et">Botones arriba de la tabla</td><td>«Subir Excel», «Aplicar a un grupo» y «Sumar a alguien». «Sumar a alguien» era un enlace al pie de la tabla y no se encontraba.</td></tr>
+  <tr><td class="et">Filtro «Sin quincena»</td><td>Muestra a quienes tienen «No» en la ficha. Antes no aparecían en ningún lado. Quien ingresó este mes o el anterior lleva la marca «ingresó el…». Cada fila tiene «Configurar».</td></tr>
+  <tr><td class="et">Aplicar a un grupo</td><td><b>Pantalla entera</b> (no una ventana, pedido de Israel del 05/11): arriba «A quién», «Cuánto» y «Para cuándo»; abajo, a lo ancho, la tabla de quiénes. El grupo se arma por organigrama con la misma pieza «A quién le toca» de los bonos (regional, sucursal, unidad, cargo y los niveles que la empresa encendió), o «Toda la empresa». Se puede excluir a quienes están en período de prueba. Se elige cómo se calcula, el valor y para cuándo. La ventana muestra la tabla de quiénes: antes, después, qué les pasa (empiezan, cambian de valor, sin cambios) y el monto del mes.</td></tr>
+  <tr><td class="et">Subir Excel</td><td><b>Pantalla entera en tres pasos.</b> 1 · Arme la plantilla: a quiénes (toda la empresa o según organización; con o sin quincena hoy) y qué columnas lleva además de CI, nombre, cómo se calcula y valor (código, cargo, los niveles de Organización que la empresa encendió, fecha de ingreso, haber básico). Las columnas elegidas se recuerdan: cada empresa decide las suyas. Al lado, la lista de quiénes van. 2 · Súbala. 3 · Revise y aplique. Se reconoce a cada persona por su CI (o por su nombre si falta). Antes de aplicar muestra cuántas cambian, cuántas quedan igual y cuántas filas tienen error, con su motivo. Las filas con error se bajan en otro Excel, con la columna «Motivo».</td></tr>
+</table>
+
+<h2>Reglas</h2>
+<table>
+  <tr><th>Tema</th><th>Regla</th></tr>
+  <tr><td class="et">No queda una regla guardada</td><td>«Aplicar a un grupo» y «Subir Excel» cambian las fichas de quienes están hoy. Quien entre después viene sin quincena y aparece en «Sin quincena».</td></tr>
+  <tr><td class="et">Para cuándo</td><td>Igual que el cambio en lote: «Solo este mes» no toca la ficha y se marca en la tabla; «De este mes en adelante» cambia la ficha. Sin opción marcada no se aplica. Si la quincena del mes ya se pagó, solo la ficha.</td></tr>
+  <tr><td class="et">Solo cambia lo que cambia</td><td>A quien ya tiene el mismo valor no se le toca la ficha. El botón dice cuántas fichas se cambian.</td></tr>
+  <tr><td class="et">Período de prueba</td><td>Los primeros 3 meses desde la fecha de ingreso, contados al día 15 del mes (art. 13 de la Ley General del Trabajo). La ficha no tiene un campo propio: <b>a confirmar con la especialista</b>.</td></tr>
+  <tr><td class="et">Errores del Excel</td><td>CI que no es de nadie activo; «Cómo se calcula» que no se entiende (se acepta Porcentaje, Monto fijo o Sin quincena); valor vacío o cero; porcentaje mayor que 100; monto mayor que el haber básico; la misma persona dos veces. La fila con error queda fuera; el resto se aplica.</td></tr>
+  <tr><td class="et">Las columnas que informan</td><td>Cargo, lugar, haber y las demás ayudan a quien llena el Excel, pero no se leen al subir: solo cuentan CI, nombre, cómo se calcula y valor.</td></tr>
+  <tr><td class="et">Quien no viene en el Excel</td><td>Queda como está. Para quitarle la quincena a alguien, se escribe «Sin quincena».</td></tr>
+  <tr><td class="et">Deshacer y bitácora</td><td>Después de aplicar se vuelve a Anticipos, y el aviso ofrece «Deshacer». Cada cambio a las fichas queda anotado con quién, cuándo y cómo («Aplicó a un grupo: 10 %», «Subió el Excel «…»»).</td></tr>
+</table>
+
+<h3>Ejemplo</h3>
+<p>La empresa decide dar el 10 % del haber a todos los auxiliares de farmacia y cajeros. En «Aplicar a un grupo» elige Cargo = Auxiliar de Farmacia o Cajero: son 36, de los cuales 10 están en período de prueba y quedan fuera. Escribe 10 %, «De diciembre en adelante», revisa la tabla (26 empiezan a recibir) y cambia las 26 fichas. Un auxiliar que entra en enero viene sin quincena y aparece en «Sin quincena» con la marca «ingresó el…».</p>
+
+<h2>Con qué se conecta</h2>
+<ul>
+  <li><b>La ficha del colaborador:</b> los tres campos de la quincena, sin cambios. Lo que se cambia en Quincena se ve en la ficha, y al revés.</li>
+  <li><b>Organización:</b> los niveles y el organigrama con los que se arma el grupo.</li>
+  <li><b>La quincena del mes:</b> la lista del 15, el archivo del banco y «Marcar como pagada» leen este dato.</li>
+</ul>
+
+<h2>Lo que falta</h2>
+<div class="aviso">
+<ul>
+  <li><b>Confirmar con la especialista</b> si el período de prueba se cuenta como 3 meses desde el ingreso, y si las empresas suelen no dar quincena en ese tiempo.</li>
+  <li><b>Cómo paga cada empresa</b> (comentario de Israel, 04/11): por banco con su formato, por otro medio o en efectivo. Hoy el archivo del banco tiene un solo formato. Se ve con la especialista.</li>
+</ul>
+</div>
+
+<h2>Casos de QA</h2>
+<p>CU-REM-143 · La quincena: botones a la vista y quienes no la tienen. CU-REM-144 · Aplicar la quincena a un grupo. CU-REM-145 · Subir la quincena desde Excel.</p>
+
+</body>
+</html>

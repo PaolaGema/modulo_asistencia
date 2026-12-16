@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 1 · Parámetros generales · Cómo se cambia un parámetro</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Parámetros generales · Cómo se cambia un parámetro</h1>
+<p class="sub">Insumo para el PRD · Módulo de Remuneración › Parámetros › Generales · Construido en el prototipo el 17/10/2026</p>
+
+<p>Cómo se ven y cómo se cambian los cuatro parámetros generales: la base de cálculo del año, la base de cálculo del mes, el salario mínimo nacional y la clasificación laboral de la empresa. Vale para los cuatro por igual.</p>
+
+<h2>La pantalla</h2>
+<p><strong>Una fila por parámetro</strong>, agrupadas en <em>Cálculo</em>, <em>Valores legales</em> y <em>Empresa ante el Ministerio</em>. Cada fila tiene el nombre, una línea de para qué sirve y, a la derecha, <strong>el valor que rige hoy y desde cuándo</strong>. Los cuatro entran en la pantalla sin bajar: lo que alguien viene a comprobar («¿está cargado el mínimo de este año?») se contesta de un vistazo.</p>
+<table>
+  <tr><th style="width:34%">En la fila</th><th>Qué muestra</th></tr>
+  <tr><td class="et">Con valor</td><td>El valor y la fecha: <em>«Bs 3.300,00 · desde el 01/01/2026»</em>. Si nadie lo cambió nunca: <em>«desde la apertura de la empresa»</em></td></tr>
+  <tr><td class="et">Sin configurar</td><td><em>«Sin configurar · la columna de la planilla queda vacía»</em>, y el botón dice <em>Configurar</em> en vez de <em>Cambiar</em>. Solo la clasificación laboral puede estar así: es opcional para el Ministerio</td></tr>
+  <tr><td class="et">Con un valor programado</td><td>Una etiqueta ámbar: <em>«Desde el 01/01/2027: Bs 3.600,00»</em> <em>(valor de ejemplo)</em>. Así nadie se sorprende el mes en que empieza a regir</td></tr>
+</table>
+
+<h2>El cambio, en un panel lateral</h2>
+<p>El botón <em>Cambiar</em> abre un panel a la derecha. Ahí se elige o se carga el valor, con la fecha desde la que rige cuando corresponde, y abajo está el <strong>historial</strong>: lo vigente en verde, lo programado en ámbar y lo anterior en gris, cada uno con su fecha y quién lo cargó.</p>
+<table>
+  <tr><th style="width:34%">Parámetro</th><th>Qué se carga</th></tr>
+  <tr><td class="et">Base del año y base del mes</td><td>Se elige una de las dos opciones. Rige <strong>desde el día en que se guarda</strong></td></tr>
+  <tr><td class="et">Salario mínimo nacional</td><td>El monto y la fecha de vigencia</td></tr>
+  <tr><td class="et">Clasificación laboral</td><td>Uno de los diez códigos oficiales y la fecha de vigencia</td></tr>
+</table>
+
+<h2>Que un error de dedo no llegue a la planilla</h2>
+<p>Estos valores se tocan pocas veces y mueven el cálculo entero: un cero de más en el salario mínimo cambia el bono de antigüedad, el RC-IVA y el tope de la Gestora de todas las personas. Por eso:</p>
+<ol>
+  <li><strong>Solo el botón abre la edición.</strong> Un clic en la fila no hace nada, y en la pantalla no hay ningún campo que se pueda tocar sin querer.</li>
+  <li><strong>Lo que se escribe se lee de vuelta.</strong> Debajo del monto: <em>«Se va a guardar Bs 33.000,00 · +900 % sobre el vigente»</em>, con separadores de miles. Si la variación es grande, se marca en ámbar.</li>
+  <li><strong>Nada se guarda de un solo clic.</strong> Primero <em>Revisar el cambio</em>, que muestra:
+    <ul>
+      <li>el valor de hoy tachado y el nuevo;</li>
+      <li>desde cuándo rige, o «queda programado» si la fecha es futura;</li>
+      <li>qué toca (por ejemplo, para el mínimo: el bono de antigüedad, el RC-IVA y el tope de la Gestora);</li>
+      <li>qué planillas: las abiertas se recalculan y avisan el cambio, las aprobadas no cambian.</li>
+    </ul>
+    Recién ahí, <em>Confirmar el cambio</em>. <em>Volver a editar</em> regresa sin perder lo cargado.</li>
+  <li><strong>Un salto grande pide una confirmación aparte.</strong> Si el monto se mueve más de un 25 % respecto al vigente, hay que marcar <em>«Revisé el monto: es Bs …»</em> para poder confirmar. El mínimo subió 20 % de 2025 a 2026: un decreto real pasa sin aviso, un cero de más no.</li>
+  <li><strong>La fecha no puede caer en una planilla aprobada.</strong> Una planilla aprobada guarda sus números y no se mueve; un valor que dijera regir ese mes mentiría. El aviso dice desde cuándo se puede: <em>«La planilla de septiembre de 2026 ya está aprobada: la fecha puede ser desde el 01/10/2026.»</em> Y, como antes, tiene que ser posterior a la del último valor cargado.</li>
+  <li><strong>Cerrar no tira lo cargado sin preguntar.</strong> Si se cierra el panel (con la cruz, con Escape o tocando afuera) con algo a medio cargar, aparece <em>«Tienes un cambio sin guardar»</em> con <em>Seguir editando</em> y <em>Descartar el cambio</em>. Si se sale de la pantalla, vale el aviso de cambios sin guardar del resto del sistema.</li>
+  <li><strong>Deshacer.</strong> Después de confirmar, el aviso de abajo (<em>«Guardado»</em> o <em>«Programado: rige desde el …»</em>) trae <em>Deshacer</em> durante ocho segundos, y vuelve exactamente al valor de antes.</li>
+</ol>
+<div class="nota"><p><strong>Los avisos, uno por vez</strong>, y el que corresponde a lo que falta primero: decirle «falta la fecha» a quien todavía no eligió nada lo manda a mirar el campo equivocado.</p></div>
+
+<h2>Ajustes del 13/11/2026 · prueba por capas</h2>
+<ul>
+<li><strong>Un mínimo programado se ve donde mueve un monto.</strong> Si hay un salario mínimo nuevo con fecha futura, la base del bono de antigüedad y el tope de aportes muestran el aviso «Desde el [fecha]: Bs [monto], por el mínimo de Bs [mínimo]», aunque su número de salarios mínimos no cambie (CU-REM-59, escenario 7; CU-REM-60, escenario 9).</li>
+<li><strong>Una tasa negativa tiene su propio aviso:</strong> «Ninguna tasa puede ser negativa.», en la Gestora y en los aportes patronales (CU-REM-60, escenario 8).</li>
+<li>En la tabla de componentes de la Gestora, los que no llevan tope dicen «Sin tope».</li>
+<li>La variación de la UFV se muestra con dos decimales cuando es menor a 1 %: «+0,02 %» ya no se lee «+0 %».</li>
+</ul>
+
+<h2>Lo que queda para después</h2>
+<ul>
+  <li><strong>Quién puede cambiar parámetros.</strong> Hoy, el administrador. Depende de Roles y permisos.</li>
+  <li><strong>Si un cambio legal pasa por aprobación</strong>, como la planilla. Sería el control más fuerte; a decidir.</li>
+  <li><strong>Vigencia con fecha para las dos bases.</strong> Hoy rigen desde el día en que se cambian; darles fecha es un cambio en el cálculo.</li>
+</ul>
+
+<p class="sub">Referencias de diseño (Refero): las filas con el valor a la derecha, de Kitchen y Fingerprint; el panel lateral, de Lemon Squeezy; «revisar y confirmar», de Fresha; el aviso de cambios sin guardar, de Loom.</p>
+
+</body>
+</html>

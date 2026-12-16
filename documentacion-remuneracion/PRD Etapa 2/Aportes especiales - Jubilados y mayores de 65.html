@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Aportes especiales: jubilados y mayores de 65</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  td.n { text-align: right; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<h1>Aportes especiales · Jubilados y mayores de 65</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración › Planilla de sueldos › Aportes especiales · Construido el 23/11/2026 (versión <code>f023bd1</code>)</p>
+
+<div class="aviso"><b>A validar con Fabiola.</b> Las partes del trabajador de los cuatro casos de jubilado las confirmó ella (cuadro de su prima, 23/11). Falta confirmar si al empleado jubilado la empresa le sigue pagando el aporte patronal solidario y la provivienda: vienen marcados, como dice el folleto de la Gestora para dependientes.</div>
+
+<h2>Qué es</h2>
+<p>La lista de las personas que no aportan a la Gestora como todos —jubilados que siguen trabajando y mayores de 65—, con una casilla por cada parte del aporte. La planilla del mes les cobra solo las partes marcadas. Vive en Remuneración y <b>no en la ficha</b>: la ficha está en producción y el dato pasa allá después, con los desarrolladores (Israel, D3: «para no tocar ficha y ya después lo agregamos en la ficha»).</p>
+
+<h2>Las decisiones</h2>
+<table>
+<tr><th>Código</th><th>Qué se decidió</th><th>Cómo quedó</th></tr>
+<tr><td>D2</td><td>B · A los 65 no cambia nada solo</td><td>Quien cumple 65 sin jubilarse sigue con el 12,71 % hasta que RRHH lo agregue a la lista. Souly lo avisa en «Para revisar» con la Ley 065, art. 83, a la vista.</td></tr>
+<tr><td>D3</td><td>A · «Planilla de sueldos › Aportes especiales»</td><td>Por ahora aquí; después se busca un lugar mejor.</td></tr>
+</table>
+
+<h2>Las situaciones y lo que Souly marca</h2>
+<table>
+<tr><th>Situación</th><th>No se cobra</th><th class="n">Persona</th><th class="n">Empresa</th></tr>
+<tr><td>Jubilado, sigue aportando (menos de 65)</td><td>nada</td><td class="n">12,71 %</td><td class="n">7,21 %</td></tr>
+<tr><td>Jubilado, sigue aportando (65 o más)</td><td>riesgo común, riesgo profesional</td><td class="n">11 %</td><td class="n">5,5 %</td></tr>
+<tr><td>Jubilado, no aporta (menos de 65)</td><td>renta de vejez</td><td class="n">2,71 %</td><td class="n">7,21 %</td></tr>
+<tr><td>Jubilado, no aporta (65 o más)</td><td>renta de vejez y los dos riesgos</td><td class="n">1 %</td><td class="n">5,5 %</td></tr>
+<tr><td>65 o más, sin jubilarse</td><td>los dos riesgos</td><td class="n">11 %</td><td class="n">5,5 %</td></tr>
+<tr><td>Otro caso</td><td>lo que marque RRHH</td><td class="n">—</td><td class="n">—</td></tr>
+</table>
+<p>La edad sale de la fecha de nacimiento de la ficha (1.21) al mes elegido. RRHH puede cambiar cualquier casilla. El Aporte Nacional Solidario (por tramos, sobre lo que pasa de Bs 13.000) no lleva casilla: se cobra siempre.</p>
+
+<h2>Cómo llega a la planilla</h2>
+<ul>
+<li>Si la persona está en la lista ese mes, <b>manda la lista y no la ficha</b> (aunque la ficha diga que no aporta).</li>
+<li>Las partes que no se cobran quedan en 0 en su columna, con «No se cobra: … (Aportes especiales)».</li>
+<li>La lista va con los parámetros guardados: una planilla abierta avisa «Cambiaron los datos» y lo toma al recalcular; una aprobada no cambia.</li>
+<li>Quien está en la lista entra al archivo de la Gestora aunque su ficha diga que no aporta.</li>
+</ul>
+<div class="formula">Ejemplo, total ganado 8.000
+Jubilado que aporta, 65 o más:   8.000 × (10 + 0,5 + 0,5) %  = 880,00     empresa: 8.000 × 5,5 % = 440,00
+Jubilado que no aporta, 65 o más: 8.000 × (0,5 + 0,5) %      =  80,00
+Jubilado que no aporta, 16.000:   16.000 × 1 % = 160,00 + Aporte Nacional Solidario 34,50</div>
+
+<h2>La pantalla</h2>
+<ul>
+<li><b>Para revisar:</b> quien está activo, no está en la lista y su ficha dice que es jubilado, o cumplió 65. «Agregar» abre la ventana con la situación puesta.</li>
+<li><b>La tabla:</b> colaborador y edad, situación y desde qué mes, cuánto paga la persona y cuánto la empresa, con lo que no se cobra debajo. «Editar» y «Quitar».</li>
+<li><b>Agregar o editar:</b> persona, desde qué mes, situación, las siete casillas, cuánto resulta y un respaldo opcional. Historial por persona y «Deshacer».</li>
+<li><b>Quitar:</b> pide confirmar y desde qué mes; desde ahí vuelve lo de la ficha.</li>
+</ul>
+
+<h2>Lo que falta</h2>
+<ul>
+<li>Pasar el dato a la ficha, con los desarrolladores (ficha en producción: se avisa antes).</li>
+<li>El retroactivo todavía recalcula la Gestora de cada mes con lo de la ficha: falta que use la lista.</li>
+<li>La planilla del Ministerio sigue diciendo «aporta / no aporta» según la ficha.</li>
+<li>Los tipos de asegurado (minero, estacional, consultor), aparte.</li>
+</ul>
+<p>Casos de QA: CU-REM-231 a 235 (FL-REM-14).</p>
+</body>
+</html>

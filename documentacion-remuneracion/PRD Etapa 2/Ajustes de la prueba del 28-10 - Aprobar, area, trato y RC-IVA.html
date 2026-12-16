@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Ajustes de la prueba del 28/10</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Ajustes de la prueba del 28/10 · Aprobar, quién lleva las planillas, el trato y el RC-IVA en la hoja</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración › Planilla de sueldos, Parámetros › Generales, Boletas de pago y Mi espacio · Construido el 28/10/2026, después de probar el prototipo en el navegador. Aprobado por Israel sobre el ejemplo «Prueba del 28-10 · Aprobar, textos y RC-IVA».</p>
+
+<h2>Qué es</h2>
+<p>Cuatro ajustes que salieron de recorrer el módulo completo con datos de prueba. Ninguno cambia un monto de la planilla: cambian cómo se confirma, cómo se nombra a quien lleva las planillas, cómo habla el sistema y qué se ve en la hoja de revisión.</p>
+
+<h2>Decisiones</h2>
+<table>
+  <tr><th>Tema</th><th>Decisión</th></tr>
+  <tr><td class="et">Confirmar antes de aprobar</td><td>Aprobar el <strong>último paso</strong> de la cadena abre una ventana con las personas, el total ganado, el líquido y lo que pasa al aprobar. Es lo único sin vuelta atrás. Los pasos intermedios y publicar una boleta suelta siguen en un clic.</td></tr>
+  <tr><td class="et">Quién lleva las planillas</td><td>Un dato de la empresa en Parámetros › Generales: «Área que lleva las planillas» (Recursos Humanos, Contabilidad, Administración…). Los textos lo usan en vez de «RRHH». Sin cargar, dicen «el área de planillas». No hay un área de fábrica.</td></tr>
+  <tr><td class="et">El trato</td><td><strong>Usted</strong>, en todo el sistema: en lo que ve la persona y en lo que ve quien lleva las planillas. Antes había textos en «tú» y en «vos» mezclados.</td></tr>
+  <tr><td class="et">El aviso de la boleta</td><td>Es opcional: puede ir por correo, por WhatsApp o de palabra. «Copiar aviso» está en la fila de cada persona, tenga correo o no. Ningún texto promete un canal.</td></tr>
+  <tr><td class="et">El RC-IVA en la hoja</td><td>La vista «Desglose» suma el Formulario 110, el saldo anterior y el saldo para el mes siguiente. La vista «Cálculo» no cambia.</td></tr>
+</table>
+
+<h2>La ventana de aprobar</h2>
+<p>Dice, en este orden:</p>
+<ul>
+  <li><strong>Las cifras:</strong> personas, total ganado y líquido pagable.</li>
+  <li><strong>Los montos quedan congelados:</strong> si después cambia una ficha o un parámetro, el mes ya no se mueve.</li>
+  <li><strong>Las dos UFV (Unidad de Fomento de Vivienda) del mes quedan usadas</strong> y ya no se pueden corregir.</li>
+  <li><strong>Las boletas,</strong> según cómo las publica la empresa: «quedan listas para publicarlas», «se publican ahora» (con cuántos avisos por correo) o «se publican solas el … a las …».</li>
+  <li><strong>Un aviso:</strong> después de aprobar, la planilla no vuelve al borrador ni se puede anular.</li>
+</ul>
+<p>Botones: «Cancelar» y «Aprobar y congelar». Escape o tocar afuera también cierran sin aprobar.</p>
+
+<h2>Cómo habla el sistema</h2>
+<p>Cuatro reglas, para todo texto nuevo:</p>
+<ol>
+  <li><strong>Los botones dicen la acción y el objeto, sin trato:</strong> «Enviar montos», «Enviar formulario», «Agregar criterio». A dónde va algo se dice al lado, no en el botón.</li>
+  <li><strong>Las frases usan verbos simples:</strong> «Agregue un nombre al bono», «entréguelo a Contabilidad». No «Póngale» ni «entrégueselo».</li>
+  <li><strong>El área se nombra solo donde aporta:</strong> quién pide, quién devuelve, a quién se entrega.</li>
+  <li><strong>El aviso no promete un canal.</strong></li>
+</ol>
+<table>
+  <tr><th>Antes</th><th>Ahora</th></tr>
+  <tr><td>Ponle un nombre al bono</td><td>Agregue un nombre al bono</td></tr>
+  <tr><td>Enviar a RRHH (carga de montos)</td><td>Enviar montos</td></tr>
+  <tr><td>RRHH te lo devolvió</td><td>Devuelto por Contabilidad</td></tr>
+  <tr><td>Si tenés facturas, subí tu formulario… entregáselo a RRHH</td><td>Si tiene facturas, suba su formulario… entréguelo a Contabilidad</td></tr>
+  <tr><td>Te avisamos por correo cuando RRHH publique la de este mes</td><td>La de este mes aparecerá aquí cuando se publique</td></tr>
+</table>
+
+<h2>El RC-IVA en la vista «Desglose»: un ejemplo</h2>
+<p>En noviembre, Lucía presentó el Formulario 110 con Bs 500 en la casilla 693 (el crédito de sus facturas). Con las columnas nuevas, la fila se lee de izquierda a derecha:</p>
+<div class="formula">impuesto 785,17 − crédito de un mínimo 429,00 = 356,17
+Formulario 110: 500,00  →  RC-IVA a retener: 0,00
+saldo para diciembre: 500,00 − 356,17 = 143,83</div>
+<p>En diciembre, el saldo anterior actualizado (143,83) se descuenta del impuesto neto (389,77) y se retienen 245,94.</p>
+
+<h2>Otros arreglos de la misma prueba</h2>
+<ul>
+  <li><strong>Fechas y horas del lugar:</strong> el historial mostraba la hora universal (una aprobación de las 13:01 decía 17:01) y, después de las 20:00, «hoy» ya era el día siguiente.</li>
+  <li><strong>Costo de un bono:</strong> el aporte patronal a la Gestora se calcula solo sobre quienes aportan, como en la planilla. El jubilado que no aporta ya no lo suma.</li>
+  <li><strong>«Ver cómo sale»</strong> abre las columnas de cada declaración en una ventana junto al botón, no al pie de la página.</li>
+  <li>Cada pantalla abre arriba, la pestaña del navegador dice el módulo, y ya no aparecen nombres del equipo en los textos de pantalla.</li>
+</ul>
+
+<h2>Qué falta</h2>
+<div class="nota">El trato de usted se aplicó en Remuneración y en lo de Remuneración que se ve en Mi espacio. El resto de los módulos del prototipo (Onboarding, Documentación, Gestión de personas) sigue como estaba: aplicarlo ahí es una decisión aparte.</div>
+
+</body>
+</html>

@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadena de aprobación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Maqueta de la propuesta del 06/10/2026: la cadena de aprobación de la planilla de sueldos.
+   Mismos colores y medidas del prototipo (remuneracion.css e index.css). */
+:root{
+  --navy:#0C2D40; --green:#00E091; --green-fuerte:#00875A; --green-tint:#F3FFF9;
+  --text:#334155; --text-muted:#64748b; --text-heading:#0C2D40;
+  --border:#e8ecf0; --border-soft:#dfe5ea; --bg-app:#F2F5FB; --surface-card:#fff; --surface-hover:#F6F8FB;
+  --amber-bg:rgba(245,158,11,.14); --amber:#b45309; --blue-bg:rgba(59,130,246,.12); --blue:#2563eb;
+  --ok-bg:rgba(0,224,145,.14); --red:#b91c1c; --red-bg:#fdecea;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --text:#cbd5e1; --text-muted:#A9B7C6; --text-heading:#F5F7FA; --border:rgba(255,255,255,.08); --border-soft:rgba(255,255,255,.12);
+  --bg-app:#0D1117; --surface-card:#161B22; --surface-hover:#1c2330; --green-tint:rgba(0,224,145,.08); --amber:#fbbf24; --blue:#93c5fd; --red:#fca5a5; --red-bg:rgba(185,28,28,.18);
+}}
+:root[data-theme="dark"]{
+  --text:#cbd5e1; --text-muted:#A9B7C6; --text-heading:#F5F7FA; --border:rgba(255,255,255,.08); --border-soft:rgba(255,255,255,.12);
+  --bg-app:#0D1117; --surface-card:#161B22; --surface-hover:#1c2330; --green-tint:rgba(0,224,145,.08); --amber:#fbbf24; --blue:#93c5fd; --red:#fca5a5; --red-bg:rgba(185,28,28,.18);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg-app);color:var(--text);font:14px/1.5 'Poppins',system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:22px 16px 60px}
+.demo{background:var(--navy);color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:22px;display:flex;flex-direction:column;gap:10px;font-size:13px}
+.demo .fila{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.demo .fila>span{min-width:120px;opacity:.8}
+.demo button{font:inherit;font-size:12.5px;padding:5px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;cursor:pointer}
+.demo button.on{background:var(--green);color:var(--navy);border-color:var(--green);font-weight:600}
+.demo small{opacity:.75}
+h1{font-size:26px;font-weight:700;color:var(--text-heading);margin:0;letter-spacing:-.2px}
+.sub{color:var(--text-muted);font-size:13px;margin:4px 0 0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin:16px 0 18px;flex-wrap:wrap}
+.tabs span{padding:9px 14px;font-size:13px;font-weight:600;color:var(--text-muted);border-bottom:3px solid transparent}
+.tabs span.on{color:var(--text-heading);border-bottom-color:var(--green)}
+.tabs .n{display:inline-block;margin-left:6px;font-size:11px;background:var(--surface-hover);padding:0 7px;border-radius:999px}
+.card{background:var(--surface-card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.card h2{font-size:16px;margin:0 0 4px;color:var(--text-heading)}
+.card .desc{color:var(--text-muted);font-size:13px;margin:0 0 14px}
+.btn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:9px 18px;border-radius:10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+.btn.sec{border:1px solid var(--border-soft);background:var(--surface-card);color:var(--text-muted)}
+.btn.sec:hover{background:var(--green-tint);border-color:var(--green)}
+.btn.pri{border:none;background:var(--navy);color:#fff}
+.btn.pri:hover{background:#0ec888}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.peq{padding:5px 10px;font-size:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.chip::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.chip.borrador{background:var(--amber-bg);color:var(--amber)}
+.chip.revision{background:var(--blue-bg);color:var(--blue)}
+.chip.aprobada{background:var(--ok-bg);color:var(--green-fuerte)}
+.nuevo{display:inline-block;background:var(--green);color:var(--navy);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:3px}
+
+/* Configuración */
+.paso-cfg{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:start;border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--surface-hover)}
+.paso-cfg .num{width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.paso-cfg label{font-size:11.5px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:4px}
+.paso-cfg input[type=text]{font:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--border-soft);border-radius:8px;width:min(320px,100%);background:var(--surface-card);color:var(--text)}
+.personas{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.persona{display:inline-flex;gap:6px;align-items:center;background:var(--surface-card);border:1px solid var(--border-soft);border-radius:999px;padding:3px 6px 3px 10px;font-size:12.5px}
+.persona button{border:none;background:none;cursor:pointer;color:var(--text-muted);font-size:14px;line-height:1}
+select{font:inherit;font-size:12.5px;padding:5px 8px;border:1px dashed var(--border-soft);border-radius:999px;background:var(--surface-card);color:var(--text-muted)}
+.mover{display:flex;flex-direction:column;gap:4px}
+.mover button{border:1px solid var(--border-soft);background:var(--surface-card);border-radius:7px;width:30px;height:26px;cursor:pointer;color:var(--text-muted)}
+.mover button:disabled{opacity:.3;cursor:default}
+.interruptor{display:flex;gap:12px;align-items:flex-start;padding:12px 0 0;border-top:1px solid var(--border);margin-top:10px}
+.interruptor input{width:18px;height:18px;accent-color:var(--green-fuerte);margin-top:2px}
+.interruptor b{color:var(--text-heading)}
+.pie{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.nota{font-size:12px;color:var(--text-muted)}
+
+/* Planilla */
+.cab{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.barra{background:var(--surface-card);border:1px solid var(--border);border-left:4px solid var(--amber);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.barra.revision{border-left-color:var(--blue)} .barra.aprobada{border-left-color:var(--green)}
+.barra .arriba{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.barra .estado{flex:1;min-width:240px}
+.barra .l1{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.barra .l1 b{color:var(--text-heading)}
+.barra .l2{font-size:12px;color:var(--text-muted);margin-top:2px}
+.barra .acciones{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.motivo-off{font-size:11.5px;color:var(--text-muted);width:100%;text-align:right}
+/* LO NUEVO: la cadena, debajo de la barra */
+.cadena{display:flex;gap:0;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);flex-wrap:wrap}
+.eslabon{flex:1;min-width:180px;display:flex;gap:10px;align-items:flex-start;padding:4px 10px 4px 0;position:relative}
+.eslabon .pt{width:24px;height:24px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--surface-hover);color:var(--text-muted);border:2px solid var(--border-soft)}
+.eslabon.hecho .pt{background:var(--green);border-color:var(--green);color:var(--navy)}
+.eslabon.actual .pt{background:var(--surface-card);border-color:var(--blue);color:var(--blue)}
+.eslabon .t{font-size:12.5px;font-weight:600;color:var(--text-heading)}
+.eslabon .d{font-size:11.5px;color:var(--text-muted)}
+.form{background:var(--surface-card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px;display:none}
+.form.on{display:block}
+.form label{font-size:12.5px;font-weight:600;color:var(--text-heading);display:block;margin-bottom:6px}
+.form textarea{width:100%;font:inherit;font-size:13px;padding:9px 11px;border:1px solid var(--border-soft);border-radius:10px;background:var(--surface-card);color:var(--text)}
+.hoja{background:var(--surface-card);border:1px dashed var(--border-soft);border-radius:12px;padding:30px;text-align:center;color:var(--text-muted);font-size:13px}
+.bita{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+.bita th,.bita td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--border);vertical-align:top}
+.bita th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted)}
+.bita td.c{white-space:nowrap;color:var(--text-muted)} .bita td.q{white-space:nowrap;font-weight:600;color:var(--text-heading)}
+.bita .det{display:block;color:var(--text-muted);font-size:12px}
+.resumen{margin-top:26px;font-size:12.5px;color:var(--text-muted);background:var(--surface-card);border:1px dashed var(--border-soft);border-radius:12px;padding:14px 16px}
+.resumen b{color:var(--text-heading)} .resumen ul{margin:6px 0 0 18px;padding:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+
+<div class="demo">
+  <div class="fila"><span><b>Maqueta</b> · ver</span>
+    <button data-vista="config" class="on">Parámetros › Aprobación</button>
+    <button data-vista="planilla">La planilla de octubre</button>
+  </div>
+  <div class="fila" id="filaUsuario" hidden><span>Usuario de la demo</span>
+    <button data-usuario="ximena" class="on">Ximena Gutiérrez · Analista de Nóminas</button>
+    <button data-usuario="juan">Juan Pérez · Gerente de RRHH</button>
+    <button data-usuario="andres">Andrés Montenegro · Gerente General</button>
+    <button id="reiniciar">↺ Empezar de nuevo</button>
+  </div>
+  <small id="pista">Configura la cadena y después mira la planilla. Puedes cambiar los nombres de los pasos, agregar o quitar personas y pasos.</small>
+</div>
+
+<!-- ═════════ PARÁMETROS › APROBACIÓN ═════════ -->
+<section id="vConfig">
+  <h1>Parámetros</h1>
+  <p class="sub">Lo que se configura una vez, agrupado según la sección a la que pertenece.</p>
+  <div class="tabs">
+    <span>Generales<span class="n">4</span></span><span>Bonos<span class="n">2</span></span><span>Descuentos<span class="n">4</span></span><span>Aportes patronales<span class="n">2</span></span><span>RC-IVA<span class="n">2</span></span><span>Entidades<span class="n">3</span></span>
+    <span class="on">Aprobación<span class="n">1</span><span class="nuevo">Nuevo</span></span>
+  </div>
+  <div class="card">
+    <h2>Cadena de aprobación de la planilla de sueldos</h2>
+    <p class="desc">Por quiénes pasa la planilla antes de quedar aprobada, en orden. Cada paso lo aprueba cualquiera de sus personas. Cada empresa decide: hay quien aprueba con el jefe de RRHH, y quien además pide el visto de la gerencia general.</p>
+    <div id="pasosCfg"></div>
+    <button class="btn sec" id="agregarPaso">+ Agregar un paso</button>
+    <div class="interruptor">
+      <input type="checkbox" id="separar" checked>
+      <label for="separar"><b>Quien envía la planilla no puede aprobarla</b><br><span class="nota">Así siempre la mira otra persona. Apágalo si en la empresa una sola persona hace todo.</span></label>
+    </div>
+    <div class="pie">
+      <button class="btn pri" id="guardar">Guardar la cadena</button>
+      <span class="nota" id="guardado">Las planillas que ya están en aprobación siguen con la cadena que tenían al enviarse. Los cambios valen para las que se envíen desde ahora.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ LA PLANILLA ═════════ -->
+<section id="vPlanilla" hidden>
+  <div class="cab">
+    <h1>Planilla de octubre de 2026</h1>
+    <span class="chip borrador" id="chipCab">Borrador</span>
+    <button class="btn sec" id="verHist">Historial</button>
+  </div>
+  <div class="tabs" style="margin-top:0">
+    <span>1 · Personas</span><span>2 · Novedades</span><span class="on">3 · Revisar y aprobar</span><span>4 · Salidas</span>
+  </div>
+
+  <div class="barra" id="barra">
+    <div class="arriba">
+      <div class="estado">
+        <div class="l1"><span class="chip borrador" id="chipBarra">Borrador</span><b id="tit"></b></div>
+        <div class="l2" id="sub2"></div>
+      </div>
+      <div class="acciones" id="acc"></div>
+    </div>
+    <div class="motivo-off" id="porQue"></div>
+    <!-- NUEVO: los pasos de la cadena -->
+    <div class="cadena" id="cadena" hidden></div>
+  </div>
+
+  <div class="form" id="formDevolver">
+    <label for="coment">¿Qué hay que corregir? <span class="nota">(obligatorio: lo lee quien preparó la planilla)</span></label>
+    <textarea id="coment" rows="2" placeholder="Por ejemplo: revisar los días de Hernán, figura con 25"></textarea>
+    <div class="pie">
+      <button class="btn sec" id="noDevolver">Cancelar</button>
+      <button class="btn pri" id="siDevolver" disabled>Devolver al borrador</button>
+    </div>
+  </div>
+
+  <div class="hoja">Aquí va la planilla desglosada, igual que hoy.</div>
+
+  <div class="card" id="hist" hidden style="margin-top:16px">
+    <h2>Historial</h2>
+    <table class="bita"><thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Evento</th></tr></thead><tbody id="bita"></tbody></table>
+  </div>
+</section>
+
+<div class="resumen">
+  <b>Qué propone esta maqueta</b>
+  <ul>
+    <li>Una pestaña nueva en Parámetros, <b>«Aprobación»</b>: los pasos en orden, cada uno con su nombre y las personas que pueden aprobarlo, y el interruptor «Quien envía no puede aprobarla».</li>
+    <li>En la planilla, la barra de estado suma <b>los pasos de la cadena</b>: hecho (quién y cuándo), el actual y los que faltan.</li>
+    <li><b>Aprobar</b> solo se habilita para quien le toca; a los demás les dice por qué no. Al aprobar el último paso, la planilla queda aprobada y congelada.</li>
+    <li><b>Devolver</b> pide un comentario y vuelve al borrador; al reenviarla, la cadena empieza de cero.</li>
+    <li>La planilla <b>toma la cadena al enviarse</b>: cambiar la configuración no altera las que ya están en camino.</li>
+    <li>Queda fuera: qué hacer con un error después de aprobar (reabrir o rectificar), y los avisos a quien le toca aprobar.</li>
+  </ul>
+</div>
+</main>
+
+<script>
+const USUARIOS = {
+  ximena: { nombre: 'Ximena Gutiérrez', cargo: 'Analista de Nóminas' },
+  juan: { nombre: 'Juan Pérez', cargo: 'Gerente de RRHH' },
+  andres: { nombre: 'Andrés Montenegro', cargo: 'Gerente General' },
+}
+let pasos = [
+  { nombre: 'Jefe de RRHH', personas: ['juan'] },
+  { nombre: 'Gerencia General', personas: ['andres'] },
+]
+let separar = true
+let usuario = 'ximena'
+// La planilla: estado, la cadena que tomó al enviarse, quién envió, y en qué paso va.
+let pl
+const reiniciar = () => { pl = { estado: 'borrador', cadena: null, envio: null, actual: 0, hechos: [], bita: [['28/10/2026 09:12', 'Ximena Gutiérrez', 'Generó la planilla']] } }
+reiniciar()
+const $ = id => document.getElementById(id)
+let minuto = 0
+const ahora = () => `30/10/2026 ${String(9 + Math.floor(minuto / 60)).padStart(2, '0')}:${String(10 + (minuto += 7) % 50).padStart(2, '0')}`
+
+/* ── Configuración ── */
+function pintarConfig() {
+  $('pasosCfg').innerHTML = pasos.map((p, i) => `
+    <div class="paso-cfg">
+      <span class="num">${i + 1}</span>
+      <div>
+        <label>Nombre del paso</label>
+        <input type="text" value="${p.nombre}" data-nombre="${i}">
+        <div class="personas">
+          <span class="nota">Lo aprueba:</span>
+          ${p.personas.map(u => `<span class="persona">${USUARIOS[u].nombre} · ${USUARIOS[u].cargo}<button title="Quitar" data-quitar="${i}:${u}">×</button></span>`).join('')}
+          <select data-agregar="${i}"><option value="">+ Agregar persona</option>${Object.entries(USUARIOS).filter(([k]) => !p.personas.includes(k)).map(([k, u]) => `<option value="${k}">${u.nombre} · ${u.cargo}</option>`).join('')}</select>
+          ${!p.personas.length ? '<span class="nota" style="color:var(--red)">Falta al menos una persona</span>' : ''}
+        </div>
+      </div>
+      <div class="mover">
+        <button title="Subir" data-subir="${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button title="Bajar" data-bajar="${i}" ${i === pasos.length - 1 ? 'disabled' : ''}>↓</button>
+        <button title="Quitar el paso" data-borrar="${i}" ${pasos.length === 1 ? 'disabled' : ''}>×</button>
+      </div>
+    </div>`).join('')
+  document.querySelectorAll('[data-nombre]').forEach(el => el.oninput = e => { pasos[+el.dataset.nombre].nombre = e.target.value })
+  document.querySelectorAll('[data-quitar]').forEach(el => el.onclick = () => { const [i, u] = el.dataset.quitar.split(':'); pasos[i].personas = pasos[i].personas.filter(x => x !== u); pintarConfig() })
+  document.querySelectorAll('[data-agregar]').forEach(el => el.onchange = () => { if (el.value) { pasos[+el.dataset.agregar].personas.push(el.value); pintarConfig() } })
+  const mover = (i, d) => { const [x] = pasos.splice(i, 1); pasos.splice(i + d, 0, x); pintarConfig() }
+  document.querySelectorAll('[data-subir]').forEach(el => el.onclick = () => mover(+el.dataset.subir, -1))
+  document.querySelectorAll('[data-bajar]').forEach(el => el.onclick = () => mover(+el.dataset.bajar, 1))
+  document.querySelectorAll('[data-borrar]').forEach(el => el.onclick = () => { pasos.splice(+el.dataset.borrar, 1); pintarConfig() })
+  $('guardar').disabled = pasos.some(p => !p.personas.length || !p.nombre.trim())
+}
+$('agregarPaso').onclick = () => { pasos.push({ nombre: `Paso ${pasos.length + 1}`, personas: [] }); pintarConfig() }
+$('separar').onchange = e => { separar = e.target.checked }
+$('guardar').onclick = () => { $('guardado').textContent = `Guardada: ${pasos.length} ${pasos.length === 1 ? 'paso' : 'pasos'}. Las planillas que ya están en aprobación siguen con su cadena.` }
+
+/* ── Planilla ── */
+function pintarPlanilla() {
+  const u = USUARIOS[usuario]
+  const est = pl.estado
+  for (const id of ['chipCab', 'chipBarra']) { $(id).className = `chip ${est}`; $(id).textContent = est === 'borrador' ? 'Borrador' : est === 'revision' ? 'En aprobación' : 'Aprobada' }
+  $('barra').className = `barra ${est}`
+  let tit = '', sub = '', acc = '', porQue = ''
+  if (est === 'borrador') {
+    tit = 'Revisa la planilla y envíala a aprobación'
+    sub = `Al enviarla pasa por ${pl.cadena?.length || pasos.length} ${(pl.cadena?.length || pasos.length) === 1 ? 'paso' : 'pasos'}: ${pasos.map(p => p.nombre).join(' → ')}.`
+    acc = `<button class="btn sec">Recalcular</button><button class="btn pri" id="enviar">Enviar a aprobación</button><button class="btn sec">⋯</button>`
+  } else if (est === 'revision') {
+    const paso = pl.cadena[pl.actual]
+    const nombres = paso.personas.map(k => USUARIOS[k].nombre).join(' o ')
+    tit = `Paso ${pl.actual + 1} de ${pl.cadena.length} · ${paso.nombre}`
+    sub = `Le toca a ${nombres}. Enviada por ${USUARIOS[pl.envio].nombre}.`
+    const leToca = paso.personas.includes(usuario)
+    const esQuienEnvio = separar && usuario === pl.envio
+    const puede = leToca && !esQuienEnvio
+    acc = `<button class="btn sec" id="devolver" ${puede ? '' : 'disabled'}>Devolver al borrador</button><button class="btn pri" id="aprobar" ${puede ? '' : 'disabled'}>Aprobar paso ${pl.actual + 1}</button><button class="btn sec">⋯</button>`
+    if (!leToca) porQue = `Estás como ${u.nombre}: este paso le toca a ${nombres}.`
+    else if (esQuienEnvio) porQue = 'Tú enviaste la planilla: la tiene que aprobar otra persona.'
+  } else {
+    tit = 'Aprobada y congelada'
+    sub = `Pasó los ${pl.cadena.length} pasos. Se habilitan las salidas.`
+    acc = `<button class="btn pri">Ir a las salidas →</button>`
+  }
+  $('tit').textContent = tit; $('sub2').textContent = sub; $('acc').innerHTML = acc; $('porQue').textContent = porQue
+  // La cadena
+  const cad = pl.cadena
+  $('cadena').hidden = !cad
+  if (cad) $('cadena').innerHTML = cad.map((p, i) => {
+    const h = pl.hechos[i]
+    const cls = h ? 'hecho' : (est === 'revision' && i === pl.actual ? 'actual' : '')
+    const d = h ? `Aprobó ${h.quien} · ${h.cuando}` : cls === 'actual' ? `Le toca a ${p.personas.map(k => USUARIOS[k].nombre).join(' o ')}` : 'Pendiente'
+    return `<div class="eslabon ${cls}"><span class="pt">${h ? '✓' : i + 1}</span><div><div class="t">${p.nombre}</div><div class="d">${d}</div></div></div>`
+  }).join('')
+  $('bita').innerHTML = pl.bita.slice().reverse().map(b => `<tr><td class="c">${b[0]}</td><td class="q">${b[1]}</td><td>${b[2]}${b[3] ? `<span class="det">${b[3]}</span>` : ''}</td></tr>`).join('')
+  $('enviar') && ($('enviar').onclick = () => {
+    pl = { ...pl, estado: 'revision', cadena: JSON.parse(JSON.stringify(pasos)), envio: usuario, actual: 0, hechos: [] }
+    pl.bita.push([ahora(), u.nombre, 'Envió la planilla a aprobación', `Cadena: ${pasos.map(p => p.nombre).join(' → ')}`])
+    pista(); pintarPlanilla()
+  })
+  $('aprobar') && ($('aprobar').onclick = () => {
+    const cuando = ahora()
+    pl.hechos[pl.actual] = { quien: u.nombre, cuando }
+    pl.bita.push([cuando, u.nombre, `Aprobó el paso ${pl.actual + 1} · ${pl.cadena[pl.actual].nombre}`])
+    if (pl.actual === pl.cadena.length - 1) { pl.estado = 'aprobada'; pl.bita.push([cuando, u.nombre, 'La planilla quedó aprobada y congelada']) } else pl.actual++
+    pista(); pintarPlanilla()
+  })
+  $('devolver') && ($('devolver').onclick = () => { $('formDevolver').classList.add('on'); $('coment').focus() })
+}
+$('coment').oninput = () => { $('siDevolver').disabled = !$('coment').value.trim() }
+$('noDevolver').onclick = () => $('formDevolver').classList.remove('on')
+$('siDevolver').onclick = () => {
+  pl.bita.push([ahora(), USUARIOS[usuario].nombre, `Devolvió la planilla al borrador en el paso ${pl.actual + 1}`, `Comentario: ${$('coment').value.trim()}`])
+  pl = { ...pl, estado: 'borrador', actual: 0, hechos: [] }
+  $('coment').value = ''; $('siDevolver').disabled = true; $('formDevolver').classList.remove('on')
+  pista(); pintarPlanilla()
+}
+$('verHist').onclick = () => { $('hist').hidden = !$('hist').hidden }
+
+function pista() {
+  const t = $('pista')
+  if ($('vConfig').hidden === false) { t.textContent = 'Configura la cadena y después mira la planilla. Puedes cambiar los nombres de los pasos, agregar o quitar personas y pasos.'; return }
+  if (pl.estado === 'borrador') t.textContent = 'Como Ximena, envía la planilla a aprobación. Después cambia de usuario para aprobar cada paso.'
+  else if (pl.estado === 'revision') t.textContent = `Le toca a ${pl.cadena[pl.actual].personas.map(k => USUARIOS[k].nombre).join(' o ')}: cambia a ese usuario arriba. Prueba también aprobar con otro usuario, o devolverla con un comentario.`
+  else t.textContent = 'Aprobada. Abre el «Historial» para ver cada paso, o empieza de nuevo.'
+}
+document.querySelectorAll('[data-vista]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-vista]').forEach(x => x.classList.toggle('on', x === b))
+  const cfg = b.dataset.vista === 'config'
+  $('vConfig').hidden = !cfg; $('vPlanilla').hidden = cfg; $('filaUsuario').hidden = cfg
+  pista(); cfg ? pintarConfig() : pintarPlanilla()
+})
+document.querySelectorAll('[data-usuario]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-usuario]').forEach(x => x.classList.toggle('on', x === b))
+  usuario = b.dataset.usuario; $('formDevolver').classList.remove('on'); pintarPlanilla()
+})
+$('reiniciar').onclick = () => { reiniciar(); pista(); pintarPlanilla() }
+pintarConfig()
+</script>
+</body>
+</html>

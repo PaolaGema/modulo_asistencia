@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Prima: la planilla de la prima anual</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  td.n { text-align: right; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<h1>Prima · La planilla de la prima anual</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración › Pagos anuales › Prima · el RC-IVA de la planilla de sueldos · Mis boletas · la planilla interna del aguinaldo · Construido el 10/11/2026 (versión <code>f0b0b1e</code>)</p>
+
+<h2>Qué es</h2>
+<p>La prima anual se paga cuando la empresa tuvo utilidades: el <b>25 % de la utilidad líquida</b> (la bolsa: desde el 14/11, el <b>monto a repartir</b> que entrega contabilidad; Souly no lo calcula) se reparte entre los trabajadores, con un tope de un sueldo por persona. Si la bolsa no alcanza para pagar un sueldo a todos, <b>todos cobran el mismo porcentaje</b> de su promedio. No lleva aportes a la Gestora ni a la Caja. Se paga dentro de los 30 días de aprobado el balance y se presenta a la OVT dentro de los 30 días del pago; sin utilidades no se presenta nada.</p>
+<p>En Souly es una planilla por gestión, de toda la empresa, que se genera cuando la planilla de sueldos del <b>mes de cierre</b> está aprobada. Sale de la revisión con Fabiola del 31/10/2026 (sesión 12) y de las decisiones de Israel del 10/11/2026 sobre el HTML «Prima · Lo que voy a construir · D4 y D5» (v1 a v3).</p>
+
+<h2>Las decisiones</h2>
+<table>
+<tr><th>Código</th><th>Qué se decidió</th><th>Cómo quedó</th></tr>
+<tr><td>D1</td><td>A · Lo que sobra de la bolsa se paga como segunda prima</td><td>Con el 100 % y bolsa de sobra, se ofrece «Generar la segunda prima»: la misma gente, lo que sobró como bolsa, su propio mes de pago. Contradice el tope de un sueldo del art. 57 de la LGT: a validar con Fabiola.</td></tr>
+<tr><td>D2</td><td>A · El mes de pago se elige al generar, entre los meses abiertos</td><td>Solo los meses con la planilla de sueldos abierta después del cierre. La prima de quien sigue trabajando entra en el RC-IVA de ese mes.</td></tr>
+<tr><td>D3</td><td>A · El mismo porcentaje para todos</td><td>Sin excepciones por persona.</td></tr>
+<tr><td>D4 y D4b</td><td>C · Se puede dejar fuera a algunos retirados; A · solo al generar, por motivo de retiro</td><td>Los 10 motivos del catálogo del Ministerio, todos marcados de fábrica. Souly propone lo que se eligió en la prima anterior. Souly no les pone ningún nombre propio a los motivos.</td></tr>
+<tr><td>D5</td><td>A · La OVT fija; el Excel interno con columnas a elegir, recordadas por la empresa</td><td>También en el aguinaldo.</td></tr>
+<tr><td>D6</td><td>A · Reabrir y recalcular mientras no se haya presentado</td><td>Desde las salidas, con motivo.</td></tr>
+<tr><td>—</td><td>El mes en que la persona todavía no trabajaba: regla fija</td><td>Se promedian los meses que trabajó. Sin parámetro (desde el 14/11, el aguinaldo tampoco lo tiene como opción).</td></tr>
+<tr><td>—</td><td>La configuración: solo el cierre de la gestión</td><td>Diciembre de fábrica; marzo, junio o septiembre según el rubro, o desde el 14/11 cualquier mes («Otro mes»). Vive en la sección de la prima.</td></tr>
+</table>
+
+<h2>El flujo</h2>
+<ol>
+<li><b>Antes de generar.</b> Pagos anuales › Prima muestra la gestión que toca y los tres meses del promedio. «Generar la prima» se habilita con el mes de cierre aprobado.</li>
+<li><b>Paso 1 · Generar.</b> El monto a repartir (hasta el 14/11, la utilidad líquida), la fecha del balance (opcional: Souly dice hasta cuándo pagar), el mes de pago y qué retirados entran. En el momento: la bolsa, la prima de todos al 100 % y el porcentaje; si sobra, lo dice. Los meses de antes de Souly (de la gente y de los retirados) se suben en el mismo Excel del aguinaldo. Si no hubo utilidades, se registra la gestión «Sin utilidades».</li>
+<li><b>Paso 2 · Quién entra.</b> La gente de la planilla del cierre y los retirados que pasan el filtro, con su tiempo; quien no entra, con el porqué. El motivo de retiro que Souly no sabe se elige en la fila.</li>
+<li><b>Paso 3 · Revisar y aprobar.</b> La hoja con el promedio, el tiempo, al 100 %, la prima, el RC-IVA y el líquido; cada fila abre su cálculo paso a paso. Se envía y se aprueba con la cadena de sueldos. Al aprobar se congela y se elige cuándo se publican las boletas.</li>
+<li><b>Paso 4 · Salidas.</b> La planilla interna, el archivo de la OVT, las boletas, el enlace al RC-IVA del mes de pago, «Presentada en la OVT», reabrir y la segunda prima.</li>
+</ol>
+
+<h2>El cálculo, paso a paso</h2>
+<table>
+<tr><th>Paso</th><th>Qué hace</th><th>Ejemplo · utilidad 1.000.000, suma al 100 % 326.438,53</th></tr>
+<tr><td>1 · ¿Entra?</td><td>Está en la planilla de sueldos aprobada del cierre, o se retiró en la gestión con un motivo marcado.</td><td>Lucía, en diciembre · Sofía, retirada el 15/08, motivo 7</td></tr>
+<tr><td>2 · Tiempo</td><td>Del ingreso (o del inicio de la gestión) al cierre o al retiro, con meses de 30 días.</td><td>Lucía 11 meses · Sofía 7 meses y 15 días</td></tr>
+<tr><td>3 · El mínimo</td><td>Obrero 30 días; administrativo 90.</td><td>Ximena, 2 meses y 16 días: no entra</td></tr>
+<tr><td>4 · Los tres meses</td><td>Los del cierre; para quien se retiró, los tres hasta su retiro. De las planillas aprobadas o del Excel de antes de Souly.</td><td>Lucía oct-nov-dic 14.500 · Sofía jun-jul-ago 5.000</td></tr>
+<tr><td>5 · El promedio</td><td>La suma de los meses que trabajó ÷ cuántos son.</td><td>14.500,00 · 5.000,00</td></tr>
+<tr><td>6 · Al 100 %</td><td>Promedio × tiempo ÷ 12.</td><td>13.291,67 · 3.125,00</td></tr>
+<tr><td>7 · La bolsa</td><td>El monto a repartir que entrega contabilidad (antes del 14/11, el 25 % de la utilidad).</td><td>250.000,00</td></tr>
+<tr><td>8 · El porcentaje</td><td>Bolsa ÷ la suma al 100 %, cortado a dos decimales, nunca más de 100 %.</td><td>76,58 %</td></tr>
+<tr><td>9 · La prima</td><td>Al 100 % × el porcentaje.</td><td><b>10.178,76</b> · <b>2.393,13</b></td></tr>
+<tr><td>10 · El RC-IVA</td><td>Quien sigue: nada aquí, va a la tributaria del mes de pago. Quien se retiró: 13 % directo, usando antes su saldo a favor.</td><td>Lucía: en la tributaria · Sofía: 311,11</td></tr>
+<tr><td>11 · Líquido pagable</td><td>La prima menos lo retenido.</td><td>10.178,76 · 2.082,02</td></tr>
+</table>
+<div class="formula">al 100 % = promedio × (meses + días ÷ 30) ÷ 12
+porcentaje = mín(100 %, piso(bolsa ÷ Σ al 100 %, 2 decimales))
+prima = al 100 % × porcentaje
+segunda prima: bolsa = bolsa − Σ al 100 %  (si el porcentaje es 100 %)</div>
+<p>Con 2.000.000 de utilidad: bolsa 500.000,00, porcentaje 100 % y sobran 173.561,47; la segunda prima es del 53,16 % (Lucía 7.065,85). Estos números están en las pruebas automáticas, <code>node herramientas/probar-prima.mjs</code> (92 pruebas desde el 15/11).</p>
+
+<h3>Qué meses cuentan</h3>
+<table>
+<tr><th>El mes</th><th>Qué hace Souly</th></tr>
+<tr><td>Completo, de una planilla aprobada</td><td>Tal cual.</td></tr>
+<tr><td>Todavía no trabajaba</td><td>No cuenta (regla fija). Un obrero que entró el 01/11 con 670,08 tiene promedio 670,08 ÷ 2 y 2 meses: al 100 % 111,68.</td></tr>
+<tr><td>Ya trabajaba y no figura en la planilla aprobada</td><td>No cuenta, con una observación, como en el aguinaldo.</td></tr>
+<tr><td>De ingreso, incompleto</td><td>Cuenta tal cual, con una observación. <i>A validar con Fabiola.</i></td></tr>
+<tr><td>De antes de Souly</td><td>Del Excel (carnet y total ganado), el mismo registro del aguinaldo. Sin monto: «Falta» y no se envía a aprobación.</td></tr>
+</table>
+
+<h2>Los retirados</h2>
+<p>Un retirado es un colaborador desvinculado con fecha de retiro dentro de la gestión. Su motivo lo sabe Souly si la desvinculación guardó el código o el nombre del catálogo; la ficha ya no tiene ese dato. Si no lo sabe, la persona entra y el motivo se elige en «Quién entra»: la OVT pide motivo siempre que hay fecha de retiro, y sin él la prima no se envía. Los motivos del 4 al 9 son las causales del art. 16 de la LGT; el DS 224, art. 51, dice que esos pierden la prima: la empresa que lo siga los desmarca al generar. Quien se retiró <b>después</b> del cierre estaba en la planilla del cierre: cobra con el tiempo hasta el cierre y su RC-IVA va directo.</p>
+
+<h2>La prima en el RC-IVA de sueldos</h2>
+<p>Al aprobar la prima, la de quien sigue trabajando llega a la planilla de sueldos del mes de pago como <b>«otros ingresos»</b>: se suma al neto del RC-IVA, no al total ganado ni a los aportes. La planilla de sueldos en borrador avisa el cambio y «Recalcular» lo toma (al enviarla, sola); la hoja suma la columna «RC-IVA · otros ingresos» (desde el 13/11 se llama así porque también trae el retroactivo) y la tributaria lleva el neto con la prima. Ejemplo en la demo: Hernán, con una prima de 13.454,33, pasa de 3.263,31 a 5.012,37 de RC-IVA en enero; quien sigue debajo de los dos mínimos no cambia. Si el mes de pago se aprueba antes que la prima, la prima no se envía hasta elegir otro mes.</p>
+
+<h2>Las salidas</h2>
+<table>
+<tr><th>Salida</th><th>Qué es</th><th>Cuándo</th></tr>
+<tr><td>La planilla de la prima</td><td>Excel interno (también PDF y separado por comas): las columnas de siempre —carnet, nombre, cargo, ingreso, retiro, promedio, tiempo, al 100 %, prima, RC-IVA y líquido— más las que elija la empresa entre los datos de Organización y de la ficha. Souly recuerda la elección.</td><td>Siempre</td></tr>
+<tr><td>Archivo para la OVT</td><td>Fijo: las 34 columnas oficiales de «Planillas › Prima» (iguales a las del aguinaldo; libro, F12). Las 24 primeras como en sueldos, con fecha y motivo de retiro de los retirados; después los promedios por componente, el promedio total, los meses trabajados con decimales y la prima que se paga.</td><td>Al aprobar</td></tr>
+<tr><td>Boletas</td><td>La boleta de sueldos con «Prima 2026», el tiempo en la gestión, la línea de la prima con su cálculo, el RC-IVA si se retuvo y, para quien sigue, «El RC-IVA de esta prima se calcula en la planilla de sueldos de enero». En Mis boletas, junto a sueldo y aguinaldo.</td><td>Al aprobar</td></tr>
+<tr><td>RC-IVA del mes de pago</td><td>Cuántas personas tienen «otros ingresos» y el enlace a esa planilla de sueldos.</td><td>Al aprobar</td></tr>
+<tr><td>Presentada en la OVT</td><td>Se marca a mano, dentro de los 30 días del pago. Después ya no se puede reabrir. Desde el 13/11/2026 «Marcar» pide confirmar con ese efecto, y si se marcó por error se puede «Desmarcar» (también con confirmación); los dos quedan en el historial.</td><td>Al aprobar</td></tr>
+</table>
+
+<h2>La planilla interna con columnas a elegir (D5, también el aguinaldo)</h2>
+<p>«Elegir columnas y descargar» muestra las columnas de siempre y casillas para sumar: código de colaborador, tipo de trabajador, regional, sucursal, centro de trabajo, unidad de negocio, unidad organizacional (área), sucursal ante el Ministerio y banco y número de cuenta. Solo datos que ya existen: el «centro de costo» que mencionó Fabiola no está en la ficha. Souly guarda la elección por empresa y por tipo de planilla; la hoja en pantalla no cambia. El aguinaldo usa la misma ventana con sus 15 columnas de siempre (sin la casilla de tipo, que ya trae).</p>
+
+<h2>Reabrir (D6) y la segunda prima (D1)</h2>
+<p><b>Reabrir</b> pide el motivo y vuelve la prima al borrador, en el paso 1, con la foto de hoy; las boletas se retiran hasta que se apruebe de nuevo. No se puede si ya se marcó presentada (va una planilla complementaria), si la planilla de sueldos del mes de pago ya se aprobó con esta prima en su RC-IVA, o si ya existe la segunda prima.</p>
+<p><b>La segunda prima</b> existe cuando la prima aprobada llegó al 100 % y sobra bolsa. Es su propia planilla, «Segunda prima 2026», con la misma gente, retirados y motivos, lo que sobró como bolsa y su propio mes de pago; si se paga en el mismo mes que la primera, las dos se suman en «otros ingresos».</p>
+
+<h2>La configuración y la foto</h2>
+<p>Pagos anuales › Prima › Configuración guarda solo el cierre de la gestión; el cambio dice su efecto, queda en el historial y se puede deshacer. Como el aguinaldo, la prima en borrador se calcula contra una foto (la configuración, el Excel de antes de Souly, los retirados con su ficha y el estado de los demás); lo que se elige en el paso 1 cambia en el acto y queda en el historial.</p>
+
+<h2>Lo que cambió con la revisión de los 35 casos (14/11/2026)</h2>
+<p>Fabiola revisó con Israel, uno por uno, los 35 casos del HTML «Pagos anuales · Cómo calcula Souly cada caso» (sesión 14, 14/11/2026). Lo construido el 15/11 (versión <code>0c398df</code>), con su caso de QA:</p>
+<table>
+<tr><th>Tema</th><th>Lo que dijo Fabiola</th><th>Cómo quedó</th></tr>
+<tr><td>P1 a P5, P7, P8</td><td>Correctos, con el reparto de un mismo porcentaje para todos y el 13 % directo a los retirados.</td><td>Sin cambios.</td></tr>
+<tr><td>La bolsa</td><td>Souly no debe calcular el 25 % de las utilidades: contabilidad entrega el monto a repartir.</td><td>«Monto a repartir» en vez de la utilidad; la lista dice «A repartir». Una prima guardada con la utilidad se lee como su 25 % (CU-REM-212).</td></tr>
+<tr><td>El cierre</td><td>Además de los sugeridos, cada empresa debe poder elegir su mes de cierre.</td><td>«Otro mes» con los doce (CU-REM-213).</td></tr>
+<tr><td>Motivos 4 a 9</td><td>No excluirlos: alertar y que la empresa decida con su asesor legal (lo del DS 224 no es una norma clara).</td><td>Entran de fábrica; aviso en el paso 1 y en la fila (CU-REM-214).</td></tr>
+<tr><td>Formulario 110</td><td>Al retirado que lo presenta, una opción para no retenerle el 13 %, «para que cuadre mi planilla»; contabilidad lo declara aparte. Y se habla de crédito fiscal, no de bolivianos.</td><td>Casilla en el cálculo de la persona; los textos dicen «crédito fiscal a su favor» (CU-REM-215).</td></tr>
+<tr><td>P6</td><td>Como A7: no debería pasar.</td><td>Frena el envío (CU-REM-211).</td></tr>
+<tr><td>P12</td><td>El neto se lee (total ganado − Gestora) + prima. El número estaba bien.</td><td>Solo el texto del HTML de casos; la planilla de sueldos ya calcula así.</td></tr>
+<tr><td>Mes del RC-IVA y segunda prima</td><td>El mes lo dice contabilidad; la segunda prima, la empresa elige si la paga.</td><td>Ya era así: el mes de pago se elige al generar y la segunda prima se genera solo si se quiere.</td></tr>
+</table>
+
+<h2>A validar con Fabiola</h2>
+<div class="nota">Israel: «existe, Souly lo hace así, falta Fabi». Quedan para ella: la segunda prima (D1, contra el art. 57 de la LGT); el mes de pago entre los abiertos (D2); que todos los motivos cobren de fábrica (D4); el promedio del retirado, los tres meses hasta su retiro (pregunta 4: ella dijo que sin octubre a diciembre «es el finiquito»); el tope del obrero de un sueldo y no 15 días (pregunta 1); el mínimo de 90 días (la sesión dijo «3 meses y 1 día»); el RC-IVA de quien sigue en la tributaria del mes de pago, y el 13 % al retirado con su saldo a favor; reabrir mientras no se haya presentado (D6); el mes de ingreso incompleto; qué columnas son indispensables en el Excel interno.</div>
+
+<h2>Lo que queda fuera</h2>
+<ul>
+<li>El dato de motivo de retiro en la desvinculación: hoy Souly lo sabe solo si se guardó con el nombre del catálogo. La ficha y Personas están en producción: va por los desarrolladores.</li>
+<li>El aviso del plazo de pago y de presentación: hoy se ve la fecha límite del pago en el paso 1; no hay alertas.</li>
+<li>Qué pasa si se reabre el mes de cierre después de aprobar la prima: a ver con Fabiola.</li>
+</ul>
+
+<h2>Casos de QA</h2>
+<p>CU-REM-169 a 183 (FL-REM-11 · Prima anual). CU-REM-182 cubre también la planilla interna del aguinaldo. De la revisión del 14/11: CU-REM-211 a 215.</p>
+
+<h2>Quien se retiró, aunque la ficha no lo diga (25/11)</h2>
+<div class="nota">Quien tiene un retiro registrado en Remuneración › Retiros (no anulado) cuenta como dado de baja en esa fecha, aunque su ficha todavía diga «activo». En el aguinaldo queda fuera («va en su finiquito»), en la prima entra como retirado de la gestión y en el retroactivo los meses después del retiro no cuentan. Caso de QA: CU-REM-265.</div>
+
+</body>
+</html>

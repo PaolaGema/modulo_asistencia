@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Bonos y descuentos · A quién le toca</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Bonos y descuentos · A quién le toca</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración › Bonos y Descuentos › un bono o un descuento › bloque 3 · Construido en el prototipo el 21/10/2026 (versión <code>4047f7f</code>) · Diseño aprobado: HTML «Bonos · Elegir personas · Ejemplo de mejora», v1 a v5</p>
+
+<h2>Qué es</h2>
+<p>El bloque que dice a quién le toca un bono o un descuento de la empresa. Es el mismo en los dos. Tiene que servir igual a una empresa de 20 personas y a una de 2.500, y hablar con las palabras de cada empresa.</p>
+<p><strong>Ejemplo que lo motivó:</strong> «Como usuario quiero dar un bono a la regional La Paz, a la sucursal La Paz 2, al área de Ventas, y excluir al Gerente de Ventas».</p>
+
+<h2>Los tres modos</h2>
+<table>
+  <tr><th>Modo</th><th>Para qué</th><th>Qué se ve</th></tr>
+  <tr><td class="et">Toda la empresa</td><td>Un bono general</td><td>Las pestañas «Les toca» (todas las personas) y «Excluidas»</td></tr>
+  <tr><td class="et">Según Organización</td><td>Por lugar, área o cargo; quien llega después entra solo</td><td>Los criterios, y las pestañas «Cumplen la regla», «Agregadas con nombre» y «Excluidas»</td></tr>
+  <tr><td class="et">Solo con nombre</td><td>Pocas personas, o una lista hecha</td><td>La tabla «Personas con nombre»</td></tr>
+</table>
+<p>Arriba, una oración dice la regla en palabras: «Le toca a quien trabaja en <strong>La Paz</strong> y en <strong>La Paz 2</strong> y está en <strong>Ventas</strong> (y lo de adentro), menos 1 excluida».</p>
+
+<h2>Los criterios salen de Organización</h2>
+<p>En Organización, cada empresa nombra sus niveles a su manera —un banco tiene «Agencias», un colegio «Sedes»—, puede agregar niveles propios (un «Distrito» entre la regional y la sucursal), ordenarlos y apagar los que no usa. Los criterios del bono son <strong>esos niveles</strong>: los encendidos, con su nombre y en su orden, agrupados igual que en Organización.</p>
+<table>
+  <tr><th>Grupo</th><th>Criterios</th></tr>
+  <tr><td class="et">Estructura física</td><td>Los niveles de lugar de la empresa (por ejemplo, Región · Sucursal · Centro de trabajo; o Región · Distrito · Agencia)</td></tr>
+  <tr><td class="et">Estructura organizacional</td><td>Unidad de negocio · Unidad organizacional (o como los llame la empresa)</td></tr>
+  <tr><td class="et">Del cargo</td><td>Cargo · Nivel de mando · Tipo de cargo (siempre)</td></tr>
+</table>
+<ul>
+  <li><strong>Un renglón por criterio</strong>, con cuántas personas cumple. <strong>Entre renglones es «y»</strong> (hay que cumplir todos); <strong>dentro de un renglón es «o»</strong> (cualquiera de los valores).</li>
+  <li>Los valores se eligen en una lista con buscador, casillas y cuántas personas hay en cada uno. La unidad organizacional se elige en un árbol, e incluye lo de adentro.</li>
+  <li>Cada persona se ubica en cada nivel subiendo por el árbol desde lo que dice su ficha: un nivel propio funciona sin cargar nada nuevo en la ficha.</li>
+  <li>Quien cambia de lugar o de área en Organización entra o sale solo.</li>
+</ul>
+<div class="aviso"><strong>Si la empresa apaga un nivel que un bono usa</strong>, el criterio no se borra solo: se marca en ámbar y avisa que sigue valiendo hasta que alguien lo quite. Así nadie gana ni pierde un bono o un descuento sin que RRHH lo decida.</div>
+
+<h2>Las personas, en tablas</h2>
+<p>Sin pastillas de colores: una tabla con persona, cargo, lugar (con el nombre de la empresa) y carnet, buscador, páginas de a 10 y, en cada fila, la acción que corresponde.</p>
+<table>
+  <tr><th>Pestaña</th><th>Acción en la fila</th><th>Botón de arriba</th></tr>
+  <tr><td class="et">Cumplen la regla / Les toca</td><td>Excluir</td><td>Excluir personas</td></tr>
+  <tr><td class="et">Agregadas con nombre</td><td>Quitar</td><td>Agregar personas (solo ofrece a quien no cumple la regla)</td></tr>
+  <tr><td class="et">Excluidas</td><td>Volver a incluir</td><td>Excluir personas (solo ofrece a quien sí le toca)</td></tr>
+</table>
+<p><strong>Filtros:</strong> con más de 10 personas aparece la franja «Filtrar», con el lugar y el cargo a la vista y «+ Más filtros» con el resto de los niveles. Dice «8 de 1.000». <strong>Los filtros solo cambian lo que se ve, no a quién le toca.</strong></p>
+
+<h2>La ventana para agregar o excluir</h2>
+<ul>
+  <li><strong>Buscar:</strong> por nombre, carnet, código o cargo, y filtrar por lugar y cargo. Cada persona con su cargo, lugar y carnet, para distinguir a dos con el mismo nombre. «Elegir las N que coinciden» elige a todo un filtro de una vez. Se ven las primeras 60; si hay más, pide achicar la búsqueda.</li>
+  <li><strong>Pegar una lista:</strong> la columna de carnets o códigos de un Excel. Dice cuántas encontró, cuáles ya estaban y cuáles no existen. Solo carnet o código, no nombres: con nombres hay homónimos.</li>
+  <li>Abajo, «12 elegidas · Agregar 12».</li>
+</ul>
+<div class="nota"><strong>Una sugerencia, en gris:</strong> si todas las personas elegidas con nombre comparten el cargo o el lugar, el sistema propone pasar a «Según Organización», para que quien llegue después entre solo.</div>
+
+<h2>La lista no se mueve al elegir (06/11/2026)</h2>
+<p>En la prueba de «Subir Excel» del 05/11, al marcar sucursales el botón del criterio crecía, la fila pasaba a dos líneas y la lista abierta bajaba: el clic siguiente marcaba otra sucursal. Decisión A del 06/11:</p>
+<ul>
+  <li>El botón muestra lo elegido en <strong>una sola línea</strong>: dos nombres y «y N más», cortado con «…» si no entra. «es / es una de» y «N personas» tienen ancho fijo: la fila no cambia de alto.</li>
+  <li>En las pantallas angostas (los dos «Subir Excel» y «Aplicar a un grupo»), el botón va en su propia línea, a todo el ancho.</li>
+  <li>En un bono o descuento, con criterios, la frase «Le toca a quien…» va <strong>debajo</strong> del selector: arriba crecía y empujaba la lista.</li>
+</ul>
+<p>Caso de QA: CU-REM-149.</p>
+
+<h2>Con qué se conecta</h2>
+<ul>
+  <li><strong>Organización:</strong> los niveles, sus nombres, el árbol y los cargos de cada persona.</li>
+  <li><strong>La ficha del colaborador:</strong> su lugar, su unidad y su carnet.</li>
+  <li><strong>La planilla:</strong> calcula el bono o el descuento a quien le toca en ese mes.</li>
+</ul>
+
+<h2>Lo que falta</h2>
+<ul>
+  <li>Probarlo con una estructura real grande, de 1.000 personas o más: la demo tiene 7.</li>
+  <li>Definir si «Pegar una lista» también debería aceptar el número de afiliación a la Gestora.</li>
+</ul>
+
+</body>
+</html>

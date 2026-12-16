@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Boleta: QR para verificar que es auténtica</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  td.n { text-align: right; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<h1>Boleta · QR para verificar que es auténtica</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración › Boletas de pago › Configuración · la boleta · la página de verificación · Construido el 06/11/2026 (paquete 5, segunda parte). Sale de la propuesta <b>P8</b> del HTML «Propuestas para decidir» (30/10), decidida el 03/11, y de <b>P8a</b>, del HTML «Lo que sigue en Planillas» (06/11).</p>
+
+<h2>Qué es</h2>
+<p>Un banco o una empresa que recibe una boleta quiere saber si es auténtica. Fabiola lo mencionó en las sesiones. Ahora la boleta puede llevar un <b>QR</b> y un <b>código corto</b>: quien los escanea o los escribe llega a una página que dice si la boleta es auténtica y si sigue valiendo, <b>sin mostrar montos</b>.</p>
+
+<h2>Las decisiones</h2>
+<table>
+<tr><th>Código</th><th>Qué se decidió</th><th>Cómo quedó</th></tr>
+<tr><td>P8</td><td>Quien escanea ve <b>solo que es auténtica</b>.</td><td>Empresa, mes, nombre con la inicial del apellido y fecha de emisión. Para comprobar los montos hay que tener la boleta en la mano.</td></tr>
+<tr><td>P8a</td><td><b>QR y código corto</b> debajo.</td><td>Seis caracteres en dos grupos («58R-ATL»), sin 0, O, 1 ni I, para dictarlo sin errores.</td></tr>
+<tr><td>(propuesta)</td><td>Lo enciende cada empresa, <b>apagado de fábrica</b>.</td><td>Boletas de pago › Configuración › Verificación.</td></tr>
+</table>
+
+<h2>En la boleta</h2>
+<p>Encendido, la boleta lleva abajo a la derecha el QR y el código, y al lado: «Para comprobar que esta boleta es auténtica, escanee el código o escríbalo en &lt;dirección&gt;/verificar». Es igual en pantalla, en el PDF y en Mis boletas.</p>
+<div class="nota">El QR del prototipo es real y se puede escanear, pero lleva a la dirección del prototipo en la computadora, a la que un celular no llega. Por eso en el prototipo se toca el QR para abrir la verificación.</div>
+
+<h2>El código</h2>
+<p><b>No se guarda: sale de la boleta misma</b>. Se arma con el mes, la persona y sus montos (total ganado, descuentos, líquido y a pagar). Esto se cruza con reabrir una planilla:</p>
+<ul>
+<li>Si se reabre y a esa persona <b>no le cambió nada</b>, su boleta impresa sigue valiendo con el mismo código.</li>
+<li>Si le cambió algo, la boleta nueva tiene otro código, y el viejo queda anotado como <b>reemplazado</b> al aprobar de nuevo.</li>
+</ul>
+
+<h2>La página de verificación</h2>
+<p>Fuera del menú, sin nada más: «Souly HR · Verificar una boleta de pago». Lo que dice según el código:</p>
+<table>
+<tr><th>Resultado</th><th>Qué muestra</th></tr>
+<tr><td>Boleta auténtica</td><td>Empresa, mes, nombre con la inicial del apellido («Rubén C.») y fecha de emisión. «Los montos no se muestran».</td></tr>
+<tr><td>Reemplazada</td><td>«Esta boleta de noviembre 2026 de FarmaVida S.R.L. se corrigió el 06/11/2026 y ya no vale. Pida la nueva.»</td></tr>
+<tr><td>En corrección</td><td>Mientras la planilla está reabierta: «La empresa está corrigiendo las boletas de … Pida la nueva cuando esté lista.»</td></tr>
+<tr><td>No la encontramos</td><td>«El código … no es de una boleta emitida con Souly HR. Revise que esté bien escrito.»</td></tr>
+</table>
+<p>Abajo se puede escribir otro código, con o sin guion.</p>
+<div class="aviso"><b>Para los desarrolladores:</b> en el sistema real esta página tiene que abrir <b>sin iniciar sesión</b> y buscar el código en el servidor. Conviene limitar cuántas consultas puede hacer una misma conexión, para que nadie pruebe códigos al azar.</div>
+
+<h2>Casos de QA</h2>
+<p>CU-REM-155 (el QR en la boleta) y CU-REM-156 (verificar una boleta).</p>
+</body>
+</html>

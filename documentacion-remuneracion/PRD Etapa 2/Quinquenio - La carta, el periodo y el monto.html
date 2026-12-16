@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Quinquenio: la carta, el período y el monto</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  td.n { text-align: right; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<h1>Quinquenio · La carta, el período y el monto</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Indemnización y retiro › Quinquenio · Construido el 23/11/2026 (versión <code>fc2ada3</code>)</p>
+<div class="nota">No toca lo entregado a TI (pantalla nueva). El finiquito lee estos registros para el método A o B.</div>
+<h2>Las reglas (Fabiola, 21/11)</h2>
+<ul>
+<li>Cumplir 5 años no dispara nada: se acumula hasta que la persona lo pide o se retira. Un mes para pagar desde la carta.</li>
+<li>Un quinquenio es siempre de 5 años. Lo demás es un adelanto de indemnización, voluntario, con su período.</li>
+<li>Promedio: los 3 meses completos antes de la carta, redondeado; monto = promedio × 5.</li>
+<li>Lo registra el área con la carta y el extracto.</li>
+<li>Los cobrados antes de Souly se cargan a mano: el finiquito los descuenta.</li>
+</ul>
+<div class="formula">Q1 real: (4.235 + 5.082 + 5.082) ÷ 3 = 4.799,67 → × 5 = 23.998,35</div>
+<h2>La pantalla</h2>
+<ul><li>«Ya cumplieron 5 años» (solo informa).</li><li>La lista con período, carta, promedio, monto, plazo y estado.</li><li>Registrar: quinquenio, adelanto o cobrado antes de Souly.</li></ul>
+<h2>Lo que falta</h2>
+<ul><li>Pagarlo dentro de una planilla o aparte (hoy solo se marca pagado).</li><li>El documento para firmar.</li></ul>
+<p>Casos de QA: CU-REM-249 a 251 (FL-REM-18).</p>
+
+</body>
+</html>

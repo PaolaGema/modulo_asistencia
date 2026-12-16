@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · RC-IVA · Formulario 110, saldo a favor y UFV</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>RC-IVA · Formulario 110, saldo a favor y UFV</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración › RC-IVA (Registro del Form. 110, Saldos a favor, Configuración), Parámetros › RC-IVA y Mi espacio › Mi RC-IVA · Construido en el prototipo el 22/10/2026 (versión <code>cd847a3</code>) · Propuesta aprobada: HTML «RC-IVA y Formulario 110 · Análisis y propuesta», v1 a v4 · Casos de QA: CU-REM-98 a 108 (al día con el prototipo del 29/10) y, para los cambios del 29/10, CU-REM-116 a 128</p>
+
+<h2>Qué es</h2>
+<p>El RC-IVA (Régimen Complementario al Impuesto al Valor Agregado) es el impuesto que la empresa le retiene al trabajador sobre su sueldo. El trabajador lo puede bajar con las facturas de sus compras, que declara en el <strong>Formulario 110</strong>. Hasta ahora la planilla calculaba el RC-IVA como si nadie presentara facturas. Con esto, la planilla toma el formulario de cada persona y lleva el <strong>saldo a favor</strong> (lo que sobra de las facturas) de un mes al siguiente, actualizado por la <strong>UFV</strong> (Unidad de Fomento a la Vivienda, el índice del Banco Central).</p>
+
+<h2>Decisiones</h2>
+<table>
+  <tr><th>Tema</th><th>Decisión</th><th>Estado</th></tr>
+  <tr><td class="et">Quién carga el formulario</td><td>Los dos caminos juntos: el trabajador lo sube desde Mi RC-IVA (web o app) y RRHH lo verifica, o RRHH lo carga para quien no usa la app (gerentes, gente mayor). RRHH también lo puede pedir.</td><td>Decidido (Israel, 22/10)</td></tr>
+  <tr><td class="et">Qué se carga</td><td>La <strong>casilla 693</strong> del formulario (el crédito ya calculado), no el total de las facturas. Al lado se muestra a cuánto equivale en facturas y, desde el 29/10, el efecto en la planilla.</td><td>Decidido · <strong>validar con Fabiola</strong></td></tr>
+  <tr><td class="et">El saldo a favor</td><td>No se guarda: sale de la planilla aprobada del mes anterior. Solo se guarda el saldo inicial (el que alguien trae de antes), con su certificado.</td><td>Decidido</td></tr>
+  <tr><td class="et">La UFV</td><td>Se ve por planilla: la inicial (cierre del mes anterior) y la final (cierre del mes). <strong>Sin las dos, ninguna planilla se aprueba</strong>, haya saldos a favor o no: es una parametrización previa (Fabiola) y va en la hoja «DATOS» de la tributaria.</td><td>Decidido (Israel, 22/10)</td></tr>
+  <tr><td class="et">Estados</td><td>Sin presentar · Por verificar · Verificado · Aplicado (la planilla del mes ya se aprobó) · Rechazado (desde el 29/10: el área lo rechaza con un motivo; para pedirlo cuenta como sin presentar).</td><td>Decidido (v3) · Rechazado, 29/10</td></tr>
+  <tr><td class="et">Configuración</td><td>Cada empresa decide el día límite, si el respaldo es obligatorio y los recordatorios. Vive en el menú RC-IVA, como la de la boleta.</td><td>Decidido (v3)</td></tr>
+  <tr><td class="et">Dónde lo ve el trabajador</td><td>En la boleta (el saldo para el mes siguiente), en la web y en la app (Mi RC-IVA).</td><td>Decidido (v3)</td></tr>
+</table>
+
+<h2>El cálculo</h2>
+<p>Columna por columna, como la planilla tributaria real de julio 2026 [F15]:</p>
+<div class="formula">impuesto neto            = impuesto − 13 % de un salario mínimo        (nunca negativo)
+a favor del fisco        = impuesto neto − casilla 693                 (nunca negativo)
+a favor del dependiente  = casilla 693 − impuesto neto                 (nunca negativo)
+saldo anterior           = «para el mes siguiente» de la planilla aprobada del mes anterior,
+                           o el saldo inicial registrado para este mes
+mantenimiento de valor   = saldo anterior × (UFV final ÷ UFV inicial − 1)
+actualizado              = saldo anterior + mantenimiento
+utilizado                = lo menor entre «a favor del fisco» y «actualizado»
+RC-IVA retenido          = a favor del fisco − utilizado        ← lo que se descuenta
+para el mes siguiente    = a favor del dependiente + actualizado − utilizado</div>
+<p>Solo entra el formulario <strong>verificado</strong>. Uno «por verificar» cuenta 0 y la planilla lo avisa.</p>
+
+<h3>Ejemplo (datos de la demo)</h3>
+<table>
+  <tr><th>Mes</th><th>Sin formulario</th><th>Casilla 693</th><th>Traía</th><th>UFV</th><th>Actualizado</th><th>Se le retiene</th><th>Pasa al siguiente</th></tr>
+  <tr><td>Octubre</td><td>356,17</td><td>656,00</td><td>0</td><td>—</td><td>0</td><td>0,00</td><td>299,83</td></tr>
+  <tr><td>Noviembre</td><td>356,17</td><td>—</td><td>299,83</td><td>3,33450 → 3,34820</td><td>301,06</td><td>55,11</td><td>0,00</td></tr>
+  <tr><td>Noviembre, con un formulario de Bs 50</td><td>356,17</td><td>50,00</td><td>299,83</td><td>3,33450 → 3,34820</td><td>301,06</td><td>5,11</td><td>0,00</td></tr>
+</table>
+<div class="aviso">Las UFV del 31/10 y del 30/11/2026 del ejemplo son inventadas. En producción se cargan las del Banco Central.</div>
+
+<h2>Las pantallas</h2>
+<div class="nota">Al día con el prototipo del 29/10/2026 (versión <code>bba428f</code>). Las pantallas cambiaron después de construirse, con la revisión de UX del 28/10: el detalle de esos cambios está en «RC-IVA - El resultado a la vista» y en «Saldos a favor - El panel de cada persona».</div>
+<h3>RC-IVA › Registro del Form. 110</h3>
+<ul>
+  <li>Un mes por vez, elegido junto al título: los que tienen planilla y el que se está por trabajar (aunque no esté generado). Las acciones, «Pegar desde Excel» y «Pedir el Formulario 110», en una fila a la derecha.</li>
+  <li>Cifras: con el mes abierto, cuántos pagan RC-IVA, cuántos presentaron, cuántos esperan verificación, el día límite y los recordatorios; con el mes aprobado, cuánto se retuvo en total, cuántos presentaron y el saldo a favor generado.</li>
+  <li>Filtros con su cuenta: <strong>Pagan RC-IVA</strong> (de entrada: a quienes se les retendría algo sin formulario, contando su saldo), Sin presentar, Por verificar, Verificados, Todos. Búsqueda por nombre o CI. Páginas de a 50; primero los que esperan verificación.</li>
+  <li>Cada fila: RC-IVA del mes, saldo que trae, casilla 693 con un clip «foto» o «PDF», <strong>el resultado</strong> («Se retuvo …», «No pagó · Bs … a favor», «Se retendría …»), quién lo cargó y quién lo verificó (una línea si fue la misma persona) y el estado con el pedido debajo. Los encabezados llevan un ⓘ con su explicación. La tabla entra en la pantalla sin desplazarla.</li>
+  <li><strong>Registrar / Verificar / Ver:</strong> una ventana ancha con el documento grande a la izquierda y, a la derecha, la casilla 693, su equivalencia en facturas, el efecto en la planilla en vivo y la foto o el PDF. Lo que carga RRHH queda verificado. Lo del trabajador pide marcar «El número coincide con la foto»; si se corrige el monto, queda anotado lo que declaró; también se puede <strong>rechazar</strong> con un motivo, que la persona ve en Mi RC-IVA. Si el monto es mucho mayor que el RC-IVA del mes, pide «Revisé el monto».</li>
+  <li><strong>Pedir el Formulario 110:</strong> a quienes pagan y no lo presentaron (o se lo rechazaron), por correo (opcional) y con aviso en Mi RC-IVA. El mensaje no lleva montos y trae el enlace que pide entrar. «Copiar aviso» para WhatsApp en cada fila pedida.</li>
+  <li><strong>Pegar desde Excel:</strong> dos columnas, CI y casilla 693. Antes de registrar dice qué se encontró y qué no.</li>
+  <li>Con la planilla del mes aprobada, todo queda «Aplicado» y no se toca; la ventana de cada formulario se abre solo para mirar.</li>
+</ul>
+<h3>RC-IVA › Saldos a favor</h3>
+<ul>
+  <li>Quién tiene saldo, el total, los saldos iniciales por entrar y la última planilla aprobada (como mes). Filtros «Con saldo» y «Con movimientos».</li>
+  <li>La lista: saldo a favor (con el saldo inicial por entrar, si lo hay), último movimiento y qué pasa con el saldo en el mes que se trabaja.</li>
+  <li>Al tocar una persona, <strong>un panel al costado</strong>: el saldo grande, el mes que viene estimado y los movimientos del saldo por mes, con signo y el saldo que queda; cada mes se abre para ver su cuenta.</li>
+  <li><strong>Registrar saldo inicial:</strong> persona, monto, en qué planilla entra, certificado y nota. No se permite para un mes aprobado, para quien ya tiene uno, ni para quien estuvo en la planilla aprobada del mes anterior. Se puede quitar desde el panel mientras no se aplique.</li>
+</ul>
+<h3>RC-IVA › Configuración</h3>
+<ul>
+  <li>Una fila por dato con «Cambiar», como en Parámetros: día límite del mes (1 a 28; de fábrica, 20) · respaldo obligatorio u opcional · recordatorios en días antes del límite (de fábrica, 5 y 1) · pedir también por correo. Sin paso de revisión; al guardar, «Deshacer».</li>
+</ul>
+<h3>Parámetros › RC-IVA › UFV</h3>
+<ul>
+  <li>Una tabla por planilla: UFV inicial, UFV final, variación y estado (Lista · Falta la inicial / la final / Faltan las dos · Usada · aprobada · Aprobada sin UFV, solo para las aprobadas antes de que fuera obligatoria). Una variación negativa va en ámbar.</li>
+  <li>Lo que falta se registra desde su celda. La final de un mes es la inicial del siguiente. Aviso si el valor se aparta mucho del anterior, si es menor que el de la fecha anterior (la UFV casi nunca baja) o si la fecha no es fin de mes; los dos primeros piden «Revisé el valor».</li>
+  <li>Al aprobar una planilla, sus dos UFV quedan usadas y ya no se corrigen. Las UFV que ninguna planilla usa quedan en un desplegable.</li>
+</ul>
+<h3>Planilla del mes</h3>
+<ul>
+  <li>Tres columnas nuevas en la hoja: «RC-IVA · Form. 110 (casilla 693)», «RC-IVA · saldo anterior actualizado» y el saldo para el mes siguiente, con su fórmula; la vista «Desglose» las muestra. La de RC-IVA a retener explica de dónde sale.</li>
+  <li>Una franja arriba avisa si falta la UFV o si hay formularios por verificar. Sin las dos UFV, «Aprobar planilla» queda apagado; si se cargan después de generar, pide recalcular.</li>
+  <li>Observación nueva «RC-IVA: Formulario 110 o UFV».</li>
+  <li>Planilla tributaria: las 18 columnas con los saldos reales, y la hoja «DATOS» con las dos UFV que usó la planilla.</li>
+</ul>
+<h3>Boleta y Mi RC-IVA</h3>
+<ul>
+  <li>Boleta: la línea RC-IVA dice el Form. 110, lo usado del saldo y el saldo a favor para el mes siguiente.</li>
+  <li>Mi espacio › Mi RC-IVA (y la tarjeta en Zona HR), en usted: su saldo y en qué planilla se usa, el pedido del área que lleva las planillas, la estimación del mes (cuánto le cubre su saldo y con cuántos Bs en facturas no pagaría), subir el formulario del mes con el efecto en vivo (queda «por verificar», lo puede cambiar hasta que se verifique; si se lo rechazan, ve el motivo) y «Mes a mes» con su RC-IVA, su formulario, lo que usó de su saldo, lo retenido y lo que le queda.</li>
+</ul>
+
+<h2>Lo que queda pendiente</h2>
+<div class="nota">
+<ul>
+  <li><strong>Validar con Fabiola:</strong> casilla 693 o total de facturas; si el trabajador presenta y RRHH verifica; el plazo del día 20; qué hace la empresa con lo que llega tarde.</li>
+  <li>Los recordatorios y los correos se registran, no se envían: en el prototipo no hay correo de verdad.</li>
+  <li>Lo que llega después del día límite no se bloquea: entra si la planilla del mes no está aprobada.</li>
+  <li>Importar desde el archivo del SIAT (Mis Facturas), si existe un formato, en lugar de pegar desde Excel.</li>
+</ul>
+</div>
+
+</body>
+</html>

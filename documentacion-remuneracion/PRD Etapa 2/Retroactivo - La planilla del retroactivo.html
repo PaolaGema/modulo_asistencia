@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Retroactivo: la planilla del retroactivo</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  td.n { text-align: right; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<h1>Retroactivo · La planilla del retroactivo</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración › Pagos anuales › Retroactivo · el RC-IVA de la planilla de sueldos · Mis boletas · el haber de la ficha · Construido el 13/11/2026 (versión <code>991657e</code>) y probado por capas en Brave el mismo día (arreglos en <code>7a36b98</code>)</p>
+
+<h2>Qué es</h2>
+<p>Cuando el decreto del incremento salarial sube el <b>salario mínimo</b> y el <b>haber básico</b> con efecto hacia atrás (lo normal: sale el 1 de mayo y rige desde enero), la empresa paga la <b>diferencia de cada mes</b> que ya pagó con el haber viejo. Esa diferencia lleva aporte a la Gestora y Aporte Nacional Solidario mes por mes, y el impuesto (RC-IVA) del mes en que se paga. Se presenta a la OVT (la Oficina Virtual de Trámites del Ministerio de Trabajo) con el convenio salarial firmado.</p>
+<p>En Souly es una planilla por gestión, de toda la empresa, que se genera cuando las planillas de sueldos de los meses que se deben están aprobadas; los meses de antes de Souly se suben por Excel. Sale de la revisión con Fabiola del 31/10/2026 (sesión 13), del análisis del 01/11 con sus casos, y de las decisiones de Israel del 12/11 y 13/11/2026.</p>
+
+<h2>Las decisiones</h2>
+<table>
+<tr><th>Tema</th><th>Decisión</th><th>Estado</th></tr>
+<tr><td>Qué se carga del decreto</td><td>Solo los montos y las fechas que mueven el cálculo: mínimo nuevo, porcentaje, desde cuándo rige, desde qué planilla se paga con el haber nuevo y la fecha límite. El número del decreto no se pide.</td><td>Decidido</td></tr>
+<tr><td>Quién entra</td><td>Se elige al cargar el decreto: «Todos los que trabajaron en esos meses» (de fábrica) o «Solo los de la planilla de diciembre anterior».</td><td>A validar con Fabiola</td></tr>
+<tr><td>Quién recibe el incremento del haber</td><td>Una Configuración del retroactivo con la lista de personas, todas marcadas de fábrica; se desmarca a gerentes y directores. Souly lo recuerda. Es un solo dato que después mostrará también la ficha.</td><td>Decidido · aviso a desarrollo pendiente</td></tr>
+<tr><td>Qué sube</td><td>Simple: haber básico y bono de antigüedad, que es lo que obliga la ley, con lugar para sumar después horas extra, recargo nocturno y bonos de la empresa.</td><td>Decidido</td></tr>
+<tr><td>Quien se retira después del decreto</td><td>Cobra en la planilla de retroactivo, como quien se fue antes. Marcado en pantalla como supuesto.</td><td>Pregunta enviada a Fabiola</td></tr>
+<tr><td>Redondeo de la Gestora</td><td>Mes por mes y por cada parte, como su planilla de 2025. Sin parámetro.</td><td>A validar con Fabiola</td></tr>
+</table>
+
+<h2>El flujo</h2>
+<ol>
+<li><b>Pagos anuales › Retroactivo:</b> el año, los meses que se deben y su estado (planilla aprobada, abierta, falta, o de antes de Souly), y los retroactivos ya generados.</li>
+<li><b>Cargar el decreto</b> (paso 1): los campos del decreto, quién entra, el mes en que se paga (solo planillas de sueldos abiertas), el Excel de los meses de antes de Souly y un resumen con cuánto cuesta. Cada campo avisa a su lado si algo no cierra: mínimo en cero, porcentaje fuera de lo normal, meses al revés, mínimo distinto del de Parámetros.</li>
+<li><b>Quién entra</b> (paso 2): entran y no entran, con el motivo de cada uno.</li>
+<li><b>Revisar y aprobar</b> (paso 3): la hoja con el haber antes y nuevo, los meses, la diferencia del haber y del bono, el retroactivo, la Gestora y el Solidario, el RC-IVA y el líquido; al tocar una fila, su cálculo mes por mes. Se envía por la misma cadena de aprobación de sueldos.</li>
+<li><b>Salidas</b> (paso 4): la planilla interna, la Gestora de cada mes, la Caja, la lista del convenio, las boletas, el RC-IVA del mes de pago, el haber nuevo a las fichas, presentado en la OVT y reabrir.</li>
+</ol>
+
+<h2>La Configuración: quién recibe el incremento</h2>
+<p>El decreto no obliga a subir el haber de presidentes, directores, gerentes y subgerentes. En Pagos anuales › Retroactivo › Configuración están todas las personas activas, marcadas de fábrica; se desmarcan de a una o por grupo, con búsqueda y filtros de Organización y cargo. Los cambios quedan sin guardar hasta confirmar; la confirmación nombra a las personas y el efecto, queda en el historial y se puede deshacer. <b>Quien no recibe el incremento igual cobra la diferencia del bono de antigüedad</b>, porque ese bono sale del salario mínimo.</p>
+<div class="aviso">La ficha está en producción. El dato «¿Recibe el incremento del decreto?» vive hoy en la Configuración del retroactivo; cuando la ficha sume el campo, los dos lados mostrarán el mismo dato. Hay que avisar a desarrollo antes.</div>
+
+<h2>El cálculo, paso a paso</h2>
+<p>Cada mes se calcula sobre <b>lo que se pagó</b>: el haber, los días y el porcentaje de bono de la planilla de sueldos aprobada de ese mes; si el mes es de antes de Souly, el haber del Excel, con los días según el ingreso y el retiro y el bono según los años.</p>
+<div class="formula">Haber nuevo      = el mayor entre (haber + porcentaje) y el mínimo nuevo
+                   sin incremento: el mayor entre su haber y el mínimo nuevo
+Diferencia haber = (haber nuevo − haber) ÷ días del mes × días trabajados
+Diferencia bono  = (mínimo nuevo − mínimo de ese mes) × multiplicador × % de su bono
+Retroactivo      = suma de los meses (diferencia del haber + diferencia del bono)</div>
+<p>Si a alguien le falta un mes (no subió el Excel, o falta una planilla), su retroactivo cuenta 0 hasta completarlo, y el resumen lo dice. Si alguien no figura en una planilla aprobada aunque ya trabajaba, ese mes no cuenta y queda una observación.</p>
+
+<h3>La Gestora y el Aporte Solidario</h3>
+<p>Mes por mes, sobre lo que el retroactivo le suma a ese mes. La renta de vejez (10 %) y la comisión (0,5 %) solo hasta el tope de 60 salarios mínimos, tomado con el mínimo nuevo; el riesgo común (1,71 %) y el aporte solidario del asegurado (0,5 %) sobre todo; cada parte redondeada. El Aporte Nacional Solidario es lo que sube el solidario del mes al sumarle el retroactivo. La empresa paga además la Caja de salud (10 %) y su aporte a la Gestora.</p>
+
+<h3>Un ejemplo con números (demo)</h3>
+<p>Decreto de prueba: mínimo 3.500 (antes 3.300), 5 % al haber, rige desde septiembre de 2026, se paga con el haber nuevo desde enero de 2027.</p>
+<table>
+<tr><th>Persona</th><th>Qué prueba</th><th>Cálculo</th><th class="n">Líquido</th></tr>
+<tr><td>Álvaro Apaza</td><td>Se retiró el 20/09/2026</td><td>Septiembre: (8.085 − 7.700) ÷ 30 × 20 = 256,67 · Gestora 25,67 + 4,39 + 1,28 + 1,28 = 32,62 · RC-IVA 13 % de 224,05 = 29,13</td><td class="n">194,92</td></tr>
+<tr><td>Hernán Salazar</td><td>Gerente sin incremento, 42 % de bono, sueldo alto</td><td>(3.500 − 3.300) × 3 × 42 % = 252 por mes × 4 = 1.008 · Gestora y Solidario 313,28</td><td class="n">694,72</td></tr>
+<tr><td>Ximena Gutiérrez</td><td>Entró el 15/10/2026</td><td>Octubre 16 días + noviembre + diciembre = 962,67 · Gestora 122,36</td><td class="n">840,31</td></tr>
+<tr><td>Mario Quiroga</td><td>Jubilado, no aporta a la Gestora</td><td>4 meses × (325 + 204) = 2.116 · sin Gestora</td><td class="n">2.116,00</td></tr>
+</table>
+<p>Toda la empresa de ejemplo: 98 personas, retroactivo 51.531,34, Gestora 6.281,38, Solidario 203,56, líquido 45.017,27. Se comparó contra un cálculo independiente de las 98 personas y contra cada Excel de salida: todo cuadra al centavo. Los casos de Fabiola (Mario, Fernando, Valeria, Lucía, Natalia y Gabriel) están en las pruebas automáticas.</p>
+
+<h2>El RC-IVA</h2>
+<p><b>Quien sigue trabajando:</b> no se le retiene en el retroactivo. Su neto (retroactivo − Gestora − Solidario) llega a la planilla de sueldos del mes de pago como «otros ingresos», igual que la prima; si hay las dos en el mismo mes, se suman. La columna de la hoja de sueldos se llama ahora «RC-IVA · otros ingresos». Ejemplo: Hernán pasa de 3.263,31 a 3.353,63 de RC-IVA en enero de 2027.</p>
+<p><b>Quien se retiró:</b> se le retiene aquí el 13 % del neto, usando antes su saldo a favor.</p>
+
+<h2>Las salidas</h2>
+<table>
+<tr><th>Salida</th><th>Qué es</th></tr>
+<tr><td>La planilla del retroactivo</td><td>Excel interno (también PDF y separado por comas) con las columnas de siempre y las que elija la empresa. La ventana dice si sale toda la empresa o solo lo filtrado.</td></tr>
+<tr><td>Gestora, una por mes</td><td>Un archivo por cada mes que se debe, con el retroactivo del mes, cada parte, el total y el Aporte Solidario; solo quienes aportan.</td></tr>
+<tr><td>Caja de salud</td><td>El aporte de la empresa (10 %), todo junto o mes por mes: cada Caja lo pide distinto.</td></tr>
+<tr><td>Convenio salarial · quienes firman</td><td>Quienes recibieron el incremento, con el haber antes y después y una columna para firmar. El convenio lo arma la empresa y se sube firmado a la OVT.</td></tr>
+<tr><td>Boletas</td><td>«Retroactivo 2026», con los meses que cuentan para cada persona («septiembre y diciembre»), las diferencias del haber y del bono, los descuentos y, para quien sigue, en qué planilla se calcula su RC-IVA. En Mis boletas, junto a las demás.</td></tr>
+<tr><td>RC-IVA del mes de pago</td><td>Cuántas personas tienen «otros ingresos» y el enlace a esa planilla.</td></tr>
+<tr><td>El haber nuevo, a las fichas</td><td>Ver abajo.</td></tr>
+<tr><td>Presentado en la OVT</td><td>Se marca a mano, con confirmación; después ya no se puede reabrir. Se puede desmarcar si fue un error.</td></tr>
+</table>
+<p>Todas las salidas respetan los filtros de arriba (regional, sucursal, área, cargo, búsqueda) y llevan el filtro en el nombre del archivo.</p>
+
+<h2>El haber nuevo, a las fichas</h2>
+<p>Es el único pago anual que escribe en la ficha. «Escribir en las fichas» pide confirmar, con ejemplos y con quién no se toca y por qué: ya no está activo, su ficha ya tiene el haber nuevo, o su ficha dice otro monto porque alguien lo cambió. Escribe el haber (con coma decimal, como lo lee la ficha) y una línea en el historial del haber de cada persona. Las planillas que se generen o recalculen después lo toman; las aprobadas no cambian. «Deshacer» vuelve al haber de antes solo las fichas que siguen con lo que escribió el retroactivo y nombra las que no toca.</p>
+<div class="aviso">Escribir en la ficha desde Planillas toca un módulo en producción: va con aviso a desarrollo.</div>
+
+<h2>Recalcular, reabrir y presentado</h2>
+<p>En borrador, el retroactivo se calcula contra una foto (la configuración, el Excel y lo que mueve el cálculo de cada ficha): si algo cambia, avisa con cada persona y su monto antes y después, y «Recalcular» lo toma. <b>Reabrir</b> pide el motivo, vuelve al borrador, retira las boletas y saca el neto del RC-IVA del mes de pago. No se puede si ya se presentó en la OVT, si el haber nuevo está escrito en las fichas (primero se deshace) o si la planilla de sueldos del mes de pago ya se aprobó con este retroactivo. Marcar y desmarcar «Presentado en la OVT» piden confirmar; desde el 13/11 la prima funciona igual.</p>
+
+<h2>Lo que cambió con la revisión de los 35 casos (14/11/2026)</h2>
+<p>Fabiola revisó con Israel, uno por uno, los 35 casos del HTML «Pagos anuales · Cómo calcula Souly cada caso» (sesión 14, 14/11/2026). Lo construido el 15/11 (versión <code>0c398df</code>), con su caso de QA:</p>
+<table>
+<tr><th>Caso</th><th>Lo que dijo Fabiola</th><th>Cómo quedó</th></tr>
+<tr><td>R1 a R7, R11, R12</td><td>Correctos, con el ajuste al mínimo nuevo, los topes de la Gestora y un solo método para el neto. R12 se revisa con su Excel de jubilados.</td><td>Sin cambios en el cálculo.</td></tr>
+<tr><td>R13</td><td>El retroactivo va en el mes en que se cobra; si coincide con la prima, se suman.</td><td>Ya era así.</td></tr>
+<tr><td>R10</td><td>El mes del retiro cuenta por sus 20 días, con el haber proporcional; «todo lo demás igual».</td><td>Si la planilla aprobada del mes no trae a quien se retiró ese mes, se calcula con el haber de su ficha por sus días; el bono, entero. Álvaro: 493,00 → 857,67 (CU-REM-216).</td></tr>
+<tr><td>Incremento mayor</td><td>Además de gerentes y jefes, a quien ya recibió más del 5 % no hay por qué darle, «en ese corte de mes».</td><td>En «Quién entra», por persona: «Ya recibió uno mayor desde [mes]» (CU-REM-217).</td></tr>
+<tr><td>R11</td><td>Quien se va en el mes de pago puede presentar su Formulario 110; Souly debería avisar.</td><td>Aviso en su fila y la casilla para no retenerle el 13 % (CU-REM-218 y 215).</td></tr>
+<tr><td>R8</td><td>(No se vio.) Mismo caso que A7.</td><td>Frena el envío (CU-REM-211).</td></tr>
+</table>
+
+<h2>A validar con Fabiola</h2>
+<div class="nota">Israel: «existe, Souly lo hace así, falta Fabi». Quedan para ella: quién entra (todos los de la gestión o solo diciembre anterior); quien se retira después del decreto y antes del pago; el redondeo de la Gestora mes por mes y por parte; el tope de 60 salarios mínimos con el mínimo nuevo; el 13 % del retirado sobre el neto; sobre qué haber se calcula si la empresa lo subió durante el año (hoy: el de cada mes). Todo está en el HTML «Retroactivo y Gestora por persona · Para revisar con Fabiola» del 13/11.</div>
+
+<h2>Lo que queda fuera</h2>
+<ul>
+<li>El archivo del Ministerio para el retroactivo: falta su formato; se lo pedimos a Fabiola con la reglamentación de 2025.</li>
+<li>El campo «¿Recibe el incremento del decreto?» en la ficha y la escritura del haber desde Planillas: aviso a desarrollo.</li>
+<li>Los otros componentes (horas extra, recargo nocturno, bonos de la empresa): el lugar está preparado; se suman cuando la empresa decida pagarles la diferencia.</li>
+<li>Avisar si se sale de la Configuración con cambios sin guardar: hoy ninguna pantalla de la app lo hace.</li>
+</ul>
+
+<h2>Casos de QA</h2>
+<p>CU-REM-193 a 206 y 209 (FL-REM-12 · Retroactivo). De la revisión del 14/11: CU-REM-211 y 215 a 218. También CU-REM-207 («Presentada en la OVT» de la prima con confirmación) y CU-REM-208 (la planilla interna dice si sale todo o lo filtrado).</p>
+
+<h2>Quien se retiró, aunque la ficha no lo diga (25/11)</h2>
+<div class="nota">Quien tiene un retiro registrado en Remuneración › Retiros (no anulado) cuenta como dado de baja en esa fecha, aunque su ficha todavía diga «activo». En el aguinaldo queda fuera («va en su finiquito»), en la prima entra como retirado de la gestión y en el retroactivo los meses después del retiro no cuentan. Caso de QA: CU-REM-265.</div>
+
+</body>
+</html>

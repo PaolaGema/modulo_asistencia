@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 1 · Parámetros · La cadena de aprobación</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Parámetros · La cadena de aprobación</h1>
+<p class="sub">Insumo para el PRD de la Etapa 1 · Módulo de Remuneración › Parámetros › Aprobación · Construido en el prototipo</p>
+
+<p>Quién aprueba la planilla de sueldos antes de cerrarla, y en qué orden. La planilla la prepara una persona y la aprueba «otra cabeza» —el jefe de Recursos Humanos, la jefa de administración, la gerencia—, y puede haber más de una aprobación seguida. Lo explicó la especialista el 5 de octubre de 2026: <em>«todo depende de la estructura que tenga cada empresa»</em>. Por eso la cadena se arma por empresa.</p>
+
+<h2>Qué representa</h2>
+
+<p>Una lista de <strong>pasos en orden</strong>. Cada paso tiene <strong>quien aprueba</strong> y, si se quiere, <strong>un suplente</strong>: cualquiera de los dos puede aprobar ese paso. Y una regla para toda la cadena: <strong>quien envía la planilla no puede aprobarla</strong>, que la empresa enciende o apaga.</p>
+
+<table>
+  <tr><td class="et">De fábrica</td><td>Un solo paso: el Gerente de Recursos Humanos, con un suplente. La regla, apagada: quien prepara también puede aprobar. Es lo que hace una empresa chica, donde una persona hace todo.</td></tr>
+  <tr><td class="et">El nombre del paso</td><td>No se escribe: es el cargo de quien aprueba. La planilla lo usa para decir en qué paso va.</td></tr>
+  <tr><td class="et">Quién puede estar en un paso</td><td>Las personas con cuenta y acceso a Remuneración. Se eligen con un buscador, que avisa si alguien ya está en otro paso.</td></tr>
+</table>
+
+<h2>Cómo se arma</h2>
+
+<p>La pantalla muestra la cadena como se lee: <em>Prepara y envía «Quien tenga acceso a Planillas» → 1 · Juan Pérez (Gerente de Recursos Humanos), suplente Andrés Montenegro → Planilla aprobada</em>. «Editar» la vuelve campos en la misma página:</p>
+
+<ul>
+  <li><strong>«Aprueba» y «Suplente (opcional)»</strong> en cada paso. El suplente no se puede elegir hasta elegir quién aprueba.</li>
+  <li><strong>«+ Agregar paso»</strong> al final, y <strong>↑ ↓</strong> para cambiar el orden: un paso nuevo suele ir al principio (por ejemplo, una analista que revisa antes que el gerente).</li>
+  <li><strong>× para quitar un paso.</strong> El último no se puede quitar: siempre queda uno.</li>
+  <li><strong>«Guardar»</strong> pide una confirmación corta, en una frase: <em>«La planilla la aprobarán primero Juan Pérez (Gerente de Recursos Humanos) y después Andrés Montenegro (Gerente General)»</em>. Después, «Deshacer», y abajo «Último cambio» con quién y cuándo.</li>
+</ul>
+
+<table>
+  <tr><th style="width:42%">Ejemplo</th><th>Cómo queda</th></tr>
+  <tr><td>Empresa chica</td><td>Un paso, la regla apagada. La misma persona prepara, envía y aprueba. La confirmación no avisa nada.</td></tr>
+  <tr><td>Empresa mediana</td><td>1 · Juan Pérez (Gerente de Recursos Humanos) → 2 · Andrés Montenegro (Gerente General), con la regla encendida.</td></tr>
+  <tr><td>Con una revisión antes</td><td>1 · Ximena Gutiérrez (Analista de Nóminas) → 2 · Juan Pérez → 3 · Andrés Montenegro.</td></tr>
+</table>
+
+<h2>Reglas</h2>
+
+<ul>
+  <li><strong>Cada paso necesita a alguien que lo apruebe.</strong> Si falta, «Guardar» se apaga y lo dice.</li>
+  <li><strong>El paso que se traba se avisa.</strong> Si un paso tiene una sola persona y la regla está encendida, y esa persona es la que envía, nadie puede aprobarlo. La pantalla lo dice en una línea debajo de la lista y en la confirmación: <em>«Si Juan Pérez o Andrés Montenegro envía la planilla, nadie puede aprobar sus pasos. Un suplente lo resuelve»</em>. Se puede guardar igual.</li>
+  <li><strong>Una planilla se lleva una copia de la cadena al enviarse.</strong> Cambiar la cadena después no toca las que ya están en camino, y la confirmación lo dice: <em>«Octubre 2026, que ya está en aprobación, sigue como estaba»</em>.</li>
+  <li><strong>Cancelar</strong> vuelve a la cadena guardada, sin cambios.</li>
+</ul>
+
+<h2>Con qué se conecta</h2>
+
+<table>
+  <tr><th style="width:36%">Dónde</th><th>Qué usa</th></tr>
+  <tr><td><strong>Planilla de sueldos</strong></td><td>Enviar, aprobar paso por paso, devolver con comentario. Ver la sección «Planilla de sueldos · Planillas por mes».</td></tr>
+  <tr><td><strong>Reabrir una planilla aprobada</strong></td><td>Pasa por la misma cadena (Etapa 2).</td></tr>
+  <tr><td><strong>El aguinaldo</strong></td><td>Usa la cadena de la planilla de sueldos (Etapa 2).</td></tr>
+  <tr><td><strong>Préstamos y anticipos puntuales</strong></td><td>Tienen su propia cadena, en Descuentos › Configuración, armada con la misma pieza. Con dos diferencias: puede quedar vacía (lo que registra Recursos Humanos queda aprobado) y un paso puede ser «el jefe inmediato», sacado del organigrama (Etapa 2).</td></tr>
+</table>
+
+<div class="nota">
+  <p><strong>Para desarrollo:</strong> la cadena es una pieza común. La usan la planilla de sueldos, reabrir, el aguinaldo, los préstamos y los anticipos. Conviene construirla así desde la primera entrega, no como algo propio de la planilla.</p>
+</div>
+
+<h2>Qué información falta</h2>
+
+<table>
+  <tr><th style="width:38%">Pendiente</th><th>De qué se trata</th></tr>
+  <tr><td><strong>Aprobar por cargo</strong></td><td>Hoy se elige una persona. Si esa persona deja el cargo, la cadena hay que cambiarla a mano.</td></tr>
+  <tr><td><strong>Quién prepara y envía</strong></td><td>Hoy, cualquiera con acceso a Planillas. Limitarlo a algunas personas llega con Roles y permisos.</td></tr>
+  <tr><td><strong>El aviso a quien le toca</strong></td><td>Hoy la persona se entera entrando al sistema. Falta el recordatorio.</td></tr>
+  <tr><td><strong>Los perfiles completos</strong></td><td>Quién consulta y quién ve los sueldos: llegan con Roles y permisos.</td></tr>
+</table>
+
+</body>
+</html>

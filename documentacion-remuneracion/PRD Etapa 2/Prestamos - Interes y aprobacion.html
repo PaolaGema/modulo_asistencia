@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Préstamos: interés y aprobación</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  td.n { text-align: right; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Préstamos · interés y aprobación</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración › Descuentos › Préstamos y Anticipos · Construido el 03/11/2026. Sale de la reunión del 24/10 con la especialista en planillas y de las decisiones de Israel sobre el documento «Propuestas tras tus comentarios» (decididas el 03/11).</p>
+
+<h2>Qué es</h2>
+<p>Dos cosas que cada empresa configura para sus préstamos a los colaboradores: <b>si cobra interés y cómo</b>, y <b>quién aprueba</b> un préstamo (o un anticipo puntual) antes de pagarlo. Las dos se configuran en Descuentos › Configuración.</p>
+
+<h2>El interés</h2>
+<table>
+  <tr><th>Forma</th><th>Cómo se calcula</th><th>Bs 5.000 en 6 cuotas al 2,5 %</th></tr>
+  <tr><td class="et">No cobra</td><td>Se devuelve el capital. Es la forma de fábrica.</td><td>6 cuotas de Bs 833,33</td></tr>
+  <tr><td class="et">Una vez sobre el capital</td><td>El % se calcula una sola vez y se reparte en las cuotas.</td><td>6 cuotas de Bs 854,17 · Bs 125,00 de interés</td></tr>
+  <tr><td class="et">Mensual sobre el saldo</td><td>Cada mes se cobra el % de lo que todavía se debe, con cuota fija, como un banco.</td><td>6 cuotas de Bs 907,75 · Bs 446,49 de interés</td></tr>
+</table>
+<div class="formula">Cuota fija (mensual) = capital × tasa ÷ (1 − (1 + tasa)^−cuotas)
+Interés del mes      = lo que se debe × tasa
+Capital del mes      = cuota − interés del mes</div>
+<p>Con la forma mensual, la diferencia no es chica: el colaborador paga más del triple de interés que con «una vez».</p>
+
+<h2>Reglas</h2>
+<table>
+  <tr><th>Tema</th><th>Regla</th></tr>
+  <tr><td class="et">La tasa</td><td>La de Parámetros es la de fábrica. Al registrar un préstamo se puede cambiar solo para ese préstamo. Entre 0 y 20 %.</td></tr>
+  <tr><td class="et">Cada préstamo guarda su interés</td><td>Cambiar Parámetros después no toca los préstamos que ya existen.</td></tr>
+  <tr><td class="et">Pago adelantado con interés mensual</td><td>Baja el capital que se debe. «Acorta el préstamo» deja la cuota igual y termina antes; «Baja la cuota» la recalcula para las que quedan. En los dos casos se paga menos interés.</td></tr>
+  <tr><td class="et">Cuota atrasada por el tope</td><td>Lo que falta se suma a la cuota siguiente, como siempre. Supuesto: lo atrasado no genera más interés.</td></tr>
+  <tr><td class="et">La cadena de aprobación</td><td>De 0 a N pasos, en orden. Sin pasos, lo que se registra queda aprobado. Cada paso es «Jefe inmediato» (sale del organigrama) o una o más cuentas, de las que cualquiera alcanza.</td></tr>
+  <tr><td class="et">Sin jefe</td><td>Si la persona no tiene jefe en el organigrama (el cargo de arriba está vacante), el paso del jefe se salta.</td></tr>
+  <tr><td class="et">La cadena viaja con la solicitud</td><td>Al registrar, el préstamo o el anticipo se lleva su cadena con los nombres ya puestos. Cambiar la configuración después no toca lo que ya está en camino.</td></tr>
+  <tr><td class="et">Por aprobar no se descuenta</td><td>Un préstamo «Por aprobar» o «Rechazado» no descuenta cuotas. Al aprobar el último paso, pasa a «Al día».</td></tr>
+  <tr><td class="et">Rechazar</td><td>Pide un motivo y queda en el historial. El préstamo rechazado va a «Cancelados o rechazados».</td></tr>
+  <tr><td class="et">Anticipos puntuales</td><td>Recorren la misma cadena. Al terminarla, el área de planillas los aprueba con su monto, como antes (también por menos de lo pedido).</td></tr>
+  <tr><td class="et">El respaldo</td><td>La solicitud o autorización firmada se adjunta al registrar el préstamo o después, desde su página («Adjuntar» o «Cambiar»). Queda en el historial. Cada empresa usa su propia plantilla (05/11/2026).</td></tr>
+  <tr><td class="et">El aviso</td><td>A quien le toca aprobar le llega un aviso en el sistema real. En el prototipo se ve «Le toca a…».</td></tr>
+</table>
+
+<h3>Ejemplo</h3>
+<p>Hernán, gerente de operaciones, pide Bs 5.000 en 6 cuotas. La empresa cobra 2,5 % mensual y su cadena es «Jefe inmediato → Recursos Humanos». El jefe de Hernán en el organigrama es Andrés, el gerente general. El préstamo queda «Por aprobar». Andrés lo aprueba, después Juan por Recursos Humanos, y el préstamo pasa a «Al día» con 6 cuotas de Bs 907,75 desde diciembre.</p>
+
+<h2>Con qué se conecta</h2>
+<ul>
+  <li><b>El organigrama:</b> de ahí sale el jefe inmediato de cada persona.</li>
+  <li><b>Las cuentas del sistema:</b> el jefe aprueba con la cuenta unida a su ficha.</li>
+  <li><b>La planilla del mes:</b> solo descuenta préstamos aprobados.</li>
+  <li><b>La solicitud de préstamo en Documentación</b> (decidida, sin construir): se emitiría después de aprobar, como sustento firmado para desembolsar.</li>
+</ul>
+
+<h2>Lo que falta</h2>
+<div class="aviso">
+<ul>
+  <li><b>Confirmar con la especialista:</b> si su 2,5 % es mensual o una sola vez; si el interés entra en el tope del 20 %; si tiene efecto en impuestos para la empresa; y si lo atrasado por el tope genera interés.</li>
+  <li><b>La solicitud de préstamo:</b> por ahora cada empresa usa su propia plantilla y sube la solicitud firmada como respaldo del préstamo, también después de aprobarlo (decisión de Israel, 04/11/2026). <b>Queda para otra etapa</b> emitirla automática con una plantilla de Documentación, con su paquete para la encargada de ese módulo (flujos y prototipo) y la opción de que el colaborador la vea en «Mis documentos» (configurable; de fábrica, solo RRHH).</li>
+  <li><b>Pedir el préstamo desde Mi espacio</b> (el colaborador) queda para más adelante.</li>
+</ul>
+</div>
+
+<h2>Casos de QA</h2>
+<p>CU-REM-137 · El interés de los préstamos, en Parámetros. CU-REM-138 · Un préstamo con interés. CU-REM-139 · Un préstamo pasa por su cadena de aprobación. CU-REM-140 · Un anticipo puntual pasa por la misma cadena. CU-REM-146 · El respaldo firmado se adjunta también después.</p>
+
+</body>
+</html>

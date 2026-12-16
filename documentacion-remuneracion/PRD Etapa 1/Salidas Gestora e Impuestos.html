@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 1 · Salidas de la Gestora e Impuestos</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Salidas · Gestora Pública e Impuestos</h1>
+<p class="sub">Insumo para el PRD de la Etapa 1 · Planilla del mes › paso 4 · Salidas · Construido en el prototipo</p>
+
+<p>Además de la planilla del Ministerio, de la planilla aprobada salen otras <strong>tres declaraciones</strong>, copiadas de los archivos reales de julio de 2026 que entregó la especialista:</p>
+
+<table>
+  <tr><th style="width:30%">Declaración</th><th style="width:16%">Ante quién</th><th>Qué lleva</th></tr>
+  <tr><td><strong>SIP</strong> · aportes al Sistema Integral de Pensiones</td><td>Gestora Pública</td><td>16 columnas. Una fila por cada persona que aporta</td></tr>
+  <tr><td><strong>Aporte Nacional Solidario</strong></td><td>Gestora Pública</td><td>11 columnas. Solo quienes pagan el Solidario</td></tr>
+  <tr><td><strong>Planilla tributaria del RC-IVA</strong></td><td>Impuestos</td><td>18 columnas y una hoja «DATOS». Una fila por persona de la planilla</td></tr>
+</table>
+
+<p>Las tres funcionan igual que la del Ministerio: se habilitan con la planilla aprobada, revisan los datos obligatorios y dicen qué falta y a quién, tienen «Ver cómo sale», se descargan en <strong>Excel, PDF y separado por comas</strong>, se pueden sacar de una parte de la empresa, y cada descarga queda en el historial.</p>
+
+<h2>El nombre, distinto en cada una</h2>
+
+<table>
+  <tr><th style="width:30%">Declaración</th><th>Cómo va el nombre</th></tr>
+  <tr><td>Ministerio</td><td>Apellido paterno · apellido materno · nombres</td></tr>
+  <tr><td>Gestora (SIP y Solidario)</td><td>Primer apellido · segundo apellido · <strong>apellido de casada</strong> · primer nombre · segundo nombre</td></tr>
+  <tr><td>Impuestos</td><td>En un solo campo, apellidos primero: «SALAZAR VARGAS HERNAN»</td></tr>
+</table>
+
+<p>La ficha guarda las partes por separado y cada declaración arma su forma. Todas van en mayúsculas y sin tildes; la Ñ se conserva.</p>
+
+<h2>Gestora · SIP</h2>
+
+<table>
+  <tr><th style="width:30%">Columna</th><th>Qué va</th></tr>
+  <tr><td>Tipo de documento</td><td><strong>I</strong> para el carnet boliviano, <strong>E</strong> para el extranjero</td></tr>
+  <tr><td>Número y complemento</td><td>El carnet, solo con sus dígitos; el pasaporte, tal cual (lleva letras). El complemento, aparte</td></tr>
+  <tr><td>CUA</td><td>Solo dígitos. Si falta, se avisa sin bloquear: la declaración real de julio trae una fila sin CUA</td></tr>
+  <tr><td>Novedad y su fecha</td><td><strong>I</strong> y la fecha de ingreso (AAAA-MM-DD) para quien entró en el mes; vacío para el resto</td></tr>
+  <tr><td>Días cotizados</td><td>Los días pagados del mes</td></tr>
+  <tr><td>Tipo de asegurado</td><td>D, el dependiente</td></tr>
+  <tr><td>Total ganado y cotización adicional</td><td>El total ganado del mes y 0</td></tr>
+</table>
+
+<p>Entran quienes aportan a la Gestora: el jubilado que no aporta no aparece.</p>
+
+<h2>Gestora · Aporte Nacional Solidario</h2>
+
+<p>La misma identificación que el SIP y una sola columna de monto, el <em>«total ganado solidario (sin considerar tope de 60 salarios mínimos nacionales)»</em>: va el <strong>ganado real</strong>, porque el Solidario no tiene tope. <strong>Solo entran quienes lo pagan.</strong> Si ese mes nadie pasa de Bs 13.000, la tarjeta dice que la declaración no corresponde y no se descarga.</p>
+
+<h2>Impuestos · Planilla tributaria del RC-IVA</h2>
+
+<p>Las 18 columnas siguen el cálculo de la planilla: ingreso neto, menos 2 salarios mínimos, base imponible, impuesto al 13 %, menos el 13 % de un mínimo, impuesto neto. Después vienen las columnas del Formulario 110 y de los saldos: el impuesto neto se cubre primero con el crédito del formulario y después con el saldo a favor del mes anterior, actualizado por UFV. El Excel lleva una segunda hoja, <strong>«DATOS»</strong>, con el período, la UFV anterior y la UFV actual, como el archivo real.</p>
+
+<div class="aviso">
+  <p><strong>Hoy, sin Formulario 110:</strong> la casilla 693 y todas las columnas de saldos van en 0, así que lo retenido es el RC-IVA que calcula la planilla. Si falta la UFV del cierre en Parámetros › RC-IVA, se avisa: la hoja «DATOS» la lleva vacía (hoy no cambia ningún número). El código del dependiente ante Impuestos sale de la ficha; si falta, se avisa sin bloquear, porque el archivo real trae filas sin él.</p>
+</div>
+
+<h2>Por sucursal</h2>
+
+<p>Los filtros del paso tienen un filtro <strong>«Sucursal ante la Gestora»</strong> (las de Parámetros › Entidades), por si la empresa declara a la Gestora por sucursal, junto a las variables de Organización y la sucursal ante el Ministerio. Se pueden marcar varias.</p>
+
+<h2>Pendientes</h2>
+
+<table>
+  <tr><th style="width:38%">Pendiente</th><th>De qué se trata</th></tr>
+  <tr><td><strong>Las novedades R, L y S del SIP</strong></td><td>El retiro llega con el finiquito; las licencias y suspensiones, cuando se registren por mes.</td></tr>
+  <tr><td><strong>Los otros tipos de asegurado</strong></td><td>Minero, estacional y consultor en línea, cuando lleguen sus tasas.</td></tr>
+  <tr><td><strong>El Formulario 110 y los saldos del RC-IVA</strong></td><td>El crédito de las facturas y el arrastre del saldo a favor, actualizado por UFV.</td></tr>
+  <tr><td><strong>Cómo se suben</strong></td><td>Si las plataformas de la Gestora y de Impuestos aceptan el Excel tal cual o piden otro formato —quizás el TXT que mencionó la especialista—. Se le pidió un ejemplo.</td></tr>
+  <tr><td><strong>La Caja de Salud y el banco</strong></td><td>Faltan sus formatos.</td></tr>
+</table>
+
+</body>
+</html>

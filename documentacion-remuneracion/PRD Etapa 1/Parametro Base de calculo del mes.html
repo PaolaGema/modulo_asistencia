@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 1 · Base de cálculo del mes</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Parámetro · Base de cálculo del mes</h1>
+<p class="sub">Insumo para el PRD de la Etapa 1 · Módulo de Remuneración › Parámetros generales · Construido en el prototipo</p>
+
+<p><strong>En cuántos días se divide el sueldo mensual para saber cuánto vale un día.</strong> De ese número salen la falta, el atraso, el día de vacación y el sueldo de quien entra o sale a mitad de mes.</p>
+
+<div class="alerta">
+  <p><strong>No confundir con la base de cálculo del año.</strong> Son dos parámetros distintos y se llaman parecido: <strong>aquel cuenta AÑOS</strong> para saber la antigüedad de una persona; <strong>este parte un SUELDO</strong> mensual. Nunca se divide el sueldo entre 360 ni entre 365, y nunca se cuentan años con 30.</p>
+</div>
+
+<h2>Las dos opciones</h2>
+
+<table>
+  <tr><th style="width:22%">Opción</th><th>Cómo calcula el valor del día</th><th style="width:26%">Cuándo se usa</th></tr>
+  <tr>
+    <td><strong>Mes comercial</strong><br>30 días <em>(por defecto)</em></td>
+    <td><code>Haber básico ÷ 30</code>, todo el año. El día vale lo mismo en febrero que en enero.</td>
+    <td>El estándar. Es lo que usa hoy la planilla que se arma a mano, y también el valor por defecto del sistema que usan actualmente.</td>
+  </tr>
+  <tr>
+    <td><strong>Días calendario</strong><br>28, 29, 30 o 31</td>
+    <td><code>Haber básico ÷ días reales del mes</code>. El día vale distinto cada mes.</td>
+    <td>Empresas que quieren que el día refleje el mes real. Los años bisiestos se resuelven solos: febrero de 2028 divide entre 29.</td>
+  </tr>
+</table>
+
+<h3>Los números, que es lo que hace visible la decisión</h3>
+
+<p>Con un haber básico de <strong>Bs 3.300</strong>:</p>
+
+<table>
+  <tr><th style="width:34%">Mes</th><th>Mes comercial</th><th>Días calendario</th></tr>
+  <tr><td>Enero (31 días)</td><td>Bs 110,00</td><td><strong>Bs 106,45</strong></td></tr>
+  <tr><td>Abril (30 días)</td><td>Bs 110,00</td><td>Bs 110,00</td></tr>
+  <tr><td>Febrero (28 días)</td><td>Bs 110,00</td><td><strong>Bs 117,86</strong></td></tr>
+</table>
+
+<div class="aviso">
+  <p><strong>El sueldo del mes completo es idéntico con las dos opciones.</strong> Febrero trabajado entero paga Bs 3.300 en ambos casos (30÷30 o 28÷28). <strong>La diferencia aparece solo cuando el mes no se trabaja entero</strong>: faltas, atrasos, altas y bajas.</p>
+  <p>Y ahí está el costo de elegir días calendario, que conviene decir en voz alta: <strong>una falta en febrero cuesta 11 % más que la misma falta en enero</strong> (Bs 117,86 contra Bs 106,45). Es difícil de explicarle a un trabajador, y es la razón de fondo por la que casi todos usan mes comercial.</p>
+</div>
+
+<h2>Por qué solo dos opciones</h2>
+
+<p>El sistema que usan hoy ofrece <strong>nueve</strong> modos de cálculo para esto mismo. Las revisamos una por una y se reducen a dos, con un principio:</p>
+
+<div class="bien">
+  <p><strong>El numerador y el denominador tienen que usar la misma regla.</strong> Las siete opciones extra existen porque las mezclan: cuentan los días trabajados con una regla y dividen con otra. Exigiendo coherencia, quedan estas dos.</p>
+</div>
+
+<p>Las tres que se descartaron, y por qué:</p>
+
+<table>
+  <tr><th style="width:30%">Opción descartada</th><th>Por qué no entra</th></tr>
+  <tr>
+    <td><strong>Año comercial (360)</strong><br><code>(Haber × 12) ÷ 360</code></td>
+    <td><strong>Es una falsa opción: da exactamente el mismo número que mes comercial.</strong> (3.300 × 12) ÷ 360 = 110, igual que 3.300 ÷ 30. Ofrecer dos opciones que dan el mismo resultado es peor que ofrecer una, porque el usuario cree que está decidiendo algo. Su justificación habitual —alinear el cálculo mensual con el del finiquito— <strong>ya se cumple sola</strong>: al elegir mes comercial se queda alineado con el año de 360 del finiquito, porque 30 × 12 = 360.</td>
+  </tr>
+  <tr>
+    <td><strong>Año calendario (365)</strong><br><code>(Haber × 12) ÷ 365</code></td>
+    <td>Esta sí da un número distinto —Bs 108,49— así que no es redundante. Pero <strong>no tiene respaldo normativo boliviano</strong> y se desvía 1,4 % hacia abajo del estándar: en una falta juega a favor de la empresa y en un alta a mitad de mes en contra del trabajador. Es el caso de empresas multinacionales. Queda anotada como posible tercera opción futura, no para ahora.</td>
+  </tr>
+  <tr>
+    <td><strong>Días hábiles del mes</strong><br><code>Haber ÷ días laborables</code></td>
+    <td><strong>No es otra forma de dividir un sueldo: es otra forma de pagar.</strong> Un jornalero no cobra «sueldo ÷ días hábiles», cobra <strong>jornal × días trabajados</strong>. Eso corresponde al campo de <em>tipo de remuneración</em> de la ficha, no a este parámetro. Y aplicárselo a un asalariado le cobra de más cada falta: en Bolivia <strong>el domingo va pagado dentro del sueldo mensual</strong>, así que sacar los domingos del divisor mientras el sueldo los sigue cubriendo sube el precio del día a unos Bs 127 en lugar de Bs 110.</td>
+  </tr>
+</table>
+
+<h2>Valor por defecto: mes comercial (30 días)</h2>
+
+<ol>
+  <li>Es lo que calcula hoy la planilla que se arma a mano, así que <strong>no cambia ningún número al migrar</strong>.</li>
+  <li>Es también el valor por defecto del sistema que usan actualmente.</li>
+  <li><strong>Deja el día valiendo lo mismo todo el año</strong>, que es lo que hace explicable un descuento por falta.</li>
+  <li>Coincide con la base del finiquito sin esfuerzo: 30 × 12 = 360.</li>
+</ol>
+
+<h2>A qué afecta</h2>
+
+<table>
+  <tr><th style="width:38%">Sección / funcionalidad</th><th>Qué cambia</th></tr>
+  <tr><td><strong>Sueldo de quien entra o sale a mitad de mes</strong></td><td>Es el caso que más se nota, y no depende de la asistencia: pasa en cada alta y en cada retiro</td></tr>
+  <tr><td><strong>Faltas y atrasos</strong></td><td>El precio del día y de la hora con que se descuenta</td></tr>
+  <tr><td><strong>Día de vacación</strong></td><td>Sale del mismo valor día</td></tr>
+  <tr><td><strong>Horas extra y recargos</strong></td><td>El valor hora se deriva del valor día. <em>(Etapa posterior: depende del módulo de Asistencia)</em></td></tr>
+</table>
+
+<h2>Qué <em>no</em> cambia, elija lo que elija la empresa</h2>
+
+<table>
+  <tr><th style="width:38%">Concepto</th><th>Por qué no cambia</th></tr>
+  <tr><td><strong>El sueldo de un mes trabajado entero</strong></td><td>Paga el haber básico completo con las dos opciones</td></tr>
+  <tr><td><strong>Finiquito, indemnización y desahucio</strong></td><td>El formato oficial del Ministerio los fija en <strong>30 días y 360 al año, siempre</strong></td></tr>
+  <tr><td><strong>Provisiones de aguinaldo y vacaciones</strong></td><td>Son porcentajes fijos, no un conteo de días</td></tr>
+  <tr><td><strong>Aguinaldo y prima</strong></td><td>Se calculan sobre meses trabajados en la gestión, no sobre días</td></tr>
+  <tr><td><strong>La antigüedad</strong></td><td>La cuenta el otro parámetro, el de la base del año</td></tr>
+</table>
+
+<h2>Comportamiento del parámetro</h2>
+
+<ol>
+  <li><strong>Se elige y se confirma</strong>, no se guarda solo. Lo que se edita poco y mueve dinero pide confirmación explícita.</li>
+  <li><strong>Versiona, no pisa.</strong> Cada cambio deja una fila nueva con su fecha de vigencia y empuja la anterior al historial. Sin eso, mirar una planilla vieja y no poder decir con qué base se calculó es un problema de auditoría.</li>
+  <li><strong>No recalcula lo cerrado.</strong> Vale para las planillas que se generen desde la fecha del cambio.</li>
+  <li><strong>Es de empresa</strong>, no por colaborador ni por planilla.</li>
+</ol>
+
+<h2>Qué queda pendiente</h2>
+
+<table>
+  <tr><th style="width:38%">Pendiente</th><th>De qué se trata</th></tr>
+  <tr>
+    <td><strong>El pago por jornal</strong></td>
+    <td>Si aparece una empresa con obreros o jornaleros, el sistema los va a necesitar — pero por el lado del <em>tipo de remuneración</em> de la ficha, no de este parámetro. Hoy no está construido.</td>
+  </tr>
+  <tr>
+    <td><strong>Días por mes configurados</strong> (26, 25…)</td>
+    <td>El sistema actual lo ofrece y la base de conocimiento lo menciona para esquemas de campamento. No se incluyó por falta de un caso real. Si aparece, sería una tercera opción de este mismo parámetro.</td>
+  </tr>
+  <tr>
+    <td><strong>El nombre de los dos parámetros</strong></td>
+    <td>«Base de cálculo del año» y «base de cálculo del mes» se confunden entre sí. Una alternativa es nombrarlos por lo que deciden: <em>«Antigüedad · cómo se cuentan los años»</em> y <em>«Sueldo diario · cómo se divide el mes»</em>. Sin decidir.</td>
+  </tr>
+</table>
+
+<div class="nota">
+  <p><strong>Corrección de documentación.</strong> Hasta el 30/09/2026 la ficha del parámetro de base del año afirmaba que el mes a 30 días <strong>no era configurable</strong> —«no lo discute nadie»—. La pantalla de parámetros del sistema que usan hoy demuestra lo contrario: ofrece nueve variantes. Esa afirmación quedó corregida.</p>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Novedades del mes: horas, faltas, licencia sin goce y atrasos</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  td.n { text-align: right; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<h1>Novedades del mes · Horas, faltas, licencia sin goce y atrasos</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Planilla de sueldos › 2 · Novedades y Parámetros › Horas y faltas · Construido el 23/11/2026 (versión <code>2501673</code>)</p>
+<div class="aviso"><b>Cambia lo entregado a TI (entrega 1):</b> el paso «Novedades» ya no es solo días, y el total ganado suma las horas. Ver el aviso 04 de <code>CAMBIOS-para-TI.md</code>.</div>
+
+<h2>Qué es</h2>
+<p>El lugar donde se cargan las <b>cantidades</b> del mes de cada persona —horas, días y minutos— para que Souly ponga los bolivianos con las reglas de la empresa (Israel, D8: «los usuarios deben subir los datos o cantidades… para que el sistema cargue el valor monetario»). Hoy se escriben a mano; la carga desde un Excel del biométrico llega con la configuración de los datos que se suben.</p>
+
+<h2>Lo que se carga</h2>
+<table>
+<tr><th>Columna</th><th>Unidad</th><th>Cómo se valora (de fábrica)</th><th>Va a</th></tr>
+<tr><td>Hora extra (también feriado y descanso entre semana)</td><td>horas</td><td>valor hora × 2</td><td>Total ganado · OVT «Horas extra» y su monto</td></tr>
+<tr><td>Recargo nocturno (de noche, dentro de la jornada)</td><td>horas</td><td>valor hora × recargo del rubro (25 %)</td><td>Total ganado · OVT «Otros bonos y pagos»</td></tr>
+<tr><td>Hora extra con recargo nocturno</td><td>horas</td><td>valor hora × (2 + recargo) = × 2,25</td><td>Total ganado · OVT «Horas recargo nocturno» y su monto (y suma a «Horas extra»)</td></tr>
+<tr><td>Domingo</td><td>horas</td><td>valor hora × 3</td><td>Total ganado · OVT «Horas extra dominicales» y su monto</td></tr>
+<tr><td>Faltas</td><td>días</td><td>valor día × 1 (× 2 si la empresa lo eligió)</td><td>Descuentos · OVT «Otros descuentos»</td></tr>
+<tr><td>Licencia sin goce</td><td>días</td><td>valor día, nunca doble</td><td>Descuentos · OVT «Otros descuentos»</td></tr>
+<tr><td>Atrasos (los minutos que se descuentan)</td><td>minutos</td><td>valor hora ÷ 60</td><td>Descuentos · OVT «Otros descuentos»</td></tr>
+</table>
+<p>Valor hora = haber básico ÷ 240. Valor día = haber básico ÷ 30. Los días pagados no bajan por faltas ni licencias (Fabiola, 21/11: «es ilegal»): solo por ingreso o retiro.</p>
+
+<h2>Las decisiones</h2>
+<table>
+<tr><th>Código</th><th>Qué se decidió</th></tr>
+<tr><td>P9 (Fabiola)</td><td>Tres nombres: Hora extra · Recargo nocturno · Hora extra con recargo nocturno.</td></tr>
+<tr><td>P7, P8 (Fabiola)</td><td>El descanso entre semana y el feriado son hora extra × 2; el × 3 queda para el domingo.</td></tr>
+<tr><td>240 (Fabiola)</td><td>240, 30, × 2, × 2,25 y × 3 editables por empresa.</td></tr>
+<tr><td>D4 (Israel)</td><td>Manda la tabla de Fabiola: 25 / 30 / 50 por rubro y 40 % para las mujeres. Se deja la nota del art. 52 de la Ley General del Trabajo.</td></tr>
+<tr><td>D5 (Israel)</td><td>El usuario decide en qué columna va cada hora (el domingo de turno, también).</td></tr>
+<tr><td>D6 (Israel)</td><td>Los atrasos llegan en minutos ya decididos: Souly no aplica tolerancia.</td></tr>
+<tr><td>D7 (Israel)</td><td>Sin ley, la empresa elige: «falta doble» viene sin elegir (mientras, un día).</td></tr>
+<tr><td>D8 (Israel)</td><td>Dos columnas: «Faltas» y «Licencia sin goce».</td></tr>
+<tr><td>P12, 20 % (Fabiola)</td><td>Más de 16 horas extra y pasar el 20 % con faltas y atrasos: solo aviso.</td></tr>
+<tr><td>P6 (23/11)</td><td>Con otro rubro, la hora extra nocturna se suma (2 + 30 % = 2,30), como la planilla real de Pío Rico. Editable.</td></tr>
+</table>
+
+<h2>Ejemplo</h2>
+<div class="formula">Rosa, haber 3.300, comercio (hora 13,75 · día 110)
+Hora extra 7 h × 13,75 × 2                     = 192,50
+Hora extra con recargo nocturno 4,5 × 13,75 × 2,25 = 139,22
+Total ganado 3.300 + 331,72                     = 3.631,72   → Gestora 461,59
+Faltas 1 × 110 = 110,00 · Atrasos 82 × 13,75 ÷ 60 = 18,79  → descuentos 128,79</div>
+
+<h2>La pantalla</h2>
+<ul>
+<li>Paso 2 · Novedades, con tres vistas: <b>Horas</b>, <b>Faltas y atrasos</b> y <b>Bonos y descuentos</b> (referencia Refero: tabla de horas de Aboard HR, una vista por grupo).</li>
+<li>Cada celda guarda al escribir y se anota en la bitácora al salir. La última columna muestra el monto, con la cuenta al pasar el cursor.</li>
+<li>Parámetros › Horas y faltas: los números, el rubro y la falta doble. «Guardar» muestra lo que cambia, pide confirmar y deja historial y «Deshacer».</li>
+</ul>
+
+<h2>Lo que falta</h2>
+<ul>
+<li>Subir las novedades desde un Excel del biométrico (con la sección para configurar los datos que se suben).</li>
+<li>Domingos trabajados y salario dominical de la OVT van en 0.</li>
+<li>Validar con Fabiola el × 2,30 de la hora extra nocturna en otro rubro (se dedujo de la planilla real).</li>
+</ul>
+<p>Casos de QA: CU-REM-236 a 239 (FL-REM-15) y CU-REM-219.</p>
+
+</body>
+</html>

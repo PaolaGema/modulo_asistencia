@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Bonos · En la planilla y en la aprobación</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Bonos · En la planilla y en la aprobación</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración › Planilla de sueldos › un mes · Construido en el prototipo</p>
+
+<p>Cómo llegan los bonos de la empresa a la planilla del mes, y cómo se aprueban.</p>
+
+<h2>En el cálculo</h2>
+<div class="formula">total ganado = haber ganado + bono de antigüedad + bonos de la empresa</div>
+<p>Todos los bonos van a «Otros bonos y pagos» y, desde el total ganado, alcanza a todo lo demás: la Gestora, el Aporte Nacional Solidario, el RC-IVA y los aportes patronales.</p>
+<p><strong>Ejemplo, octubre de 2026.</strong> El gerente de operaciones (haber Bs 38.500, 22 años de antigüedad) tiene Producción 5 % = Bs 1.925 y Responsabilidad Bs 500. Su total ganado pasa de Bs 42.658 a <strong>Bs 45.083</strong>, y su líquido de Bs 31.739,09 a <strong>Bs 33.193,12</strong>.</p>
+
+<h2>Paso 2 · Novedades</h2>
+<p>La columna «Otros bonos», que estaba vacía esperando esto, ahora muestra los bonos de cada persona. <strong>Se ven, no se editan</strong>: para cambiar un monto se va a Bonos › Carga mensual, el único lugar donde se edita. Al pasar el cursor, cada celda dice de qué bonos sale.</p>
+<p>Si falta el monto de un bono variable, o lo envió un responsable y Recursos Humanos todavía no lo aceptó, un aviso arriba lo dice, con un enlace para completarlo: «Comisión de ventas: faltan 2 montos del mes. Hasta que estén, van en 0».</p>
+
+<h2>La planilla no cambia sola</h2>
+<p>Como con las fichas y los parámetros, cargar un monto o cambiar un bono después de generar la planilla <strong>no la mueve sola</strong>: avisa «Cambiaron los datos», «Ver qué cambió» dice persona por persona qué cambia («bonos de la empresa 0,00 → 1.240,00»), y <strong>Recalcular</strong> lo toma y lo anota en el historial.</p>
+<p><strong>Si igual se envía a aprobación sin recalcular</strong>, el sistema pregunta antes: «No recalculaste la planilla», con las personas que cambiaron y qué cambió, y tres caminos: cancelar, <strong>recalcular y enviar</strong>, o <strong>enviar sin recalcular</strong> con los números anteriores. Si se envía así, el historial lo dice: «Enviada sin recalcular: 6 personas tenían datos nuevos».</p>
+<div class="bien"><p><strong>Por qué las dos cosas.</strong> Otros sistemas no avisan que hay que recalcular: se descubre recién al procesar. Acá se avisa apenas cambia algo, y se vuelve a preguntar al enviar, que es cuando un número viejo ya cuesta.</p></div>
+
+<h2>Paso 3 · Revisar y aprobar: lo distinto al mes anterior</h2>
+<p>Los bonos se aprueban <strong>con la planilla</strong>, por la misma cadena de aprobación: no tienen un circuito propio. Para que quien aprueba no tenga que revisar todas las filas, arriba de la planilla un recuadro dice <strong>qué cambió respecto del mes anterior</strong>, bono por bono:</p>
+<table>
+  <tr><th>Marca</th><th>Qué quiere decir</th><th>Ejemplo</th></tr>
+  <tr><td class="et">Nuevo</td><td>El bono no estaba el mes anterior</td><td>Proyecto ERP · 2 personas · Bs 2.000</td></tr>
+  <tr><td class="et">Cambió</td><td>Cambió la gente o el total</td><td>Comisión de ventas · 2 personas · Bs 2.140 (antes 1 · Bs 860)</td></tr>
+  <tr><td class="et">Ya no</td><td>Estaba el mes anterior y este no</td><td>Bono escolar</td></tr>
+</table>
+<p>Si los bonos, la gente y los montos son los mismos, lo dice en una línea. Si falta el monto de algún bono variable, también lo advierte, para no aprobar con un bono en 0 sin darse cuenta. Al aprobar, los bonos quedan congelados con la planilla.</p>
+
+<div class="nota"><p><strong>La aprobación propia por bono</strong> (que un bono delicado pida su propio visto bueno antes de entrar) queda para ver con el prototipo andando. El control que suele importar en un bono delicado es quién puede cargarlo o verlo, y eso llega con «Roles y permisos».</p></div>
+
+<h2>En las salidas</h2>
+<table>
+  <tr><th>Salida</th><th>Qué llevan los bonos</th></tr>
+  <tr><td class="et">Planilla del Ministerio de Trabajo</td><td>La columna «Otros bonos y pagos». «Bono producción» va en 0: es fija en el formato</td></tr>
+  <tr><td class="et">Planilla de sueldos en formato estándar</td><td>La columna «Otros bonos»</td></tr>
+  <tr><td class="et">Gestora y planilla tributaria</td><td>Entran por el total ganado</td></tr>
+  <tr><td class="et">Boleta de pago</td><td>El detalle por bono llega con la boleta, que es parte de esta misma etapa</td></tr>
+</table>
+
+<h2>Reglas</h2>
+<ol>
+  <li>El monto de un bono variable que falta va en 0, y la planilla lo advierte en Novedades y en Revisar y aprobar.</li>
+  <li>Una planilla aprobada guarda el nombre y el monto de cada bono en su fila: desactivar o editar el bono después no la cambia.</li>
+  <li>Una planilla aprobada antes de que existieran los bonos los muestra en 0.</li>
+</ol>
+
+</body>
+</html>

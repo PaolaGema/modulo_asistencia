@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 1 · Sección Descuentos de ley</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Sección Descuentos de ley</h1>
+<p class="sub">Insumo para el PRD de la Etapa 1 · Módulo de Remuneración › Descuentos · Construido en el prototipo</p>
+
+<p>Son los descuentos que la ley obliga a retenerle al colaborador de su total ganado. Junto al RC-IVA forman la columna de descuentos de la boleta:</p>
+
+<div class="formula">líquido pagable = total ganado  −  aporte a la Gestora  −  Aporte Nacional Solidario  −  RC-IVA</div>
+
+<p>La sección guarda <strong>tres parámetros</strong>: la tasa del aporte a la Gestora (desagregada en sus componentes), los tramos del Aporte Nacional Solidario, y el tope que limita la base de dos de los componentes de la Gestora.</p>
+
+<h2>Lo que <em>no</em> está en esta sección, y por qué</h2>
+
+<table>
+  <tr><th style="width:34%">No está acá</th><th>Dónde va y por qué</th></tr>
+  <tr>
+    <td><strong>El RC-IVA</strong></td>
+    <td>Es un descuento, sí, pero tiene sección propia: además de su tasa necesita la Unidad de Fomento a la Vivienda y el manejo de saldos a favor.</td>
+  </tr>
+  <tr>
+    <td><strong>Los aportes patronales</strong> — el 10 % de la Caja de Salud y el 7,21 % de la Gestora</td>
+    <td><strong>No le tocan el líquido al colaborador: son costo de la empresa.</strong> Ponerlos acá haría parecer que al trabajador le descuentan más de lo que le descuentan. Necesitan su propia sección, que <strong>todavía no existe</strong>.</td>
+  </tr>
+  <tr>
+    <td><strong>Quién aporta y quién no</strong></td>
+    <td>Es dato de cada persona, no de la empresa. No aportan los eventuales, los de estajo ni los de prestación de servicios; sí los indefinidos y los de plazo fijo. Se deriva de la modalidad de contrato de su ficha.</td>
+  </tr>
+</table>
+
+<h2>La base de los dos: el total ganado</h2>
+
+<p><strong>No es el haber básico y no es el líquido.</strong> La regla, en palabras de la especialista: <em>«vos declarás total ganado a la Gestora, no declarás líquido pagable»</em>. El total ganado incluye el haber básico, el bono de antigüedad, las horas extra, los recargos y los demás bonos.</p>
+
+<div class="bien">
+  <p><strong>Y la tasa no se prorratea.</strong> Quien trabajó ocho días del mes aporta sobre lo que ganó esos ocho días, <strong>con la tasa entera</strong>. Está comprobado en una planilla real: el cociente entre el aporte y el total ganado da 12,71 % exacto en las ocho filas, incluida la de un trabajador que se retiró a mitad de mes.</p>
+</div>
+
+<!-- ══════════════════ PARÁMETRO 1 ══════════════════ -->
+
+<h2>Parámetro 1 · Aporte del colaborador a la Gestora</h2>
+
+<table>
+  <tr><td class="et">Qué es</td><td>El descuento que va al fondo de pensiones del trabajador</td></tr>
+  <tr><td class="et">Valor</td><td><strong>12,71 %</strong> — para un asegurado <strong>dependiente</strong></td></tr>
+  <tr><td class="et">Qué se edita</td><td><strong>Los cuatro componentes.</strong> El total no se guarda: se calcula</td></tr>
+  <tr><td class="et">Nivel</td><td>Nacional — lo fija la ley, la empresa solo lo mantiene al día</td></tr>
+  <tr><td class="et">Estado del respaldo</td><td>La tasa está <strong>comprobada aritméticamente contra una declaración real</strong>, no solo declarada. Falta la normativa de la Gestora</td></tr>
+</table>
+
+<h3>Los cuatro componentes</h3>
+
+<table>
+  <tr><th>Componente</th><th style="width:14%">Tasa</th><th style="width:14%">Tope</th><th>Qué es</th></tr>
+  <tr><td>Renta de vejez</td><td>10 %</td><td>Con tope</td><td>Cuenta individual de vejez</td></tr>
+  <tr><td>Riesgo común</td><td>1,71 %</td><td>Sin tope</td><td>Seguro individual contra accidentes</td></tr>
+  <tr><td>Comisión de la Gestora</td><td>0,5 %</td><td>Con tope</td><td>Comisión por el servicio</td></tr>
+  <tr><td>Aporte solidario del asegurado</td><td>0,5 %</td><td>Sin tope</td><td>No confundir con el Aporte Nacional Solidario</td></tr>
+  <tr><th>Total</th><th>12,71 %</th><th></th><th></th></tr>
+</table>
+
+<p><strong>Cada componente dice si lleva tope.</strong> Es una marca que se edita junto con las tasas y entra con la misma fecha de vigencia. Arrancan marcados la renta de vejez y la comisión, que es lo que confirmó la Gestora (ver el parámetro 3).</p>
+
+<h3>Por qué se editan los componentes y no el total</h3>
+
+<p>Es la misma decisión que en la escala del bono: <strong>el total no es información propia, es la suma</strong>. Guardarlo aparte sería tenerlo en dos sitios, y tarde o temprano dejarían de coincidir — alguien registra 12,81 % y la tabla sigue mostrando componentes que suman 12,71.</p>
+
+<div class="nota">
+  <p><strong>Y hay un precedente concreto, no es una precaución teórica.</strong> Cuando el aporte <em>patronal</em> subió medio punto, lo que subió fue <strong>un solo componente</strong> —el solidario, de 3 % a 3,5 %— y no «el total». De hecho, una versión anterior de la ficha del libro <strong>atribuyó mal ese aumento</strong> precisamente por razonar sobre el total, y hubo que corregirla. Editando un total suelto se pierde <em>qué</em> cambió.</p>
+</div>
+
+<div class="alerta">
+  <p><strong>Cuidado con el nombre «solidario»: hay dos cosas distintas y se confunden.</strong></p>
+  <ul>
+    <li>El <strong>aporte solidario del asegurado</strong>: el 0,5 % que está dentro del 12,71 % y <strong>lo paga todo el mundo</strong>.</li>
+    <li>El <strong>Aporte Nacional Solidario</strong>: el escalonado del parámetro 2, que <strong>solo pagan los sueldos altos</strong>.</li>
+  </ul>
+  <p>El modelo de datos tiene que separarlos como conceptos distintos. En la pantalla el aviso está escrito junto a la tabla, donde se puede tropezar con él.</p>
+</div>
+
+<h3>Dato que baja la urgencia de una parte</h3>
+
+<p><strong>La declaración de pensiones no pide el desglose.</strong> Sus columnas declaran total ganado, días cotizados, tipo de asegurado y cotización adicional — <strong>la Gestora calcula los aportes ella misma</strong>. O sea que el desglose no es para declarar: es para <strong>calcular el descuento de la boleta y para la contabilidad</strong>, que separa los componentes en cuentas distintas.</p>
+
+<!-- ══════════════════ TIPOS DE ASEGURADO ══════════════════ -->
+
+<h2>Los tipos de asegurado · un hueco a la vista</h2>
+
+<div class="alerta">
+  <p><strong>El 12,71 % es la tasa del dependiente, no la de todos.</strong> La especialista fue explícita: <em>«según lo que yo seleccioné va a llegar a modificar lo que es la tasa de aportes… cuando es dependencia directa, indiferentemente del rubro, es el 12,71 %, pero en los otros tratos es distinto»</em>.</p>
+</div>
+
+<table>
+  <tr><th style="width:26%">Tipo de asegurado</th><th style="width:16%">Tasa</th><th>Nota</th></tr>
+  <tr><td><strong>Dependiente</strong></td><td><strong>12,71 %</strong></td><td>El caso normal. <strong>Indiferente del rubro de la empresa</strong></td></tr>
+  <tr><td>Minero</td><td><em>Sin definir</em></td><td>Tasa solidaria propia — falta el catálogo de la Gestora</td></tr>
+  <tr><td>Estacional</td><td><em>Sin definir</em></td><td>Trato distinto — falta el catálogo</td></tr>
+  <tr><td>Consultor en línea</td><td><em>Sin definir</em></td><td>Trato distinto — falta el catálogo</td></tr>
+</table>
+
+<p><strong>Esta tabla está en la pantalla a propósito, aunque tres de sus cuatro filas estén vacías.</strong> Mostrar solo el 12,71 % daría a entender que se le aplica a todo el mundo, y no es así. Con el hueco a la vista, queda claro que <strong>hoy el sistema solo puede calcular dependientes</strong>.</p>
+
+<p><strong>Pendiente:</strong> la especialista quedó en traer los catálogos de la Gestora para minero y consultor en línea.</p>
+
+<!-- ══════════════════ PARÁMETRO 2 ══════════════════ -->
+
+<h2>Parámetro 2 · Aporte Nacional Solidario</h2>
+
+<table>
+  <tr><td class="et">Qué es</td><td>Descuento adicional al trabajador cuando su total ganado supera ciertos umbrales</td></tr>
+  <tr><td class="et">Qué se edita</td><td>Los pisos y sus tasas, como un conjunto con fecha de vigencia. Se pueden <strong>añadir y quitar</strong> tramos</td></tr>
+  <tr><td class="et">Se declara</td><td>A la Gestora, <strong>por separado</strong> del aporte anterior. Son dos declaraciones distintas</td></tr>
+</table>
+
+<table>
+  <tr><th>Sobre lo que excede</th><th style="width:20%">Tasa del tramo</th><th style="width:24%">Tasa real acumulada</th></tr>
+  <tr><td>Bs 13.000</td><td>1,15 %</td><td><strong>1,15 %</strong></td></tr>
+  <tr><td>Bs 25.000</td><td>5,74 %</td><td><strong>6,89 %</strong></td></tr>
+  <tr><td>Bs 35.000</td><td>11,48 %</td><td><strong>18,37 %</strong></td></tr>
+</table>
+
+<div class="alerta">
+  <p><strong>Por qué existe la tercera columna.</strong> Sin ella, quien lee «11,48 %» en la última fila concluye que esa es la tasa de los sueldos altos. <strong>No lo es: son 18,37 %</strong>, porque los tres tramos se suman. Es el número que la tabla escondía, y el que de verdad responde «cuánto me cuesta el siguiente boliviano».</p>
+  <p>Se calcula, no se guarda: es la suma de la tasa de cada fila y las anteriores. Las dos lecturas dan idéntico — por franjas, <code>12.000 × 1,15 % + 10.000 × 6,89 % + 2.000 × 18,37 %</code> da los mismos <strong>Bs 1.194,40</strong> que la fórmula acumulativa sobre un total ganado de Bs 37.000.</p>
+</div>
+
+<h3>Es acumulativo, no un tramo único</h3>
+
+<p>Quien supera los tres pisos <strong>paga los tres tramos a la vez</strong>, cada uno sobre lo que excede su propio piso:</p>
+
+<div class="formula">solidario = máx(0, total ganado − 13.000) × 1,15 %
+          + máx(0, total ganado − 25.000) × 5,74 %
+          + máx(0, total ganado − 35.000) × 11,48 %</div>
+
+<p>Lo cerró la especialista en vivo, mirando un caso: <em>«a este señor le aplicó los tres aportes… las tres etapas»</em>.</p>
+
+<p><strong>Ejemplo con un total ganado de Bs 37.000:</strong></p>
+
+<table>
+  <tr><th>Tramo</th><th>Cálculo</th><th>Monto</th></tr>
+  <tr><td>1</td><td>24.000 × 1,15 %</td><td>Bs 276,00</td></tr>
+  <tr><td>2</td><td>12.000 × 5,74 %</td><td>Bs 688,80</td></tr>
+  <tr><td>3</td><td>2.000 × 11,48 %</td><td>Bs 229,60</td></tr>
+  <tr><th>Total</th><th></th><th>Bs 1.194,40</th></tr>
+</table>
+
+<div class="nota">
+  <p><strong>Para calibrar la expectativa:</strong> en la planilla de pensiones de julio de 2026, <strong>de 94 personas solo 5 aparecen en el Aporte Nacional Solidario</strong>. Es un descuento de pocos, pero de montos altos.</p>
+</div>
+
+<h3>Por qué lleva fecha de vigencia</h3>
+
+<p><strong>Porque estas tasas se incrementaron hace poco:</strong> antes eran 1 %, 5 % y 10 %. Tanto, que el archivo de trabajo de la especialista tenía <strong>los dos juegos conviviendo en hojas distintas</strong>, y eso parecía un error de fórmula hasta que se entendió que eran la vieja y la nueva. Es el mejor argumento para que esto no esté escrito en el código.</p>
+
+<h3>Qué se puede hacer con la tabla</h3>
+
+<table>
+  <tr><th style="width:34%">Acción</th><th>Regla</th></tr>
+  <tr><td><strong>Cambiar un piso o una tasa</strong></td><td>Libre</td></tr>
+  <tr><td><strong>Añadir o quitar un tramo</strong></td><td>Libre. Previsto para el caso de que un decreto cambie la estructura, no solo los valores</td></tr>
+  <tr><td><strong>Guardar</strong></td><td>Exige fecha de vigencia posterior a la del juego actual y fuera de los meses aprobados, y pasa por la revisión</td></tr>
+</table>
+
+<h3>La validación</h3>
+
+<p><strong>Los pisos tienen que ir en orden creciente.</strong> Si el segundo quedara por debajo del primero, la suma acumulativa cobraría de más <strong>sin que nadie lo note</strong> — y es un error silencioso, porque el resultado sigue pareciendo un número razonable. El sistema muestra <strong>un aviso por vez</strong>, el que de verdad corresponde.</p>
+
+<!-- ══════════════════ PARÁMETRO 3 ══════════════════ -->
+
+<h2>Parámetro 3 · Tope de la base de aportes</h2>
+
+<table>
+  <tr><td class="et">Qué es</td><td>El techo de la base sobre la que se calculan los aportes</td></tr>
+  <tr><td class="et">Valor</td><td><strong>60 salarios mínimos</strong> = Bs 198.000 con el mínimo actual</td></tr>
+  <tr><td class="et">Qué se edita</td><td>El número de salarios mínimos, con fecha de vigencia</td></tr>
+  <tr><td class="et">Se mueve solo</td><td>Sí: cuando sube el salario mínimo, sube el tope</td></tr>
+</table>
+
+<p><strong>Quien gana por encima del tope aporta sobre el tope, no sobre lo que ganó, pero solo en dos componentes de la Gestora:</strong> la renta de vejez (10 %) y la comisión (0,5 %). El riesgo común, el aporte solidario del asegurado y el Aporte Nacional Solidario se calculan sobre todo el total ganado.</p>
+
+<div class="alerta">
+  <p><strong>Esto no es una hipótesis: es una decisión acordada, y viene con un caso real de incumplimiento.</strong> Una empresa le aplicaba los porcentajes regulares al sueldo de un gerente general extranjero porque <strong>su sistema no estaba parametrizado para respetar el tope</strong>. El resultado fueron <strong>diferencias con la Gestora</strong> que hubo que corregir después.</p>
+</div>
+
+<div class="aviso">
+  <p><strong>Corrige lo que decía la base de conocimiento.</strong> Hasta ahora estaba anotado que la empresa declara el ganado <em>sin</em> topar y que el tope lo aplica la Gestora. El caso real muestra lo contrario: si el sistema no lo aplica, la diferencia aparece.</p>
+</div>
+
+<h3>A qué alcanza el tope: lo que se cerró el 5 de octubre de 2026</h3>
+
+<p>Primero, por escrito, la especialista respondió que el tope alcanzaba a todo el 12,71 % y también al Aporte Nacional Solidario, y así se programó. <strong>En la reunión de ese mismo día lo corrigió</strong>: consultó en vivo a una familiar que trabaja en la Gestora, mirando cómo lo parametriza el sistema Salar, y la respuesta fue otra.</p>
+
+<table>
+  <tr><th style="width:46%">Concepto</th><th>¿Lleva tope?</th></tr>
+  <tr><td>Renta de vejez (10 %)</td><td><strong>Sí</strong></td></tr>
+  <tr><td>Comisión de la Gestora (0,5 %)</td><td><strong>Sí</strong></td></tr>
+  <tr><td>Riesgo común (1,71 %)</td><td>No</td></tr>
+  <tr><td>Aporte solidario del asegurado (0,5 %)</td><td>No</td></tr>
+  <tr><td>Aporte Nacional Solidario</td><td>No: <em>«en el solidario toma todo… no tiene tope»</em></td></tr>
+</table>
+
+<p>Con un total ganado de Bs 250.000, el aporte a la Gestora es <strong>Bs 26.315,00</strong> (19.800 + 990 sobre los 198.000; 4.275 + 1.250 sobre los 250.000) y el Aporte Nacional Solidario <strong>Bs 40.322,50</strong>. Con el tope sobre todo habrían sido Bs 25.165,80 y Bs 30.770,10.</p>
+
+<div class="bien">
+  <p><strong>A qué alcanza el tope no está escrito en el cálculo: es una marca de cada componente.</strong> Según la Gestora, esto ya se modificó una vez. Si vuelve a cambiar, se corrige en Parámetros con su fecha, como las tasas.</p>
+</div>
+
+<p><strong>Con esto se resuelve la columna «sin considerar tope»</strong> de la declaración del Aporte Nacional Solidario: va lo que realmente ganó la persona, que es además la base del aporte.</p>
+
+<div class="aviso">
+  <p><strong>Queda por reconfirmar qué total ganado se declara a la Gestora.</strong> La respuesta escrita decía que se declaran los Bs 198.000 (<em>«si colocaras el 250.000, el sistema de la Gestora le notificará»</em>). Pero si el riesgo común y el aporte solidario van sobre los 250.000, la Gestora necesita conocer ese monto. No afecta el descuento de la boleta, que ya está bien: afecta la declaración, que todavía no se construye.</p>
+</div>
+
+<!-- ══════════════════ COMPORTAMIENTO ══════════════════ -->
+
+<h2>Reglas de comportamiento de la sección</h2>
+
+<ol>
+  <li><strong>Los tres se cargan, no se eligen.</strong> Las tasas las fija la ley; la empresa no opina. Pero cambian, y por eso llevan fecha.</li>
+  <li><strong>Versionan, no pisan.</strong> Un juego nuevo de tasas entra con su fecha y el anterior queda vigente hasta el día antes.</li>
+  <li><strong>No recalculan lo cerrado.</strong> Valen para las planillas que se generen desde la fecha del cambio.</li>
+  <li><strong>Son de empresa</strong>, no por colaborador. Lo que sí es por persona es su tipo de asegurado y si aporta o no.</li>
+  <li><strong>Se cambian como los parámetros generales</strong> (sección «Cómo se cambia un parámetro»): cada uno es una fila con lo que rige —las tablas se leen enteras debajo—, y se cambia con <em>Cambiar</em> en un panel lateral. Nada se guarda sin <em>Revisar el cambio</em>, que dice componente por componente o tramo por tramo qué cambia. Una tasa que se mueve más de un 25 %, un cambio de la marca de tope o un tramo que se quita piden marcar que se revisó. La fecha no puede caer en un mes con la planilla aprobada, y después de guardar se puede deshacer.</li>
+</ol>
+
+<h2>Pendientes</h2>
+
+<table>
+  <tr><th style="width:38%">Pendiente</th><th>De qué se trata</th></tr>
+  <tr>
+    <td><strong>Los catálogos de minero, estacional y consultor en línea</strong></td>
+    <td>Sin ellos, el sistema solo puede calcular dependientes. La especialista quedó en traerlos.</td>
+  </tr>
+  <tr>
+    <td><strong>Qué total ganado se declara a la Gestora cuando se pasa el tope</strong></td>
+    <td>El descuento ya está confirmado: el tope va solo en la renta de vejez y la comisión. Falta reconfirmar si en la declaración de pensiones va el ganado real o los Bs 198.000. Se pregunta al construirla.</td>
+  </tr>
+  <tr>
+    <td><strong>La sección de aportes patronales</strong></td>
+    <td>No existe. Tiene que alojar el 7,21 % de la Gestora —riesgo profesional 1,71 % + provivienda 2 % + solidario patronal 3,50 %— y el 10 % de la Caja de Salud. Hay además un aporte de formación laboral mencionado <strong>sin cifra</strong>.</td>
+  </tr>
+  <tr>
+    <td><strong>La cotización adicional</strong></td>
+    <td>Es una columna de la declaración de pensiones: un aporte voluntario extra del trabajador. No es parámetro —es dato por persona— pero hoy no existe en ningún lado del sistema.</td>
+  </tr>
+  <tr>
+    <td><strong>La normativa de la Gestora</strong></td>
+    <td>Las tasas están comprobadas contra declaraciones reales pero <strong>sin el texto legal archivado</strong>. Conseguirlo cierra varias verificaciones de una vez.</td>
+  </tr>
+</table>
+
+</body>
+</html>

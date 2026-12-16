@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Anticipos: líquido pagable, a pagar y la quincena pagada</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  td.n { text-align: right; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Anticipos · líquido pagable, a pagar y la quincena pagada</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración › Descuentos › Anticipos y la planilla del mes · Construido el 03/11/2026. Sale de la reunión del 24/10 con la especialista en planillas y de las decisiones de Israel sobre el documento «Propuestas tras tus comentarios» (30/10, decididas el 03/11).</p>
+
+<h2>Qué es</h2>
+<p>El anticipo es una parte del sueldo que se paga antes de fin de mes: la <b>quincena</b> (un porcentaje del haber básico o un monto fijo, el día 15) y los <b>anticipos puntuales</b> (un adelanto por una emergencia, aprobado por recursos humanos). Hasta ahora el sistema lo trataba como un descuento más. Desde esta versión <b>no es un descuento</b>: es dinero del mismo sueldo que ya se entregó.</p>
+
+<h2>Qué representa en la planilla</h2>
+<p>La planilla ahora muestra dos cifras distintas:</p>
+<table>
+  <tr><th>Cifra</th><th>Qué es</th><th>Adónde va</th></tr>
+  <tr><td class="et">Líquido pagable</td><td>El total ganado menos los descuentos de ley (Gestora, Aporte Nacional Solidario, impuesto RC-IVA) y los de la empresa (préstamos, seguros, multas…). No mira los anticipos.</td><td>La boleta y el Excel de sueldos. La planilla del Ministerio de Trabajo declara el total ganado, como si no hubiera anticipo.</td></tr>
+  <tr><td class="et">A pagar</td><td>El líquido pagable menos lo ya adelantado en el mes y menos lo que se recupera de un anticipo de otro mes.</td><td>Lo único que falta depositar: el archivo del banco de fin de mes.</td></tr>
+</table>
+<div class="formula">Líquido pagable = total ganado − descuentos de ley − descuentos de la empresa
+A pagar         = líquido pagable − quincena pagada − anticipos puntuales − lo que se recupera de otro mes</div>
+
+<h3>Ejemplo con números</h3>
+<p>Rubén gana Bs 3.500 de haber básico y Bs 1.089 de bono de antigüedad. Tiene un préstamo con cuota de Bs 500 y la cooperativa de Bs 100. En diciembre cobró la quincena del 50 % (Bs 1.750) el 15 y un anticipo de Bs 2.000 el 22.</p>
+<table>
+  <tr><th>Concepto</th><th class="n">Bs</th></tr>
+  <tr><td>Total ganado</td><td class="n">4.589,00</td></tr>
+  <tr><td>− Gestora (12,71 %)</td><td class="n">583,26</td></tr>
+  <tr><td>− Préstamo y cooperativa</td><td class="n">600,00</td></tr>
+  <tr><td><b>Líquido pagable</b></td><td class="n"><b>3.405,74</b></td></tr>
+  <tr><td>− Quincena del 15/12</td><td class="n">1.750,00</td></tr>
+  <tr><td>− Anticipo del 22/12</td><td class="n">2.000,00</td></tr>
+  <tr><td><b>A pagar</b></td><td class="n"><b>0,00</b> (faltan 344,26)</td></tr>
+</table>
+
+<h2>Reglas</h2>
+<table>
+  <tr><th>Tema</th><th>Regla</th></tr>
+  <tr><td class="et">La planilla del Ministerio</td><td>«Otros descuentos» lleva solo los descuentos de la empresa. El anticipo no va.</td></tr>
+  <tr><td class="et">El Excel de sueldos</td><td>Las 34 columnas de siempre, más dos al final: «Anticipos» y «Líquido a pagar». «Otros descuentos» ya no lleva el anticipo.</td></tr>
+  <tr><td class="et">La boleta</td><td>Después del líquido pagable, un bloque «Ya pagado en el mes» con cada anticipo y su fecha, y «A pagar». Si queda algo por recuperar, lo dice debajo.</td></tr>
+  <tr><td class="et">La quincena se paga desde el sistema</td><td>En Anticipos › Quincena hay una tarjeta del mes con la lista, el archivo del banco y «Marcar como pagada» (con la fecha del pago). Desde ahí la lista queda fija: es lo que se resta en la planilla, aunque después cambie una ficha. Mientras la planilla del mes no esté aprobada, se puede deshacer.</td></tr>
+  <tr><td class="et">Sin quincena pagada, no se resta</td><td>Un mes sin su quincena marcada como pagada no resta ninguna quincena. La planilla lo avisa, con el monto que tocaría según las fichas.</td></tr>
+  <tr><td class="et">Quien ingresó este mes</td><td>La tarjeta lo cuenta aparte y la ventana lo recuerda: si la empresa no paga la primera quincena, se le quita «solo este mes» antes de marcarla como pagada.</td></tr>
+  <tr><td class="et">Anticipos mayores que el líquido</td><td>De fábrica, «A pagar» queda en 0 y lo que falta se recupera desde el mes siguiente, en las cuotas que dice Parámetros › Descuentos (de fábrica, una). La planilla lo marca como observación.</td></tr>
+  <tr><td class="et">Decidir caso por caso</td><td>Mientras la planilla está en borrador, «Decidir» abre una ventana con cada persona: cuánto se le paga igual este mes y en cuántas cuotas se recupera. Lo que se paga igual se suma a lo que falta. Queda en la bitácora de la planilla.</td></tr>
+  <tr><td class="et">El tope del 20 %</td><td>Cada cuota se recupera dentro de lo que queda del tope después de los descuentos de la empresa, y nunca más que lo que queda del líquido después de los anticipos del mes. Lo que no entra pasa al mes siguiente, como la cuota topada de un préstamo.</td></tr>
+  <tr><td class="et">Planillas aprobadas antes</td><td>Una planilla aprobada antes del 03/11/2026 se sigue viendo como se aprobó: con el anticipo entre los descuentos y sin «A pagar».</td></tr>
+</table>
+
+<h3>Ejemplo: un acuerdo con la persona</h3>
+<p>Recursos humanos acuerda con Rubén pagarle Bs 500 igual en diciembre y recuperar el resto en 3 cuotas. Queda por recuperar 344,26 + 500 = <b>Bs 844,26</b>, o sea <b>Bs 281,42 por mes</b> desde enero. En enero, con un tope de Bs 917,80 (20 % de 4.589) y Bs 600 de descuentos de la empresa, quedan Bs 317,80 libres: la cuota entra entera.</p>
+
+<h2>Con qué se conecta</h2>
+<ul>
+  <li><b>La ficha del colaborador:</b> el dato de la quincena («¿Recibe anticipo de quincena?», cómo se calcula y el valor) y los datos de la cuenta bancaria para el archivo del banco. No cambia nada en la ficha.</li>
+  <li><b>Descuentos › Configuración</b> (hasta el 04/11/2026, en Parámetros › Descuentos): el tope de los descuentos y, nuevo, en cuántas cuotas se recupera un anticipo mayor que el líquido.</li>
+  <li><b>La planilla del mes:</b> los cinco números de arriba, la hoja de revisión, las observaciones y la bitácora.</li>
+  <li><b>Las salidas:</b> la planilla del Ministerio, el Excel de sueldos y la boleta.</li>
+</ul>
+
+<h2>Lo que falta</h2>
+<div class="aviso">
+<ul>
+  <li><b>Confirmar con la especialista</b> que «Otros descuentos» del Ministerio lleva todos los descuentos de la empresa y nunca el anticipo. Y si lo adelantado que pasa al mes siguiente se declara como descuento.</li>
+  <li><b>Confirmar con la especialista</b> si dejar «A pagar» en 0 es correcto, o si choca con «a ninguna persona se puede dejar sin sueldo». La persona ya cobró ese dinero como anticipo.</li>
+  <li><b>El archivo del banco de fin de mes</b> con «A pagar» todavía no existe. El de la quincena sí.</li>
+  <li><b>Las reglas de quincena</b>: resueltas el 05/11/2026 sin tocar la ficha (opción D). Ver la sección «Quincena · un dato en la ficha, dos puertas».</li>
+  <li><b>Quien se retira con un anticipo sin recuperar:</b> va al finiquito, que todavía no está construido.</li>
+</ul>
+</div>
+
+<h2>Casos de QA</h2>
+<p>CU-REM-131 · La planilla separa el líquido pagable de lo que falta pagar. CU-REM-132 · La planilla del Ministerio no lleva el anticipo. CU-REM-133 · El Excel de sueldos con el anticipo en su columna. CU-REM-134 · La quincena se paga desde el sistema. CU-REM-135 · Los anticipos mayores que el líquido. CU-REM-136 · Lo adelantado se recupera en los meses siguientes, dentro del tope.</p>
+
+</body>
+</html>

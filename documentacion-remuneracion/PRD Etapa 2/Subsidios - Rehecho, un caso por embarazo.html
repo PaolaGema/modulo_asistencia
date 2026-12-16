@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Subsidios rehecho: un caso por embarazo</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  td.n { text-align: right; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<h1>Subsidios · Rehecho: un caso por embarazo</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Subsidios › Maternidad y Planilla de sueldos › Bajas médicas · Construido el 23/11/2026 (versión <code>6c7625d</code>). Reemplaza al PRD «Subsidios - Bajas medicas y subsidios de maternidad» (16/11).</p>
+<div class="aviso"><b>Cambia lo entregado a TI:</b> el menú de Subsidios, los montos (Bs fijos), las reglas del prenatal y las bajas médicas. Ver el aviso 08.</div>
+<h2>Lo que cambió con Fabiola (21/11)</h2>
+<table>
+<tr><th>Tema</th><th>Antes (16/11)</th><th>Ahora</th></tr>
+<tr><td>Bajas médicas</td><td>Pestaña de Subsidios con lo que devuelve la Caja, estados, planilla de incapacidad y saldo</td><td>Registro simple en Planilla de sueldos (D11). La Caja, para después.</td></tr>
+<tr><td>Montos</td><td>En salarios mínimos</td><td>Bs 2.000 fijos («en 2000 bolivianos es la planilla»)</td></tr>
+<tr><td>Control prenatal</td><td>Opcional; atrasados se entregan después</td><td>Obligatorio cada mes; el mes sin control se pierde</td></tr>
+<tr><td>Registro</td><td>Muchos datos</td><td>Pocos: quién, beneficiaria si es el papá, hijos, control (5.º a 9.º) y fechas</td></tr>
+<tr><td>Retiro</td><td>¿Siguen las entregas?</td><td>Como mucho 2 después del retiro (supuesto: mes a mes)</td></tr>
+<tr><td>Pérdida del embarazo / fallece el bebé</td><td>A confirmar</td><td>Sepelio y se cierra sin inamovilidad</td></tr>
+<tr><td>Inamovilidad</td><td>—</td><td>Desde el registro (D10) hasta el año del bebé; solo aviso</td></tr>
+</table>
+<h2>Supuestos a validar</h2>
+<ul><li>El mes del parto no lleva prenatal.</li><li>La lactancia empieza el mes del nacimiento.</li><li>Las 2 entregas tras el retiro van mes a mes.</li></ul>
+<h2>Lo que falta</h2>
+<ul><li>La planilla de incapacidad y el saldo con la Caja (bajas por maternidad: la Caja devuelve el 90 %).</li><li>Hora de lactancia (media o una hora, la empresa elige).</li><li>Quién firma que recibió; la mamá que trabaja en otra empresa.</li></ul>
+<p>Casos de QA: CU-REM-252 a 255, 258 y 259 (FL-REM-19).</p>
+
+
+<h2>El desglose de cada caso (24/11)</h2>
+<p>Al abrir un embarazo ya no se ve una fila de etiquetas. Arriba van cuatro montos; abajo, una línea de tiempo con un casillero por mes, en tres tramos (prenatal, natalidad y lactancia). Se inspira en el calendario de pagos de Square y en la grilla mensual de pagos de ShareWillow.</p>
+<table>
+<tr><th>Monto</th><th>Qué es</th></tr>
+<tr><td>Previsto</td><td>Todo lo que le toca por este embarazo. Usa lo que de verdad se pagó donde ya se pagó, y no cuenta lo que ya no le toca.</td></tr>
+<tr><td>Entregado</td><td>Lo marcado como entregado, más la natalidad pagada.</td></tr>
+<tr><td>No se entregó</td><td>Lo que le tocaba y se perdió (un mes sin control). Solo aparece si hay.</td></tr>
+<tr><td>Por entregar</td><td>Lo que falta.</td></tr>
+</table>
+<table>
+<tr><th>Casillero</th><th>Significa</th></tr>
+<tr><td>Lleno, con ✓</td><td>Entregado</td></tr>
+<tr><td>Con borde</td><td>Por entregar</td></tr>
+<tr><td>Gris, con «–»</td><td>No se entregó</td></tr>
+<tr><td>Tenue, punteado</td><td>Ya no le toca: después de las 2 entregas tras el retiro, o después del cierre del caso</td></tr>
+<tr><td>Borde rayado</td><td>Estimado: la lactancia antes del nacimiento se cuenta desde la fecha probable de parto</td></tr>
+<tr><td>Con anillo</td><td>El mes de hoy</td></tr>
+</table>
+<div class="formula">Ejemplo: Gabriela, 5.º control el 10/11/2026, parto probable el 20/03/2027, prenatal de noviembre entregado.
+Previsto = 4 prenatales × Bs 2.000 + natalidad Bs 2.000 + 12 lactancias × Bs 2.000 = Bs 34.000
+Entregado = Bs 2.000 · Por entregar = Bs 32.000</div>
+<p>Con la pérdida del embarazo no se estima lactancia. En la tabla, la columna «Entregado» dice «entregado de previsto» con una barra.</p>
+<h2>Confirmar la entrega (25/11)</h2>
+<p>«Trajo el control: entregado» y «Marcar entregado» ya no guardan de un clic: abren una confirmación con la persona, el subsidio, el mes y el monto, y recuerdan que el prenatal se entrega solo con el control del mes. «Quitar» una entrega también pide confirmar. El botón que queda marcado es el de no hacer nada.</p>
+
+</body>
+</html>

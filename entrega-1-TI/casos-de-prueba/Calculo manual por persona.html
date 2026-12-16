@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cálculo manual por persona</title>
+<style>
+/* Pensado para abrirse en el celular, con el mismo lenguaje visual que las consultas anteriores:
+   una columna, tablas que se desplazan solas si no entran, modo oscuro. Los números salen del
+   motor de cálculo del prototipo (octubre de 2026); la página solo los escribe paso a paso. */
+:root{
+  --bg:#f6f7f9; --surface:#fff; --surface-2:#eef0f4; --border:#dde1e7;
+  --text:#14171b; --text-2:#4b525b; --text-3:#79818b;
+  --accent:#1f6feb; --accent-soft:#e8f0fe;
+  --ok:#0f7b3f; --ok-soft:#e3f4e9;
+  --warn:#8f5e00; --warn-soft:#fdf1d8;
+  --bad:#b32020; --bad-soft:#fceaea;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  --sh:0 1px 2px rgba(16,24,40,.05),0 4px 12px rgba(16,24,40,.05);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0c0f12; --surface:#14181d; --surface-2:#1b2128; --border:#2a323b;
+  --text:#e7ecf1; --text-2:#a6b0bb; --text-3:#78828d;
+  --accent:#5c9dff; --accent-soft:#16233a;
+  --ok:#4ecb82; --ok-soft:#11281b; --warn:#e3b341; --warn-soft:#2b2312;
+  --bad:#f2777a; --bad-soft:#2d1517;
+  --sh:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);
+     font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%}
+main{max-width:720px;margin:0 auto;padding:22px 16px 80px}
+
+header{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+       padding:20px 18px;box-shadow:var(--sh);margin-bottom:16px}
+header .de{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;
+           color:var(--text-3);font-weight:700;margin:0 0 6px}
+header h1{margin:0 0 8px;font-size:22px;line-height:1.25}
+header p{margin:0;color:var(--text-2);font-size:14.5px}
+
+/* EL SELECTOR: queda pegado arriba al bajar, para cambiar de persona desde cualquier paso. */
+.selector{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;margin:0 0 6px;
+          display:flex;gap:8px;align-items:center}
+.selector select{flex:1;min-width:0;font:inherit;font-size:15px;padding:10px 12px;border-radius:10px;
+                 border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.selector button{font:inherit;font-size:18px;width:44px;height:44px;border-radius:10px;border:1px solid var(--border);
+                 background:var(--surface);color:var(--text);cursor:pointer;flex:none}
+.selector button:disabled{opacity:.35;cursor:default}
+
+.persona{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px;box-shadow:var(--sh)}
+.persona h2{margin:0 0 4px;border:0;padding:0;font-size:20px}
+.persona .que{margin:0;color:var(--text-2);font-size:14.5px}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.06em;border-radius:999px;padding:2px 9px;margin-top:8px}
+.tag.si{background:var(--ok-soft);color:var(--ok)} .tag.no{background:var(--surface-2);color:var(--text-3)}
+
+h2{font-size:18px;margin:30px 0 10px;padding-bottom:7px;border-bottom:2px solid var(--accent)}
+h2 .n{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;width:26px;height:26px;
+      text-align:center;line-height:26px;font-size:14px;margin-right:8px;vertical-align:2px}
+p{margin:10px 0}
+
+.box{border-radius:12px;padding:14px 16px;margin:16px 0;border:1px solid var(--border);background:var(--surface);box-shadow:var(--sh)}
+.box p:first-child{margin-top:0} .box p:last-child{margin-bottom:0}
+.et{font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:6px}
+.duda{background:var(--bad-soft);border-color:var(--bad)} .duda .et{color:var(--bad)}
+.ok{background:var(--ok-soft);border-color:var(--ok)} .ok .et{color:var(--ok)}
+.aviso{background:var(--warn-soft);border-color:var(--warn)} .aviso .et{color:var(--warn)}
+
+.wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--surface-2);font-weight:700;font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.total td{font-weight:700;background:var(--surface-2)}
+tr.resalta td{background:var(--bad-soft)}
+tr.elegida td{background:var(--accent-soft)}
+table.todos{min-width:560px;font-size:13.5px}
+table.todos tbody tr{cursor:pointer}
+
+/* LA CUENTA: una fila por operación. Arriba qué es, abajo la operación (que puede partirse en
+   dos líneas en el celular) y a la derecha el resultado, que se ve siempre. */
+.ops{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;margin:12px 0;padding:4px 14px}
+.op{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-top:1px dashed var(--border)}
+.op:first-child{border-top:0}
+.op .izq{flex:1;min-width:0}
+.op .que{font-size:14px;font-weight:600}
+.op .cta{font-family:var(--mono);font-size:12.5px;color:var(--text-2);overflow-wrap:anywhere}
+.op .res{flex:none;font-family:var(--mono);font-size:14px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.op.fuerte .res{color:var(--accent);font-weight:700}
+.op.total{border-top:2px solid var(--text-3)}
+.op.total .que,.op.total .res{font-weight:700} .op.total .res{color:var(--accent)}
+.op.gris .que,.op.gris .cta,.op.gris .res{color:var(--text-3);font-weight:400}
+.chico{color:var(--text-3);font-size:14px}
+
+details{margin:10px 0 0}
+summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:15px}
+.cierre{margin-top:40px;padding-top:18px;border-top:1px solid var(--border);color:var(--text-3);font-size:13.5px}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="de">Para validar con Fabiola · 10/10/2026</p>
+  <h1>La planilla de octubre de 2026, calculada a mano, persona por persona</h1>
+  <p>Los 12 casos de la planilla de prueba, cada uno paso a paso y con cada operación a la vista. Elige a la persona arriba; las flechas pasan a la anterior o a la siguiente.</p>
+  <details>
+    <summary>Los parámetros con que se calcula</summary>
+    <div class="wrap"><table id="parametros"></table></div>
+  </details>
+</header>
+
+<div class="selector">
+  <button id="ant" aria-label="Persona anterior">‹</button>
+  <select id="elegir" aria-label="Elegir persona"></select>
+  <button id="sig" aria-label="Persona siguiente">›</button>
+</div>
+
+<div id="caso"></div>
+
+<h2>Los 12 de un vistazo</h2>
+<p class="chico">Toca una fila para ver su cálculo.</p>
+<div class="wrap"><table class="todos" id="todos"></table></div>
+
+<p class="cierre">Calculado con el motor del prototipo de Remuneración y los parámetros de octubre de 2026. Los 7 casos marcados «En el prototipo» salen con estos mismos números en la descarga «Planilla de sueldos · formato estándar».</p>
+
+</main>
+<script>
+const DATOS = {"p":{"smn":3300,"diasMes":30,"techo":198000,"tope":60,"multiplicador":3,"tramosBono":[{"desde":0,"pct":0},{"desde":2,"pct":5},{"desde":5,"pct":11},{"desde":8,"pct":18},{"desde":11,"pct":26},{"desde":15,"pct":34},{"desde":20,"pct":42},{"desde":25,"pct":50}],"tramosSolidario":[{"piso":13000,"pct":1.15},{"piso":25000,"pct":5.74},{"piso":35000,"pct":11.48}],"alicuota":13,"pctCaja":10,"tasaGestora":12.71,"fin":"2026-10-31"},"casos":[{"n":1,"nombre":"Ximena Gutiérrez Choque","prueba":"Entra a mitad de mes (15/10)","haber":7600,"ingreso":"2026-10-15","bono":0,"aporta":true,"anticipo":0,"mirar":"Días pagados: 16 (del 15 al 30, contando los dos). El haber básico que va al Ministerio es lo ganado en esos 16 días: 7.600 ÷ 30 × 16 = 4.053,33, como dijiste el 05/10.","sujetoBono":true,"cargo":"Analista de Nóminas","enPrototipo":true,"dias":16,"jornal":253.33,"haberGanado":4053.33,"diasCorridos":16,"desglose":{"anios":0,"meses":0,"dias":16},"anios":0,"pctBono":0,"totalGanado":4053.33,"gestora":515.18,"partesGestora":[{"nombre":"Renta de vejez","pct":10,"conTope":true,"base":4053.33,"monto":405.33},{"nombre":"Riesgo común","pct":1.71,"conTope":false,"base":4053.33,"monto":69.31},{"nombre":"Comisión de la Gestora","pct":0.5,"conTope":true,"base":4053.33,"monto":20.27},{"nombre":"Aporte solidario del asegurado","pct":0.5,"conTope":false,"base":4053.33,"monto":20.27}],"solidario":0,"rc":{"neto":3538.15,"sujeto":0,"impuesto":0,"credito":429,"rcIva":0,"impuestoNeto":0,"f110":0,"aFavorFisco":0,"aFavorDependiente":0,"anterior":0,"mantenimiento":0,"actualizado":0,"utilizado":0,"siguiente":0,"sinUfv":false,"ufvInicial":null,"ufvFinal":null},"rcIva":0,"anticipoMonto":0,"descuentos":515.18,"liquido":3538.15,"aPagar":3538.15,"cajaPatronal":405.33,"patronalGestora":292.25,"partesPatronal":[{"nombre":"Riesgo profesional","pct":1.71,"monto":69.31},{"nombre":"Provivienda","pct":2,"monto":81.07},{"nombre":"Aporte patronal solidario","pct":3.5,"monto":141.87}]},{"n":2,"nombre":"Rubén Condori Mamani","prueba":"Obrero cerca del mínimo, 7 años","haber":3500,"ingreso":"2019-08-01","bono":1089,"aporta":true,"anticipo":0,"mirar":"Bono del 11 % (tramo de 5 a 7 años): 9.900 × 11 % = 1.089. No paga RC-IVA ni Solidario.","sujetoBono":true,"cargo":"Operario de Almacén","enPrototipo":true,"dias":30,"jornal":116.67,"haberGanado":3500,"diasCorridos":2648,"desglose":{"anios":7,"meses":2,"dias":30},"anios":7,"pctBono":11,"totalGanado":4589,"gestora":583.26,"partesGestora":[{"nombre":"Renta de vejez","pct":10,"conTope":true,"base":4589,"monto":458.9},{"nombre":"Riesgo común","pct":1.71,"conTope":false,"base":4589,"monto":78.47},{"nombre":"Comisión de la Gestora","pct":0.5,"conTope":true,"base":4589,"monto":22.95},{"nombre":"Aporte solidario del asegurado","pct":0.5,"conTope":false,"base":4589,"monto":22.94}],"solidario":0,"rc":{"neto":4005.74,"sujeto":0,"impuesto":0,"credito":429,"rcIva":0,"impuestoNeto":0,"f110":0,"aFavorFisco":0,"aFavorDependiente":0,"anterior":0,"mantenimiento":0,"actualizado":0,"utilizado":0,"siguiente":0,"sinUfv":false,"ufvInicial":null,"ufvFinal":null},"rcIva":0,"anticipoMonto":0,"descuentos":583.26,"liquido":4005.74,"aPagar":4005.74,"cajaPatronal":458.9,"patronalGestora":330.87,"partesPatronal":[{"nombre":"Riesgo profesional","pct":1.71,"monto":78.47},{"nombre":"Provivienda","pct":2,"monto":91.78},{"nombre":"Aporte patronal solidario","pct":3.5,"monto":160.62}]},{"n":3,"nombre":"Daniela Rocha Claros","prueba":"Mes completo, 4 años","haber":5800,"ingreso":"2022-06-01","bono":495,"aporta":true,"anticipo":0,"mirar":"Bono del 5 % (tramo de 2 a 4 años): 9.900 × 5 % = 495.","sujetoBono":true,"cargo":"Visitadora Médica","enPrototipo":true,"dias":30,"jornal":193.33,"haberGanado":5800,"diasCorridos":1613,"desglose":{"anios":4,"meses":4,"dias":30},"anios":4,"pctBono":5,"totalGanado":6295,"gestora":800.09,"partesGestora":[{"nombre":"Renta de vejez","pct":10,"conTope":true,"base":6295,"monto":629.5},{"nombre":"Riesgo común","pct":1.71,"conTope":false,"base":6295,"monto":107.64},{"nombre":"Comisión de la Gestora","pct":0.5,"conTope":true,"base":6295,"monto":31.48},{"nombre":"Aporte solidario del asegurado","pct":0.5,"conTope":false,"base":6295,"monto":31.47}],"solidario":0,"rc":{"neto":5494.91,"sujeto":0,"impuesto":0,"credito":429,"rcIva":0,"impuestoNeto":0,"f110":0,"aFavorFisco":0,"aFavorDependiente":0,"anterior":0,"mantenimiento":0,"actualizado":0,"utilizado":0,"siguiente":0,"sinUfv":false,"ufvInicial":null,"ufvFinal":null},"rcIva":0,"anticipoMonto":0,"descuentos":800.09,"liquido":5494.91,"aPagar":5494.91,"cajaPatronal":629.5,"patronalGestora":453.87,"partesPatronal":[{"nombre":"Riesgo profesional","pct":1.71,"monto":107.64},{"nombre":"Provivienda","pct":2,"monto":125.9},{"nombre":"Aporte patronal solidario","pct":3.5,"monto":220.33}]},{"n":4,"nombre":"Mario Quiroga Arce","prueba":"Jubilado que sigue trabajando","haber":6500,"ingreso":"2010-05-03","bono":3366,"aporta":false,"anticipo":0,"mirar":"No aporta a la Gestora (supuesto nuestro, pendiente tu respuesta): sin Gestora ni Solidario. Sí tiene bono del 34 % (16 años) y aporte a la Caja.","sujetoBono":true,"cargo":"Asesor Contable","enPrototipo":true,"dias":30,"jornal":216.67,"haberGanado":6500,"diasCorridos":6025,"desglose":{"anios":16,"meses":5,"dias":28},"anios":16,"pctBono":34,"totalGanado":9866,"gestora":0,"partesGestora":[],"solidario":0,"rc":{"neto":9866,"sujeto":3266,"impuesto":424.58,"credito":429,"rcIva":0,"impuestoNeto":0,"f110":0,"aFavorFisco":0,"aFavorDependiente":0,"anterior":0,"mantenimiento":0,"actualizado":0,"utilizado":0,"siguiente":0,"sinUfv":false,"ufvInicial":null,"ufvFinal":null},"rcIva":0,"anticipoMonto":0,"descuentos":0,"liquido":9866,"aPagar":9866,"cajaPatronal":986.6,"patronalGestora":0,"partesPatronal":[]},{"n":5,"nombre":"Lucía Fernández Romero","prueba":"Primer tramo del Solidario","haber":14500,"ingreso":"2026-02-01","bono":0,"aporta":true,"anticipo":0,"mirar":"Total ganado 14.500: Solidario = 1.500 × 1,15 % = 17,25. RC-IVA pequeño.","sujetoBono":true,"cargo":"Gerente de Marca","enPrototipo":true,"dias":30,"jornal":483.33,"haberGanado":14500,"diasCorridos":272,"desglose":{"anios":0,"meses":8,"dias":30},"anios":0,"pctBono":0,"totalGanado":14500,"gestora":1842.95,"partesGestora":[{"nombre":"Renta de vejez","pct":10,"conTope":true,"base":14500,"monto":1450},{"nombre":"Riesgo común","pct":1.71,"conTope":false,"base":14500,"monto":247.95},{"nombre":"Comisión de la Gestora","pct":0.5,"conTope":true,"base":14500,"monto":72.5},{"nombre":"Aporte solidario del asegurado","pct":0.5,"conTope":false,"base":14500,"monto":72.5}],"solidario":17.25,"rc":{"neto":12639.8,"sujeto":6039.8,"impuesto":785.17,"credito":429,"rcIva":356.17,"impuestoNeto":356.17,"f110":0,"aFavorFisco":356.17,"aFavorDependiente":0,"anterior":0,"mantenimiento":0,"actualizado":0,"utilizado":0,"siguiente":0,"sinUfv":false,"ufvInicial":null,"ufvFinal":null},"rcIva":356.17,"anticipoMonto":0,"descuentos":2216.37,"liquido":12283.63,"aPagar":12283.63,"cajaPatronal":1450,"patronalGestora":1045.45,"partesPatronal":[{"nombre":"Riesgo profesional","pct":1.71,"monto":247.95},{"nombre":"Provivienda","pct":2,"monto":290},{"nombre":"Aporte patronal solidario","pct":3.5,"monto":507.5}]},{"n":6,"nombre":"Hernán Salazar Vargas","prueba":"Sueldo alto con mucha antigüedad","haber":38500,"ingreso":"2004-03-01","bono":4158,"aporta":true,"anticipo":0,"mirar":"Bono del 42 % (22 años) = 4.158. Total ganado 42.658: los tres tramos del Solidario y RC-IVA alto.","sujetoBono":true,"cargo":"Gerente de Operaciones","enPrototipo":true,"dias":30,"jornal":1283.33,"haberGanado":38500,"diasCorridos":8279,"desglose":{"anios":22,"meses":7,"dias":30},"anios":22,"pctBono":42,"totalGanado":42658,"gestora":5421.83,"partesGestora":[{"nombre":"Renta de vejez","pct":10,"conTope":true,"base":42658,"monto":4265.8},{"nombre":"Riesgo común","pct":1.71,"conTope":false,"base":42658,"monto":729.45},{"nombre":"Comisión de la Gestora","pct":0.5,"conTope":true,"base":42658,"monto":213.29},{"nombre":"Aporte solidario del asegurado","pct":0.5,"conTope":false,"base":42658,"monto":213.29}],"solidario":2233.77,"rc":{"neto":35002.4,"sujeto":28402.4,"impuesto":3692.31,"credito":429,"rcIva":3263.31,"impuestoNeto":3263.31,"f110":0,"aFavorFisco":3263.31,"aFavorDependiente":0,"anterior":0,"mantenimiento":0,"actualizado":0,"utilizado":0,"siguiente":0,"sinUfv":false,"ufvInicial":null,"ufvFinal":null},"rcIva":3263.31,"anticipoMonto":0,"descuentos":10918.91,"liquido":31739.09,"aPagar":31739.09,"cajaPatronal":4265.8,"patronalGestora":3075.64,"partesPatronal":[{"nombre":"Riesgo profesional","pct":1.71,"monto":729.45},{"nombre":"Provivienda","pct":2,"monto":853.16},{"nombre":"Aporte patronal solidario","pct":3.5,"monto":1493.03}]},{"n":7,"nombre":"Andrés Montenegro Lagos","prueba":"Gana más que el tope (Bs 250.000)","haber":250000,"ingreso":"2025-03-01","bono":0,"aporta":true,"anticipo":0,"mirar":"Renta de vejez y comisión sobre 198.000; riesgo común y aporte solidario sobre 250.000 → Gestora 26.315. Solidario sobre los 250.000, sin tope.","sujetoBono":true,"cargo":"Gerente General","enPrototipo":true,"dias":30,"jornal":8333.33,"haberGanado":250000,"diasCorridos":609,"desglose":{"anios":1,"meses":7,"dias":30},"anios":1,"pctBono":0,"totalGanado":250000,"gestora":26315,"partesGestora":[{"nombre":"Renta de vejez","pct":10,"conTope":true,"base":198000,"monto":19800},{"nombre":"Riesgo común","pct":1.71,"conTope":false,"base":250000,"monto":4275},{"nombre":"Comisión de la Gestora","pct":0.5,"conTope":true,"base":198000,"monto":990},{"nombre":"Aporte solidario del asegurado","pct":0.5,"conTope":false,"base":250000,"monto":1250}],"solidario":40322.5,"rc":{"neto":183362.5,"sujeto":176762.5,"impuesto":22979.13,"credito":429,"rcIva":22550.13,"impuestoNeto":22550.13,"f110":0,"aFavorFisco":22550.13,"aFavorDependiente":0,"anterior":0,"mantenimiento":0,"actualizado":0,"utilizado":0,"siguiente":0,"sinUfv":false,"ufvInicial":null,"ufvFinal":null},"rcIva":22550.13,"anticipoMonto":0,"descuentos":89187.63,"liquido":160812.37,"aPagar":160812.37,"cajaPatronal":25000,"patronalGestora":18025,"partesPatronal":[{"nombre":"Riesgo profesional","pct":1.71,"monto":4275},{"nombre":"Provivienda","pct":2,"monto":5000},{"nombre":"Aporte patronal solidario","pct":3.5,"monto":8750}]},{"n":8,"nombre":"Verónica Antezana Ríos","prueba":"Tu caso real de julio (16.874)","haber":16874,"ingreso":"2025-06-02","bono":0,"aporta":true,"anticipo":0,"mirar":"El de la declaración del Solidario de julio: tiene que dar 44,55 (3.874 × 1,15 %), como lo comprobaste en la reunión.","sujetoBono":true,"cargo":null,"enPrototipo":false,"dias":30,"jornal":562.47,"haberGanado":16874,"diasCorridos":516,"desglose":{"anios":1,"meses":4,"dias":29},"anios":1,"pctBono":0,"totalGanado":16874,"gestora":2144.69,"partesGestora":[{"nombre":"Renta de vejez","pct":10,"conTope":true,"base":16874,"monto":1687.4},{"nombre":"Riesgo común","pct":1.71,"conTope":false,"base":16874,"monto":288.55},{"nombre":"Comisión de la Gestora","pct":0.5,"conTope":true,"base":16874,"monto":84.37},{"nombre":"Aporte solidario del asegurado","pct":0.5,"conTope":false,"base":16874,"monto":84.37}],"solidario":44.55,"rc":{"neto":14684.76,"sujeto":8084.76,"impuesto":1051.02,"credito":429,"rcIva":622.02,"impuestoNeto":622.02,"f110":0,"aFavorFisco":622.02,"aFavorDependiente":0,"anterior":0,"mantenimiento":0,"actualizado":0,"utilizado":0,"siguiente":0,"sinUfv":false,"ufvInicial":null,"ufvFinal":null},"rcIva":622.02,"anticipoMonto":0,"descuentos":2811.26,"liquido":14062.74,"aPagar":14062.74,"cajaPatronal":1687.4,"patronalGestora":1216.62,"partesPatronal":[{"nombre":"Riesgo profesional","pct":1.71,"monto":288.55},{"nombre":"Provivienda","pct":2,"monto":337.48},{"nombre":"Aporte patronal solidario","pct":3.5,"monto":590.59}]},{"n":9,"nombre":"Jorge Mamani Flores","prueba":"El ejemplo de tu Excel (13.667)","haber":13667,"ingreso":"2025-03-03","bono":0,"aporta":true,"anticipo":0,"mirar":"El RC-IVA de tu Excel: tiene que dar 262,89.","sujetoBono":true,"cargo":null,"enPrototipo":false,"dias":30,"jornal":455.57,"haberGanado":13667,"diasCorridos":607,"desglose":{"anios":1,"meses":7,"dias":28},"anios":1,"pctBono":0,"totalGanado":13667,"gestora":1737.08,"partesGestora":[{"nombre":"Renta de vejez","pct":10,"conTope":true,"base":13667,"monto":1366.7},{"nombre":"Riesgo común","pct":1.71,"conTope":false,"base":13667,"monto":233.71},{"nombre":"Comisión de la Gestora","pct":0.5,"conTope":true,"base":13667,"monto":68.34},{"nombre":"Aporte solidario del asegurado","pct":0.5,"conTope":false,"base":13667,"monto":68.33}],"solidario":7.67,"rc":{"neto":11922.25,"sujeto":5322.25,"impuesto":691.89,"credito":429,"rcIva":262.89,"impuestoNeto":262.89,"f110":0,"aFavorFisco":262.89,"aFavorDependiente":0,"anterior":0,"mantenimiento":0,"actualizado":0,"utilizado":0,"siguiente":0,"sinUfv":false,"ufvInicial":null,"ufvFinal":null},"rcIva":262.89,"anticipoMonto":0,"descuentos":2007.64,"liquido":11659.36,"aPagar":11659.36,"cajaPatronal":1366.7,"patronalGestora":985.39,"partesPatronal":[{"nombre":"Riesgo profesional","pct":1.71,"monto":233.71},{"nombre":"Provivienda","pct":2,"monto":273.34},{"nombre":"Aporte patronal solidario","pct":3.5,"monto":478.34}]},{"n":10,"nombre":"Sergio Pinto Arze","prueba":"Tu ejemplo de la reunión (37.000)","haber":37000,"ingreso":"2025-02-03","bono":0,"aporta":true,"anticipo":0,"mirar":"Solidario con las tasas vigentes: 24.000 × 1,15 % + 12.000 × 5,74 % + 2.000 × 11,48 % = 1.194,40 (con las anteriores, tus 1.040).","sujetoBono":true,"cargo":null,"enPrototipo":false,"dias":30,"jornal":1233.33,"haberGanado":37000,"diasCorridos":635,"desglose":{"anios":1,"meses":8,"dias":28},"anios":1,"pctBono":0,"totalGanado":37000,"gestora":4702.7,"partesGestora":[{"nombre":"Renta de vejez","pct":10,"conTope":true,"base":37000,"monto":3700},{"nombre":"Riesgo común","pct":1.71,"conTope":false,"base":37000,"monto":632.7},{"nombre":"Comisión de la Gestora","pct":0.5,"conTope":true,"base":37000,"monto":185},{"nombre":"Aporte solidario del asegurado","pct":0.5,"conTope":false,"base":37000,"monto":185}],"solidario":1194.4,"rc":{"neto":31102.9,"sujeto":24502.9,"impuesto":3185.38,"credito":429,"rcIva":2756.38,"impuestoNeto":2756.38,"f110":0,"aFavorFisco":2756.38,"aFavorDependiente":0,"anterior":0,"mantenimiento":0,"actualizado":0,"utilizado":0,"siguiente":0,"sinUfv":false,"ufvInicial":null,"ufvFinal":null},"rcIva":2756.38,"anticipoMonto":0,"descuentos":8653.48,"liquido":28346.52,"aPagar":28346.52,"cajaPatronal":3700,"patronalGestora":2667.7,"partesPatronal":[{"nombre":"Riesgo profesional","pct":1.71,"monto":632.7},{"nombre":"Provivienda","pct":2,"monto":740},{"nombre":"Aporte patronal solidario","pct":3.5,"monto":1295}]},{"n":11,"nombre":"Mónica Choque Rivera","prueba":"Anticipo de quincena del 30 %","haber":6000,"ingreso":"2023-04-10","bono":495,"aporta":true,"anticipo":0.3,"mirar":"El anticipo es el 30 % del haber básico (6.000 × 30 % = 1.800) y se descuenta del líquido. Bono del 5 % (3 años).","sujetoBono":true,"cargo":null,"enPrototipo":false,"dias":30,"jornal":200,"haberGanado":6000,"diasCorridos":1300,"desglose":{"anios":3,"meses":6,"dias":21},"anios":3,"pctBono":5,"totalGanado":6495,"gestora":825.51,"partesGestora":[{"nombre":"Renta de vejez","pct":10,"conTope":true,"base":6495,"monto":649.5},{"nombre":"Riesgo común","pct":1.71,"conTope":false,"base":6495,"monto":111.06},{"nombre":"Comisión de la Gestora","pct":0.5,"conTope":true,"base":6495,"monto":32.48},{"nombre":"Aporte solidario del asegurado","pct":0.5,"conTope":false,"base":6495,"monto":32.47}],"solidario":0,"rc":{"neto":5669.49,"sujeto":0,"impuesto":0,"credito":429,"rcIva":0,"impuestoNeto":0,"f110":0,"aFavorFisco":0,"aFavorDependiente":0,"anterior":0,"mantenimiento":0,"actualizado":0,"utilizado":0,"siguiente":0,"sinUfv":false,"ufvInicial":null,"ufvFinal":null},"rcIva":0,"anticipoMonto":1800,"descuentos":825.51,"liquido":5669.49,"aPagar":3869.49,"cajaPatronal":649.5,"patronalGestora":468.29,"partesPatronal":[{"nombre":"Riesgo profesional","pct":1.71,"monto":111.06},{"nombre":"Provivienda","pct":2,"monto":129.9},{"nombre":"Aporte patronal solidario","pct":3.5,"monto":227.33}]},{"n":12,"nombre":"Diego Vaca Suárez","prueba":"Justo en 13.000","haber":13000,"ingreso":"2025-08-01","bono":0,"aporta":true,"anticipo":0,"mirar":"El Solidario es sobre lo que PASA de 13.000: con 13.000 exactos da 0. RC-IVA sí paga.","sujetoBono":true,"cargo":null,"enPrototipo":false,"dias":30,"jornal":433.33,"haberGanado":13000,"diasCorridos":456,"desglose":{"anios":1,"meses":2,"dias":30},"anios":1,"pctBono":0,"totalGanado":13000,"gestora":1652.3,"partesGestora":[{"nombre":"Renta de vejez","pct":10,"conTope":true,"base":13000,"monto":1300},{"nombre":"Riesgo común","pct":1.71,"conTope":false,"base":13000,"monto":222.3},{"nombre":"Comisión de la Gestora","pct":0.5,"conTope":true,"base":13000,"monto":65},{"nombre":"Aporte solidario del asegurado","pct":0.5,"conTope":false,"base":13000,"monto":65}],"solidario":0,"rc":{"neto":11347.7,"sujeto":4747.7,"impuesto":617.2,"credito":429,"rcIva":188.2,"impuestoNeto":188.2,"f110":0,"aFavorFisco":188.2,"aFavorDependiente":0,"anterior":0,"mantenimiento":0,"actualizado":0,"utilizado":0,"siguiente":0,"sinUfv":false,"ufvInicial":null,"ufvFinal":null},"rcIva":188.2,"anticipoMonto":0,"descuentos":1840.5,"liquido":11159.5,"aPagar":11159.5,"cajaPatronal":1300,"patronalGestora":937.3,"partesPatronal":[{"nombre":"Riesgo profesional","pct":1.71,"monto":222.3},{"nombre":"Provivienda","pct":2,"monto":260},{"nombre":"Aporte patronal solidario","pct":3.5,"monto":455}]}]};
+const P = DATOS.p, CASOS = DATOS.casos;
+
+/* Los números como se escriben acá: punto de miles y coma decimal, siempre dos decimales. */
+function bs(n) {
+  const s = Math.abs(n).toFixed(2).split('.');
+  return (n < 0 ? '−' : '') + s[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + s[1];
+}
+const ent = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const pct = n => String(n).replace('.', ',') + ' %';
+const fecha = iso => iso.split('-').reverse().join('/');
+const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// La cuenta: filas [qué es, la operación, el resultado, clase].
+const ops = filas => '<div class="ops">' + filas.map(([q, cta, res, cls]) =>
+  `<div class="op ${cls || ''}"><div class="izq"><div class="que">${q}</div>${cta ? `<div class="cta">${cta}</div>` : ''}</div><div class="res">${res}</div></div>`).join('') + '</div>';
+
+function tramoBono(anios) {
+  const t = P.tramosBono;
+  let i = 0;
+  for (let k = 0; k < t.length; k++) if (anios >= t[k].desde) i = k;
+  const hasta = t[i + 1] ? `${t[i].desde} a ${t[i + 1].desde - 1} años` : `${t[i].desde} años o más`;
+  return { pct: t[i].pct, texto: i === 0 ? `menos de ${t[1].desde} años` : `de ${hasta}` };
+}
+
+/* COMO LO DARÍA EL EXCEL «PLANILLA DE SUELDOS» (hoja Sueldos): AFP al 12,71 % sin tope; el
+   Solidario de su columna con las tasas anteriores y solo el tramo más alto; y el RC-IVA, que
+   dentro de su fórmula calcula el Solidario con las tasas nuevas pero por franjas. */
+function delExcel(c) {
+  const Y = c.totalGanado;
+  const afp = Y * 0.1271;
+  const sol = Y <= 13000 ? 0 : Y <= 25000 ? (Y - 13000) * 0.01 : Y <= 35000 ? (Y - 25000) * 0.05 : (Y - 35000) * 0.10;
+  const solFranja = Y <= 13000 ? 0 : Y <= 25000 ? (Y - 13000) * 0.0115 : Y <= 35000 ? 138 + (Y - 25000) * 0.0574 : 712 + (Y - 35000) * 0.1148;
+  const rc = Math.max(0, (Y - afp - solFranja - 6600) * 0.13 - 429);
+  const out = { afp: r2(afp), sol: r2(sol), solFranja: r2(solFranja), rc: r2(rc) };
+  out.desc = r2(out.afp + out.sol + out.rc);
+  out.liq = r2(Y - out.desc);
+  out.aPagar = r2(out.liq - c.anticipoMonto);
+  return out;
+}
+
+function render(i) {
+  const c = CASOS[i];
+  const enMes = c.ingreso.slice(0, 7) === P.fin.slice(0, 7);
+  let h = '';
+
+  h += `<section class="persona">
+    <h2>${c.n} · ${esc(c.nombre)}</h2>
+    <p class="que">${esc(c.prueba)}${c.cargo ? ' · ' + esc(c.cargo) : ''}</p>
+    <span class="tag ${c.enPrototipo ? 'si' : 'no'}">${c.enPrototipo ? 'En el prototipo' : 'Solo en la planilla de prueba'}</span>
+  </section>`;
+  h += `<div class="box ok"><span class="et">Qué conviene mirar</span><p>${esc(c.mirar)}</p></div>`;
+
+  h += `<h2>Los datos</h2><div class="wrap"><table>
+    <tr><td>Haber básico (el del contrato)</td><td class="n">Bs ${bs(c.haber)}</td></tr>
+    <tr><td>Fecha de ingreso</td><td>${fecha(c.ingreso)}</td></tr>
+    <tr><td>¿Sujeto a bono de antigüedad?</td><td>${c.sujetoBono ? 'Sí' : 'No'}</td></tr>
+    <tr><td>¿Aporta a la Gestora?</td><td>${c.aporta ? 'Sí, dependiente' : 'No'}</td></tr>
+    <tr><td>Anticipo de quincena</td><td>${c.anticipo ? pct(c.anticipo * 100) + ' del haber básico' : 'No tiene'}</td></tr>
+    <tr><td>Horas extra, bonos, faltas</td><td>Ninguno este mes</td></tr>
+    <tr><td>Facturas para el RC-IVA (Formulario 110)</td><td>No presentó</td></tr>
+  </table></div>`;
+
+  // 1 · Días y haber ganado
+  h += `<h2><span class="n">1</span>Días trabajados y haber ganado</h2>`;
+  h += enMes
+    ? `<p>Entró el ${fecha(c.ingreso)}: se le paga del ${Number(c.ingreso.slice(8))} al ${P.diasMes} del mes, contando los dos días, con el mes de ${P.diasMes} días. Son <strong>${c.dias} días</strong>.</p>`
+    : `<p>No entró ni salió en el mes: se le pagan los <strong>${c.dias} días</strong>.</p>`;
+  h += ops([
+    ['Jornal diario', `${ent(c.haber)} ÷ ${P.diasMes}`, bs(c.jornal)],
+    ['Haber ganado', `${ent(c.haber)} ÷ ${P.diasMes} × ${c.dias}`, bs(c.haberGanado), 'fuerte'],
+  ]);
+
+  // 2 · Antigüedad
+  const tb = tramoBono(c.anios);
+  h += `<h2><span class="n">2</span>Antigüedad</h2>`;
+  h += ops([
+    ['Días corridos', `del ${fecha(c.ingreso)} al ${fecha(P.fin)}`, ent(c.diasCorridos)],
+    ['Años', `${ent(c.diasCorridos)} ÷ 360 = ${(c.diasCorridos / 360).toFixed(2).replace('.', ',')}, sin decimales`, String(c.anios), 'fuerte'],
+    ['En calendario', `${c.desglose.anios} ${c.desglose.anios === 1 ? 'año' : 'años'}, ${c.desglose.meses} ${c.desglose.meses === 1 ? 'mes' : 'meses'} y ${c.desglose.dias} ${c.desglose.dias === 1 ? 'día' : 'días'}`, '', 'gris'],
+  ]);
+  h += `<p>${c.anios} ${c.anios === 1 ? 'año cae' : 'años caen'} en el tramo <strong>${tb.texto}: ${pct(tb.pct)}</strong>.</p>`;
+  const proximo = P.tramosBono.find(t => t.desde > c.anios);
+  if (proximo && c.diasCorridos / 360 > proximo.desde - 0.1) h += `<div class="box aviso"><span class="et">Ojo</span><p>Está a días de cumplir ${proximo.desde} años y pasar al ${pct(proximo.pct)}. Este mes todavía no.</p></div>`;
+
+  // 3 · Bono
+  h += `<h2><span class="n">3</span>Bono de antigüedad</h2>`;
+  if (!c.sujetoBono) h += `<p>No está sujeto a bono: <strong>0</strong>.</p>`;
+  else h += ops([
+    ['Base', `${P.multiplicador} × ${ent(P.smn)}`, bs(P.smn * P.multiplicador)],
+    ['Bono', `${ent(P.smn * P.multiplicador)} × ${pct(c.pctBono)}`, bs(c.bono), 'fuerte'],
+  ]);
+  if (c.sujetoBono && c.pctBono === 0) h += `<p class="chico">Con menos de 2 años todavía no le corresponde bono.</p>`;
+
+  // 4 · Total ganado
+  h += `<h2><span class="n">4</span>Total ganado</h2>`;
+  h += ops([['Total ganado', `${bs(c.haberGanado)} + ${bs(c.bono)}`, bs(c.totalGanado), 'fuerte']]);
+
+  // 5 · Gestora
+  h += `<h2><span class="n">5</span>Aporte a la Gestora (AFP)</h2>`;
+  if (!c.aporta) {
+    h += `<div class="box aviso"><span class="et">No aporta</span><p>Es jubilado y sigue trabajando. Supusimos que <strong>no aporta a la Gestora</strong>, así que no tiene aporte ni Aporte Nacional Solidario. <strong>Está pendiente tu respuesta</strong> sobre este caso.</p></div>`;
+  } else {
+    const topado = c.totalGanado > P.techo;
+    h += topado
+      ? `<p>Gana más que el tope de ${P.tope} salarios mínimos (${P.tope} × ${ent(P.smn)} = Bs ${bs(P.techo)}). <strong>La renta de vejez y la comisión van sobre el tope</strong>; el riesgo común y el aporte solidario, sobre todo lo que gana.</p>`
+      : `<p>El tope es ${P.tope} × ${ent(P.smn)} = Bs ${bs(P.techo)}. Gana menos, así que todos los componentes van sobre su total ganado entero.</p>`;
+    h += ops([
+      ...c.partesGestora.map(x => [x.nombre, `${ent(r2(x.base))} × ${pct(x.pct)}${topado && x.conTope ? ' (el tope)' : ''}`, bs(x.monto)]),
+      ['Total', topado ? 'la suma de los cuatro' : `${ent(c.totalGanado)} × ${pct(P.tasaGestora)}`, bs(c.gestora), 'total'],
+    ]);
+  }
+
+  // 6 · Solidario
+  h += `<h2><span class="n">6</span>Aporte Nacional Solidario</h2>`;
+  if (!c.aporta) h += `<p>No aporta: <strong>0</strong>.</p>`;
+  else if (c.totalGanado <= P.tramosSolidario[0].piso) {
+    h += `<p>Se paga sobre lo que <strong>pasa</strong> de Bs ${ent(P.tramosSolidario[0].piso)}. ${c.totalGanado === P.tramosSolidario[0].piso ? 'Gana exactamente ' + ent(c.totalGanado) + ': no pasa nada.' : 'No llega.'} <strong>0</strong>.</p>`;
+  } else {
+    h += `<p>Cada tramo se cobra sobre lo que pasa de su propio piso, y los tramos se <strong>suman</strong>. Así lo confirmaste el 05/10, con el ejemplo de 37.000 → 1.194,40.</p>`;
+    h += ops([
+      ...P.tramosSolidario.map((t, k) => {
+        const exc = c.totalGanado - t.piso;
+        return exc > 0
+          ? [`Tramo ${k + 1}`, `(${ent(c.totalGanado)} − ${ent(t.piso)}) × ${pct(t.pct)} = ${ent(r2(exc))} × ${pct(t.pct)}`, bs(exc * t.pct / 100)]
+          : [`Tramo ${k + 1}`, `no pasa de ${ent(t.piso)}`, '0,00', 'gris'];
+      }),
+      ['Total', 'la suma, redondeada una sola vez al final', bs(c.solidario), 'total'],
+    ]);
+  }
+
+  // 7 · RC-IVA
+  const rc = c.rc;
+  h += `<h2><span class="n">7</span>RC-IVA</h2><p>Sin facturas del Formulario 110.</p>`;
+  h += ops([
+    ['Neto', `${bs(c.totalGanado)} − ${bs(c.gestora)} − ${bs(c.solidario)}`, bs(rc.neto)],
+    ['(−) 2 mínimos', `2 × ${ent(P.smn)}`, bs(2 * P.smn)],
+    ['Sujeto a impuesto', `${bs(rc.neto)} − ${bs(2 * P.smn)}${rc.sujeto === 0 ? ' (nunca negativo)' : ''}`, bs(rc.sujeto)],
+    ['Impuesto 13 %', `${bs(rc.sujeto)} × 13 %`, bs(rc.impuesto)],
+    ['(−) 13 % de 1 mínimo', `${ent(P.smn)} × 13 %`, bs(rc.credito)],
+    ['RC-IVA a retener', `${bs(rc.impuesto)} − ${bs(rc.credito)}${c.rcIva === 0 && rc.impuesto > 0 ? ' (nunca negativo)' : ''}`, bs(c.rcIva), 'total'],
+  ]);
+  if (c.rcIva === 0) h += `<p class="chico">${rc.sujeto === 0 ? 'Lo que le queda después de los aportes no pasa de 2 salarios mínimos: no hay impuesto.' : 'El 13 % de un salario mínimo cubre todo el impuesto.'}</p>`;
+
+  // 8 · Anticipo
+  h += `<h2><span class="n">8</span>Anticipo de quincena</h2>`;
+  h += c.anticipoMonto
+    ? `<p>Se calcula sobre el <strong>haber básico</strong>, no sobre lo ganado: es lo que se le adelantó a mitad de mes. <strong>No es un descuento del sueldo:</strong> es parte del mismo sueldo, que ya se le pagó el 15. Por eso no baja el líquido pagable; se resta al final, en «A pagar».</p>` + ops([['Anticipo', `${ent(c.haber)} × ${pct(c.anticipo * 100)}`, bs(c.anticipoMonto), 'fuerte']])
+    : `<p>No recibió anticipo: <strong>0</strong>.</p>`;
+
+  // 9 · Descuentos y líquido
+  h += `<h2><span class="n">9</span>Descuentos, líquido pagable y lo que falta pagar</h2>`;
+  h += ops([
+    ['Total descuentos', `AFP ${bs(c.gestora)} + Solidario ${bs(c.solidario)} + RC-IVA ${bs(c.rcIva)}`, bs(c.descuentos), 'fuerte'],
+    ['Líquido pagable', `${bs(c.totalGanado)} − ${bs(c.descuentos)}`, bs(c.liquido), 'total'],
+  ].concat(c.anticipoMonto ? [['A pagar', `${bs(c.liquido)} − anticipo ${bs(c.anticipoMonto)}`, bs(c.aPagar), 'total']] : []));
+  if (!c.anticipoMonto) h += `<p class="chico">Sin anticipo, lo que falta pagar es el líquido entero.</p>`;
+
+  // Resumen
+  h += `<h2>El resumen</h2><div class="wrap"><table>
+    <tr><td>Haber básico ganado</td><td class="n">${bs(c.haberGanado)}</td></tr>
+    <tr><td>Bono de antigüedad</td><td class="n">${bs(c.bono)}</td></tr>
+    <tr class="total"><td>Total ganado</td><td class="n">${bs(c.totalGanado)}</td></tr>
+    <tr><td>Aporte a la Gestora (AFP)</td><td class="n">${bs(c.gestora)}</td></tr>
+    <tr><td>Aporte Nacional Solidario</td><td class="n">${bs(c.solidario)}</td></tr>
+    <tr><td>RC-IVA</td><td class="n">${bs(c.rcIva)}</td></tr>
+    <tr class="total"><td>Total descuentos</td><td class="n">${bs(c.descuentos)}</td></tr>
+    <tr class="total"><td>Líquido pagable</td><td class="n">${bs(c.liquido)}</td></tr>
+    <tr><td>Anticipo de quincena, ya pagado el 15</td><td class="n">${bs(c.anticipoMonto)}</td></tr>
+    <tr class="total"><td>A pagar</td><td class="n">${bs(c.aPagar)}</td></tr>
+  </table></div>`;
+
+  // Lo que paga la empresa
+  h += `<h2>Lo que paga la empresa aparte</h2><p>No le toca el líquido: es costo de la empresa.</p>
+  ${ops([
+    ['Caja de Salud', `${ent(c.totalGanado)} × ${pct(P.pctCaja)}`, bs(c.cajaPatronal), 'fuerte'],
+    ...c.partesPatronal.map(x => [x.nombre, `${ent(c.totalGanado)} × ${pct(x.pct)}`, bs(x.monto)]),
+    c.partesPatronal.length ? ['Gestora patronal', 'la suma de los tres', bs(c.patronalGestora), 'total'] : ['Gestora patronal', 'no aporta: sin aporte patronal (supuesto)', '0,00', 'gris'],
+  ])}
+  <p class="chico">Los aportes patronales van sin tope. Sigue abierta la pregunta de si alguno lo lleva.</p>`;
+
+  // Comparación con el Excel
+  h += `<h2>Comparado con tu Excel «Planilla de sueldos»</h2>`;
+  if (!c.aporta) {
+    h += `<p>Tu Excel no tiene cómo marcar que alguien no aporta: le calcularía igual el 12,71 %. Para este caso habría que borrar los aportes a mano.</p>`;
+  } else {
+    const x = delExcel(c);
+    const fila = (t, a, b) => `<tr class="${a !== b ? 'resalta' : ''}"><td>${t}</td><td class="n">${bs(a)}</td><td class="n">${bs(b)}</td></tr>`;
+    const iguales = x.afp === c.gestora && x.sol === c.solidario && x.rc === c.rcIva;
+    h += `<div class="wrap"><table><tr><th></th><th class="n">Sistema</th><th class="n">Tu Excel</th></tr>
+      ${fila('Aporte a la Gestora (AFP)', c.gestora, x.afp)}
+      ${fila('Aporte Nacional Solidario', c.solidario, x.sol)}
+      ${fila('RC-IVA', c.rcIva, x.rc)}
+      ${fila('Total descuentos', c.descuentos, x.desc)}
+      ${fila('Líquido pagable', c.liquido, x.liq)}
+      ${c.anticipoMonto ? fila('A pagar, después del anticipo', c.aPagar, x.aPagar) : ''}
+    </table></div>`;
+    if (iguales) h += `<p>Coincide: con este total ganado, tu Excel y el sistema dan lo mismo.</p>`;
+    else {
+      const por = [];
+      if (x.afp !== c.gestora) por.push(`<li><strong>AFP:</strong> tu Excel cobra el 12,71 % sobre todo lo que gana, sin el tope de ${P.tope} salarios mínimos.</li>`);
+      if (x.sol !== c.solidario) por.push(`<li><strong>Solidario:</strong> la columna de tu Excel usa las tasas anteriores (1, 5 y 10 %) y cobra solo el tramo más alto, y da ${bs(x.sol)}. El sistema usa 1,15, 5,74 y 11,48 % con los tramos sumados.</li>`);
+      if (x.rc !== c.rcIva) por.push(`<li><strong>RC-IVA:</strong> la fórmula de tu Excel resta un Solidario distinto al de su propia columna: el de las tasas nuevas, pero cobrado por franjas (${bs(x.solFranja)} en vez de ${bs(c.solidario)})${x.afp !== c.gestora ? ', y la AFP sin tope' : ''}.</li>`);
+      h += `<p>Por qué no coincide:</p><ul>${por.join('')}</ul>`;
+    }
+  }
+
+  h += `<div class="box duda"><span class="et">Para confirmar</span><p>¿A ti te da lo mismo? Si algo no te cuadra, dinos en qué paso.</p></div>`;
+
+  document.getElementById('caso').innerHTML = h;
+  document.getElementById('elegir').value = String(i);
+  document.getElementById('ant').disabled = i === 0;
+  document.getElementById('sig').disabled = i === CASOS.length - 1;
+  document.querySelectorAll('#todos tbody tr').forEach((tr, k) => tr.classList.toggle('elegida', k === i));
+  try { history.replaceState(null, '', '#caso-' + c.n); } catch (e) { /* sin historial, no importa */ }
+}
+
+// ── Armado inicial ──
+document.getElementById('parametros').innerHTML = [
+  ['Salario mínimo nacional', 'Bs ' + ent(P.smn)],
+  ['Días del mes', P.diasMes + ' (mes comercial)'],
+  ['Años de antigüedad', 'Días corridos ÷ 360'],
+  ['Base del bono de antigüedad', P.multiplicador + ' salarios mínimos'],
+  ['Escala del bono', P.tramosBono.map(t => `${t.desde}+ años: ${pct(t.pct)}`).join(' · ')],
+  ['Aporte a la Gestora', pct(P.tasaGestora)],
+  ['Tope del aporte a la Gestora', `${P.tope} salarios mínimos (Bs ${bs(P.techo)}), solo renta de vejez y comisión`],
+  ['Aporte Nacional Solidario', P.tramosSolidario.map(t => `${pct(t.pct)} sobre lo que pasa de ${ent(t.piso)}`).join(' · ')],
+  ['RC-IVA', pct(P.alicuota) + ', con 2 mínimos sin impuesto y el 13 % de 1 mínimo de crédito'],
+  ['Redondeo', 'A dos decimales, el medio centavo para arriba'],
+].map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+
+const sel = document.getElementById('elegir');
+sel.innerHTML = CASOS.map((c, i) => `<option value="${i}">${c.n} · ${esc(c.nombre)} — ${esc(c.prueba)}</option>`).join('');
+sel.addEventListener('change', () => { render(Number(sel.value)); });
+document.getElementById('ant').addEventListener('click', () => { render(Number(sel.value) - 1); });
+document.getElementById('sig').addEventListener('click', () => { render(Number(sel.value) + 1); });
+
+document.getElementById('todos').innerHTML = `<thead><tr><th>#</th><th>Persona</th><th class="n">Total ganado</th><th class="n">AFP</th><th class="n">Solidario</th><th class="n">RC-IVA</th><th class="n">Líquido</th><th class="n">A pagar</th></tr></thead><tbody>`
+  + CASOS.map(c => `<tr><td>${c.n}</td><td>${esc(c.nombre)}</td><td class="n">${bs(c.totalGanado)}</td><td class="n">${bs(c.gestora)}</td><td class="n">${bs(c.solidario)}</td><td class="n">${bs(c.rcIva)}</td><td class="n">${bs(c.liquido)}</td><td class="n">${bs(c.aPagar)}</td></tr>`).join('')
+  + '</tbody>';
+document.querySelectorAll('#todos tbody tr').forEach((tr, k) => tr.addEventListener('click', () => { render(k); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+
+const deHash = Number((location.hash.match(/caso-(\d+)/) || [])[1]);
+const inicio = CASOS.findIndex(c => c.n === deHash);
+render(inicio >= 0 ? inicio : 0);
+</script>
+</body>
+</html>

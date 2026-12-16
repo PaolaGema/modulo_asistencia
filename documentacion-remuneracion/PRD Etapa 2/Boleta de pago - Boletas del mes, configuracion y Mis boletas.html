@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Boleta de pago</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Boleta de pago</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración › Boletas de pago y Mi espacio › Mis boletas · Construido en el prototipo el 20/10/2026 (versión <code>818bf18</code>; textos al día con el prototipo del 29/10/2026) · Diseño aprobado: HTML «Boleta · Ejemplo de diseño», v1 a v3, y el análisis «Etapa 2 · Boleta de pago», v1 a v5</p>
+
+<h2>Qué es</h2>
+<p>La boleta de pago es el comprobante individual de cada persona: cómo se llega a su líquido pagable del mes. <strong>No calcula ni se edita: es la planilla aprobada, vista por una persona.</strong> Por eso no hay un paso «Generar boletas»: en cuanto se aprueba la planilla, las boletas existen, y no pueden diferir de la planilla porque salen del mismo dato.</p>
+<div class="bien">La planilla aprobada guarda una foto de todo lo que usó: los montos, la ficha de cada persona (cargo, sucursal, banco) y, desde esta versión, los datos de la empresa. Una boleta de 2026 sigue igual aunque en 2027 la persona cambie de cargo o de banco, o la empresa cambie de razón social.</div>
+
+<h2>Qué guarda la boleta por su cuenta</h2>
+<p>Solo lo que no sale de la planilla: <strong>cuándo se publicó y quién</strong>, <strong>a qué correo fue el aviso</strong>, y <strong>cuándo la vio y cuándo la bajó</strong> la persona.</p>
+<table>
+  <tr><th>Estado</th><th>Qué quiere decir</th></tr>
+  <tr><td class="et">Sin publicar</td><td>Solo la ve Recursos Humanos.</td></tr>
+  <tr><td class="et">Publicada</td><td>La ve el colaborador en Mis boletas y en la app. Una boleta publicada no cambia.</td></tr>
+</table>
+<p>Que la persona la vio o la descargó no es otro estado: es una fecha al lado («Publicada · vista el 01/12»).</p>
+
+<h2>Qué muestra</h2>
+<ul>
+  <li><strong>La empresa:</strong> razón social, NIT, dirección y logo, de Datos de la empresa.</li>
+  <li><strong>La persona:</strong> nombre, carnet de identidad, código, cargo, sucursal, fecha de ingreso legal, antigüedad y días trabajados, número de afiliación a la Gestora, y la forma de pago con el banco y solo los últimos 4 dígitos de la cuenta.</li>
+  <li><strong>Los ingresos, uno por uno:</strong> haber básico, bono de antigüedad y cada bono de la empresa con su nombre. Nada de «Otros ingresos» cuando se sabe el detalle.</li>
+  <li><strong>Los descuentos, uno por uno:</strong> el aporte a la Gestora, el Aporte Nacional Solidario si le toca, el RC-IVA (el impuesto sobre el sueldo, aunque sea 0), la quincena y los anticipos, y cada descuento de la empresa. Un préstamo dice «cuota 4 de 10 · saldo Bs 3.000»; lo que no entró por el tope dice «quedan Bs 332,20 para diciembre».</li>
+  <li><strong>Los totales:</strong> total ganado, total descuentos, líquido pagable y el líquido en letras.</li>
+  <li><strong>Las firmas:</strong> «Entregué conforme» (la empresa) y, si se elige, «Recibí conforme» (el colaborador).</li>
+</ul>
+<div class="nota">Las líneas en cero no se muestran, salvo el RC-IVA, que se deja para que se vea que se calculó. La Caja de Salud y el aporte patronal a la Gestora <strong>no van</strong>: los paga la empresa, y si aparecieran como descuento la boleta diría algo falso.</div>
+<p><strong>Ejemplo (Rubén Condori, octubre 2026):</strong> haber básico 3.500,00 + bono de antigüedad 1.089,00 = total ganado 4.589,00. Descuentos: Gestora 583,26 · RC-IVA 0,00 · préstamo de la empresa, cuota 1 de 12, saldo Bs 5.500,00: 500,00 · y los demás descuentos de la empresa, hasta el tope del 20 %. El líquido es el mismo de la planilla, al centavo.</p>
+
+<h2>Las pantallas</h2>
+<h3>Boletas de pago › Boletas del mes</h3>
+<ul>
+  <li>El mes (solo los que tienen planilla aprobada), un resumen en una línea —boletas, publicadas, cuántas personas ya la vieron, cuántas no tienen correo— y filtros: Sin publicar, Sin ver, Sin correo, Correo no válido.</li>
+  <li>En cada fila, la acción que hace falta: publicar esa sola, copiar el aviso, reenviarlo o descargar.</li>
+  <li><strong>Publicar</strong> todas las que faltan, con el aviso por correo prendido o apagado. Queda en el historial de la planilla.</li>
+  <li><strong>Descargar para imprimir:</strong> un solo PDF, una boleta por hoja (dos con media hoja), por sucursal o alfabético, y <strong>con duplicado</strong>: cada boleta sale dos veces, una para el colaborador y otra que firma y devuelve.</li>
+  <li><strong>Copiar aviso general:</strong> el mensaje para pegar en el grupo de WhatsApp de la planta.</li>
+  <li>Pensada para 2.500 personas: páginas de a 50.</li>
+</ul>
+<h3>Una boleta</h3>
+<p>La boleta sobre un panel con su barra de herramientas (acercar, imprimir, descargar) y, al costado, lo que pasó con ella: planilla aprobada, publicada, aviso, vista, descargada. «Mostrar de dónde sale cada monto» agrega debajo de cada línea la cuenta o el catálogo de donde viene; solo lo ve el área que lleva las planillas.</p>
+<h3>Por persona</h3>
+<p>Un buscador por nombre o carnet, y todas las boletas de esa persona por año, también de quien ya se retiró. La columna «Tipo» dice «Sueldo»: las de aguinaldo, prima y retroactivo llegan con sus planillas.</p>
+<h3>Configuración</h3>
+<p>Vive junto a las boletas y no en Parámetros: Parámetros es lo que mueve el cálculo, y esto no cambia ningún monto. A la izquierda las opciones, a la derecha la boleta, que cambia en vivo (pestañas Boleta · Correo · En el celular) y resalta lo que cambió. Una plantilla fija con interruptores, no un editor libre.</p>
+<table>
+  <tr><th>Opción</th><th>Valores</th><th>De fábrica</th></tr>
+  <tr><td class="et">Cuándo la ven</td><td>A mano, cuando se decida · apenas se aprueba la planilla · en una fecha fija del mes siguiente (día y hora)</td><td>A mano, cuando se decida</td></tr>
+  <tr><td class="et">Aviso</td><td>Enviar aviso por correo al publicar</td><td>Sí</td></tr>
+  <tr><td class="et">Qué muestra</td><td>Banco y cuenta · número de afiliación · antigüedad y días · líquido en letras</td><td>Todo prendido</td></tr>
+  <tr><td class="et">Aporte a la Gestora</td><td>Una línea · desglosado por componente</td><td>Una línea</td></tr>
+  <tr><td class="et">Tamaño</td><td>Hoja completa · media hoja</td><td>Hoja completa</td></tr>
+  <tr><td class="et">Firma</td><td>Imagen de la firma y del sello, quién firma y su cargo, ponerla o dejar la línea en blanco, línea «Recibí conforme»</td><td>Sin imagen; línea del colaborador prendida</td></tr>
+</table>
+<div class="aviso">La configuración de publicación se toma al aprobar cada planilla: cambiarla después no mueve las boletas de un mes ya aprobado. Con cualquier opción, el área que lleva las planillas puede publicar antes o publicar una sola.</div>
+<h3>Mi espacio › Mis boletas</h3>
+<p>Lo que ve el colaborador: solo sus boletas y solo las publicadas, por año, la más nueva arriba, con «Nueva» en la que todavía no abrió. Le habla de usted; sin boletas, dice «Todavía no tiene boletas publicadas · La de este mes aparecerá aquí cuando se publique.» Pensado para el celular. Al abrirla queda registrado que la vio; al descargarla, que la bajó. También se llega desde Zona HR › Mis remuneraciones.</p>
+
+<h2>El aviso</h2>
+<p>Al publicar, un correo al <strong>corporativo</strong>; si no tiene, al <strong>personal</strong>. No lleva montos: trae un enlace que pide entrar con usuario y contraseña, así que si alguien reenvía el mensaje no ve nada. Quien no tiene correo, o lo tiene mal escrito, queda en «Sin correo». Desde el 28/10/2026 el aviso es opcional y «Copiar aviso» está en la fila de cada persona publicada, tenga correo o no, para mandarlo por WhatsApp o de palabra; ningún texto promete un canal. No se usa el servicio de mensajería automática de WhatsApp: tiene costo por mensaje.</p>
+<div class="nota">Pensado para el personal de planta y operativo, que en Bolivia muchas veces no usa el correo: para ellos, el aviso general en el grupo de WhatsApp. Cada persona necesita su usuario y poder recuperar la contraseña sin pasar por el área que lleva las planillas.</div>
+
+<h2>Con qué se conecta</h2>
+<ul>
+  <li><strong>La planilla de sueldos:</strong> la boleta existe al aprobarla; la fila «Boletas de pago» de las Salidas dice cuántas están publicadas y lleva a Boletas del mes.</li>
+  <li><strong>Bonos y descuentos de la empresa:</strong> cada uno aparece con su nombre; los préstamos, con su cuota y su saldo.</li>
+  <li><strong>La ficha:</strong> carnet, código, fecha de ingreso, afiliación, banco, cuenta y los dos correos.</li>
+  <li><strong>Datos de la empresa:</strong> razón social, NIT, dirección y logo.</li>
+</ul>
+
+<h2>Lo que falta</h2>
+<ul>
+  <li><strong>Corregir una boleta publicada:</strong> hoy una planilla aprobada no se reabre. Israel propuso permitirlo mientras no se haya presentado nada a las instituciones; se define con Fabiola. Si se confirma, la boleta vieja queda «Reemplazada» y se publica la nueva.</li>
+  <li><strong>Firma digital con certificado:</strong> hoy es una imagen. Falta conocer la norma boliviana.</li>
+  <li><strong>El número de empleador del Ministerio</strong> en el encabezado: va en Parámetros › Entidades, que falta rediseñar.</li>
+  <li><strong>Un PDF por persona en un archivo comprimido:</strong> figura como «Pronto».</li>
+  <li><strong>Las horas extra y los recargos</strong> llegan con Asistencia; <strong>el saldo a favor del RC-IVA</strong>, con los descargos del formulario 110.</li>
+  <li><strong>Un ejemplo real de boleta</strong> de una empresa cliente, pedido desde julio. No hay ninguna norma sobre la boleta en la base de conocimiento.</li>
+</ul>
+
+</body>
+</html>
