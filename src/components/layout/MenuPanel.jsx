@@ -3,7 +3,8 @@ import { useLocation } from 'react-router-dom'
 import { ChevronDown, X } from 'lucide-react'
 import { useUser } from '../../context/UserContext'
 import { useOnboardingData } from '../../context/OnboardingDataContext'
-import { allNavItems } from './modulos'
+import { visiblesPara } from './modulos'
+import { useConfig } from '../../context/ConfigContext'
 import ModuleNav from './ModuleNav'
 
 /* EL MENÚ DE TELÉFONO, EN UN SOLO PANEL.
@@ -24,7 +25,8 @@ export default function MenuPanel({ onCerrar }) {
   const location = useLocation()
 
   // Evaluación todavía no tiene ruta: en el riel se ve y no lleva a nada; acá no se muestra.
-  const modulos = allNavItems.filter(m => m.path && m.roles.includes(currentUser.role))
+  const { moduloAsistencia } = useConfig()
+  const modulos = visiblesPara(currentUser.role, moduloAsistencia).filter(m => m.path)
   // «Gestión de personas» vive en /personas/colaboradores pero es dueño de todo /personas.
   const raiz = path => '/' + path.split('/')[1]
   const actual = modulos.find(m => location.pathname.startsWith(raiz(m.path)))

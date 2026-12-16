@@ -1,4 +1,4 @@
-import { House, CircleUserRound, UserRound, MessageCircleMore, ClipboardCheck, Settings, Rocket, Folder, Building2, FolderCheck, Clock, Banknote } from 'lucide-react'
+import { House, CircleUserRound, UserRound, MessageCircleMore, ClipboardCheck, Settings, Rocket, Folder, Building2, FolderCheck, Clock, Banknote, Timer } from 'lucide-react'
 
 /* Los módulos de la aplicación. Viven aparte para que los lean el riel (`Sidebar`) y el menú de
    teléfono (`MenuPanel`) sin que ninguno de los dos tenga que exportar otra cosa que componentes. */
@@ -31,7 +31,10 @@ export const allNavItems = [
   /* ASISTENCIA VA DESPUÉS DE DOCUMENTACIÓN: también su unidad es la persona, y lee de Organización
      dónde marca cada una (su sucursal o su centro de trabajo) y a qué unidad pertenece. Lo del
      colaborador —marcar, su mes— entra por Mi espacio personal. */
-  { icon: Clock, label: 'Asistencia', path: '/asistencia', roles: ['admin', 'manager'] },
+  /* ASISTENCIA O ASISTENCIA PRO, NUNCA LAS DOS (`asistencia`): se ve la que la empresa eligió en
+     Configuración › Módulos. Ver `visiblesPara`. */
+  { icon: Clock, label: 'Asistencia', path: '/asistencia', roles: ['admin', 'manager'], asistencia: 'normal' },
+  { icon: Timer, label: 'Asistencia Pro', path: '/asistencia-pro', roles: ['admin', 'manager'], asistencia: 'pro' },
   /* REMUNERACIÓN CIERRA EL CICLO DE LA PERSONA: se define el puesto, se contrata, se la
      documenta, se registra su asistencia y se le paga. No lo ve el auxiliar —que sí ve Onboarding—:
      lo que gana cada quien no es dato de apoyo administrativo. */
@@ -52,3 +55,7 @@ export const allNavItems = [
      quien lo padece. */
   { icon: Settings, label: 'Configuración', path: '/configuracion', roles: ['admin'] },
 ]
+
+/* Los módulos que ve una persona: los de su rol, y de asistencia solo el que eligió la empresa. */
+export const visiblesPara = (role, moduloAsistencia = 'normal') =>
+  allNavItems.filter(m => m.roles.includes(role) && (!m.asistencia || m.asistencia === moduloAsistencia))

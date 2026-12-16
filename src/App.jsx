@@ -25,6 +25,8 @@ import ZonaHR from './pages/colaborador/ZonaHR'
 import Perfil from './pages/colaborador/Perfil'
 import { MisSolicitudesWeb, MisDocumentosWeb, OrganigramaWeb, SolicitarWeb } from './pages/colaborador/EnWeb'
 import Colaboradores from './pages/personas/Colaboradores'
+import Modulos from './pages/configuracion/Modulos'
+import InicioPro from './pages/asistenciaPro/InicioPro'
 import ColaboradorNuevo, { EditarColaborador } from './pages/personas/ColaboradorNuevo'
 import ClientesExternos from './pages/personas/ClientesExternos'
 import ConfiguracionFicha from './pages/personas/ConfiguracionFicha'
@@ -422,6 +424,10 @@ export default function App() {
             <Route path="cierre" element={<Navigate to="/asistencia" replace />} />
             <Route path="configuracion" element={<AtConfiguracion />} />
           </Route>
+          {/* ASISTENCIA PRO: módulo aparte; se ve solo si la empresa lo eligió (Configuración › Módulos). */}
+          <Route path="/asistencia-pro" element={<Layout />}>
+            <Route index element={<InicioPro />} />
+          </Route>
           <Route path="/archivos" element={<Layout />}>
             <Route index element={<MisArchivos />} />
             <Route path="onboarding" element={<Conocimiento />} />
@@ -439,6 +445,7 @@ export default function App() {
           <Route path="/configuracion" element={<Layout />}>
             <Route index element={<Navigate to="/configuracion/roles" replace />} />
             <Route path="roles" element={<RolesPermisos />} />
+            <Route path="modulos" element={<Modulos />} />
           </Route>
           <Route path="*" element={<Navigate to="/onboarding" replace />} />
         </Routes>

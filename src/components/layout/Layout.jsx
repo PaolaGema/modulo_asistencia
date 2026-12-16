@@ -17,6 +17,7 @@ import OnboardingHubPhone from './OnboardingHubPhone'
 import PerfilPhone from './PerfilPhone'
 import MisDocumentosPhone, { MisSolicitudesPhone } from './MisDocumentosPhone'
 import RemuneracionPhone from './RemuneracionPhone'
+import { useConfig } from '../../context/ConfigContext'
 import Marcador, { CorregirMarcaCel } from '../asistencia/Marcador'
 import InicioPhone from './InicioPhone'
 import SolicitarVacacionPhone from './VacacionPhone'
@@ -48,6 +49,8 @@ const FONDO_ONBOARDING = '#F2F5FC'
 const SIEMPRE_CLARO = [...ONBOARDING, 'documentos']
 
 export default function Layout() {
+  // Asistencia o Asistencia Pro: la que eligió la empresa (Configuración › Módulos).
+  const { moduloAsistencia } = useConfig()
   const { currentUser, setCurrentUser, users } = useUser()
   const navigate = useNavigate()
   const location = useLocation()
@@ -166,6 +169,11 @@ export default function Layout() {
     // riel, así que llegar aquí es haber escrito la URL a mano o venir de un enlace viejo.
     if (sinAccesoAdmin && location.pathname.startsWith('/inicio')) {
       navigate('/mi-espacio/mi-dia', { replace: true })
+    } else if (!sinAccesoAdmin && moduloAsistencia === 'pro' && /^\/asistencia(\/|$)/.test(location.pathname)) {
+      /* LA EMPRESA USA UNA SOLA ASISTENCIA (Configuración › Módulos): la dirección de la otra lleva a la elegida. */
+      navigate('/asistencia-pro', { replace: true })
+    } else if (!sinAccesoAdmin && moduloAsistencia === 'normal' && location.pathname.startsWith('/asistencia-pro')) {
+      navigate('/asistencia', { replace: true })
     } else if (sinAccesoAdmin && location.pathname.startsWith('/asistencia')) {
       /* La asistencia de todos es de RR.HH.; la suya la marca y la mira en Mi asistencia. */
       navigate('/mi-espacio/mi-asistencia', { replace: true })
@@ -176,7 +184,7 @@ export default function Layout() {
     } else if (sinAccesoAdmin && (isAdminRoute || isPersonas || isOrganizacion || isArchivos || isComunicacion || isRemuneracion || isConfiguracion)) {
       navigate('/mi-espacio/mi-onboarding', { replace: true })
     }
-  }, [currentUser.id, location.pathname])
+  }, [currentUser.id, location.pathname, moduloAsistencia])
 
   /* EL AVISO DE SALIR SIN GUARDAR va en las dos vistas: en el teléfono también se edita (Configuración ›
      Editar perfil de usuario), y sin dibujarlo ahí el «volver» se quedaba quieto sin decir por qué. */

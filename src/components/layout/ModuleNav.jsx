@@ -289,9 +289,18 @@ const archivosNav = [
 
 /* Configuración nace con una sola entrada. Se lista igual que si tuviera diez: el menú del
    módulo dice dónde estás parado, y una pantalla suelta sin menú se siente como un callejón. */
+/* ASISTENCIA PRO: el módulo nuevo, aparte del de siempre. Su menú crece a medida que se construye. */
+const asistenciaProNav = [
+  { section: 'Asistencia Pro', items: [
+    { label: 'Inicio', path: '/asistencia-pro', icon: Radio, end: true },
+  ]},
+]
+
 const configuracionNav = [
   { section: 'Sistema', items: [
     { label: 'Roles y permisos', path: '/configuracion/roles', icon: ShieldCheck },
+    // Qué versión de cada módulo usa la empresa: hoy, Asistencia o Asistencia Pro.
+    { label: 'Módulos', path: '/configuracion/modulos', icon: LayoutGrid },
   ]},
 ]
 
@@ -405,6 +414,7 @@ const moduleConfig = {
   personas: { title: 'Gestión de Personas' },
   documentacion: { title: 'Documentación' },
   asistencia: { title: 'Asistencia' },
+  asistenciaPro: { title: 'Asistencia Pro' },
   remuneracion: { title: 'Remuneración' },
   comunicacion: { title: 'Comunicación' },
   archivos: { title: 'Mis archivos' },
@@ -514,15 +524,19 @@ export default function ModuleNav({ enPanel = false, ruta } = {}) {
   const isInicio = donde.startsWith('/inicio')
   const isMiEspacio = donde.startsWith('/mi-espacio')
   const isDocumentacion = donde.startsWith('/documentos')
-  const isAsistencia = donde.startsWith('/asistencia')
+  // «/asistencia-pro» también empieza por «/asistencia»: se mira primero.
+  const isAsistenciaPro = donde.startsWith('/asistencia-pro')
+  const isAsistencia = !isAsistenciaPro && donde.startsWith('/asistencia')
   const isRemuneracion = donde.startsWith('/remuneracion')
   // Los pendientes de Descuentos: solo existen dentro de Remuneración (el contexto, en App.jsx).
   const pendientes = usePendientesDescuentos()
-  const moduleKey = isRemuneracion ? 'remuneracion' : isAsistencia ? 'asistencia' : isDocumentacion ? 'documentacion' : isConfiguracion ? 'configuracion' : isArchivos ? 'archivos' : isComunicacion ? 'comunicacion' : isOrganizacion ? 'organizacion' : isPersonas ? 'personas' : isMiEspacio ? 'miEspacio' : isInicio ? 'inicio' : 'onboarding'
+  const moduleKey = isRemuneracion ? 'remuneracion' : isAsistenciaPro ? 'asistenciaPro' : isAsistencia ? 'asistencia' : isDocumentacion ? 'documentacion' : isConfiguracion ? 'configuracion' : isArchivos ? 'archivos' : isComunicacion ? 'comunicacion' : isOrganizacion ? 'organizacion' : isPersonas ? 'personas' : isMiEspacio ? 'miEspacio' : isInicio ? 'inicio' : 'onboarding'
   const config = moduleConfig[moduleKey]
 
   const sections = isRemuneracion
     ? remuneracionNav
+    : isAsistenciaPro
+    ? asistenciaProNav
     : isAsistencia
     ? asistenciaNav(cuentasAt)
     : isDocumentacion

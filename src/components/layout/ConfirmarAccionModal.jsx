@@ -19,6 +19,9 @@ export default function ConfirmarAccionModal({
   onCancelar,
   icono: Icono = Trash2,
   zIndex,
+  /* `tono="normal"`: para lo que tiene consecuencias pero no borra nada (cambiar de módulo). Botón
+     verde y círculo neutro en vez del rojo de eliminar. De fábrica, el de siempre. */
+  tono = "peligro",
 }) {
   const [texto, setTexto] = useState('')
   const puedeConfirmar = !palabra || texto.trim().toLowerCase() === palabra.toLowerCase()
@@ -33,7 +36,7 @@ export default function ConfirmarAccionModal({
     <div className="pl-overlay" style={zIndex ? { zIndex } : undefined} onClick={onCancelar}>
       <div className="pl-modal pl-modal-sm" onClick={e => e.stopPropagation()}>
         <div className="pl-modal-body" style={{ textAlign: 'center', padding: '28px 24px 16px' }}>
-          <div className="pl-del-icon">
+          <div className="pl-del-icon" style={tono === "normal" ? { background: "var(--green-bg)", color: "var(--green-fuerte)" } : undefined}>
             <Icono size={24} />
           </div>
           <h2 className="pl-del-title">{titulo}</h2>
@@ -59,7 +62,7 @@ export default function ConfirmarAccionModal({
         </div>
         <div className="pl-modal-footer" style={{ justifyContent: 'center' }}>
           <button className="pl-btn-cancel" onClick={onCancelar}>Cancelar</button>
-          <button className="pl-btn-delete" disabled={!puedeConfirmar} onClick={onConfirmar}>
+          <button className={tono === "normal" ? "pl-btn-save" : "pl-btn-delete"} disabled={!puedeConfirmar} onClick={onConfirmar}>
             {textoConfirmar}
           </button>
         </div>

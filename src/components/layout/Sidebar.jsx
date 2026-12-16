@@ -7,7 +7,8 @@ import { useOnboardingData } from '../../context/OnboardingDataContext'
 import { useUnsavedChanges } from '../../context/UnsavedChangesContext'
 import logoOscuro from '../../assets/imagenes/logo_souly_oscuro.png'
 import logoClaro from '../../assets/imagenes/logo_souly_claro.png'
-import { allNavItems } from './modulos'
+import { visiblesPara } from './modulos'
+import { useConfig } from '../../context/ConfigContext'
 import { cargarDemoAsistencia } from '../../data/asistenciaData'
 
 /* Un punto arriba de los 14px de ModuleNav, no igual: colapsado el ícono es lo único
@@ -367,7 +368,8 @@ export default function Sidebar() {
   const cargarRetiros = () => { setShowDemoMenu(false); loadRetirosEjemplo(); setTimeout(() => { window.location.href = '/remuneracion/retiros' }, 250) }
   const cargarDescuentos = () => { setShowDemoMenu(false); loadDescuentosEjemplo(); setTimeout(() => { window.location.href = '/remuneracion/descuentos/catalogo' }, 250) }
   const { guardNavigate } = useUnsavedChanges()
-  const navItems = allNavItems.filter(item => item.roles.includes(currentUser.role))
+  const { moduloAsistencia } = useConfig()
+  const navItems = visiblesPara(currentUser.role, moduloAsistencia)
   const isAdmin = currentUser.role === 'admin'
   function go(path) { guardNavigate(() => navigate(path)) }
 

@@ -20,6 +20,8 @@ const pageHeaders = {
   '/onboarding/configuracion': { title: 'Configuración avanzada' },
   '/personas/colaboradores': { title: 'Colaboradores' },
   '/remuneracion': { title: 'Remuneración' },
+  '/asistencia-pro': { title: 'Asistencia Pro' },
+  '/configuracion/modulos': { title: 'Módulos' },
   '/remuneracion/planilla': { title: 'Planillas' },
   '/remuneracion/parametros': { title: 'Parámetros' },
   '/remuneracion/parametros/bonos': { title: 'Parámetros' },
