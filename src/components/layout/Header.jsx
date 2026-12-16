@@ -21,6 +21,13 @@ const pageHeaders = {
   '/personas/colaboradores': { title: 'Colaboradores' },
   '/remuneracion': { title: 'Remuneración' },
   '/asistencia-pro': { title: 'Asistencia Pro' },
+  '/asistencia-pro/horarios': { title: 'Horarios' },
+  '/asistencia-pro/grupos': { title: 'Grupos y asignación' },
+  '/asistencia-pro/programacion': { title: 'Programación' },
+  '/asistencia-pro/marcaciones': { title: 'Marcaciones' },
+  '/asistencia-pro/procesamiento': { title: 'Procesamiento' },
+  '/asistencia-pro/parametros': { title: 'Parámetros' },
+  '/asistencia-pro/calendario': { title: 'Períodos y feriados' },
   '/configuracion/modulos': { title: 'Módulos' },
   '/remuneracion/planilla': { title: 'Planillas' },
   '/remuneracion/parametros': { title: 'Parámetros' },
@@ -76,6 +83,9 @@ export default function Header({ floating }) {
     ?? (location.pathname.startsWith('/onboarding/asignaciones/') ? pageHeaders['/onboarding/asignaciones'] : undefined)
     // Lo mismo con un mes de planilla: sigue siendo «Planillas».
     ?? (location.pathname.startsWith('/remuneracion/planilla/') ? pageHeaders['/remuneracion/planilla'] : undefined)
+    // Asistencia Pro: el editor de un horario sigue siendo «Horarios» y la revisión, «Procesamiento».
+    ?? (location.pathname.startsWith('/asistencia-pro/horarios/') ? pageHeaders['/asistencia-pro/horarios'] : undefined)
+    ?? (location.pathname.startsWith('/asistencia-pro/procesamiento/') ? pageHeaders['/asistencia-pro/procesamiento'] : undefined)
   const headerTitle = pageInfo?.title
     ?? (currentUser.role === 'admin' ? 'Dashboard' : currentUser.role === 'manager' ? 'Mi equipo' : 'Mi Onboarding')
   const headerSubtitle = isCalendario ? 'Eventos y actividades programadas'

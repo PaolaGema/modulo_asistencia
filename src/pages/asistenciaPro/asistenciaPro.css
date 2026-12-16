@@ -1,0 +1,127 @@
+/* ── ASISTENCIA PRO ────────────────────────────────────────────────────────────────────────────
+   Solo lo que el módulo necesita y la casa no tenía. Tarjetas, tablas, botones, chips, buscador y
+   segmento son los de siempre (`dc-*`, `as-table`, `pl-*`, `at-segmento`, `xa-barra`). Todo con
+   prefijo `ap-` para que nada de aquí toque otra pantalla. */
+
+.ap-pagina { display: flex; flex-direction: column; gap: 18px; }
+.ap-barra { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ap-barra-der { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.ap-resultado { font-size: 12px; color: var(--text-muted); margin: -6px 0 0; }
+
+/* La cadena de cinco pasos del Inicio. */
+.ap-cadena { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1180px) { .ap-cadena { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ap-paso { display: flex; flex-direction: column; gap: 8px; padding: 16px; text-align: left; font: inherit; cursor: pointer; transition: border-color .12s, box-shadow .12s; }
+.ap-paso:hover { border-color: var(--green); }
+.ap-paso:disabled { cursor: default; opacity: .7; }
+.ap-paso:disabled:hover { border-color: var(--border-soft); }
+.ap-paso-cab { display: flex; align-items: center; gap: 10px; }
+.ap-paso-num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--green-tint); color: var(--green-fuerte); flex-shrink: 0; }
+.ap-paso-tit { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--text-heading); }
+.ap-paso-txt { margin: 0; font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+.ap-paso-dato { margin-top: auto; font-size: 12px; font-weight: 600; color: var(--text-heading); }
+
+/* Las tablas del módulo: números alineados y cabeceras de dos pisos (PROG/EFE, CAL/EFE). */
+.ap-tabla { font-size: 13px; }
+.ap-tabla td.num, .ap-tabla th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ap-tabla th.grupo { text-align: center; border-left: 1px solid var(--border-soft); }
+.ap-tabla th.sub { font-size: 10.5px; padding-top: 0; }
+.ap-tabla td.borde, .ap-tabla th.borde { border-left: 1px solid var(--border-soft); }
+.ap-tabla tr.ap-clic { cursor: pointer; }
+.ap-tabla tr.ap-total td { background: var(--green-tint); font-weight: 700; color: var(--text-heading); }
+.ap-tabla tr.ap-apagada td { color: var(--text-muted); background: var(--surface-hover); }
+.ap-tabla td.ap-mal { color: var(--dc-rojo); font-weight: 600; }
+.ap-tabla td.ap-bien { color: var(--dc-verde); }
+.ap-tabla td.ap-ajustada { background: var(--dc-azul-bg); color: var(--dc-azul); font-weight: 700; }
+.ap-tabla .ap-cero { color: var(--text-muted); opacity: .55; }
+.ap-tabla-scroll { overflow-x: auto; }
+.ap-codigo { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 12px; color: var(--text-muted); }
+
+/* La cuadrícula de programación: colaboradores por fecha. */
+.ap-prog td.ap-dia { text-align: center; padding: 6px 4px; }
+.ap-prog th.ap-dia { text-align: center; padding: 8px 4px; min-width: 64px; }
+.ap-prog th.ap-dia.finde { color: var(--text-heading); }
+.ap-turno { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 56px; padding: 4px 6px; border-radius: 8px; border: 1px solid transparent; background: var(--bg-canal); font: inherit; font-size: 11px; font-weight: 700; color: var(--text-heading); cursor: pointer; line-height: 1.25; }
+.ap-turno small { font-weight: 500; font-size: 10px; color: var(--text-muted); }
+.ap-turno:hover { border-color: var(--green); }
+.ap-turno.libre { background: transparent; color: var(--text-muted); font-weight: 500; }
+.ap-turno.reprog { background: var(--dc-violeta-bg); color: var(--dc-violeta); }
+.ap-turno.feriado { background: var(--dc-ambar-bg); color: var(--dc-ambar); }
+.ap-turno:disabled { cursor: default; }
+.ap-turno:disabled:hover { border-color: transparent; }
+.ap-leyenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--text-muted); }
+.ap-leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.ap-leyenda i { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+
+/* El editor de horarios. */
+.ap-form { display: flex; flex-wrap: wrap; gap: 14px; }
+.ap-campo .pl-input { height: 36px; }
+.ap-ayuda { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+.ap-dia-fila { border-top: 1px solid var(--border-soft); padding: 14px 18px; display: grid; grid-template-columns: 110px 1fr; gap: 14px; align-items: start; }
+.ap-dia-fila:first-child { border-top: none; }
+.ap-dia-nom { font-size: 13px; font-weight: 700; color: var(--text-heading); padding-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.ap-dia-nom button { align-self: flex-start; }
+.ap-jornadas { display: flex; flex-direction: column; gap: 10px; }
+.ap-jornada { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--bg-canal); }
+.ap-jornada-n { font-size: 11px; font-weight: 700; color: var(--text-muted); width: 24px; padding-bottom: 10px; }
+.ap-jornada .cfg-campo { min-width: 0; flex: 0 0 auto; }
+.ap-jornada input[type='time'] { width: 112px; }
+.ap-jornada input[type='number'] { width: 76px; }
+.ap-sin-jornada { font-size: 12.5px; color: var(--text-muted); padding: 8px 0; }
+.ap-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-heading); padding-bottom: 9px; }
+
+/* Los parámetros: una fila por ajuste. */
+.ap-ajuste { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 14px 0; border-top: 1px solid var(--border-soft); }
+.ap-ajuste:first-of-type { border-top: none; padding-top: 4px; }
+.ap-ajuste-tit { margin: 0; font-size: 13px; font-weight: 600; color: var(--text-heading); }
+.ap-ajuste-desc { margin: 3px 0 0; font-size: 11.5px; color: var(--text-muted); line-height: 1.5; max-width: 560px; }
+.ap-ajuste-ctl { flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
+.ap-ajuste-ctl .pl-input { width: 96px; height: 34px; text-align: right; }
+.ap-ajuste-ctl .ap-desp { width: 240px; }
+.ap-unidad { font-size: 12px; color: var(--text-muted); }
+.ap-pie { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 10px; padding: 12px 0; background: linear-gradient(transparent, var(--bg-app) 30%); }
+
+/* La revisión de un colaborador. */
+.ap-info { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+@media (max-width: 1100px) { .ap-info { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ap-info div { padding: 12px 18px; border-left: 1px solid var(--border-soft); }
+.ap-info div:nth-child(4n + 1) { border-left: none; }
+.ap-info dt { font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-muted); margin: 0 0 3px; }
+.ap-info dd { margin: 0; font-size: 13px; font-weight: 600; color: var(--text-heading); }
+.ap-cifras { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1100px) { .ap-cifras { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ap-cifra { padding: 14px 16px; }
+.ap-cifra p { margin: 0; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+.ap-cifra strong { display: block; margin-top: 4px; font-size: 20px; font-weight: 800; color: var(--text-heading); font-variant-numeric: tabular-nums; }
+.ap-cifra small { font-size: 11px; color: var(--text-muted); }
+.ap-cifra.alerta strong { color: var(--dc-rojo); }
+.ap-navcolab { display: flex; align-items: center; gap: 6px; }
+.ap-aviso { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; font-size: 12.5px; line-height: 1.5; background: var(--dc-ambar-bg); color: var(--dc-ambar); }
+.ap-aviso.info { background: var(--dc-azul-bg); color: var(--dc-azul); }
+.ap-aviso.ok { background: var(--dc-verde-bg); color: var(--dc-verde); }
+.ap-aviso svg { flex-shrink: 0; margin-top: 2px; }
+.ap-aviso p { margin: 0; }
+.ap-lista-prev { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ap-lista-prev li { display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; color: var(--text-heading); line-height: 1.45; text-align: left; }
+.ap-lista-prev li svg { flex-shrink: 0; margin-top: 2px; }
+.ap-traza { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ap-traza li { font-size: 12px; color: var(--text-muted); line-height: 1.45; padding-left: 12px; border-left: 2px solid var(--border-soft); }
+.ap-traza strong { color: var(--text-heading); font-weight: 600; }
+.ap-marcas { display: flex; gap: 6px; flex-wrap: wrap; }
+.ap-marca { font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: var(--bg-canal); color: var(--text-heading); font-variant-numeric: tabular-nums; }
+.ap-efe-grid { display: grid; grid-template-columns: 1fr 90px 120px; gap: 8px 12px; align-items: center; font-size: 12.5px; }
+.ap-efe-grid .cab { font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-muted); }
+.ap-efe-grid .cal { color: var(--text-muted); font-variant-numeric: tabular-nums; text-align: right; }
+.ap-efe-grid .pl-input { height: 34px; text-align: right; }
+.ap-modal-sec { margin: 16px 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-muted); }
+.ap-modal-sec:first-child { margin-top: 0; }
+.ap-textarea { width: 100%; min-height: 70px; resize: vertical; padding: 10px 12px; font: inherit; font-size: 13px; }
+.ap-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ap-miembro { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-radius: 999px; background: var(--bg-canal); font-size: 12px; color: var(--text-heading); }
+.ap-miembro button { border: none; background: none; cursor: pointer; color: var(--text-muted); display: grid; place-items: center; padding: 2px; border-radius: 50%; }
+.ap-miembro button:hover { background: var(--surface-hover); color: var(--dc-rojo); }
+
+/* Más compactas que la tabla de la casa: la revisión tiene 16 columnas y tiene que caber. */
+.ap-tabla th { padding: 8px 10px; }
+.ap-tabla td { padding: 9px 10px; }
+.ap-tabla thead tr + tr th { padding-top: 0; }

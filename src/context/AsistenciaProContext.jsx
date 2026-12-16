@@ -1,0 +1,209 @@
+import { createContext, useCallback, useContext, useMemo } from 'react'
+import { useLocalStorage } from '../hooks/useLocalStorage'
+import { useOnboardingData } from './OnboardingDataContext'
+import { useDocumentacion } from './DocumentacionContext'
+import { useUser } from './UserContext'
+import { LLAVES, PARAMETROS_FABRICA, HORARIOS_FABRICA, PERIODOS_FABRICA, FERIADOS_FABRICA, marcadoresDe, gruposDemo, REGIONALES_RESPALDO, regionalDeCiudad } from '../data/asistenciaPro/semilla'
+import { DEMO_DESDE, hoyPro, nuevoId } from '../data/asistenciaPro/util'
+import { diaNum, fechasEntre, sumarDias, tsDe, fechaDeTs, procesarDia, marcasDemo, totales } from '../data/asistenciaPro/motor'
+
+/* ── ASISTENCIA PRO: LOS DATOS DEL MÓDULO (15 dic 2026) ────────────────────────────────────────
+   Configurar → planificar → capturar → liquidar, con su propia memoria (`ap_*`). De afuera solo lee
+   lo que es de toda la empresa: el directorio (vía Documentación, como el resto de módulos) y la
+   estructura física de Organización (regionales y sucursales). No lee ni escribe nada del módulo
+   Asistencia de siempre: puede estar prendido el uno o el otro, y cambiar no borra ninguno. */
+
+const Ctx = createContext(null)
+
+
+export function AsistenciaProProvider({ children }) {
+  const { nodos, sucursales: sucursalesBase } = useOnboardingData()
+  const doc = useDocumentacion()
+  const { currentUser } = useUser()
+  const yo = currentUser?.name || 'RR.HH.'
+
+  /* ── LA ESTRUCTURA: regionales y sucursales de Organización ── */
+  const regionales = useMemo(() => {
+    const deNodos = (nodos || []).filter(n => n.tipo === 'region' && n.estado !== 'inactiva').map(n => ({ id: n.id, nombre: n.nombre, codigo: n.codigo, ciudad: n.ciudad }))
+    return deNodos.length ? deNodos : REGIONALES_RESPALDO
+  }, [nodos])
+  /* Las sucursales del directorio (las de cada colaborador), con su regional: la del árbol de
+     Organización si la sucursal está ahí; si no, la de su ciudad. */
+  const sucursales = useMemo(() => {
+    const nodoDe = new Map((nodos || []).filter(n => n.tipo === 'sucursal').map(n => [n.id, n]))
+    const ids = new Set(regionales.map(r => r.id))
+    const lista = [...sucursalesBase, ...[...nodoDe.values()].filter(n => !sucursalesBase.some(s => s.id === n.id))]
+    return lista.map(s => {
+      const padre = nodoDe.get(s.id)?.padreId
+      return { id: s.id, nombre: s.nombre, ciudad: s.ciudad, regionalId: ids.has(padre) ? padre : ids.has(regionalDeCiudad(s.ciudad)) ? regionalDeCiudad(s.ciudad) : regionales[0]?.id }
+    })
+  }, [nodos, sucursalesBase, regionales])
+  const regionalPorId = useMemo(() => new Map(regionales.map(r => [r.id, r])), [regionales])
+  const sucursalPorId = useMemo(() => new Map(sucursales.map(s => [s.id, s])), [sucursales])
+
+  const personas = useMemo(() => (doc?.personas || []).filter(p => p.status !== 'desvinculado').map(p => {
+    const suc = sucursalPorId.get(p.sede)
+    const regionalId = suc?.regionalId || regionales[0]?.id || null
+    return { ...p, sucursalId: p.sede, sucursalNombre: suc?.nombre || p.sedeNombre || '—', regionalId, regionalNombre: regionalPorId.get(regionalId)?.nombre || '—' }
+  }), [doc?.personas, sucursalPorId, regionalPorId, regionales])
+  const personaPorId = useMemo(() => new Map(personas.map(p => [p.id, p])), [personas])
+
+  /* ── CONFIGURAR ── */
+  const [parametros, setParametros] = useLocalStorage(LLAVES.parametros, PARAMETROS_FABRICA)
+  const [periodos, setPeriodos] = useLocalStorage(LLAVES.periodos, PERIODOS_FABRICA)
+  const [feriados, setFeriados] = useLocalStorage(LLAVES.feriados, FERIADOS_FABRICA)
+  const feriadoDe = useCallback((iso, regionalId) => {
+    const fijo = feriados.fijos.find(f => f.dia === iso.slice(5))
+    if (fijo) return { nombre: fijo.nombre, naturaleza: 'nacional' }
+    return feriados.ocasionales.find(f => f.fecha === iso && (!f.regionales?.length || f.regionales.includes(regionalId))) || null
+  }, [feriados])
+
+  /* ── PLANIFICAR ── */
+  const [horarios, setHorarios] = useLocalStorage(LLAVES.horarios, HORARIOS_FABRICA)
+  const horarioPorId = useMemo(() => new Map(horarios.map(h => [h.id, h])), [horarios])
+  const [gruposGuardados, setGrupos] = useLocalStorage(LLAVES.grupos, null)
+  /* Hasta que RR.HH. toque algo, los grupos salen del directorio de hoy: así un colaborador nuevo
+     de la demo ya tiene horario. Al primer cambio quedan guardados. */
+  const grupos = useMemo(() => gruposGuardados || gruposDemo(personas, regionales), [gruposGuardados, personas, regionales])
+  const [individuales, setIndividuales] = useLocalStorage(LLAVES.individuales, {})
+  const [reprog, setReprog] = useLocalStorage(LLAVES.reprog, {})
+
+  const grupoDe = useMemo(() => {
+    const m = new Map()
+    for (const g of grupos) for (const id of g.miembros) m.set(id, g)
+    return m
+  }, [grupos])
+  const vigente = (lista, iso) => [...(lista || [])].reverse().find(a => a.desde <= iso && (!a.hasta || a.hasta >= iso)) || null
+
+  /* El horario de un colaborador en una fecha. Manda, de más a menos: la reprogramación de ese día,
+     su asignación individual y la de su grupo. Devuelve también de dónde salió. */
+  const programacionDe = useCallback((colabId, iso) => {
+    const r = reprog[`${colabId}|${iso}`]
+    if (r) return r.horarioId === 'libre' ? { horario: null, origen: 'reprogramado', libre: true } : { horario: horarioPorId.get(r.horarioId) || null, origen: 'reprogramado' }
+    const ind = vigente(individuales[colabId], iso)
+    if (ind) return { horario: horarioPorId.get(ind.horarioId) || null, origen: 'individual' }
+    const g = grupoDe.get(colabId)
+    const ag = g ? vigente(g.asignaciones, iso) : null
+    if (ag) return { horario: horarioPorId.get(ag.horarioId) || null, origen: 'grupo', grupo: g }
+    return { horario: null, origen: null }
+  }, [reprog, individuales, grupoDe, horarioPorId])
+
+  /* ── CAPTURAR ── */
+  const marcadores = useMemo(() => marcadoresDe(sucursales, regionales), [sucursales, regionales])
+  const [manuales, setManuales] = useLocalStorage(LLAVES.marcaciones, [])
+  const [anuladas, setAnuladas] = useLocalStorage(LLAVES.anuladas, {})
+
+  /* Las marcaciones de un colaborador entre dos fechas: las de la demo (del biométrico de su
+     sucursal, y algunas del marcador virtual) más las manuales y las de Excel. */
+  const marcacionesDe = useCallback((colabId, desde, hasta, { conAnuladas = false } = {}) => {
+    const p = personaPorId.get(colabId)
+    if (!p) return []
+    const out = []
+    const hoy = hoyPro()
+    for (const iso of fechasEntre(desde, hasta)) {
+      if (iso < DEMO_DESDE || iso >= hoy) continue
+      const { horario } = programacionDe(colabId, iso)
+      marcasDemo(colabId, iso, horario).forEach((ts, i) => {
+        const virtual = (colabId + diaNum(iso)) % 9 === 0
+        out.push({ key: `d|${colabId}|${ts}`, colabId, ts, tipo: 'sin_definir', origen: 'automatico', marcadorId: virtual ? `mv-${p.regionalId}` : `bio-${p.sucursalId}`, j: i })
+      })
+    }
+    for (const m of manuales) if (m.colabId === colabId && fechaDeTs(m.ts) >= desde && fechaDeTs(m.ts) <= hasta) out.push({ ...m, key: m.id })
+    return out
+      .map(m => ({ ...m, anulada: anuladas[m.key] || null }))
+      .filter(m => conAnuladas || !m.anulada)
+      .sort((a, b) => a.ts - b.ts)
+  }, [personaPorId, programacionDe, manuales, anuladas])
+
+  /* ── LIQUIDAR ── */
+  const [procesos, setProcesos] = useLocalStorage(LLAVES.procesos, {})
+  const [ediciones, setEdiciones] = useLocalStorage(LLAVES.resultados, {})
+  const procesoDe = useCallback((periodoId, regionalId) => procesos[`${periodoId}|${regionalId}`] || { estado: 'no_iniciado', historial: [] }, [procesos])
+
+  /* Un período ya cerrado no deja tocar lo que lo alimenta: ni marcaciones ni programación. */
+  const fechaCerrada = useCallback((iso, regionalId) => {
+    const per = periodos.find(p => p.inicio <= iso && p.fin >= iso)
+    return !!per && procesoDe(per.id, regionalId).estado === 'cerrado'
+  }, [periodos, procesoDe])
+
+  /* El resultado de un colaborador en un período: jornada por jornada, CAL (lo que calcula el motor)
+     y EFE (lo que va a la planilla: CAL con los ajustes de RR.HH. encima). */
+  const resultadoDe = useCallback((periodo, colabId) => {
+    const persona = personaPorId.get(colabId)
+    if (!persona) return null
+    const p = { ...parametros.generales, toleranciaCuenta: parametros.atrasos.toleranciaCuenta, rn: parametros.rn }
+    const marcas = marcacionesDe(colabId, sumarDias(periodo.inicio, -1), sumarDias(periodo.fin, 1)).map(m => m.ts)
+    const filas = []
+    for (const iso of fechasEntre(periodo.inicio, periodo.fin)) {
+      const prog = programacionDe(colabId, iso)
+      const feriado = feriadoDe(iso, persona.regionalId)
+      const desdeTs = tsDe(iso, '00:00') - 6 * 3600, hastaTs = tsDe(iso, '23:59') + 14 * 3600
+      const delDia = iso >= hoyPro() ? [] : marcas.filter(t => t >= desdeTs && t <= hastaTs)
+      const jornadas = iso >= hoyPro() ? [] : procesarDia({ iso, horario: prog.horario, marcas: delDia, feriado, p })
+      if (!jornadas.length) { filas.push({ fecha: iso, n: 0, sinJornada: true, libre: prog.libre, feriado: feriado?.nombre || null, futuro: iso >= hoyPro() }); continue }
+      for (const j of jornadas) {
+        const cal = { falta: j.falta, atraso: j.atraso, abandono: j.abandono, heMin: j.heMin, heApr: 0, rnMin: j.rnMin }
+        const ed = ediciones[`${periodo.id}|${colabId}|${iso}|${j.n}`]
+        const efe = { ...cal, ...(ed?.valores || {}) }
+        filas.push({ ...j, cal, efe, editada: ed || null, origen: prog.origen })
+      }
+    }
+    const jornadas = filas.filter(f => !f.sinJornada)
+    return { persona, filas, cal: totales(jornadas.map(f => ({ ...f.cal, tpMin: f.tpMin, tefMin: f.tefMin }))), efe: totales(jornadas.map(f => ({ ...f.efe, heMin: f.efe.heApr, tpMin: f.tpMin, tefMin: f.tefMin }))), heApr: jornadas.reduce((s, f) => s + (f.efe.heApr || 0), 0), editadas: jornadas.filter(f => f.editada).length }
+  }, [personaPorId, parametros, marcacionesDe, programacionDe, feriadoDe, ediciones])
+
+  /* ── LAS ACCIONES ── */
+  const accion = (texto, extra = {}) => ({ texto, por: yo, cuando: new Date().toISOString(), ...extra })
+
+  const procesar = useCallback((periodoId, regionalId) => setProcesos(prev => {
+    const k = `${periodoId}|${regionalId}`, antes = prev[k]
+    return { ...prev, [k]: { ...antes, estado: 'revision', procesadoEl: new Date().toISOString(), procesadoPor: yo, historial: [...(antes?.historial || []), accion(antes ? 'Volvió a procesar' : 'Procesó')] } }
+  }), [setProcesos, yo]) // eslint-disable-line react-hooks/exhaustive-deps
+  const cerrar = useCallback((periodoId, regionalId, resumen) => setProcesos(prev => {
+    const k = `${periodoId}|${regionalId}`
+    return { ...prev, [k]: { ...prev[k], estado: 'cerrado', cerradoEl: new Date().toISOString(), cerradoPor: yo, resumen, historial: [...(prev[k]?.historial || []), accion('Cerró')] } }
+  }), [setProcesos, yo]) // eslint-disable-line react-hooks/exhaustive-deps
+  const reabrir = useCallback((periodoId, regionalId, motivo) => setProcesos(prev => {
+    const k = `${periodoId}|${regionalId}`
+    return { ...prev, [k]: { ...prev[k], estado: 'revision', resumen: null, historial: [...(prev[k]?.historial || []), accion('Reabrió', { motivo })] } }
+  }), [setProcesos, yo]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* Ajustar EFE de una jornada. Cada cambio deja su rastro: qué cambió, de cuánto a cuánto, quién y por qué. */
+  const editarEfe = useCallback((periodoId, colabId, iso, n, valores, motivo, cal) => setEdiciones(prev => {
+    const k = `${periodoId}|${colabId}|${iso}|${n}`
+    const antes = prev[k]
+    const nuevos = { ...(antes?.valores || {}), ...valores }
+    // Lo que vuelve a ser igual a CAL deja de ser un ajuste.
+    for (const c of Object.keys(nuevos)) if (cal && nuevos[c] === cal[c]) delete nuevos[c]
+    const traza = [...(antes?.traza || []), accion('Ajustó EFE', { valores, motivo })]
+    if (!Object.keys(nuevos).length) return { ...prev, [k]: { valores: {}, traza, motivo } }
+    return { ...prev, [k]: { valores: nuevos, motivo, traza, por: yo, cuando: new Date().toISOString() } }
+  }), [setEdiciones, yo]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const registrarMarcacion = useCallback((m) => setManuales(prev => [...prev, { id: nuevoId('mm'), origen: 'manual', tipo: 'sin_definir', por: yo, cuando: new Date().toISOString(), ...m }]), [setManuales, yo])
+  const importarMarcaciones = useCallback((lista, archivo) => setManuales(prev => [...prev, ...lista.map(m => ({ id: nuevoId('mx'), origen: 'excel', tipo: 'sin_definir', archivo, por: yo, cuando: new Date().toISOString(), ...m }))]), [setManuales, yo])
+  const anularMarcacion = useCallback((key, motivo) => setAnuladas(prev => ({ ...prev, [key]: { motivo, por: yo, cuando: new Date().toISOString() } })), [setAnuladas, yo])
+  const restaurarMarcacion = useCallback(key => setAnuladas(prev => { const n = { ...prev }; delete n[key]; return n }), [setAnuladas])
+
+  const guardarHorario = useCallback(h => setHorarios(prev => (prev.some(x => x.id === h.id) ? prev.map(x => (x.id === h.id ? h : x)) : [...prev, { ...h, id: h.id || nuevoId('h') }])), [setHorarios])
+  const guardarGrupos = useCallback(fn => setGrupos(prev => fn(prev || grupos)), [setGrupos, grupos])
+
+  /* Volver todo a como vino de fábrica (Datos de la demo). */
+  const reiniciar = useCallback(() => {
+    setParametros(PARAMETROS_FABRICA); setPeriodos(PERIODOS_FABRICA); setFeriados(FERIADOS_FABRICA); setHorarios(HORARIOS_FABRICA)
+    setGrupos(null); setIndividuales({}); setReprog({}); setManuales([]); setAnuladas({}); setProcesos({}); setEdiciones({})
+  }, [setParametros, setPeriodos, setFeriados, setHorarios, setGrupos, setIndividuales, setReprog, setManuales, setAnuladas, setProcesos, setEdiciones])
+
+  const valor = {
+    regionales, sucursales, regionalPorId, sucursalPorId, personas, personaPorId,
+    parametros, setParametros, periodos, setPeriodos, feriados, setFeriados, feriadoDe,
+    horarios, horarioPorId, guardarHorario, setHorarios, grupos, guardarGrupos, grupoDe, individuales, setIndividuales, reprog, setReprog, programacionDe,
+    marcadores, marcacionesDe, registrarMarcacion, importarMarcaciones, anularMarcacion, restaurarMarcacion, manuales,
+    procesos, procesoDe, procesar, cerrar, reabrir, ediciones, editarEfe, resultadoDe, fechaCerrada,
+    reiniciar,
+  }
+  return <Ctx.Provider value={valor}>{children}</Ctx.Provider>
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export const useAsistenciaPro = () => useContext(Ctx)

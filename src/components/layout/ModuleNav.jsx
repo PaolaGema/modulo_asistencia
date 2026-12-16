@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { EJES, vistasDeEje, tipoDe } from '../../data/estructuraData'
 import { useOnboardingData } from '../../context/OnboardingDataContext'
-import { ChevronRight, Handshake, LayoutDashboard, Users, Route, Rocket, BookOpen, Settings, ShieldCheck, UserRound, Building2, Folder, MessageCircleMore, ClipboardCheck, Info, ChevronsLeft, ChevronsRight, Calendar, HeartHandshake, MapPin, Network, LayoutGrid, Megaphone, Award, CalendarClock, Send, Workflow, FolderOpen, SlidersHorizontal, Inbox, Radio, BookOpenCheck, Home, MessageCircle, User, PlusCircle, MinusCircle, Percent, Wallet, Receipt, Landmark, Gift, Baby, DoorOpen, TreePalm, FileBarChart } from 'lucide-react'
+import { ChevronRight, Clock, Fingerprint, Calculator, CalendarDays, Handshake, LayoutDashboard, Users, Route, Rocket, BookOpen, Settings, ShieldCheck, UserRound, Building2, Folder, MessageCircleMore, ClipboardCheck, Info, ChevronsLeft, ChevronsRight, Calendar, HeartHandshake, MapPin, Network, LayoutGrid, Megaphone, Award, CalendarClock, Send, Workflow, FolderOpen, SlidersHorizontal, Inbox, Radio, BookOpenCheck, Home, MessageCircle, User, PlusCircle, MinusCircle, Percent, Wallet, Receipt, Landmark, Gift, Baby, DoorOpen, TreePalm, FileBarChart } from 'lucide-react'
 import { useAsistencia } from '../../context/AsistenciaContext'
 import { useMisPedidos } from '../../hooks/useMisPedidos'
 import { useUser } from '../../context/UserContext'
@@ -290,9 +290,26 @@ const archivosNav = [
 /* Configuración nace con una sola entrada. Se lista igual que si tuviera diez: el menú del
    módulo dice dónde estás parado, y una pantalla suelta sin menú se siente como un callejón. */
 /* ASISTENCIA PRO: el módulo nuevo, aparte del de siempre. Su menú crece a medida que se construye. */
+/* ASISTENCIA PRO: la cadena del módulo en el orden en que se trabaja (planificar → capturar →
+   liquidar), y la configuración al final porque se toca una vez. */
 const asistenciaProNav = [
   { section: 'Asistencia Pro', items: [
     { label: 'Inicio', path: '/asistencia-pro', icon: Radio, end: true },
+  ]},
+  { section: 'Planificar', items: [
+    { label: 'Horarios', path: '/asistencia-pro/horarios', icon: Clock },
+    { label: 'Grupos y asignación', path: '/asistencia-pro/grupos', icon: Users },
+    { label: 'Programación', path: '/asistencia-pro/programacion', icon: CalendarClock },
+  ]},
+  { section: 'Capturar', items: [
+    { label: 'Marcaciones', path: '/asistencia-pro/marcaciones', icon: Fingerprint },
+  ]},
+  { section: 'Liquidar', items: [
+    { label: 'Procesamiento', path: '/asistencia-pro/procesamiento', icon: Calculator },
+  ]},
+  { section: 'Configurar', items: [
+    { label: 'Parámetros', path: '/asistencia-pro/parametros', icon: SlidersHorizontal },
+    { label: 'Períodos y feriados', path: '/asistencia-pro/calendario', icon: CalendarDays },
   ]},
 ]
 

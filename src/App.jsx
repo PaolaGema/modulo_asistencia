@@ -27,6 +27,16 @@ import { MisSolicitudesWeb, MisDocumentosWeb, OrganigramaWeb, SolicitarWeb } fro
 import Colaboradores from './pages/personas/Colaboradores'
 import Modulos from './pages/configuracion/Modulos'
 import InicioPro from './pages/asistenciaPro/InicioPro'
+import HorariosPro from './pages/asistenciaPro/Horarios'
+import HorarioEditorPro from './pages/asistenciaPro/HorarioEditor'
+import GruposPro from './pages/asistenciaPro/Grupos'
+import ProgramacionPro from './pages/asistenciaPro/Programacion'
+import MarcacionesPro from './pages/asistenciaPro/Marcaciones'
+import ProcesamientoPro from './pages/asistenciaPro/Procesamiento'
+import RevisarPro from './pages/asistenciaPro/Revisar'
+import ParametrosPro from './pages/asistenciaPro/Parametros'
+import CalendarioPro from './pages/asistenciaPro/Calendario'
+import { AsistenciaProProvider } from './context/AsistenciaProContext'
 import ColaboradorNuevo, { EditarColaborador } from './pages/personas/ColaboradorNuevo'
 import ClientesExternos from './pages/personas/ClientesExternos'
 import ConfiguracionFicha from './pages/personas/ConfiguracionFicha'
@@ -425,8 +435,17 @@ export default function App() {
             <Route path="configuracion" element={<AtConfiguracion />} />
           </Route>
           {/* ASISTENCIA PRO: módulo aparte; se ve solo si la empresa lo eligió (Configuración › Módulos). */}
-          <Route path="/asistencia-pro" element={<Layout />}>
+          <Route path="/asistencia-pro" element={<AsistenciaProProvider><Layout /></AsistenciaProProvider>}>
             <Route index element={<InicioPro />} />
+            <Route path="horarios" element={<HorariosPro />} />
+            <Route path="horarios/:id" element={<HorarioEditorPro />} />
+            <Route path="grupos" element={<GruposPro />} />
+            <Route path="programacion" element={<ProgramacionPro />} />
+            <Route path="marcaciones" element={<MarcacionesPro />} />
+            <Route path="procesamiento" element={<ProcesamientoPro />} />
+            <Route path="procesamiento/:periodoId/:regionalId/:colabId" element={<RevisarPro />} />
+            <Route path="parametros" element={<ParametrosPro />} />
+            <Route path="calendario" element={<CalendarioPro />} />
           </Route>
           <Route path="/archivos" element={<Layout />}>
             <Route index element={<MisArchivos />} />
