@@ -136,3 +136,7 @@
 .ap-saldo .mal strong { color: var(--dc-rojo); }
 .ap-justificada { font-size: 11px; color: var(--dc-verde); font-weight: 600; }
 .ap-justificada.sin-goce { color: var(--dc-ambar); }
+
+/* Un enlace dentro de un aviso (copia de .xb-enlace de Documentación › Reportes, con el color del aviso). */
+.ap-enlace { border: none; background: none; padding: 0; font: inherit; font-weight: 600; color: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.ap-enlace:hover { color: var(--text-heading); }

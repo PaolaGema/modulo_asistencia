@@ -43,6 +43,7 @@ import VacacionesPro from './pages/asistenciaPro/Vacaciones'
 import HorasExtraPro from './pages/asistenciaPro/HorasExtra'
 import CompensacionesPro from './pages/asistenciaPro/Compensaciones'
 import CambiosPro from './pages/asistenciaPro/Cambios'
+import ReportesPro from './pages/asistenciaPro/Reportes'
 import ColaboradorNuevo, { EditarColaborador } from './pages/personas/ColaboradorNuevo'
 import ClientesExternos from './pages/personas/ClientesExternos'
 import ConfiguracionFicha from './pages/personas/ConfiguracionFicha'
@@ -454,6 +455,7 @@ export default function App() {
             <Route path="horas-extra" element={<HorasExtraPro />} />
             <Route path="compensaciones" element={<CompensacionesPro />} />
             <Route path="cambios" element={<CambiosPro />} />
+            <Route path="reportes" element={<ReportesPro />} />
             <Route path="procesamiento" element={<ProcesamientoPro />} />
             <Route path="procesamiento/:periodoId/:regionalId/:colabId" element={<RevisarPro />} />
             <Route path="parametros" element={<ParametrosPro />} />

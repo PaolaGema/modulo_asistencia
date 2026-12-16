@@ -315,6 +315,7 @@ const asistenciaProNav = (porAprobar = 0) => [
   ]},
   { section: 'Liquidar', items: [
     { label: 'Procesamiento', path: '/asistencia-pro/procesamiento', icon: Calculator },
+    { label: 'Reportes', path: '/asistencia-pro/reportes', icon: FileBarChart },
   ]},
   { section: 'Configurar', items: [
     { label: 'Parámetros', path: '/asistencia-pro/parametros', icon: SlidersHorizontal },

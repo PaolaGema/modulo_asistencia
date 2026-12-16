@@ -34,6 +34,7 @@ const pageHeaders = {
   '/asistencia-pro/horas-extra': { title: 'Horas extra' },
   '/asistencia-pro/compensaciones': { title: 'Trabajos por compensar' },
   '/asistencia-pro/cambios': { title: 'Cambios de horario' },
+  '/asistencia-pro/reportes': { title: 'Reportes' },
   '/configuracion/modulos': { title: 'Módulos' },
   '/remuneracion/planilla': { title: 'Planillas' },
   '/remuneracion/parametros': { title: 'Parámetros' },
