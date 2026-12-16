@@ -19,6 +19,7 @@ import MisDocumentosPhone, { MisSolicitudesPhone } from './MisDocumentosPhone'
 import RemuneracionPhone from './RemuneracionPhone'
 import { useConfig } from '../../context/ConfigContext'
 import Marcador, { CorregirMarcaCel } from '../asistencia/Marcador'
+import MarcadorPro from '../asistenciaPro/MarcadorPro'
 import InicioPhone from './InicioPhone'
 import SolicitarVacacionPhone from './VacacionPhone'
 import SolicitarPermisoPhone from './PermisoPhone'
@@ -354,7 +355,9 @@ export default function Layout() {
             ) : mobileTab === 'calendario' ? (
               <CalendarioPhone onVolver={volverDeModulo} volverA={desdeInicio ? 'Inicio' : 'Zona HR'} diaInicial={desdeInicio ? calendarioDia : null} />
             ) : mobileTab === 'asistencia' ? (
-              <div className="at-cel"><Marcador key={marcarCon || 'marcador'} iniciar={marcarCon} onVolver={volverDeModulo} telefono volverA={desdeInicio ? 'Inicio' : 'Zona HR'} /></div>
+              <div className="at-cel">{moduloAsistencia === 'pro'
+                ? <MarcadorPro key={marcarCon || 'marcador-pro'} iniciar={marcarCon} onVolver={volverDeModulo} volverA={desdeInicio ? 'Inicio' : 'Zona HR'} />
+                : <Marcador key={marcarCon || 'marcador'} iniciar={marcarCon} onVolver={volverDeModulo} telefono volverA={desdeInicio ? 'Inicio' : 'Zona HR'} />}</div>
             ) : mobileTab === 'remuneraciones' ? (
               <RemuneracionPhone currentUser={currentUser} onSalir={volverAHR} />
             ) : mobileTab === 'seguimiento' ? (

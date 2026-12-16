@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, Palmtree, FileText } from 'lucide-react'
 import { useAsistencia } from '../../context/AsistenciaContext'
+import { useProColaborador } from '../../hooks/useProColaborador'
 import { useOnboardingData } from '../../context/OnboardingDataContext'
 import BarraVolver from './BarraVolver'
 import { CapaCel } from './PanelCel'
@@ -72,7 +73,10 @@ export default function SolicitarVacacionPhone({ onVolver, volverA = 'Inicio', o
   const [enviada, setEnviada] = useState(null)
   const { empresa } = useOnboardingData()
 
-  const saldo = saldoVacaciones(yo, at.solicitudes, at.hoy)
+  /* Con Asistencia Pro elegida (Parte 3), el saldo y la solicitud son los de Pro; la pantalla es la misma. */
+  const pro = useProColaborador()
+  const sp = pro?.yo ? pro.ap.saldoVacaciones(pro.yo.id) : null
+  const saldo = sp ? { derecho: sp.ganados, usados: sp.tomados, pedidos: sp.pendientes || 0, saldo: sp.saldo, disponible: Math.max(0, sp.saldo - (sp.pendientes || 0)) } : saldoVacaciones(yo, at.solicitudes, at.hoy)
   /* Los días que ya están pedidos o aprobados no se pueden volver a pedir. */
   /* Lo que ya tiene pedido o aprobado (vacación, permiso o trabajo remoto) no se puede volver a pedir: esos días
      van con el color de su estado y debajo, las fichas «Ya tiene pedido» (opción A de «Lo que ya pidió»). */
@@ -137,7 +141,13 @@ export default function SolicitarVacacionPhone({ onVolver, volverA = 'Inicio', o
   }
   const solicitar = () => {
     const solicitada = new Date().toISOString()
-    at.crearSolicitud({ tipo: 'vacaciones', personaId: yo.id, ...fechasDeDias(el.sel, h), motivo: comentario.trim() || 'Vacaciones', papeleta: papeleta.numero, solicitada, saldoAntes: saldo.disponible })
+    if (sp) {
+      /* En Pro, una solicitud por tramo de días seguidos: el motor justifica de «desde» a «hasta». */
+      for (const [a, b] of tramos) {
+        const dias = el.sel.filter(x => x >= a && x <= b).length
+        if (!pro.ap.seCruza(pro.yo.id, a, b)) pro.ap.crearSolicitud({ tipo: 'vacacion', colabId: pro.yo.id, solicitante: pro.yo.name, desde: a, hasta: b, medioDia: false, dias, obs: comentario.trim() || 'Vacaciones', papeleta: papeleta.numero, desdeApp: true })
+      }
+    } else at.crearSolicitud({ tipo: 'vacaciones', personaId: yo.id, ...fechasDeDias(el.sel, h), motivo: comentario.trim() || 'Vacaciones', papeleta: papeleta.numero, solicitada, saldoAntes: saldo.disponible })
     setRevisar(false)
     setEnviada({ ...papeleta, solicitada, quedan: saldo.disponible - n })
   }

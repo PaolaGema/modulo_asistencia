@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import Marcador from '../../components/asistencia/Marcador'
 import { EnWeb } from './EnWeb'
+import MarcadorPro from '../../components/asistenciaPro/MarcadorPro'
+import { useConfig } from '../../context/ConfigContext'
 
 /* ── MI ASISTENCIA, EN LA WEB ──────────────────────────────────────────────
    La misma pantalla del celular, agrandada, como Zona HR (Mi espacio web = la barra del celular, 5 nov
@@ -15,13 +17,17 @@ export default function MiAsistencia() {
   /* «Marcar entrada» del Inicio web llega con el paso ya confirmado (?marcar=entrada): va directo al escaneo. */
   const [params, setParams] = useSearchParams()
   const [marcar] = useState(() => params.get('marcar'))
+  /* Con Asistencia Pro elegida en Configuración › Módulos, la de Pro (Parte 3). */
+  const { moduloAsistencia } = useConfig()
   // Se lee una vez y se quita de la dirección: al recargar, no vuelve a abrir el escaneo.
   useEffect(() => { if (params.get('marcar')) setParams({}, { replace: true }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <EnWeb>
       <div className="at-cel">
-        <Marcador web iniciar={marcar} telefono volverA="Zona HR" onVolver={() => navigate('/mi-espacio/zona-hr')} />
+        {moduloAsistencia === 'pro'
+          ? <MarcadorPro web iniciar={marcar} volverA="Zona HR" onVolver={() => navigate('/mi-espacio/zona-hr')} />
+          : <Marcador web iniciar={marcar} telefono volverA="Zona HR" onVolver={() => navigate('/mi-espacio/zona-hr')} />}
       </div>
     </EnWeb>
   )

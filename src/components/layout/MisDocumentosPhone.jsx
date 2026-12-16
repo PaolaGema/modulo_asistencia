@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import {
   Upload, FileText, FileImage, Clock, ScrollText, CheckCircle2, MessageSquarePlus, FolderOpen, Folder, Check,
   IdCard, GraduationCap, Package, Paperclip, Inbox, Search, ChevronRight, Plus, X, History, Flag, Award, Megaphone, Download,
-  Palmtree, PencilLine, House, Repeat, CalendarX, ChevronDown, Layers, Timer,
+  Palmtree, PencilLine, House, Repeat, CalendarX, ChevronDown, Layers, Timer, Hourglass,
   Banknote,
   Copy, Users,
 } from 'lucide-react'
@@ -13,12 +13,16 @@ import { useAncho } from '../../hooks/useAncho'
 import { useMisDocumentos, textoMotivo } from '../../hooks/useMisDocumentos'
 import { useMisPedidos } from '../../hooks/useMisPedidos'
 import { useAsistencia } from '../../context/AsistenciaContext'
+import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { useOnboardingData } from '../../context/OnboardingDataContext'
 import { VerPapeleta } from './VacacionPhone'
 import { armarPapeleta } from '../../utils/papeletaVacacion'
 import SolicitarVacacionPhone from './VacacionPhone'
 import SolicitarPermisoPhone, { SolicitarRemotoPhone } from './PermisoPhone'
 import { PedirExtraCel, CorregirMarcaCel } from '../asistencia/Marcador'
+import { PedirExtraPro, CambioHorarioPro, CompensarPro, CorregirPro } from '../asistenciaPro/PedidosPro'
+import { useProColaborador } from '../../hooks/useProColaborador'
+import { duracion as duracionPro } from '../../data/asistenciaPro/colaborador'
 import { useEquipo } from '../../hooks/useEquipo'
 import { habilSiguiente, diaISO, DIAS_LARGOS, MESES, saldoVacaciones, aFecha, fechaCorta as fechaCortaAt } from '../../data/asistenciaData'
 import {
@@ -1104,6 +1108,7 @@ export function MisSolicitudesPhone({ currentUser, onVolver, inicio, web = false
   const [filtro, setFiltro] = useState({ tipo: null, estado: null })
   const md = useMisDocumentos(currentUser.name, 'app')
   const { todos } = useMisPedidos(currentUser.name)
+  const pro = useProColaborador()
   const ancho = useAncho()
   const dos = web && ancho
   const [pila, setPila] = useState(() => [{ p: 'lista' }, ...(inicio || [])])
@@ -1139,11 +1144,19 @@ export function MisSolicitudesPhone({ currentUser, onVolver, inicio, web = false
       ? <LeerPhone r={r} atras={atras} />
       : <div>{atras}</div>
   } else if (actual.p === 'nueva') {
-    pantalla = <NuevaSolicitud atras={atras} onVacacion={() => ir({ p: 'vacacion' })} onPermiso={() => ir({ p: 'permiso' })} onRemoto={() => ir({ p: 'remoto' })} onExtra={() => ir({ p: 'extra' })} onExtraEquipo={() => ir({ p: 'extra-equipo' })} onCorregir={() => ir({ p: 'corregir' })} onDocumento={tipo => ir({ p: 'elegir', tipo })} />
+    pantalla = <NuevaSolicitud atras={atras} onVacacion={() => ir({ p: 'vacacion' })} onPermiso={() => ir({ p: 'permiso' })} onRemoto={() => ir({ p: 'remoto' })} onExtra={() => ir({ p: 'extra' })} onExtraEquipo={() => ir({ p: 'extra-equipo' })} onCorregir={() => ir({ p: 'corregir' })} onCambio={() => ir({ p: 'cambio-pro' })} onCompensar={() => ir({ p: 'compensar-pro' })} onDocumento={tipo => ir({ p: 'elegir', tipo })} />
   } else if (actual.p === 'elegir') {
     pantalla = <ElegirDocumento md={md} tipo={actual.tipo} atras={atras} onElegir={clave => ir({ p: 'revisar', tipo: actual.tipo, clave })} />
   } else if (actual.p === 'revisar') {
     pantalla = <RevisarDocumento md={md} tipo={actual.tipo} clave={actual.clave} atras={atras} onEnviada={() => { setAviso('Solicitud enviada a RR.HH.'); setPila([{ p: 'lista' }]); arriba() }} />
+  } else if (actual.p === 'extra' && pro) {
+    pantalla = <PedirExtraPro volverA="¿Qué necesita?" onVolver={volver} onEnviada={() => { setAviso('Pidió horas extra. Su jefe le responderá.'); setPila([{ p: 'lista' }]); arriba() }} />
+  } else if (actual.p === 'corregir' && pro) {
+    pantalla = <CorregirPro volverA="¿Qué necesita?" onVolver={volver} onEnviada={() => { setAviso('Pidió corregir una marcación. Su jefe le responderá.'); setPila([{ p: 'lista' }]); arriba() }} />
+  } else if (actual.p === 'cambio-pro') {
+    pantalla = <CambioHorarioPro volverA="¿Qué necesita?" onVolver={volver} onEnviada={() => { setAviso('Pidió un cambio de horario. Su jefe le responderá.'); setPila([{ p: 'lista' }]); arriba() }} />
+  } else if (actual.p === 'compensar-pro') {
+    pantalla = <CompensarPro volverA="¿Qué necesita?" onVolver={volver} onEnviada={() => { setAviso('Registró un trabajo por compensar. Su jefe le responderá.'); setPila([{ p: 'lista' }]); arriba() }} />
   } else if (actual.p === 'extra') {
     pantalla = <PedirExtraCel volverA="¿Qué necesita?" onVolver={volver} onEnviada={() => { setAviso('Pidió horas extra a RR.HH.'); setPila([{ p: 'lista' }]); arriba() }} />
   } else if (actual.p === 'extra-equipo') {
@@ -1186,18 +1199,26 @@ export function MisSolicitudesPhone({ currentUser, onVolver, inicio, web = false
    RR.HH., en filas y en dos grupos, cada tipo con el ícono y el color de la lista y una línea que lo
    explica. Un tipo nuevo es una fila más. Lo que todavía no tiene formulario en el teléfono se ve
    marcado «Pronto», para que se sepa que vendrá. */
-function NuevaSolicitud({ atras, onVacacion, onPermiso, onRemoto, onExtra, onExtraEquipo, onCorregir, onDocumento }) {
+function NuevaSolicitud({ atras, onVacacion, onPermiso, onRemoto, onExtra, onExtraEquipo, onCorregir, onCambio, onCompensar, onDocumento }) {
   const at = useAsistencia()
   const equipo = useEquipo()
-  const libres = saldoVacaciones(at.yo, at.solicitudes, at.hoy).disponible
+  /* Con Asistencia Pro elegida (Parte 3 · B1): el saldo es el de Pro y «Su tiempo» suma el trabajo por
+     compensar y el cambio de horario. Trabajo remoto y horas extra para el equipo son del Asistencia de siempre. */
+  const pro = useProColaborador()
+  const sp = pro?.yo ? pro.ap.saldoVacaciones(pro.yo.id) : null
+  const libres = sp ? Math.max(0, sp.saldo - (sp.pendientes || 0)) : saldoVacaciones(at.yo, at.solicitudes, at.hoy).disponible
   const grupos = [
     ['Su tiempo', [
       [Palmtree, 'verde', 'Vacación', libres ? `Le ${libres === 1 ? 'queda 1 día' : `quedan ${libres} días`}` : 'No le quedan días por ahora', onVacacion],
       [Clock, 'violeta', 'Permiso o licencia', 'Por horas, por días o con respaldo', onPermiso],
-      [House, 'cian', 'Trabajo remoto', 'Uno o varios días desde casa', onRemoto],
+      ...(pro ? [] : [[House, 'cian', 'Trabajo remoto', 'Uno o varios días desde casa', onRemoto]]),
       [Timer, 'azul', 'Horas extra', 'Para quedarse más tarde', onExtra],
+      ...(pro?.yo ? [
+        [Hourglass, 'verde', 'Trabajo por compensar', `Tiene ${duracionPro(pro.ap.saldoCompensacion(pro.yo.id).saldo)} para usar`, onCompensar],
+        [Repeat, 'azul', 'Cambio de horario', 'Trabajar un día con otro horario', onCambio],
+      ] : []),
       /* Solo para quien tiene equipo: la pide para su gente; RR.HH. aprueba y cada uno acepta. */
-      ...(equipo.length ? [[Users, 'azul', 'Horas extra para mi equipo', 'RR.HH. aprueba y cada uno acepta', onExtraEquipo]] : []),
+      ...(equipo.length && !pro ? [[Users, 'azul', 'Horas extra para mi equipo', 'RR.HH. aprueba y cada uno acepta', onExtraEquipo]] : []),
       [PencilLine, 'ambar', 'Corregir una marcación', 'Olvidó marcar o marcó mal', onCorregir],
     ]],
     ['Documentos', [
@@ -1429,6 +1450,13 @@ const TIPO_PEDIDO = {
   'asistencia:remoto': [House, 'cian', 'Trabajo remoto', 'Trabajo remoto'],
   'asistencia:cambio': [Repeat, 'gris', 'Cambio de turno', 'Cambios de turno'],
   'asistencia:extra': [Timer, 'azul', 'Horas extra', 'Horas extra'],
+  /* Lo mismo pedido en Asistencia Pro (Parte 3), con los tipos que Pro suma. */
+  'asistencia-pro:vacacion': [Palmtree, 'verde', 'Vacación', 'Vacaciones'],
+  'asistencia-pro:permiso': [Clock, 'violeta', 'Permiso', 'Permisos'],
+  'asistencia-pro:correccion': [PencilLine, 'ambar', 'Corrección de marcación', 'Correcciones de marcación'],
+  'asistencia-pro:he': [Timer, 'azul', 'Horas extra', 'Horas extra'],
+  'asistencia-pro:cambio': [Repeat, 'gris', 'Cambio de horario', 'Cambios de horario'],
+  'asistencia-pro:compensacion': [Hourglass, 'verde', 'Trabajo por compensar', 'Trabajos por compensar'],
   'documentos:certificacion': [Award, 'azul', 'Certificado', 'Certificados'],
   'documentos:copia': [ScrollText, 'gris', 'Copia de documento', 'Copias de documentos'],
   'documentos:correccion': [Flag, 'ambar', 'Corrección de documento', 'Correcciones de documentos'],
@@ -1447,9 +1475,9 @@ const cuandoEnvio = (fecha, hoy) => {
   return d <= 0 ? 'enviada hoy' : d === 1 ? 'enviada ayer' : `enviada el ${fechaCorta(fecha.slice(0, 10))}`
 }
 /* El título grande: las fechas en vacaciones y permisos; el asunto en los pedidos de documentos. */
-const tituloDe = p => (p.origen === 'asistencia' ? (p.fechas || p.titulo) : p.titulo)
+const tituloDe = p => (p.origen === 'asistencia' || p.origen === 'asistencia-pro' ? (p.fechas || p.titulo) : p.titulo)
 const subtituloDe = (p, hoy) => {
-  const partes = p.origen === 'asistencia'
+  const partes = p.origen === 'asistencia' || p.origen === 'asistencia-pro'
     ? [p.detalle, p.estado === 'cancelada' ? 'cancelada por usted' : cuandoEnvio(p.fecha, hoy)]
     : [cuandoEnvio(p.fecha, hoy), p.estado === 'pendiente' && `responde hasta el ${fechaCortaAt(limiteSolicitud(p.original))}`]
   return partes.filter(Boolean).join(' · ')
@@ -1659,6 +1687,7 @@ function TarjetaPedido({ p, hoy, onAbrir, elegida = false }) {
 function DetallePedido({ nombre, id, md, atras, onLeer, onAviso, onCancelada }) {
   const { todos } = useMisPedidos(nombre)
   const at = useAsistencia()
+  const ap = useAsistenciaPro()
   const { empresa } = useOnboardingData()
   const [cancelando, setCancelando] = useState(false)
   const [viendo, setViendo] = useState(null)
@@ -1669,7 +1698,8 @@ function DetallePedido({ nombre, id, md, atras, onLeer, onAviso, onCancelada }) 
   const s = p.original
   const vacacion = p.origen === 'asistencia' && p.tipo === 'vacaciones'
   const recibido = p.origen === 'documentos' && md.recibidos.some(x => x.emitido.id === s.resuelto?.emitidoId)
-  const datos = p.origen === 'asistencia'
+  const datos = p.origen === 'asistencia-pro' ? p.datos
+    : p.origen === 'asistencia'
     ? [
         vacacion && ['De vacaciones', p.fechas],
         vacacion && ['Días hábiles', p.dias],
@@ -1688,7 +1718,8 @@ function DetallePedido({ nombre, id, md, atras, onLeer, onAviso, onCancelada }) 
         p.estado === 'pendiente' && ['Responde hasta', fechaCorta(limiteSolicitud(s))],
       ]
   const cancelar = () => {
-    at.cancelarSolicitud(s.id)
+    if (p.origen === 'asistencia-pro') ap.anularSolicitud(s.id, 'La persona la canceló desde la app')
+    else at.cancelarSolicitud(s.id)
     setCancelando(false)
     onAviso(p.dias ? `Solicitud cancelada · ${p.dias} ${p.dias === 1 ? 'día vuelve' : 'días vuelven'} a su saldo` : 'Solicitud cancelada')
     onCancelada()
@@ -1735,7 +1766,7 @@ function DetallePedido({ nombre, id, md, atras, onLeer, onAviso, onCancelada }) 
           <ChevronRight size={10} style={{ color: 'var(--in-suave)' }} />
         </button>
       )}
-      {p.estado === 'pendiente' && p.origen === 'asistencia' && p.tipo !== 'extra' && (
+      {p.estado === 'pendiente' && ((p.origen === 'asistencia' && p.tipo !== 'extra') || p.origen === 'asistencia-pro') && (
         <button type="button" onClick={() => setCancelando(true)} style={{
           marginTop: 4, height: 32, borderRadius: 15, border: 'none', background: 'var(--in-carta)', boxShadow: SOMBRA, color: 'var(--in-rojo)',
           fontFamily: 'inherit', fontSize: 8.6, fontWeight: 600, cursor: 'pointer',

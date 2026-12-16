@@ -1,4 +1,6 @@
 import { useAsistencia } from '../context/AsistenciaContext'
+import { useProColaborador } from './useProColaborador'
+import { pedidosPro } from '../data/asistenciaPro/colaborador'
 import { useMisDocumentos } from './useMisDocumentos'
 import { useLocalStorage } from './useLocalStorage'
 import { TIPOS_SOLICITUD as TIPOS_DOC } from '../data/documentacionData'
@@ -54,7 +56,10 @@ export function useMisPedidos(nombre) {
     nota: q.resuelto?.nota, respondida: q.resuelto?.fecha || null, original: q,
   }))
 
-  const todos = [...deTiempo, ...deExtra, ...deDocumentos].sort((a, b) => (a.fecha < b.fecha ? 1 : -1))
+  /* Con Asistencia Pro elegida (Parte 3), lo de asistencia sale de Pro; lo de siempre no se muestra. */
+  const pro = useProColaborador()
+  const deAsistencia = pro ? (pro.yo ? pedidosPro(pro.ap, pro.yo) : []) : [...deTiempo, ...deExtra]
+  const todos = [...deAsistencia, ...deDocumentos].sort((a, b) => (a.fecha < b.fecha ? 1 : -1))
   const pendientes = todos.filter(p => p.estado === 'pendiente')
   const nuevas = todos
     .filter(p => p.estado !== 'pendiente' && p.respondida && p.respondida >= semana && !vistas[p.id])

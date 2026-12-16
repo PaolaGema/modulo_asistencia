@@ -280,6 +280,20 @@ export function AsistenciaProProvider({ children }) {
   /* HE pendientes de aprobar en un período y regional: con alguna, no se procesa. */
   const hePendientes = useCallback((periodo, regionalId) => solicitudes.filter(x => x.tipo === 'he' && x.estado === 'pendiente' && x.desde >= periodo.inicio && x.desde <= periodo.fin && personaPorId.get(x.colabId)?.regionalId === regionalId), [solicitudes, personaPorId])
 
+  /* ── EL COLABORADOR (Parte 3) ──
+     Quién es la persona que entró, en el directorio de Pro (por su nombre, como Mi ficha). Sin ficha
+     (los usuarios de RR.HH. de la demo), null: su Mi asistencia lo dice. */
+  const yoPersona = useMemo(() => personas.find(p => p.name === currentUser?.name) || null, [personas, currentUser?.name])
+  /* Marcar desde el teléfono o la web: la hora la pone «el servidor» (este reloj), nunca el dispositivo.
+     Llega a Marcaciones con origen «App», como las del marcador virtual de SALAR. */
+  const marcarApp = useCallback((colabId, extra = {}) => {
+    const d = new Date()
+    const ts = tsDe(hoyPro(), `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`)
+    const p = personaPorId.get(colabId)
+    setManuales(prev => [...prev, { id: nuevoId('ma'), colabId, ts, tipo: 'sin_definir', origen: 'app', marcadorId: p ? `mv-${p.regionalId}` : null, por: p?.name || yo, cuando: d.toISOString(), ...extra }])
+    return ts
+  }, [setManuales, personaPorId, yo])
+
   /* Volver todo a como vino de fábrica (Datos de la demo). */
   const reiniciar = useCallback(() => {
     setParametros(PARAMETROS_FABRICA); setPeriodos(PERIODOS_FABRICA); setFeriados(FERIADOS_FABRICA); setHorarios(HORARIOS_FABRICA)
@@ -293,6 +307,7 @@ export function AsistenciaProProvider({ children }) {
     marcadores, marcacionesDe, registrarMarcacion, importarMarcaciones, anularMarcacion, restaurarMarcacion, manuales,
     procesos, procesoDe, procesar, cerrar, reabrir, ediciones, editarEfe, resultadoDe, fechaCerrada,
     motivos, setMotivos, motivoPorId, solicitudes, crearSolicitud, aprobar, rechazar, anularSolicitud, confirmarProgramada, seCruza, saldoVacaciones, saldoCompensacion, hePendientes, aprobadaEn,
+    yoPersona, marcarApp,
     reiniciar,
   }
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>

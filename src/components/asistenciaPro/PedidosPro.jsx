@@ -1,0 +1,175 @@
+import { useState } from 'react'
+import BarraVolver from '../layout/BarraVolver'
+import FechaCel from '../layout/FechaCel'
+import HoraCel from '../layout/HoraCel'
+import { useProColaborador } from '../../hooks/useProColaborador'
+import { sumarDias, diaSemana } from '../../data/asistenciaPro/motor'
+import { hhmm, duracion, diaDe, DIAS_LARGOS, MESES, minutosEntreHoras } from '../../data/asistenciaPro/colaborador'
+import { hoyPro } from '../../data/asistenciaPro/util'
+
+/* ── LO QUE EL COLABORADOR PIDE EN ASISTENCIA PRO, DESDE EL TELÉFONO (Parte 3 · B1) ─────────────
+   Cuatro formularios con la regla de los formularios del teléfono (DISENO_MOBILE.md): título 600, la
+   etiqueta gris arriba, campos sin borde en `--in-fondo`, fecha y hora con FechaCel y HoraCel, opciones en
+   píldora, el botón menta al pie (apagado mientras falte algo) y, debajo, lo que ya pidió con su estado.
+   Todo llega a Asistencia Pro › Por aprobar y lo aprueba su jefe (o RR.HH., según Parámetros).
+   · Horas extra — antes del día, desde la salida de su última jornada.
+   · Cambio de horario — un día con otro horario; dice qué le toca y ofrece los no restringidos.
+   · Trabajo por compensar — después de trabajarlo; calcula las horas con el coeficiente del día.
+   · Corregir una marcación — en Pro es un permiso «Olvido de marcación», como en SALAR. */
+
+const NAVY = '#0C2D40'
+const TARJETA = { background: 'var(--in-carta)', borderRadius: 13, padding: '10px 11px', boxShadow: 'var(--in-sombra)' }
+const CAMPO = { width: '100%', boxSizing: 'border-box', height: 26, padding: '0 9px', borderRadius: 10, border: 'none', background: 'var(--in-fondo)', fontFamily: 'inherit', fontSize: 8.4, fontWeight: 500, color: 'var(--in-texto)', outline: 'none' }
+const ROTULO = { fontSize: 7.2, fontWeight: 400, color: 'var(--in-mute)', display: 'grid', gap: 3 }
+const ESTADO = { pendiente: ['Por aprobar', 'var(--tn-ambar)', 'var(--tx-ambar)'], aprobado: ['Aprobada', 'var(--tn-verde)', 'var(--tx-verde)'], rechazado: ['No aprobada', 'var(--in-rojo-bg)', 'var(--in-rojo)'], anulado: ['Cancelada', 'var(--tn-gris)', 'var(--tx-gris)'] }
+const fechaCorta = iso => `${DIAS_LARGOS[diaSemana(iso)].slice(0, 3).toLowerCase()} ${+iso.slice(8)} ${MESES[+iso.slice(5, 7) - 1].slice(0, 3)}`
+
+function Marco({ titulo, sub, volverA, onVolver, listo, boton = 'Enviar a aprobación', onEnviar, mias, children }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontFamily: 'Poppins, sans-serif', color: 'var(--in-texto)' }}>
+      <BarraVolver texto={volverA} onVolver={onVolver} conTema />
+      <b style={{ fontSize: 12.5, fontWeight: 600, letterSpacing: '-.01em', margin: '-6px 2px 0' }}>{titulo}</b>
+      <span style={{ fontSize: 7.4, color: 'var(--in-mute)', margin: '-5px 2px 0', lineHeight: 1.5 }}>{sub}</span>
+      <div style={{ ...TARJETA, display: 'grid', gap: 8 }}>{children}</div>
+      <button type="button" disabled={!listo} onClick={onEnviar} style={{ height: 30, borderRadius: 99, border: 'none', fontFamily: 'inherit', fontSize: 8.6, fontWeight: 600, background: listo ? '#00E091' : 'var(--in-plomo)', color: listo ? NAVY : 'var(--in-suave)', cursor: listo ? 'pointer' : 'default' }}>{boton}</button>
+      {mias.length > 0 && (
+        <>
+          <span style={{ fontSize: 8.3, fontWeight: 600, letterSpacing: '.02em', textTransform: 'uppercase', margin: '6px 2px -2px' }}>Lo que ya pidió</span>
+          {mias.map(([id, tit, linea, estado]) => {
+            const [t, bg, tx] = ESTADO[estado] || ESTADO.anulado
+            return (
+              <div key={id} style={{ ...TARJETA, padding: '8px 10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+                <span style={{ display: 'grid', minWidth: 0 }}><b style={{ fontSize: 8.2 }}>{tit}</b><small style={{ fontSize: 6.4, color: 'var(--in-mute)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{linea}</small></span>
+                <em style={{ fontStyle: 'normal', fontSize: 6, fontWeight: 700, borderRadius: 99, padding: '2px 7px', background: bg, color: tx, whiteSpace: 'nowrap' }}>{t}</em>
+              </div>
+            )
+          })}
+        </>
+      )}
+    </div>
+  )
+}
+const Menta = ({ izq, der }) => <div style={{ background: 'var(--tn-verde)', color: 'var(--tx-verde)', borderRadius: 11, padding: '7px 9px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, fontSize: 7.4 }}><span>{izq}</span><b style={{ fontSize: 9.6, whiteSpace: 'nowrap' }}>{der}</b></div>
+const Pildoras = ({ opciones, valor, onCambio }) => (
+  <span style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+    {opciones.map(([v, t]) => (
+      <button key={v} type="button" aria-pressed={valor === v} onClick={() => onCambio(v)} style={{ height: 22, padding: '0 9px', borderRadius: 99, border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 7.4, fontWeight: 600, background: valor === v ? 'var(--in-pill)' : 'var(--in-fondo)', color: valor === v ? 'var(--in-pill-txt)' : 'var(--in-texto)' }}>{t}</button>
+    ))}
+  </span>
+)
+const misDe = (ap, yo, tipo) => ap.solicitudes.filter(s => s.colabId === yo.id && s.tipo === tipo).sort((a, b) => (a.creada < b.creada ? 1 : -1)).slice(0, 6)
+
+/* Las horas de cada jornada del día, para los atajos y para ver qué le toca. */
+const turnoDe = d => d.js.map(j => `${hhmm(j.ini)}–${hhmm(j.fin)}`).join(' · ')
+
+export function PedirExtraPro({ volverA, onVolver, onEnviada }) {
+  const { ap, yo } = useProColaborador()
+  const hoy = hoyPro()
+  const [fecha, setFecha] = useState(hoy)
+  const d = diaDe(ap, yo, fecha)
+  const salida = d.js.length ? hhmm(d.js[d.js.length - 1].fin) : '18:00'
+  const [desde, setDesde] = useState(salida)
+  const [hasta, setHasta] = useState(() => { const [h, m] = salida.split(':').map(Number); return `${String(Math.min(23, h + 2)).padStart(2, '0')}:${String(m).padStart(2, '0')}` })
+  const [motivo, setMotivo] = useState('')
+  const min = minutosEntreHoras(desde, hasta)
+  const listo = min > 0 && motivo.trim().length >= 4 && fecha >= hoy
+  const enviar = () => { ap.crearSolicitud({ tipo: 'he', colabId: yo.id, solicitante: yo.name, desde: fecha, hasta: fecha, horaIni: desde, horaFin: hasta, minutos: min, obs: motivo.trim(), desdeApp: true }); onEnviada() }
+  const mias = misDe(ap, yo, 'he').map(s => [s.id, `${fechaCorta(s.desde)} · ${duracion(s.minutos || 0)}`, s.obs, s.estado])
+  return (
+    <Marco titulo="Pedir horas extra" sub="Se piden antes del día. Solo cuentan las que muestran sus marcaciones." volverA={volverA} onVolver={onVolver} listo={listo} onEnviar={enviar} mias={mias}>
+      <div style={ROTULO}>Día<FechaCel valor={fecha} min={hoy} hoy={hoy} onCambio={setFecha} estilo={CAMPO} ariaLabel="Día" /></div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+        <div style={ROTULO}>Desde<HoraCel valor={desde} onCambio={setDesde} estilo={CAMPO} ariaLabel="Desde" titulo="Desde" alinear="izq" atajos={[{ hora: salida, texto: 'su salida' }]} /></div>
+        <div style={ROTULO}>Hasta<HoraCel valor={hasta} onCambio={setHasta} estilo={CAMPO} ariaLabel="Hasta" titulo="Hasta" alinear="der" /></div>
+      </div>
+      <label style={ROTULO}>Para qué<input value={motivo} onChange={e => setMotivo(e.target.value)} placeholder="Por ejemplo: cierre de inventario" style={CAMPO} /></label>
+      {min > 0 && <Menta izq="Serían" der={`${duracion(min)} de horas extra`} />}
+    </Marco>
+  )
+}
+
+export function CambioHorarioPro({ fecha: inicial, volverA, onVolver, onEnviada }) {
+  const { ap, yo } = useProColaborador()
+  const hoy = hoyPro()
+  const [fecha, setFecha] = useState(inicial && inicial > hoy ? inicial : sumarDias(hoy, 1))
+  const [horarioId, setHorarioId] = useState('')
+  const [obs, setObs] = useState('')
+  const d = diaDe(ap, yo, fecha)
+  const opciones = ap.horarios.filter(h => h.estado === 'activo' && !h.restringido && h.id !== d.prog.horario?.id)
+  const ya = ap.solicitudes.some(s => s.tipo === 'cambio' && s.colabId === yo.id && s.desde === fecha && ['pendiente', 'aprobado'].includes(s.estado))
+  const cerrada = ap.fechaCerrada(fecha, yo.regionalId)
+  const listo = horarioId && !ya && !cerrada && fecha > hoy
+  const enviar = () => { ap.crearSolicitud({ tipo: 'cambio', colabId: yo.id, solicitante: yo.name, desde: fecha, hasta: fecha, horarioId, obs: obs.trim() || 'Pedido desde la app', desdeApp: true }); onEnviada() }
+  const mias = misDe(ap, yo, 'cambio').map(s => [s.id, `${fechaCorta(s.desde)} · ${ap.horarioPorId.get(s.horarioId)?.nombre || 'Otro horario'}`, s.obs, s.estado])
+  return (
+    <Marco titulo="Cambio de horario" sub="Para trabajar un día con otro horario. Aprobado, ese día marca con el horario nuevo." volverA={volverA} onVolver={onVolver} listo={listo} onEnviar={enviar} mias={mias}>
+      <div style={ROTULO}>¿Qué día?<FechaCel valor={fecha} min={sumarDias(hoy, 1)} hoy={hoy} onCambio={f => { setFecha(f); setHorarioId('') }} estilo={CAMPO} ariaLabel="Día" /></div>
+      <Menta izq="Ese día le toca" der={d.js.length ? turnoDe(d) : 'Libre'} />
+      <div style={ROTULO}>¿Con qué horario?<Pildoras valor={horarioId} onCambio={setHorarioId} opciones={opciones.map(h => [h.id, h.nombre])} /></div>
+      <label style={ROTULO}>¿Por qué? (opcional)<input value={obs} onChange={e => setObs(e.target.value)} placeholder="Cubre a un compañero, capacitación…" style={CAMPO} /></label>
+      {(ya || cerrada) && <span style={{ fontSize: 6.8, color: 'var(--tx-ambar)' }}>{ya ? 'Ya pidió un cambio para ese día.' : 'Ese día ya está cerrado: no se puede cambiar.'}</span>}
+    </Marco>
+  )
+}
+
+export function CompensarPro({ volverA, onVolver, onEnviada }) {
+  const { ap, yo } = useProColaborador()
+  const hoy = hoyPro()
+  const [fecha, setFecha] = useState(sumarDias(hoy, -1))
+  const [desde, setDesde] = useState('09:00')
+  const [hasta, setHasta] = useState('13:00')
+  const [obs, setObs] = useState('')
+  const coef = ap.parametros.solicitudes.coefCompensacion
+  const tipoDia = ap.feriadoDe(fecha, yo.regionalId) ? 'feriado' : diaSemana(fecha) === 7 ? 'domingo' : 'regular'
+  const trab = minutosEntreHoras(desde, hasta)
+  const vale = Math.round(trab * (coef[tipoDia] ?? 1))
+  const cerrada = ap.fechaCerrada(fecha, yo.regionalId)
+  const listo = trab > 0 && obs.trim().length >= 4 && fecha <= hoy && !cerrada
+  const enviar = () => { ap.crearSolicitud({ tipo: 'compensacion', colabId: yo.id, solicitante: yo.name, desde: fecha, hasta: fecha, horaIni: desde, horaFin: hasta, minutos: vale, obs: obs.trim(), desdeApp: true }); onEnviada() }
+  const mias = misDe(ap, yo, 'compensacion').map(s => [s.id, `${fechaCorta(s.desde)} · ${duracion(s.minutos || 0)}`, s.obs, s.estado])
+  return (
+    <Marco titulo="Trabajo por compensar" sub="Horas que trabajó fuera de su horario y se le devuelven libres. Se registran después de trabajarlas." volverA={volverA} onVolver={onVolver} listo={listo} onEnviar={enviar} mias={mias}>
+      <div style={ROTULO}>¿Qué día trabajó?<FechaCel valor={fecha} max={hoy} hoy={hoy} onCambio={setFecha} estilo={CAMPO} ariaLabel="Día" /></div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+        <div style={ROTULO}>Desde<HoraCel valor={desde} onCambio={setDesde} estilo={CAMPO} ariaLabel="Desde" titulo="Desde" alinear="izq" /></div>
+        <div style={ROTULO}>Hasta<HoraCel valor={hasta} onCambio={setHasta} estilo={CAMPO} ariaLabel="Hasta" titulo="Hasta" alinear="der" /></div>
+      </div>
+      {trab > 0 && <Menta izq={`Por compensar · ${tipoDia === 'regular' ? 'hábil' : tipoDia} × ${coef[tipoDia] ?? 1}`} der={duracion(vale)} />}
+      <label style={ROTULO}>¿Qué hizo?<input value={obs} onChange={e => setObs(e.target.value)} placeholder="Inventario de fin de mes…" style={CAMPO} /></label>
+      <span style={{ fontSize: 6.8, color: 'var(--in-mute)' }}>Hoy tiene <b style={{ color: 'var(--in-texto)' }}>{duracion(ap.saldoCompensacion(yo.id).saldo)}</b> para usar. Se usan pidiendo un permiso «Compensación de horas».</span>
+      {cerrada && <span style={{ fontSize: 6.8, color: 'var(--tx-ambar)' }}>Ese día ya está cerrado: no se puede registrar.</span>}
+    </Marco>
+  )
+}
+
+export function CorregirPro({ fecha: inicial, volverA, onVolver, onEnviada }) {
+  const { ap, yo } = useProColaborador()
+  const hoy = hoyPro()
+  const [fecha, setFecha] = useState(inicial && inicial <= hoy ? inicial : hoy)
+  const d = diaDe(ap, yo, fecha)
+  const marcasEsperadas = d.js.flatMap((j, i) => [[`e${i}`, `Entrada${d.js.length > 1 ? ` ${d.n[i].de.replace(/^de la /, '')}` : ''}`, hhmm(j.ini)], [`s${i}`, `Salida${d.js.length > 1 ? ` ${d.n[i].de.replace(/^de la /, '')}` : ''}`, hhmm(j.fin)]])
+  const [cual, setCual] = useState('')
+  const elegida = marcasEsperadas.find(m => m[0] === cual)
+  const [hora, setHora] = useState('')
+  const [que, setQue] = useState('')
+  const cerrada = ap.fechaCerrada(fecha, yo.regionalId)
+  const listo = elegida && hora && que.trim().length >= 4 && !cerrada
+  const enviar = () => {
+    ap.crearSolicitud({ tipo: 'permiso', colabId: yo.id, solicitante: yo.name, desde: fecha, hasta: fecha, porHora: false, motivoId: 'm-olvido', obs: `${elegida[1]} a las ${hora}. ${que.trim()}`, marca: { cual, hora }, desdeApp: true })
+    onEnviada()
+  }
+  const mias = ap.solicitudes.filter(s => s.colabId === yo.id && s.tipo === 'permiso' && s.motivoId === 'm-olvido').sort((a, b) => (a.creada < b.creada ? 1 : -1)).slice(0, 6).map(s => [s.id, fechaCorta(s.desde), s.obs, s.estado])
+  return (
+    <Marco titulo="Corregir una marcación" sub="Si olvidó marcar o marcó mal. Llega a su jefe como permiso por olvido de marcación." volverA={volverA} onVolver={onVolver} listo={listo} onEnviar={enviar} mias={mias}>
+      <div style={ROTULO}>Día<FechaCel valor={fecha} max={hoy} hoy={hoy} onCambio={f => { setFecha(f); setCual(''); setHora('') }} estilo={CAMPO} ariaLabel="Día" /></div>
+      {d.js.length ? (
+        <>
+          <div style={ROTULO}>¿Qué marca?<Pildoras valor={cual} onCambio={v => { setCual(v); setHora(marcasEsperadas.find(m => m[0] === v)?.[2] || '') }} opciones={marcasEsperadas.map(([v, t]) => [v, t])} /></div>
+          {elegida && <div style={ROTULO}>¿A qué hora fue?<HoraCel valor={hora} onCambio={setHora} estilo={CAMPO} ariaLabel="Hora" titulo={elegida[1]} atajos={[{ hora: elegida[2], texto: 'su horario' }]} /></div>}
+          <label style={ROTULO}>¿Qué pasó?<input value={que} onChange={e => setQue(e.target.value)} placeholder="Se me acabó la batería del celular" style={CAMPO} /></label>
+        </>
+      ) : <span style={{ fontSize: 7, color: 'var(--in-mute)' }}>Ese día no tenía jornada.</span>}
+      {cerrada && <span style={{ fontSize: 6.8, color: 'var(--tx-ambar)' }}>Ese día ya está cerrado: no se puede corregir.</span>}
+    </Marco>
+  )
+}

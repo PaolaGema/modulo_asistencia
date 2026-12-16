@@ -13,6 +13,8 @@ import LineaPermiso from '../asistencia/LineaPermiso'
 import { textoPermiso } from '../../utils/permisoHoras'
 import { PUBLICACIONES } from '../../data/publicacionesInicio'
 import { useTheme } from '../../context/ThemeContext'
+import { useConfig } from '../../context/ConfigContext'
+import { HoyCompactoPro } from '../asistenciaPro/MarcadorPro'
 
 /* ── EL INICIO DEL TELÉFONO, ESTILO SUAVE (propuesta B1 del lienzo) ──
    Fondo blanco como la app; tarjetas sin borde con sombra suave. Arriba, «Hoy» compacto (franja navy
@@ -257,8 +259,8 @@ function LineaSolicitudes({ pedidos, onAbrir }) {
 
   if (nueva) {
     const ok = nueva.estado === 'ok'
-    const que = nueva.origen === 'asistencia' ? `Su ${nueva.corto}` : nueva.titulo
-    const verbo = nueva.origen === 'asistencia' ? (ok ? 'fue aprobada' : 'no fue aprobada') : (ok ? 'está lista' : 'fue rechazada')
+    const que = nueva.origen.startsWith('asistencia') ? `Su ${nueva.corto}` : nueva.titulo
+    const verbo = nueva.origen.startsWith('asistencia') ? (ok ? 'fue aprobada' : 'no fue aprobada') : (ok ? 'está lista' : 'fue rechazada')
     return (
       <div role="button" tabIndex={0} onClick={() => { marcarVista(nueva.id); onAbrir() }} onKeyDown={e => { if (e.key === 'Enter') { marcarVista(nueva.id); onAbrir() } }}
         style={{ ...fila, background: ok ? C.okBg : C.carta, boxShadow: `inset 0 0 0 1px ${ok ? '#9FE3C6' : '#F3C7C2'}, ${C.sombra}` }}>
@@ -299,6 +301,10 @@ export default function InicioPhone({ currentUser, onMarcar, onVacacion, onPermi
   const pedidos = useMisPedidos(currentUser.name)
   const tarde = useLineaTarde()
   const at = useAsistencia()
+  /* Con Asistencia Pro elegida, la franja «Hoy» es la de Pro y las líneas de atraso o permiso del
+     Asistencia de siempre no se muestran (son de otro módulo): queda la de sus solicitudes. */
+  const { moduloAsistencia } = useConfig()
+  const viejo = moduloAsistencia !== 'pro'
   /* Un permiso por horas de hoy: la línea verde «Su permiso cubre la mañana». */
   const permiso = textoPermiso(at.horarioDe(at.yo, at.hoy), at.jornadaDe(at.yo, at.hoy))
   const vacacion = saldoVacaciones(at.yo, at.solicitudes, at.hoy)
@@ -342,13 +348,13 @@ export default function InicioPhone({ currentUser, onMarcar, onVacacion, onPermi
   )
   const loSuyo = (
     <>
-      <HoyCompacto onMarcar={onMarcar} />
+      {moduloAsistencia === 'pro' ? <HoyCompactoPro onMarcar={onMarcar} /> : <HoyCompacto onMarcar={onMarcar} />}
 
       {/* Una sola línea de estado: la entrada tarde, si la hay, va antes que las solicitudes. */}
-      {avisoDeInicio(at) ? null
-        : tarde.ver && onCorregir
+      {viejo && avisoDeInicio(at) ? null
+        : viejo && tarde.ver && onCorregir
         ? <LineaTarde tardanza={tarde.tardanza} onCorregir={() => onCorregir('entrada')} onCerrar={tarde.cerrar} estilo={{ marginBottom: 12 }} />
-        : permiso ? <LineaPermiso texto={permiso} estilo={{ marginBottom: 12 }} />
+        : viejo && permiso ? <LineaPermiso texto={permiso} estilo={{ marginBottom: 12 }} />
         : <LineaSolicitudes pedidos={pedidos} onAbrir={onSolicitudes} />}
 
       {/* Las acciones rápidas suben, justo debajo de «Hoy»: son lo que más se toca. EN MOSAICO (opción A3):

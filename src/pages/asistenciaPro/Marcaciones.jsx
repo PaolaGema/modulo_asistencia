@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { Plus, Upload, Ban, Undo2, Fingerprint, MonitorSmartphone, FileSpreadsheet, CheckCircle2, AlertTriangle, Hand } from 'lucide-react'
+import { Plus, Upload, Ban, Undo2, Fingerprint, MonitorSmartphone, FileSpreadsheet, CheckCircle2, AlertTriangle, Hand, Smartphone } from 'lucide-react'
 import Desplegable from '../../components/layout/Desplegable'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { fmtFecha, fmtDia, hoyPro } from '../../data/asistenciaPro/util'
@@ -16,6 +16,7 @@ const ORIGENES = {
   automatico: { label: 'Automático', tono: 'gris', Icono: Fingerprint },
   manual: { label: 'Manual', tono: 'violeta', Icono: Hand },
   excel: { label: 'Excel', tono: 'azul', Icono: FileSpreadsheet },
+  app: { label: 'App', tono: 'verde', Icono: Smartphone },
 }
 const TIPOS = { entrada: 'Entrada', salida: 'Salida', sin_definir: 'Sin definir' }
 const POR_PAGINA = 25
@@ -41,7 +42,8 @@ function Consulta() {
   const [origen, setOrigen] = useState('')
   const [estado, setEstado] = useState('vigente')
   const [desde, setDesde] = useState(sumarDias(hoy, -7))
-  const [hasta, setHasta] = useState(sumarDias(hoy, -1))
+  // Hasta hoy: las marcas que llegan desde la app (Parte 3) se ven en el día.
+  const [hasta, setHasta] = useState(hoy)
   const [pagina, setPagina] = useState(1)
   const [registrar, setRegistrar] = useState(false)
   const [importar, setImportar] = useState(false)

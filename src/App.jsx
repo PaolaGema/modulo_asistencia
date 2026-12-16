@@ -167,6 +167,8 @@ export default function App() {
       <DocumentacionProvider>
       <AsistenciaProvider>
       <BrowserRouter>
+        {/* Asistencia Pro vive en toda la app: Mi espacio marca y pide en Pro cuando la empresa la eligió. */}
+        <AsistenciaProProvider>
         <Routes>
           {/* Lo personal vive junto y aparte de lo administrativo: Inicio y Onboarding
               quedaron solo para quien administra. Las rutas viejas siguen respondiendo
@@ -442,7 +444,7 @@ export default function App() {
             <Route path="configuracion" element={<AtConfiguracion />} />
           </Route>
           {/* ASISTENCIA PRO: módulo aparte; se ve solo si la empresa lo eligió (Configuración › Módulos). */}
-          <Route path="/asistencia-pro" element={<AsistenciaProProvider><Layout /></AsistenciaProProvider>}>
+          <Route path="/asistencia-pro" element={<Layout />}>
             <Route index element={<InicioPro />} />
             <Route path="horarios" element={<HorariosPro />} />
             <Route path="horarios/:id" element={<HorarioEditorPro />} />
@@ -482,6 +484,7 @@ export default function App() {
           </Route>
           <Route path="*" element={<Navigate to="/onboarding" replace />} />
         </Routes>
+        </AsistenciaProProvider>
       </BrowserRouter>
       </AsistenciaProvider>
       </DocumentacionProvider>

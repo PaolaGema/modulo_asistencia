@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Clock, FileText, House, Paperclip } from 'lucide-react'
 import { useAsistencia } from '../../context/AsistenciaContext'
+import { useProColaborador } from '../../hooks/useProColaborador'
+import { motivoProDe, SUBTIPO_COMPENSA } from '../../data/asistenciaPro/colaborador'
 import { useOnboardingData } from '../../context/OnboardingDataContext'
 import BarraVolver from './BarraVolver'
 import { DosCol, RotuloDer, VacioDer } from './webDos'
@@ -61,6 +63,10 @@ export default function SolicitarPermisoPhone({ onVolver, volverA = 'Inicio', on
   const h = yo.horario
   const { empresa } = useOnboardingData()
   const [tipo, setTipo] = useState(inicial?.tipo || null)
+  /* Con Asistencia Pro elegida (Parte 3), el permiso va a Pro con su motivo, y la lista suma «Compensación
+     de horas», que gasta las horas por compensar. */
+  const pro = useProColaborador()
+  const subtipos = pro?.yo ? [...SUBTIPOS_PERMISO, SUBTIPO_COMPENSA] : SUBTIPOS_PERMISO
   const [paso, setPaso] = useState(inicial ? 'fechas' : 'tipo')
   const [ym, setYm] = useState(mesDe(inicial?.desde || at.hoy))
   const [porHoras, setPorHoras] = useState(!inicial)
@@ -71,8 +77,8 @@ export default function SolicitarPermisoPhone({ onVolver, volverA = 'Inicio', on
   const [enviada, setEnviada] = useState(null)
   const archivo = useRef(null)
 
-  const sub = SUBTIPOS_PERMISO.find(s => s.key === tipo)
-  const info = INFO[tipo] || {}
+  const sub = subtipos.find(s => s.key === tipo)
+  const info = INFO[tipo] || (tipo === 'compensa' ? SUBTIPO_COMPENSA.info : {})
   const licencia = !!sub?.licencia
   // Una licencia médica puede empezar unos días atrás: el reposo ya corre cuando se avisa.
   const minimo = tipo === 'lic-medica' ? sumarDias(at.hoy, -7) : at.hoy
@@ -96,7 +102,7 @@ export default function SolicitarPermisoPhone({ onVolver, volverA = 'Inicio', on
   const listo = !!desde && !choque && (licencia ? n > 0 : horasOk)
   const ir = p => { setPaso(p); arriba() }
 
-  const elegirTipo = k => { setTipo(k); el.limpiar(); setRespaldo(null); setPorHoras(!SUBTIPOS_PERMISO.find(s => s.key === k)?.licencia); ir('fechas') }
+  const elegirTipo = k => { setTipo(k); el.limpiar(); setRespaldo(null); setPorHoras(!subtipos.find(s => s.key === k)?.licencia); ir('fechas') }
 
   /* Una licencia con días de ley: el primero y el resto se cuentan solos. Un permiso o una licencia
      médica: el primero y, si son varios, el último, como la vacación. */
@@ -106,6 +112,11 @@ export default function SolicitarPermisoPhone({ onVolver, volverA = 'Inicio', on
   }
 
   const enviar = () => {
+    if (pro?.yo) {
+      const f = fechasDeDias(elegidos, corridos ? null : h)
+      pro.ap.crearSolicitud({ tipo: 'permiso', colabId: pro.yo.id, solicitante: pro.yo.name, desde: f.desde, hasta: f.hasta, porHora: !!conHoras, ...(conHoras ? { horaIni: horaDesde, horaFin: horaHasta } : {}), motivoId: motivoProDe(tipo), obs: motivo.trim() || sub.label, adjunto: respaldo?.nombre || null, desdeApp: true })
+      setEnviada(true); arriba(); return
+    }
     at.crearSolicitud({
       tipo: 'permiso', subtipo: tipo, personaId: yo.id, ...fechasDeDias(elegidos, corridos ? null : h),
       ...(conHoras ? { horaDesde, horaHasta } : {}),
@@ -139,7 +150,7 @@ export default function SolicitarPermisoPhone({ onVolver, volverA = 'Inicio', on
         <span style={ROTULO}>{titulo}</span>
         <div style={{ background: C.carta, borderRadius: 15, boxShadow: C.sombra, overflow: 'hidden' }}>
           {lista.map((s, i) => {
-            const I = INFO[s.key]
+            const I = INFO[s.key] || { ...SUBTIPO_COMPENSA.info, linea: `Tiene ${Math.floor((pro?.yo ? pro.ap.saldoCompensacion(pro.yo.id).saldo : 0) / 60)} h para usar` }
             return (
               <button key={s.key} type="button" onClick={() => elegirTipo(s.key)} style={{
                 display: 'grid', gridTemplateColumns: '28px 1fr auto 10px', gap: 9, alignItems: 'center', width: '100%', padding: '8px 10px',
@@ -163,7 +174,7 @@ export default function SolicitarPermisoPhone({ onVolver, volverA = 'Inicio', on
         <BarraVolver texto={volverA} onVolver={onVolver} conTema />
         <b style={{ fontSize: 12.5, fontWeight: 600, letterSpacing: '-.01em', margin: '-2px 2px 0' }}>¿Qué necesita?</b>
         <span style={{ fontSize: 7.4, color: C.mute, margin: '-5px 2px 2px', lineHeight: 1.5 }}>Un permiso es por horas o un día; una licencia, por días y con respaldo.</span>
-        {grupo('Permiso', SUBTIPOS_PERMISO.filter(s => !s.licencia && !s.beneficio))}
+        {grupo('Permiso', subtipos.filter(s => !s.licencia && !s.beneficio))}
         <div style={{ height: 4 }} />
         {grupo('Licencia', SUBTIPOS_PERMISO.filter(s => s.licencia))}
       </div>
