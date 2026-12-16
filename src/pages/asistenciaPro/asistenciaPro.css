@@ -125,3 +125,14 @@
 .ap-tabla th { padding: 8px 10px; }
 .ap-tabla td { padding: 9px 10px; }
 .ap-tabla thead tr + tr th { padding-top: 0; }
+
+/* Parte 2: la ficha de una solicitud (rótulo a la izquierda, valor a la derecha). */
+.ap-ficha { margin: 14px 0 0; display: grid; grid-template-columns: 1fr; }
+.ap-ficha div { display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border-soft); font-size: 12.5px; }
+.ap-ficha dt { color: var(--text-muted); font-weight: 600; }
+.ap-ficha dd { margin: 0; color: var(--text-heading); }
+.ap-saldo { display: flex; gap: 18px; padding: 12px 14px; border-radius: 10px; background: var(--bg-canal); font-size: 12.5px; color: var(--text-muted); flex-wrap: wrap; }
+.ap-saldo strong { display: block; font-size: 16px; color: var(--text-heading); font-variant-numeric: tabular-nums; }
+.ap-saldo .mal strong { color: var(--dc-rojo); }
+.ap-justificada { font-size: 11px; color: var(--dc-verde); font-weight: 600; }
+.ap-justificada.sin-goce { color: var(--dc-ambar); }

@@ -28,7 +28,7 @@ export default function Parametros() {
     <div className="content-scroll">
       <div className="ap-pagina">
         <Cabecera titulo="Parámetros" sub="Las reglas con las que el motor calcula faltas, atrasos, horas extra y recargo nocturno." />
-        <Pestanas valor={vista} onCambio={setVista} items={[['generales', 'Generales'], ['faltas', 'Faltas'], ['atrasos', 'Atrasos'], ['rn', 'Recargo nocturno']]} />
+        <Pestanas valor={vista} onCambio={setVista} items={[['generales', 'Generales'], ['faltas', 'Faltas'], ['atrasos', 'Atrasos'], ['rn', 'Recargo nocturno'], ['solicitudes', 'Solicitudes']]} />
 
         {vista === 'generales' && (
           <>
@@ -105,6 +105,40 @@ export default function Parametros() {
             </Ajuste>
             <Ajuste titulo="Tope por día">{num('rn', 'limiteHorasDia', 'h')}</Ajuste>
           </div>
+        )}
+
+        {vista === 'solicitudes' && (
+          <>
+            <div className="cfg-card">
+              <p className="cfg-tit">Aprobación</p>
+              <p className="cfg-desc">Quién aprueba permisos, vacaciones, horas extra, compensaciones y cambios de horario.</p>
+              <Ajuste titulo="Aprueba" desc="«Su jefe»: el cargo del que depende en el organigrama. «RR.HH.»: siempre Recursos Humanos. RR.HH. puede aprobar todo en los dos casos.">
+                {desp('solicitudes', 'aprobacion', [{ valor: 'superior', etiqueta: 'Su jefe inmediato' }, { valor: 'administrador', etiqueta: 'RR.HH.' }])}
+              </Ajuste>
+              <Ajuste titulo="Recordatorio al aprobador" desc="Pasado este plazo, la solicitud se marca en «Por aprobar».">{num('solicitudes', 'recordatorioDias', 'días')}</Ajuste>
+              <Ajuste titulo="No procesar con horas extra pendientes" desc="Obliga a decidir las HE antes de procesar el período, como en SALAR.">{sw('solicitudes', 'bloquearConHePendientes', 'Bloquear con HE pendientes')}</Ajuste>
+            </div>
+            <div className="cfg-card">
+              <p className="cfg-tit">Permisos y vacaciones</p>
+              <p className="cfg-desc">Qué se puede pedir.</p>
+              <Ajuste titulo="Permisos por hora">{sw('solicitudes', 'permitirPorHora', 'Permisos por hora')}</Ajuste>
+              <Ajuste titulo="Vacaciones de medio día">{sw('solicitudes', 'permitirMedioDia', 'Medio día')}</Ajuste>
+              <Ajuste titulo="Vencimiento de la vacación programada" desc="Si no se confirma en este plazo, el plan vence.">{num('solicitudes', 'vencimientoProgramacion', 'días')}</Ajuste>
+            </div>
+            <div className="cfg-card">
+              <p className="cfg-tit">Horas extra y compensaciones</p>
+              <p className="cfg-desc">Cómo se pagan y cómo se acumulan.</p>
+              <Ajuste titulo="Multiplicador de horas extra" desc="Cada hora extra aprobada se paga por este factor (Ley General del Trabajo: doble).">{num('solicitudes', 'multiplicadorHE', '×')}</Ajuste>
+              <Ajuste titulo="Coeficiente de compensación" desc="Cuántas horas por compensar vale cada hora trabajada, según el día.">
+                {['regular', 'domingo', 'feriado'].map(k => (
+                  <span key={k} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <span className="ap-unidad">{k === 'regular' ? 'Hábil' : k === 'domingo' ? 'Domingo' : 'Feriado'}</span>
+                    <input type="number" min="0" step="0.5" className="pl-input" style={{ width: 70 }} value={b.solicitudes.coefCompensacion[k]} onChange={e => pon('solicitudes', 'coefCompensacion', { ...b.solicitudes.coefCompensacion, [k]: +e.target.value })} />
+                  </span>
+                ))}
+              </Ajuste>
+            </div>
+          </>
         )}
 
         <div className="ap-pie">

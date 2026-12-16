@@ -37,6 +37,12 @@ import RevisarPro from './pages/asistenciaPro/Revisar'
 import ParametrosPro from './pages/asistenciaPro/Parametros'
 import CalendarioPro from './pages/asistenciaPro/Calendario'
 import { AsistenciaProProvider } from './context/AsistenciaProContext'
+import BandejaPro from './pages/asistenciaPro/Bandeja'
+import PermisosPro from './pages/asistenciaPro/Permisos'
+import VacacionesPro from './pages/asistenciaPro/Vacaciones'
+import HorasExtraPro from './pages/asistenciaPro/HorasExtra'
+import CompensacionesPro from './pages/asistenciaPro/Compensaciones'
+import CambiosPro from './pages/asistenciaPro/Cambios'
 import ColaboradorNuevo, { EditarColaborador } from './pages/personas/ColaboradorNuevo'
 import ClientesExternos from './pages/personas/ClientesExternos'
 import ConfiguracionFicha from './pages/personas/ConfiguracionFicha'
@@ -442,6 +448,12 @@ export default function App() {
             <Route path="grupos" element={<GruposPro />} />
             <Route path="programacion" element={<ProgramacionPro />} />
             <Route path="marcaciones" element={<MarcacionesPro />} />
+            <Route path="bandeja" element={<BandejaPro />} />
+            <Route path="permisos" element={<PermisosPro />} />
+            <Route path="vacaciones" element={<VacacionesPro />} />
+            <Route path="horas-extra" element={<HorasExtraPro />} />
+            <Route path="compensaciones" element={<CompensacionesPro />} />
+            <Route path="cambios" element={<CambiosPro />} />
             <Route path="procesamiento" element={<ProcesamientoPro />} />
             <Route path="procesamiento/:periodoId/:regionalId/:colabId" element={<RevisarPro />} />
             <Route path="parametros" element={<ParametrosPro />} />

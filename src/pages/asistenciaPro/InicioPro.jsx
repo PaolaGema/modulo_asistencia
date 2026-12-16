@@ -27,7 +27,7 @@ export default function InicioPro() {
     { Icono: SlidersHorizontal, tit: 'Configurar', txt: 'Faltas, atrasos, recargo nocturno, períodos y feriados.', dato: `${ap.periodos.length} períodos · ${ap.feriados.fijos.length + ap.feriados.ocasionales.length} feriados`, ir: '/asistencia-pro/parametros' },
     { Icono: CalendarClock, tit: 'Planificar', txt: 'Horarios, grupos y lo que cada colaborador tiene que trabajar cada día.', dato: `${ap.horarios.filter(h => h.estado === 'activo').length} horarios · ${ap.grupos.length} grupos`, ir: '/asistencia-pro/horarios' },
     { Icono: Fingerprint, tit: 'Capturar', txt: 'Lo que pasó de verdad: biométricos, marcador virtual, manual y Excel.', dato: `${ap.marcadores.length} marcadores · ${deHoy} registradas a mano hoy`, ir: '/asistencia-pro/marcaciones' },
-    { Icono: FileCheck2, tit: 'Justificar', txt: 'Permisos, vacaciones, horas extra y cambios de horario.', dato: 'Llega en la Parte 2', pronto: true },
+    { Icono: FileCheck2, tit: 'Justificar', txt: 'Permisos, vacaciones, horas extra, compensaciones y cambios de horario.', dato: `${ap.solicitudes.filter(s => s.estado === 'pendiente').length} por aprobar`, ir: '/asistencia-pro/bandeja' },
     { Icono: Calculator, tit: 'Liquidar', txt: 'Procesar, revisar CAL/EFE, cerrar y pasar a la planilla.', dato: `${cerrados} de ${ap.regionales.length} regionales cerradas`, ir: '/asistencia-pro/procesamiento' },
   ]
 

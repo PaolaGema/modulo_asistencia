@@ -69,7 +69,7 @@ export default function Programacion() {
                     const fer = ap.feriadoDe(d, p.regionalId)
                     const js = jornadasDelDia(prog.horario, d)
                     const libre = !js.length || (fer && !prog.horario?.programarFeriados)
-                    const clase = prog.origen === 'reprogramado' ? ' reprog' : fer ? ' feriado' : libre ? ' libre' : ''
+                    const clase = prog.origen === 'reprogramado' || prog.origen === 'cambio' ? ' reprog' : fer ? ' feriado' : libre ? ' libre' : ''
                     const cerrada = ap.fechaCerrada(d, p.regionalId)
                     return (
                       <td key={d} className="ap-dia">

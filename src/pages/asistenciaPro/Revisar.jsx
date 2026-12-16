@@ -116,11 +116,11 @@ export default function Revisar() {
                 </tr>
               ) : (
                 <tr key={`${f.fecha}-${f.n}`} className={soloLeer ? '' : 'ap-clic'} onClick={() => !soloLeer && setEditar(f)} title={f.editada?.motivo ? `Ajuste: ${f.editada.motivo}` : undefined}>
-                  <td style={{ whiteSpace: 'nowrap' }}>{fmtDia(f.fecha)}{f.n > 1 ? ' · H2' : ''}{f.feriado && <> <Etiqueta tono="ambar">Feriado</Etiqueta></>}</td>
+                  <td style={{ whiteSpace: 'nowrap' }}>{fmtDia(f.fecha)}{f.n > 1 ? ' · H2' : ''}{f.feriado && <> <Etiqueta tono="ambar">Feriado</Etiqueta></>}{f.justificada && <div className={`ap-justificada${f.justificada.goce === false ? ' sin-goce' : ''}`}>{f.justificada.texto}{f.justificada.goce === false ? ' · sin goce' : ''}</div>}{f.origen === 'cambio' && <div className="ap-justificada" style={{ color: 'var(--dc-violeta)' }}>Cambio de horario</div>}</td>
                   <td className="num borde">{horaDeTs(f.progEnt)}</td>
-                  <td className={`num${f.ent == null ? ' ap-mal' : f.atraso ? ' ap-mal' : ' ap-bien'}`}>{f.ent == null ? '—' : horaDeTs(f.ent)}</td>
+                  <td className={`num${f.ent == null ? (f.justificada ? ' ap-cero' : ' ap-mal') : f.atraso ? ' ap-mal' : ' ap-bien'}`}>{f.ent == null ? '—' : horaDeTs(f.ent)}</td>
                   <td className="num borde">{horaDeTs(f.progSal)}</td>
-                  <td className={`num${f.sal == null ? ' ap-mal' : f.abandono ? ' ap-mal' : ' ap-bien'}`}>{f.sal == null ? '—' : horaDeTs(f.sal)}</td>
+                  <td className={`num${f.sal == null ? (f.justificada ? ' ap-cero' : ' ap-mal') : f.abandono ? ' ap-mal' : ' ap-bien'}`}>{f.sal == null ? '—' : horaDeTs(f.sal)}</td>
                   {celda(f.cal.falta, f.efe.falta, fmtFalta)}
                   {celda(f.cal.atraso, f.efe.atraso, mmss)}
                   {celda(f.cal.abandono, f.efe.abandono, mmss)}
@@ -168,6 +168,7 @@ function AjustarJornada({ f, periodo, persona, onCerrar }) {
       pie={<><button type="button" className="pl-btn-cancel" onClick={onCerrar}>Cancelar</button><button type="button" className="pl-btn-save" disabled={!cambios.length || !motivo.trim() || !!errorHe} onClick={() => setConfirmar(true)}>Guardar ajuste</button></>}>
       <PersonaCelda persona={persona} sub={`${fmtDia(f.fecha)} ${fmtFecha(f.fecha)} · jornada ${f.n} · ${horaDeTs(f.progEnt, false)}–${horaDeTs(f.progSal, false)}`} />
 
+      {f.justificada && <div className={`ap-aviso ${f.justificada.goce === false ? '' : 'ok'}`} style={{ marginTop: 14 }}><p>Justificada por <strong>{f.justificada.texto}</strong>{f.justificada.goce === false ? ': sin goce de haber, la falta se mantiene.' : ' (solicitud aprobada).'}</p></div>}
       <p className="ap-modal-sec" style={{ marginTop: 16 }}>Marcaciones del día</p>
       <div className="ap-marcas">{marcas.length ? marcas.map(m => <span key={m.key} className="ap-marca">{horaDeTs(m.ts)}</span>) : <span className="dc-muted" style={{ fontSize: 12.5 }}>No marcó.</span>}</div>
 
@@ -177,7 +178,7 @@ function AjustarJornada({ f, periodo, persona, onCerrar }) {
         {fila('falta', 'Faltas (días)', fmtFalta(f.cal.falta), '0')}
         {fila('atraso', 'Atraso (mm:ss)', mmss(f.cal.atraso), '00:00')}
         {fila('abandono', 'Abandono (mm:ss)', mmss(f.cal.abandono), '00:00')}
-        {fila('heApr', 'Horas extra aprobadas (hh:mm)', `pot. ${fmtHHMM(f.cal.heMin)}`, '00:00')}
+        {fila('heApr', 'Horas extra aprobadas (hh:mm)', `${fmtHHMM(f.cal.heApr)} · pot. ${fmtHHMM(f.cal.heMin)}`, '00:00')}
       </div>
       {errorHe && <p style={{ color: 'var(--dc-rojo)', fontSize: 12, margin: '8px 0 0' }}>{errorHe}</p>}
 

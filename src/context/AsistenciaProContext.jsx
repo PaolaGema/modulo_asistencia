@@ -5,7 +5,8 @@ import { useDocumentacion } from './DocumentacionContext'
 import { useUser } from './UserContext'
 import { LLAVES, PARAMETROS_FABRICA, HORARIOS_FABRICA, PERIODOS_FABRICA, FERIADOS_FABRICA, marcadoresDe, gruposDemo, REGIONALES_RESPALDO, regionalDeCiudad } from '../data/asistenciaPro/semilla'
 import { DEMO_DESDE, hoyPro, nuevoId } from '../data/asistenciaPro/util'
-import { diaNum, fechasEntre, sumarDias, tsDe, fechaDeTs, procesarDia, marcasDemo, totales } from '../data/asistenciaPro/motor'
+import { MOTIVOS_FABRICA, PARAMETROS_SOLICITUDES, solicitudesDemo, gestionesDe, cubre, minutosEntre } from '../data/asistenciaPro/solicitudes'
+import { diaNum, fechasEntre, sumarDias, tsDe, fechaDeTs, procesarDia, marcasDemo, totales, hmsASeg, jornadasDelDia } from '../data/asistenciaPro/motor'
 
 /* ── ASISTENCIA PRO: LOS DATOS DEL MÓDULO (15 dic 2026) ────────────────────────────────────────
    Configurar → planificar → capturar → liquidar, con su propia memoria (`ap_*`). De afuera solo lee
@@ -49,7 +50,9 @@ export function AsistenciaProProvider({ children }) {
   const personaPorId = useMemo(() => new Map(personas.map(p => [p.id, p])), [personas])
 
   /* ── CONFIGURAR ── */
-  const [parametros, setParametros] = useLocalStorage(LLAVES.parametros, PARAMETROS_FABRICA)
+  const [parametrosGuardados, setParametros] = useLocalStorage(LLAVES.parametros, PARAMETROS_FABRICA)
+  /* Lo guardado antes de la Parte 2 no trae la pestaña «Solicitudes»: se completa con la de fábrica. */
+  const parametros = useMemo(() => ({ ...PARAMETROS_FABRICA, ...parametrosGuardados, solicitudes: { ...PARAMETROS_SOLICITUDES, ...parametrosGuardados.solicitudes } }), [parametrosGuardados])
   const [periodos, setPeriodos] = useLocalStorage(LLAVES.periodos, PERIODOS_FABRICA)
   const [feriados, setFeriados] = useLocalStorage(LLAVES.feriados, FERIADOS_FABRICA)
   const feriadoDe = useCallback((iso, regionalId) => {
@@ -68,6 +71,23 @@ export function AsistenciaProProvider({ children }) {
   const [individuales, setIndividuales] = useLocalStorage(LLAVES.individuales, {})
   const [reprog, setReprog] = useLocalStorage(LLAVES.reprog, {})
 
+  /* ── JUSTIFICAR (Parte 2): un solo modelo de solicitud para todos los tipos ── */
+  const [motivos, setMotivos] = useLocalStorage('ap_motivos', MOTIVOS_FABRICA)
+  const motivoPorId = useMemo(() => new Map(motivos.map(m => [m.id, m])), [motivos])
+  const [solicitudesGuardadas, setSolicitudes] = useLocalStorage('ap_solicitudes', null)
+  const solicitudes = useMemo(() => solicitudesGuardadas || solicitudesDemo(personas, hoyPro(), yo), [solicitudesGuardadas, personas, yo])
+  /* Las aprobadas de cada colaborador, por tipo: es lo que lee el motor. */
+  const aprobadasDe = useMemo(() => {
+    const m = new Map()
+    for (const x of solicitudes) {
+      if (x.estado !== 'aprobado') continue
+      if (!m.has(x.colabId)) m.set(x.colabId, [])
+      m.get(x.colabId).push(x)
+    }
+    return m
+  }, [solicitudes])
+  const aprobadaEn = useCallback((colabId, iso, tipo) => (aprobadasDe.get(colabId) || []).filter(x => x.tipo === tipo && cubre(x, iso)), [aprobadasDe])
+
   const grupoDe = useMemo(() => {
     const m = new Map()
     for (const g of grupos) for (const id of g.miembros) m.set(id, g)
@@ -80,13 +100,16 @@ export function AsistenciaProProvider({ children }) {
   const programacionDe = useCallback((colabId, iso) => {
     const r = reprog[`${colabId}|${iso}`]
     if (r) return r.horarioId === 'libre' ? { horario: null, origen: 'reprogramado', libre: true } : { horario: horarioPorId.get(r.horarioId) || null, origen: 'reprogramado' }
+    // Un cambio de horario aprobado reemplaza la programación de esa fecha.
+    const cambio = aprobadaEn(colabId, iso, 'cambio')[0]
+    if (cambio) return { horario: horarioPorId.get(cambio.horarioId) || null, origen: 'cambio', solicitud: cambio }
     const ind = vigente(individuales[colabId], iso)
     if (ind) return { horario: horarioPorId.get(ind.horarioId) || null, origen: 'individual' }
     const g = grupoDe.get(colabId)
     const ag = g ? vigente(g.asignaciones, iso) : null
     if (ag) return { horario: horarioPorId.get(ag.horarioId) || null, origen: 'grupo', grupo: g }
     return { horario: null, origen: null }
-  }, [reprog, individuales, grupoDe, horarioPorId])
+  }, [reprog, individuales, grupoDe, horarioPorId, aprobadaEn])
 
   /* ── CAPTURAR ── */
   const marcadores = useMemo(() => marcadoresDe(sucursales, regionales), [sucursales, regionales])
@@ -103,7 +126,17 @@ export function AsistenciaProProvider({ children }) {
     for (const iso of fechasEntre(desde, hasta)) {
       if (iso < DEMO_DESDE || iso >= hoy) continue
       const { horario } = programacionDe(colabId, iso)
-      marcasDemo(colabId, iso, horario).forEach((ts, i) => {
+      /* De vacaciones o con licencia todo el día, la demo no marca (el olvido de marcación sí marca: se olvidó). */
+      if (aprobadaEn(colabId, iso, 'vacacion').some(v => !v.medioDia) || aprobadaEn(colabId, iso, 'permiso').some(x => !x.porHora && !['m-olvido', 'm-biometrico'].includes(x.motivoId))) continue
+      /* El día que pidió horas extra, en la demo se quedó: su última salida va a la hora de fin más
+         lo pedido (y unos minutos). Así las HE de ejemplo tienen respaldo en marcaciones. */
+      const pidioHe = solicitudes.find(x => x.tipo === 'he' && x.colabId === colabId && x.desde === iso && x.estado !== 'anulado')
+      let demo = marcasDemo(colabId, iso, horario)
+      if (pidioHe && demo.length) {
+        const js = jornadasDelDia(horario, iso)
+        if (js.length) demo = [...demo.slice(0, -1), js[js.length - 1].fin + pidioHe.minutos * 60 + 240]
+      }
+      demo.forEach((ts, i) => {
         const virtual = (colabId + diaNum(iso)) % 9 === 0
         out.push({ key: `d|${colabId}|${ts}`, colabId, ts, tipo: 'sin_definir', origen: 'automatico', marcadorId: virtual ? `mv-${p.regionalId}` : `bio-${p.sucursalId}`, j: i })
       })
@@ -113,7 +146,7 @@ export function AsistenciaProProvider({ children }) {
       .map(m => ({ ...m, anulada: anuladas[m.key] || null }))
       .filter(m => conAnuladas || !m.anulada)
       .sort((a, b) => a.ts - b.ts)
-  }, [personaPorId, programacionDe, manuales, anuladas])
+  }, [personaPorId, programacionDe, manuales, anuladas, aprobadaEn, solicitudes])
 
   /* ── LIQUIDAR ── */
   const [procesos, setProcesos] = useLocalStorage(LLAVES.procesos, {})
@@ -141,16 +174,35 @@ export function AsistenciaProProvider({ children }) {
       const delDia = iso >= hoyPro() ? [] : marcas.filter(t => t >= desdeTs && t <= hastaTs)
       const jornadas = iso >= hoyPro() ? [] : procesarDia({ iso, horario: prog.horario, marcas: delDia, feriado, p })
       if (!jornadas.length) { filas.push({ fecha: iso, n: 0, sinJornada: true, libre: prog.libre, feriado: feriado?.nombre || null, futuro: iso >= hoyPro() }); continue }
+      /* Lo que justifica ese día: vacaciones, permisos y HE aprobadas. */
+      const vacs = aprobadaEn(colabId, iso, 'vacacion')
+      const perms = aprobadaEn(colabId, iso, 'permiso')
+      const hes = aprobadaEn(colabId, iso, 'he')
+      let heDia = hes.reduce((t, x) => t + (x.minutos || 0), 0)
+      const potDia = jornadas.reduce((t, j) => t + j.heMin, 0)
       for (const j of jornadas) {
-        const cal = { falta: j.falta, atraso: j.atraso, abandono: j.abandono, heMin: j.heMin, heApr: 0, rnMin: j.rnMin }
+        let just = null
+        const vac = vacs.find(v => !v.medioDia || j.n === 1)
+        if (vac) just = { tipo: 'vacacion', texto: vac.medioDia ? 'Vacación (medio día)' : 'Vacación', solicitudId: vac.id }
+        const per = perms.find(x => !x.porHora || (hmsASeg(x.horaIni) < (j.fin % 86400 || 86400) && hmsASeg(x.horaFin) > j.ini % 86400))
+        if (!just && per) { const mo = motivoPorId.get(per.motivoId); just = { tipo: 'permiso', texto: mo ? mo.nombre : 'Permiso', goce: mo?.goce !== false, solicitudId: per.id } }
+        const base = { falta: j.falta, atraso: j.atraso, abandono: j.abandono }
+        // Con goce, la jornada queda justificada. Sin goce, la falta se mantiene (falta con licencia).
+        if (just && just.goce !== false) { base.falta = 0; base.atraso = 0; base.abandono = 0 }
+        if (just && just.goce === false) { base.atraso = 0; base.abandono = 0 }
+        /* HE aprobadas: solo las que tienen respaldo en marcaciones (como mucho, la HE potencial). Se
+           reparten entre las jornadas del día según cuánto potencial tiene cada una. */
+        const heApr = heDia > 0 ? Math.min(heDia, j.heMin, potDia) : 0
+        heDia -= heApr
+        const cal = { ...base, heMin: j.heMin, heApr, rnMin: j.rnMin }
         const ed = ediciones[`${periodo.id}|${colabId}|${iso}|${j.n}`]
         const efe = { ...cal, ...(ed?.valores || {}) }
-        filas.push({ ...j, cal, efe, editada: ed || null, origen: prog.origen })
+        filas.push({ ...j, cal, efe, editada: ed || null, origen: prog.origen, justificada: just })
       }
     }
     const jornadas = filas.filter(f => !f.sinJornada)
     return { persona, filas, cal: totales(jornadas.map(f => ({ ...f.cal, tpMin: f.tpMin, tefMin: f.tefMin }))), efe: totales(jornadas.map(f => ({ ...f.efe, heMin: f.efe.heApr, tpMin: f.tpMin, tefMin: f.tefMin }))), heApr: jornadas.reduce((s, f) => s + (f.efe.heApr || 0), 0), editadas: jornadas.filter(f => f.editada).length }
-  }, [personaPorId, parametros, marcacionesDe, programacionDe, feriadoDe, ediciones])
+  }, [personaPorId, parametros, marcacionesDe, programacionDe, feriadoDe, ediciones, aprobadaEn, motivoPorId])
 
   /* ── LAS ACCIONES ── */
   const accion = (texto, extra = {}) => ({ texto, por: yo, cuando: new Date().toISOString(), ...extra })
@@ -188,11 +240,51 @@ export function AsistenciaProProvider({ children }) {
   const guardarHorario = useCallback(h => setHorarios(prev => (prev.some(x => x.id === h.id) ? prev.map(x => (x.id === h.id ? h : x)) : [...prev, { ...h, id: h.id || nuevoId('h') }])), [setHorarios])
   const guardarGrupos = useCallback(fn => setGrupos(prev => fn(prev || grupos)), [setGrupos, grupos])
 
+  /* ── LAS SOLICITUDES: pedir, decidir, anular ── */
+  const crearSolicitud = useCallback((datos, auto) => {
+    const ahora = new Date().toISOString()
+    const h = [accion(auto ? 'Registró y aprobó' : datos.estado === 'programada' ? 'Programó' : 'Pidió')]
+    setSolicitudes(prev => [...(prev || solicitudes), { id: nuevoId('s'), creada: ahora, solicitante: yo, estado: auto ? 'aprobado' : 'pendiente', ...datos, historial: h }])
+  }, [setSolicitudes, solicitudes, yo]) // eslint-disable-line react-hooks/exhaustive-deps
+  const cambiarSolicitud = useCallback((id, estado, texto, motivo, extra = {}) => setSolicitudes(prev => (prev || solicitudes).map(x => (x.id === id ? { ...x, ...extra, estado, historial: [...(x.historial || []), accion(texto, motivo ? { motivo } : {})] } : x))), [setSolicitudes, solicitudes, yo]) // eslint-disable-line react-hooks/exhaustive-deps
+  const aprobar = useCallback((id, motivo) => cambiarSolicitud(id, 'aprobado', 'Aprobó', motivo), [cambiarSolicitud])
+  const rechazar = useCallback((id, motivo) => cambiarSolicitud(id, 'rechazado', 'Rechazó', motivo), [cambiarSolicitud])
+  const anularSolicitud = useCallback((id, motivo) => cambiarSolicitud(id, 'anulado', 'Anuló', motivo), [cambiarSolicitud])
+  /* Una vacación programada (el plan) se confirma y pasa a pedirse; si no, vence. */
+  const confirmarProgramada = useCallback(id => cambiarSolicitud(id, 'pendiente', 'Confirmó la programación'), [cambiarSolicitud])
+
+  /* ¿Hay otra solicitud de ausencia (permiso o vacación) viva que se cruce con estas fechas? */
+  const seCruza = useCallback((colabId, desde, hasta, excepto) => solicitudes.find(x => x.id !== excepto && x.colabId === colabId && ['permiso', 'vacacion'].includes(x.tipo) && ['pendiente', 'aprobado', 'programada'].includes(x.estado) && x.desde <= hasta && (x.hasta || x.desde) >= desde) || null, [solicitudes])
+
+  /* EL SALDO DE VACACIONES por gestión: lo ganado por antigüedad menos lo tomado, gastando primero
+     la gestión más vieja. Lo pendiente se muestra aparte (todavía no descuenta). */
+  const saldoVacaciones = useCallback(colabId => {
+    const per = personaPorId.get(colabId)
+    const gest = gestionesDe(per?.ingreso, hoyPro()).map(g => ({ ...g, tomados: 0 }))
+    const delColab = solicitudes.filter(x => x.colabId === colabId && x.tipo === 'vacacion')
+    let tomados = delColab.filter(x => x.estado === 'aprobado').reduce((t, x) => t + (x.dias || 0), 0)
+    for (const g of gest) { const usa = Math.min(g.dias, tomados); g.tomados = usa; tomados -= usa }
+    const ganados = gest.reduce((t, g) => t + g.dias, 0)
+    const usados = gest.reduce((t, g) => t + g.tomados, 0)
+    return { gestiones: gest, ganados, tomados: usados + tomados, saldo: ganados - usados - tomados, pendientes: delColab.filter(x => x.estado === 'pendiente').reduce((t, x) => t + (x.dias || 0), 0), movimientos: delColab }
+  }, [personaPorId, solicitudes])
+
+  /* EL SALDO DE HORAS POR COMPENSAR: lo aprobado menos lo usado con el motivo «Compensación de horas». */
+  const saldoCompensacion = useCallback(colabId => {
+    const delColab = solicitudes.filter(x => x.colabId === colabId && x.estado === 'aprobado')
+    const ganados = delColab.filter(x => x.tipo === 'compensacion').reduce((t, x) => t + (x.minutos || 0), 0)
+    const usados = delColab.filter(x => x.tipo === 'permiso' && motivoPorId.get(x.motivoId)?.compensa).reduce((t, x) => t + (x.porHora ? minutosEntre(x.horaIni, x.horaFin) : 480 * fechasEntre(x.desde, x.hasta).length), 0)
+    return { ganados, usados, saldo: ganados - usados }
+  }, [solicitudes, motivoPorId])
+
+  /* HE pendientes de aprobar en un período y regional: con alguna, no se procesa. */
+  const hePendientes = useCallback((periodo, regionalId) => solicitudes.filter(x => x.tipo === 'he' && x.estado === 'pendiente' && x.desde >= periodo.inicio && x.desde <= periodo.fin && personaPorId.get(x.colabId)?.regionalId === regionalId), [solicitudes, personaPorId])
+
   /* Volver todo a como vino de fábrica (Datos de la demo). */
   const reiniciar = useCallback(() => {
     setParametros(PARAMETROS_FABRICA); setPeriodos(PERIODOS_FABRICA); setFeriados(FERIADOS_FABRICA); setHorarios(HORARIOS_FABRICA)
-    setGrupos(null); setIndividuales({}); setReprog({}); setManuales([]); setAnuladas({}); setProcesos({}); setEdiciones({})
-  }, [setParametros, setPeriodos, setFeriados, setHorarios, setGrupos, setIndividuales, setReprog, setManuales, setAnuladas, setProcesos, setEdiciones])
+    setGrupos(null); setIndividuales({}); setReprog({}); setManuales([]); setAnuladas({}); setProcesos({}); setEdiciones({}); setSolicitudes(null); setMotivos(MOTIVOS_FABRICA)
+  }, [setSolicitudes, setMotivos, setParametros, setPeriodos, setFeriados, setHorarios, setGrupos, setIndividuales, setReprog, setManuales, setAnuladas, setProcesos, setEdiciones])
 
   const valor = {
     regionales, sucursales, regionalPorId, sucursalPorId, personas, personaPorId,
@@ -200,6 +292,7 @@ export function AsistenciaProProvider({ children }) {
     horarios, horarioPorId, guardarHorario, setHorarios, grupos, guardarGrupos, grupoDe, individuales, setIndividuales, reprog, setReprog, programacionDe,
     marcadores, marcacionesDe, registrarMarcacion, importarMarcaciones, anularMarcacion, restaurarMarcacion, manuales,
     procesos, procesoDe, procesar, cerrar, reabrir, ediciones, editarEfe, resultadoDe, fechaCerrada,
+    motivos, setMotivos, motivoPorId, solicitudes, crearSolicitud, aprobar, rechazar, anularSolicitud, confirmarProgramada, seCruza, saldoVacaciones, saldoCompensacion, hePendientes, aprobadaEn,
     reiniciar,
   }
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>

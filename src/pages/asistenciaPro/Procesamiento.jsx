@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Play, Lock, LockOpen, Download, Calculator, AlertTriangle, CheckCircle2, ChevronRight, History } from 'lucide-react'
+import { Play, Lock, LockOpen, Download, Calculator, AlertTriangle, CheckCircle2, ChevronRight, History, Ban } from 'lucide-react'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { fmtFecha, fmtCuando, descargarCsv, hoyPro } from '../../data/asistenciaPro/util'
 import { fmtMMSS, fmtHHMM, fmtFalta } from '../../data/asistenciaPro/motor'
@@ -56,6 +56,10 @@ export default function Procesamiento() {
     if (periodo.fin >= hoy) out.push({ mal: true, txt: `El período todavía no terminó (cierra el ${fmtFecha(periodo.fin)}). Se procesa hasta ayer y los días que faltan quedan sin calcular.` })
     out.push(sinHorario.length ? { mal: true, txt: `${sinHorario.length} colaboradores sin horario: no se les calculan faltas ni atrasos.` } : { txt: `Los ${gente.length} colaboradores tienen horario.` })
     out.push({ txt: `${ap.marcadores.filter(m => m.regionalId === regionalId).length} marcadores de ${regional?.nombre} recibidos.` })
+    const heP = ap.hePendientes(periodo, regionalId)
+    if (heP.length && ap.parametros.solicitudes.bloquearConHePendientes) out.push({ bloquea: true, txt: `${heP.length} ${heP.length === 1 ? 'solicitud' : 'solicitudes'} de horas extra sin aprobar en el período. Hay que aprobarlas o rechazarlas antes de procesar (Por aprobar).` })
+    const otras = ap.solicitudes.filter(s => s.estado === 'pendiente' && s.tipo !== 'he' && s.desde <= periodo.fin && (s.hasta || s.desde) >= periodo.inicio && ap.personaPorId.get(s.colabId)?.regionalId === regionalId)
+    if (otras.length) out.push({ mal: true, txt: `${otras.length} permisos, vacaciones u otras solicitudes siguen pendientes: no justifican hasta que se aprueben.` })
     return out
   }, [ap, gente, periodo, hoy, regionalId, regional])
 
@@ -161,11 +165,11 @@ export default function Procesamiento() {
 
       {accion === 'procesar' && (
         <Modal titulo={pr.estado === 'no_iniciado' ? 'Procesar asistencia' : 'Volver a procesar'} Icono={Play} onCerrar={() => setAccion(null)}
-          pie={<><button type="button" className="pl-btn-cancel" onClick={() => setAccion(null)}>Cancelar</button><button type="button" className="pl-btn-save" onClick={() => { ap.procesar(periodo.id, regionalId); setAccion(null) }}>Sí, procesar</button></>}>
+          pie={<><button type="button" className="pl-btn-cancel" onClick={() => setAccion(null)}>Cancelar</button>{previos.some(x => x.bloquea) ? <button type="button" className="pl-btn-save" onClick={() => navegar('/asistencia-pro/bandeja')}>Ir a Por aprobar</button> : <button type="button" className="pl-btn-save" onClick={() => { ap.procesar(periodo.id, regionalId); setAccion(null) }}>Sí, procesar</button>}</>}>
           <p style={{ margin: '0 0 12px', fontSize: 13 }}>Se calcula <strong>{periodo.nombre}</strong> de <strong>{regional?.nombre}</strong> ({fmtFecha(periodo.inicio)} – {fmtFecha(periodo.fin)}) para {gente.length} colaboradores.{pr.estado === 'revision' && ' Los ajustes que ya hiciste se conservan.'}</p>
           <p className="ap-modal-sec">Antes de procesar</p>
           <ul className="ap-lista-prev">
-            {previos.map((x, i) => <li key={i}>{x.mal ? <AlertTriangle size={14} color="var(--dc-ambar)" /> : <CheckCircle2 size={14} color="var(--dc-verde)" />}{x.txt}</li>)}
+            {previos.map((x, i) => <li key={i}>{x.bloquea ? <Ban size={14} color="var(--dc-rojo)" /> : x.mal ? <AlertTriangle size={14} color="var(--dc-ambar)" /> : <CheckCircle2 size={14} color="var(--dc-verde)" />}{x.txt}</li>)}
           </ul>
         </Modal>
       )}
