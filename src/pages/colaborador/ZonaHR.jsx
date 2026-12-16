@@ -4,6 +4,7 @@ import { useUser } from '../../context/UserContext'
 import ZonaHRPhone from '../../components/layout/ZonaHRPhone'
 import PanelCel from '../../components/layout/PanelCel'
 import BeneficiosPhone from '../../components/layout/BeneficiosPhone'
+import RemuneracionPhone from '../../components/layout/RemuneracionPhone'
 
 /* ZONA HR — EL LANZADOR DE MÓDULOS (opción A de «Mi espacio web · Propuestas», 5 nov 2026).
    Es la Zona HR del teléfono, la misma pieza (`ZonaHRPhone`), a seis columnas y con `zoom`: el mismo
@@ -14,7 +15,9 @@ import BeneficiosPhone from '../../components/layout/BeneficiosPhone'
    su página (opción P2); los beneficios se abren en el panel del teléfono, a la derecha.
    El Organigrama es el de la persona (13 nov 2026: antes no abría para quien no administra). */
 const ADMINISTRA = ['admin', 'manager', 'auxiliar']
-const PANELES = { beneficios: 'Mis beneficios' }
+/* Mis remuneraciones abre la del teléfono —boletas, RC-IVA, vacaciones y préstamos— en el panel, como los
+   beneficios: así la web tiene lo mismo que el celular. */
+const PANELES = { beneficios: 'Mis beneficios', remuneraciones: 'Mis remuneraciones' }
 // La vacación, el permiso y el trabajo remoto se piden en su página, con la papeleta al lado (opción P2, 13 nov 2026).
 const EN_PAGINA = ['vacacion', 'permiso', 'remoto']
 
@@ -49,6 +52,7 @@ export default function ZonaHR() {
       </div>
       <PanelCel abierto={!!panel} onCerrar={cerrar} etiqueta={PANELES[panel]}>
         {panel === 'beneficios' && <BeneficiosPhone currentUser={currentUser} onVolver={cerrar} volverA="Zona HR" />}
+        {panel === 'remuneraciones' && <RemuneracionPhone currentUser={currentUser} onSalir={cerrar} />}
       </PanelCel>
     </div>
   )

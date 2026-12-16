@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import { AlertTriangle, ArrowLeft, ArrowRight, Check, LogOut, UserPlus, Users } from 'lucide-react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { AlertTriangle, ArrowLeft, ArrowRight, Check, LogOut, Save, UserPlus, Users, X } from 'lucide-react'
 import { useOnboardingData } from '../../context/OnboardingDataContext'
 import { useLocalStorage } from '../../hooks/useLocalStorage'
 import { useUnsavedChanges } from '../../context/UnsavedChangesContext'
 import { ocupanteDe, TIPOS_CARGO, nivelesDe as nivelesDeMando } from '../../data/organigramaData'
 import { descendientes, filasEje, lineaDe } from '../../data/estructuraData'
-import { esVigente } from './colaboradoresData'
+import { esVigente, colaboradoresData } from './colaboradoresData'
+import { SUCURSALES_MINISTERIO_INICIAL, LLAVE_SUCURSALES_MINISTERIO, SUCURSALES_GESTORA_INICIAL, LLAVE_SUCURSALES_GESTORA, CAJAS_SALUD_INICIAL, LLAVE_CAJAS_SALUD, etiquetaSucursal } from '../../data/remuneracion/entidades'
 import {
   EN_BLANCO, NIVELES, PASOS, PASO_PREVIA, PESTANAS, alDia, pasoPedido, pestanaDe, documentoDe, faltaParaCrear, faltasParaCrear,
   consecuenciasDe, fechaCorta, inicialesDe, nombreDe, progresoDe, progresoPorPaso, tarjetasDe, tarjetasTodas,
@@ -56,6 +57,15 @@ const LLAVE_BORRADOR = 'colaboradorBorrador'
    no es una comparación, es la pantalla. Están en el historial por si alguien las echa de
    menos, que es donde tiene que estar un andamio retirado y no en medio del archivo. */
 
+/* EDITAR ES LA MISMA FICHA, abierta con lo que la persona ya tiene. Va por su propia dirección
+   —/personas/colaboradores/:id/editar— y con `key` por id: pasar de editar a una persona a
+   editar a otra tiene que empezar de cero, no arrastrar lo que quedó escrito de la anterior.
+   Llegó con Remuneración: «Abrir ficha» de la planilla lleva aquí para completar lo que falta. */
+export function EditarColaborador() {
+  const { id } = useParams()
+  return <ColaboradorNuevo key={id} />
+}
+
 export default function ColaboradorNuevo() {
   const navigate = useNavigate()
   const {
@@ -65,7 +75,16 @@ export default function ColaboradorNuevo() {
   const at = useAsistencia()
   // La raíz de la pantalla, para encontrar desde ella el contenedor que se desplaza.
   const raiz = useRef(null)
-  const [guardado, setForm] = useLocalStorage(LLAVE_BORRADOR, EN_BLANCO)
+  const [borrador, setBorrador] = useLocalStorage(LLAVE_BORRADOR, EN_BLANCO)
+
+  /* AL EDITAR NO SE TOCA EL BORRADOR DEL ALTA. Lo que se escribe vive en memoria hasta
+     «Guardar cambios», que lo devuelve a la ficha de la persona en el directorio. Así un alta
+     a medio llenar sigue ahí cuando se vuelve a «Nuevo colaborador». */
+  const { id: idEditar } = useParams()
+  const editando = idEditar ? colaboradores.find(c => String(c.id) === idEditar) || null : null
+  const [fichaEditada, setFichaEditada] = useState(() => editando?.ficha || {})
+  const guardado = editando ? fichaEditada : borrador
+  const setForm = editando ? setFichaEditada : setBorrador
 
   /* LOS VALORES DE ARRANQUE TAMBIÉN VALEN PARA UN BORRADOR YA EMPEZADO. `useLocalStorage` usa el
      valor inicial sólo cuando no hay nada guardado, que es lo correcto para un borrador —lo que
@@ -119,6 +138,13 @@ export default function ColaboradorNuevo() {
      silla ocupada sería ofrecer sentar a dos personas en el mismo sitio. Cada opción viaja con
      lo que el puesto arrastra —área, sede, jefe— para poder enseñarlo sin recorrer el
      organigrama por campo. */
+  /* Las sucursales ante el Ministerio que la empresa cargó en Remuneración › Parámetros ›
+     Entidades: son las opciones de «Sucursal OVT» (3.55). */
+  const [sucursalesOvt] = useLocalStorage(LLAVE_SUCURSALES_MINISTERIO, SUCURSALES_MINISTERIO_INICIAL)
+  // Y las de la Gestora, para «Sucursal Gestora» (3.46).
+  const [sucursalesGst] = useLocalStorage(LLAVE_SUCURSALES_GESTORA, SUCURSALES_GESTORA_INICIAL)
+  // Y las cajas de salud activas, para «Caja de salud» (3.50).
+  const [cajasSalud] = useLocalStorage(LLAVE_CAJAS_SALUD, CAJAS_SALUD_INICIAL)
   const ctx = useMemo(() => {
     const cargos = organigrama?.cargos || []
     const unidadesOrg = organigrama?.unidades || []
@@ -313,8 +339,12 @@ export default function ColaboradorNuevo() {
       }])),
       // El organigrama tal cual, para la dependencia funcional: unidades y cargos, con sus ids.
       org: organigrama || { unidades: [], cargos: [] },
+      // Solo las activas se ofrecen; una inactiva que alguien ya tenía se sigue leyendo.
+      sucursalesMinisterio: sucursalesOvt.filter(s => s.estado === 'activa').map(etiquetaSucursal),
+      sucursalesGestora: sucursalesGst.filter(s => s.estado === 'activa').map(etiquetaSucursal),
+      cajasSalud: cajasSalud.filter(s => s.estado === 'activa').map(etiquetaSucursal),
     }
-  }, [organigrama, nodos, sucursales, colaboradores, empresa, empresasGrupo])
+  }, [organigrama, nodos, sucursales, colaboradores, empresa, empresasGrupo, sucursalesOvt, sucursalesGst, cajasSalud])
 
   const puestos = ctx.puestos
 
@@ -405,7 +435,7 @@ export default function ColaboradorNuevo() {
      arranque —Bolivia, «No» en el reingreso—, no tiene nada que perder. Y no se pregunta al
      pulsar «Guardar borrador y salir» ni al dar de alta: ahí la persona ya dijo qué quiere. */
   const { setDirty, setSaveHandler, setDiscardHandler, setTextos, guardNavigate } = useUnsavedChanges()
-  const hayRegistro = Object.keys(guardado || {}).some(k => {
+  const hayRegistro = editando ? fichaEditada !== editando.ficha : Object.keys(guardado || {}).some(k => {
     if (k.startsWith('__')) return false
     const v = guardado[k]
     const texto = v && typeof v === 'object' ? JSON.stringify(v) : String(v ?? '').trim()
@@ -414,7 +444,22 @@ export default function ColaboradorNuevo() {
     return texto !== '' && texto !== deArranque
   })
   useEffect(() => { setDirty(hayRegistro) }, [hayRegistro, setDirty])
+  /* Al editar, «guardar» en el aviso de salida guarda de verdad. Va por referencia porque el
+     aviso guarda la función una sola vez y la ficha cambia en cada letra. */
+  const guardarRef = useRef(null)
   useEffect(() => {
+    if (editando) {
+      setTextos({
+        titulo: '¿Está seguro de salir?',
+        texto: 'Hay cambios en la ficha que todavía no se guardaron.',
+        guardar: 'Guardar cambios y salir',
+        descartar: 'Salir sin guardar',
+        quedarse: 'Seguir editando',
+      })
+      setSaveHandler(() => guardarRef.current?.())
+      setDiscardHandler(() => {})
+      return () => { setDirty(false); setTextos(null); setSaveHandler(null); setDiscardHandler(null) }
+    }
     setTextos({
       titulo: '¿Está seguro de salir?',
       texto: 'El registro de este colaborador está a medio llenar. ¿Quiere guardarlo como borrador para continuar después?',
@@ -426,7 +471,7 @@ export default function ColaboradorNuevo() {
     setSaveHandler(() => {})
     setDiscardHandler(() => setForm(EN_BLANCO))
     return () => { setDirty(false); setTextos(null); setSaveHandler(null); setDiscardHandler(null) }
-  }, [setDirty, setTextos, setSaveHandler, setDiscardHandler, setForm])
+  }, [setDirty, setTextos, setSaveHandler, setDiscardHandler, setForm, editando])
   const salirPorLaMiga = () => guardNavigate(volverALista)
 
   /* CREAR ES DOS COSAS A LA VEZ y por eso vive en una sola función: la persona entra al
@@ -443,9 +488,27 @@ export default function ColaboradorNuevo() {
     setConfirmaAlta(true)
   }
 
+  /* GUARDAR LA EDICIÓN: la ficha vuelve entera a la persona, y con ella lo que el directorio
+     enseña arriba —nombre, documento, ingreso—. El resto de la fila (estado, onboarding, rol)
+     no se toca: se cambia desde sus propias acciones. */
+  function guardarEdicion() {
+    setColaboradores(prev => prev.map(c => (c.id !== editando.id ? c : {
+      ...c,
+      name: nombreDe(form) || c.name,
+      documento: documentoDe(form) || c.documento,
+      ingreso: form['3.25'] ? fechaCorta(form['3.25']) : c.ingreso,
+      ficha: form,
+    })))
+    setDirty(false)
+    navigate('/personas/colaboradores')
+  }
+  useEffect(() => { guardarRef.current = editando ? guardarEdicion : null })
+
   function darDeAlta() {
     setConfirmaAlta(false)
-    const id = Math.max(0, ...colaboradores.map(c => c.id || 0)) + 1
+    /* Por encima también de la semilla aunque la tabla esté vacía: si después se cargan los datos
+       de ejemplo, un id propio que coincidiera con uno de ellos se confundiría con el ejemplo. */
+    const id = Math.max(0, ...colaboradoresData.map(c => c.id), ...colaboradores.map(c => c.id || 0)) + 1
     /* Las claves son los ids del estudio: 3.11 es «Cargo actual», 3.22 el correo corporativo,
        3.25 la fecha de ingreso legal, 7.6 el rol en el sistema. Se leen raro y valen la pena:
        desde cualquiera de ellas se vuelve a la fila de la propuesta v1.2 que la justifica. */
@@ -504,8 +567,10 @@ export default function ColaboradorNuevo() {
   /* En Asistencia, la primera sección es la del módulo: horario, lugar, modalidad y cómo marca.
      Los campos del estudio (jornada legal, vacaciones, permisos) siguen debajo. */
   const tarjetas = enPrevia ? [] : [
-    ...(paso === 'asistencia' ? [{ id: 'at-modulo', titulo: 'Asignación de asistencia', desc: 'Su horario, dónde marca y cómo marca. Desde su primer día aparece en Hoy y en su app.', campos: [] }] : []),
-    ...tarjetasDe(paso, form, ctx, nivel),
+    /* Al editar no va: la asignación se cambia en Asistencia › Configuración › Asignaciones. */
+    ...(paso === 'asistencia' && !editando ? [{ id: 'at-modulo', titulo: 'Asignación de asistencia', desc: 'Su horario, dónde marca y cómo marca. Desde su primer día aparece en Hoy y en su app.', campos: [] }] : []),
+    /* Quien ya está en el directorio no es un reingreso: la tarjeta que lo pregunta sobra. */
+    ...tarjetasDe(paso, form, ctx, nivel).filter(t => !(editando && t.id === 'reingreso')),
   ]
   const pasoActual = PASOS[indice]
   const pestana = pestanaDe(paso)
@@ -680,14 +745,29 @@ export default function ColaboradorNuevo() {
           SE LLAMA «BORRADOR» PARA NO CONFUNDIRSE CON EL ALTA. Decía «Guardar y salir» y se leía
           como si guardar fuera crear a la persona; lo que queda es un borrador, y la palabra
           lo dice. «Y salir» porque además saca de la pantalla: un botón dice todo lo que hace. */}
-      <button className="pl-btn-cancel" onClick={volverALista}>
-        <LogOut size={14} /> Guardar borrador y salir
-      </button>
+      {editando ? (
+        <button className="pl-btn-cancel" onClick={salirPorLaMiga}>
+          <X size={14} /> Cancelar
+        </button>
+      ) : (
+        <button className="pl-btn-cancel" onClick={volverALista}>
+          <LogOut size={14} /> Guardar borrador y salir
+        </button>
+      )}
+      {editando && !enPrevia && (
+        <button className="pl-btn-cancel" onClick={guardarEdicion}>
+          <Save size={14} /> Guardar cambios
+        </button>
+      )}
 
       {/* «DAR DE ALTA» Y NO «CREAR COLABORADOR». A una persona no se la crea: se la da de alta,
           que es como lo dice RR.HH. —alta en la Gestora, en la Caja, en planilla—. Sin el nombre
           en el botón porque la tapa lo enseña en grande justo encima. */}
-      {enPrevia ? (
+      {enPrevia && editando ? (
+        <button className="pl-btn-save" onClick={guardarEdicion}>
+          <Save size={14} /> Guardar cambios
+        </button>
+      ) : enPrevia ? (
         <button className="pl-btn-save" onClick={crear} title={falta?.que || undefined}>
           <UserPlus size={14} /> Dar de alta
         </button>
@@ -761,7 +841,7 @@ export default function ColaboradorNuevo() {
           </button>
         </nav>
         <span className="cn-miga-sep" aria-hidden="true">›</span>
-        <h1 className="cn-miga-fin">Nuevo colaborador</h1>
+        <h1 className="cn-miga-fin">{editando ? `Editar · ${editando.name}` : 'Nuevo colaborador'}</h1>
       </div>
 
       {/* ── EL CUERPO ──

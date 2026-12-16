@@ -36,6 +36,23 @@ const users = [
   // teléfono, entre una reunión y otra — así que el buddy necesita su propia demo móvil.
   // Va graduado porque solo puede ser buddy quien ya pasó por su propio onboarding.
   { id: 9, name: 'Diego Morales', role: 'buddy', roleLabel: 'Buddy Mobile — Tecnología', cargo: 'Desarrollador Backend', initials: 'DM', color: '#3b82f6', mobile: true, onbGraduado: true },
+  /* LA CADENA DE APROBACIÓN DE LA PLANILLA, para poder recorrerla (06/10/2026): Ximena prepara y
+     envía, Juan Pérez (arriba) aprueba como Jefe de RRHH y Andrés como Gerencia General. Son dos
+     de los casos de prueba de Remuneración, así que existen en el directorio con su ficha.
+     Van como administradores porque hoy es el único rol que entra a Remuneración: los perfiles
+     de planilla (prepara, aprueba, consulta) llegan con «Roles y permisos». */
+  { id: 10, name: 'Ximena Gutiérrez Choque', role: 'admin', roleLabel: 'Planillas — Analista de Nóminas', cargo: 'Analista de Nóminas', initials: 'XG', color: '#0891b2', onbNA: true, colaboradorId: 70 },
+  { id: 11, name: 'Andrés Montenegro Lagos', role: 'admin', roleLabel: 'Planillas — Gerencia General', cargo: 'Gerente General', initials: 'AM', color: '#1e3a8a', onbNA: true, colaboradorId: 76 },
+  /* QUIEN CARGA LAS COMISIONES DE VENTAS (Etapa 2, 17/10/2026): Lucía, otro de los casos de
+     prueba, es responsable del bono «Comisión de ventas» de ejemplo. Entra como colaboradora
+     —no ve Remuneración— y en Mi espacio le aparece «Montos de bonos», solo con su gente.
+     `colaboradorId` une la cuenta con su ficha: es lo que el bono guarda como responsable. */
+  { id: 12, name: 'Lucía Fernández Romero', role: 'colaborador', roleLabel: 'Responsable de comisiones — Marketing', cargo: 'Gerente de Marca', initials: 'LF', color: '#db2777', onbNA: true, colaboradorId: 73 },
+  /* LUCÍA EN EL CELULAR (26/11/2026): la misma Lucía, con la app del teléfono, para recorrer Zona HR ›
+     Mis remuneraciones con datos de verdad: tiene boletas de sueldo, aguinaldo, prima y retroactivo y
+     un saldo a favor del RC-IVA. Carlos, el otro colaborador del teléfono, no tiene ficha en la
+     planilla; darle una cambiaría las planillas aprobadas de la demo. */
+  { id: 13, name: 'Lucía Fernández Romero', role: 'colaborador', roleLabel: 'Colaboradora Mobile — Marketing', cargo: 'Gerente de Marca', initials: 'LF', color: '#db2777', mobile: true, onbNA: true, colaboradorId: 73 },
 ]
 
 const UserContext = createContext()

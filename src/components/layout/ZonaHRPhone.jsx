@@ -9,6 +9,7 @@ import { useMisPedidos } from '../../hooks/useMisPedidos'
 import { useAsistencia } from '../../context/AsistenciaContext'
 import { saldoVacaciones } from '../../data/asistenciaData'
 import { useAncho } from '../../hooks/useAncho'
+import { useMisBoletas } from '../../pages/remuneracion/delColaborador'
 
 /* ── ZONA HR (lienzo «Zona HR, sin alejarse de los círculos», C3) ──
    Lanzador de módulos del colaborador. Se mantienen los círculos con borde menta y el orden de siempre;
@@ -28,7 +29,7 @@ const MODULOS = [
   { icon: ClipboardCheck, label: 'Evaluaciones', linea: 'Su evaluación de desempeño', palabras: 'desempeno evaluacion' },
   { icon: ClipboardList, label: 'Encuestas', linea: 'Encuestas de la empresa', palabras: 'encuesta opinion clima' },
   { icon: TrendingUp, label: 'PDI', linea: 'Su plan de desarrollo', palabras: 'plan desarrollo individual metas crecer' },
-  { icon: DollarSign, label: 'Mis remuneraciones', linea: 'Sus boletas de pago', palabras: 'boleta boletas sueldo pago salario planilla' },
+  { icon: DollarSign, label: 'Mis remuneraciones', destino: 'remuneraciones', pendientes: 'remuneraciones', linea: 'Sus boletas, su RC-IVA, vacaciones y préstamos', palabras: 'boleta boletas sueldo pago salario planilla rc-iva iva formulario 110 aguinaldo prima prestamo anticipo' },
   { icon: Bot, label: 'Agente de IA', linea: 'Pregúntele lo que necesite', palabras: 'asistente preguntas ayuda bot' },
   { icon: Folder, label: 'Archivos', linea: 'Archivos compartidos', palabras: 'carpetas compartidos' },
   { icon: Calendar, label: 'Calendario', destino: 'calendario', linea: 'Feriados, eventos y cumpleaños', palabras: 'feriados eventos cumpleanos fechas' },
@@ -51,7 +52,9 @@ export default function ZonaHRPhone({ currentUser, onNavegar, conOnboarding = tr
   const [q, setQ] = useState('')
   const [enfocado, setEnfocado] = useState(false)
   const campo = useRef(null)
-  const cuantos = { solicitudes: pendientes.length, documentos: md?.porHacer?.length || 0 }
+  /* Mis remuneraciones lleva el número de boletas publicadas que todavía no abrió (Remuneración, 26/11/2026). */
+  const { items: boletas } = useMisBoletas(currentUser.colaboradorId)
+  const cuantos = { solicitudes: pendientes.length, documentos: md?.porHacer?.length || 0, remuneraciones: boletas.filter(it => !it.est.vista).length }
   const palabras = palabrasDe(q)
   const visibles = conOnboarding ? MODULOS : MODULOS.filter(m => m.destino !== 'onboarding')
   const modulos = palabras.length ? visibles.filter(m => coincide(palabras, `${m.label} ${m.linea} ${m.palabras}`)) : visibles

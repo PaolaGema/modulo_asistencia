@@ -19,6 +19,13 @@ const pageHeaders = {
   '/onboarding/conocimiento': { title: 'Recursos corporativos' },
   '/onboarding/configuracion': { title: 'Configuración avanzada' },
   '/personas/colaboradores': { title: 'Colaboradores' },
+  '/remuneracion': { title: 'Remuneración' },
+  '/remuneracion/planilla': { title: 'Planillas' },
+  '/remuneracion/parametros': { title: 'Parámetros' },
+  '/remuneracion/parametros/bonos': { title: 'Parámetros' },
+  '/remuneracion/parametros/descuentos': { title: 'Parámetros' },
+  '/remuneracion/parametros/rc-iva': { title: 'Parámetros' },
+  '/remuneracion/parametros/entidades': { title: 'Parámetros' },
   '/comunicacion/anuncios': { title: 'Gestión de anuncios' },
   '/comunicacion/reconocimientos': { title: 'Reconocimientos' },
   '/comunicacion/eventos': { title: 'Gestión de eventos' },
@@ -59,11 +66,14 @@ export default function Header({ floating }) {
   const isInicio = location.pathname.startsWith('/inicio')
   const isMiEspacio = location.pathname.startsWith('/mi-espacio')
   const isComunicacion = location.pathname.startsWith('/comunicacion')
+  const isRemuneracion = location.pathname.startsWith('/remuneracion')
   const isCalendario = location.pathname === '/inicio/calendario'
   // La ficha de una asignación sigue siendo Seguimiento: la barra no cambia de nombre al
   // entrar a una persona, el "volver" de la pantalla es el que ubica.
   const pageInfo = pageHeaders[location.pathname]
     ?? (location.pathname.startsWith('/onboarding/asignaciones/') ? pageHeaders['/onboarding/asignaciones'] : undefined)
+    // Lo mismo con un mes de planilla: sigue siendo «Planillas».
+    ?? (location.pathname.startsWith('/remuneracion/planilla/') ? pageHeaders['/remuneracion/planilla'] : undefined)
   const headerTitle = pageInfo?.title
     ?? (currentUser.role === 'admin' ? 'Dashboard' : currentUser.role === 'manager' ? 'Mi equipo' : 'Mi Onboarding')
   const headerSubtitle = isCalendario ? 'Eventos y actividades programadas'
@@ -72,6 +82,7 @@ export default function Header({ floating }) {
     : isOrganizacion ? 'Organización'
     : isPersonas ? 'Módulo de Personas'
     : isComunicacion ? 'Módulo de Comunicación'
+    : isRemuneracion ? 'Módulo de Remuneración'
     : 'Módulo de Onboarding'
 
   const totalDocs = recursos.reduce((s, c) => s + c.docs.length, 0)

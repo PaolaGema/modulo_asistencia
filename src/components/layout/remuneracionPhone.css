@@ -1,0 +1,185 @@
+/* ZONA HR › MIS REMUNERACIONES, la app del celular (26/11/2026).
+
+   Sale de las maquetas «App de Souly · Remuneración» v2 (26/11), aprobadas por Israel con D1 (la
+   pantalla con la última boleta y dos entradas) y D2 (la boleta se comparte y se descarga). Las
+   medidas son las de la maqueta, dibujada a 340 px; el teléfono del prototipo mide 280 y escribe en
+   letra chica (la Zona HR usa 6,5 a 11 px), así que todo va dentro de `.mr` con `zoom` para quedar a
+   la misma escala que el resto de la app. */
+
+.mr { zoom: .7; min-height: 100%; background: #f8fafc; color: #334155; font-family: inherit; }
+.mr *, .mr-capa * { box-sizing: border-box; }
+.mr-pad { padding: 16px 16px 14px; }
+.mr button { font-family: inherit; }
+
+.mr-volver { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; background: none; border: 0; padding: 0; cursor: pointer; }
+.mr-bt { width: 36px; height: 36px; border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; display: inline-flex; align-items: center; justify-content: center; color: #0C2D40; flex-shrink: 0; cursor: pointer; }
+.mr-volver b { font-size: 15px; color: #0C2D40; }
+.mr-sobre { font-size: 12px; color: #94a3b8; }
+.mr-tit { font-size: 22px; font-weight: 800; color: #0C2D40; line-height: 1.25; margin: 0; }
+.mr-sub { font-size: 13px; color: #64748b; margin: 3px 0 0; line-height: 1.45; }
+.mr-sec { font-size: 11.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #64748b; margin: 20px 2px 8px; }
+
+.mr-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; }
+.mr-lista { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; }
+.mr-it { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 15px; border: 0; border-top: 1px solid #e2e8f0; background: #fff; text-align: left; cursor: pointer; color: inherit; }
+.mr-it:first-child { border-top: 0; }
+.mr-it.estatico { cursor: default; }
+.mr-it.nueva { background: linear-gradient(90deg, #e8fbf3, #fff 60%); }
+.mr-it .ic { width: 40px; height: 40px; border-radius: 11px; background: #e8fbf3; color: #0f8a5f; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.mr-it .tx { flex: 1; min-width: 0; }
+.mr-it .tx b { display: block; font-size: 14.5px; color: #0C2D40; font-weight: 600; }
+.mr-it .tx small { display: block; font-size: 12.5px; color: #64748b; margin-top: 1px; }
+.mr-it .der { text-align: right; flex-shrink: 0; }
+.mr-it .der b { display: block; font-size: 14.5px; color: #0C2D40; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mr-it .der small { display: block; font-size: 12px; color: #64748b; }
+.mr-it .flecha { color: #94a3b8; }
+.mr-punto { width: 9px; height: 9px; border-radius: 50%; background: #ea580c; flex-shrink: 0; }
+
+.mr-chip { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; font-size: 11.5px; font-weight: 700; border-radius: 99px; padding: 3px 10px; margin-top: 4px; }
+.mr-chip.nueva { background: #e8fbf3; color: #0f8a5f; }
+.mr-chip.nueva::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #0f8a5f; }
+.mr-chip.gris { background: #f1f5f9; color: #64748b; }
+.mr-chip.ambar { background: #fff7e6; color: #d97706; }
+.mr-chip.verde { background: #e8fbf3; color: #0f8a5f; }
+.mr-chip.rojo { background: #fdecea; color: #b42318; }
+
+.mr-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border-radius: 14px; padding: 14px; font-size: 15px; font-weight: 700; border: 0; cursor: pointer; }
+.mr-btn.p { background: #0C2D40; color: #fff; }
+.mr-btn.v { background: #00E091; color: #0C2D40; }
+.mr-btn:disabled { opacity: .45; cursor: not-allowed; }
+.mr-fijo { position: sticky; bottom: 0; background: linear-gradient(rgba(248,250,252,0), #f8fafc 30%); padding: 18px 0 4px; margin-top: 6px; }
+.mr-enlace { display: block; margin: 12px auto 0; background: none; border: 0; font-size: 13px; font-weight: 700; color: #0C2D40; text-decoration: underline; cursor: pointer; }
+.mr-vacio { text-align: center; padding: 26px 16px; font-size: 13.5px; color: #64748b; }
+.mr-vacio b { display: block; color: #0C2D40; font-size: 15px; margin-bottom: 4px; }
+
+/* La última boleta (pantalla 2) */
+.mr-ultima { display: block; width: 100%; text-align: left; border: 0; cursor: pointer; background: #0C2D40; color: #fff; border-radius: 18px; padding: 17px; margin-top: 16px; position: relative; overflow: hidden; }
+.mr-ultima::after { content: ""; position: absolute; right: -40px; top: -40px; width: 140px; height: 140px; border-radius: 50%; background: rgba(0,224,145,.12); }
+.mr-ultima small { font-size: 12.5px; color: rgba(255,255,255,.7); }
+.mr-ultima .monto { font-size: 30px; font-weight: 800; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+.mr-ultima .monto em { font-style: normal; font-size: 15px; font-weight: 600; color: rgba(255,255,255,.7); margin-right: 3px; }
+.mr-ultima .pie { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; position: relative; z-index: 1; min-height: 24px; }
+.mr-ultima .mr-chip { margin: 0; background: rgba(0,224,145,.16); color: #00E091; }
+.mr-ultima .mr-chip::before { background: #00E091; }
+.mr-ultima .ver { margin-left: auto; font-size: 13.5px; font-weight: 700; color: #00E091; display: flex; align-items: center; gap: 3px; }
+
+/* Mis boletas: el año en un selector (Refero: PayPal) */
+.mr-anio { display: flex; align-items: center; justify-content: space-between; background: #fff; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 8px 12px; margin-top: 16px; position: relative; }
+.mr-anio small { display: block; font-size: 11.5px; color: #64748b; }
+.mr-anio b { font-size: 16px; color: #0C2D40; }
+.mr-anio select { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 16px; }
+.mr-corr { font-size: 12px; color: #b45309; }
+.mr-pie-lista { font-size: 12.5px; color: #94a3b8; text-align: center; margin-top: 14px; }
+
+/* La boleta, como documento (Refero: Revolut, Loowner) */
+.mr-visor { background: #e7ecf1; min-height: 100%; padding-bottom: 6px; }
+.mr-vbar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; background: #fff; border-bottom: 1px solid #e2e8f0; padding: 11px 12px; }
+.mr-vbar .t { flex: 1; min-width: 0; }
+.mr-vbar .t b { display: block; font-size: 15px; color: #0C2D40; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mr-vbar .t small { display: block; font-size: 11.5px; color: #64748b; }
+.mr-hoja { margin: 12px 10px 0; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 2px rgba(15,23,42,.10), 0 10px 26px rgba(15,23,42,.10); }
+.mr-hoja .bl-doc { zoom: 1 !important; }
+.mr-vista { display: flex; align-items: center; gap: 7px; margin: 12px 14px 0; font-size: 12px; color: #0f8a5f; font-weight: 600; }
+.mr-visor .mr-fijo { background: linear-gradient(rgba(231,236,241,0), #e7ecf1 30%); padding: 18px 10px 4px; }
+
+/* Mi RC-IVA: la tarea arriba */
+.mr-tarea { margin-top: 16px; background: #fff; border: 1.5px solid #f6d08a; border-radius: 18px; overflow: hidden; }
+.mr-tarea.tranquila { border-color: #e2e8f0; }
+.mr-tarea .tope { display: flex; justify-content: space-between; align-items: center; background: #fff7e6; padding: 10px 15px; font-size: 12.5px; font-weight: 600; color: #7c4a03; }
+.mr-tarea .tope span { display: flex; align-items: center; gap: 6px; }
+.mr-tarea .tope b { background: #d97706; color: #fff; border-radius: 99px; padding: 2px 10px; font-size: 11.5px; }
+.mr-tarea .cuerpo { padding: 13px 15px 15px; }
+.mr-tarea h4 { font-size: 17px; color: #0C2D40; font-weight: 800; margin: 0; }
+.mr-tarea .hasta { font-size: 13px; color: #64748b; margin: 2px 0 0; }
+.mr-compara { margin-top: 12px; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
+.mr-compara > div { display: flex; justify-content: space-between; align-items: center; padding: 10px 13px; font-size: 13.5px; }
+.mr-compara > div + div { border-top: 1px solid #e2e8f0; }
+.mr-compara span { min-width: 0; padding-right: 8px; }
+.mr-compara b { font-variant-numeric: tabular-nums; color: #0C2D40; font-size: 14.5px; white-space: nowrap; }
+.mr-compara small { display: block; font-size: 11.5px; color: #94a3b8; font-weight: 500; }
+.mr-compara .bien { background: #e8fbf3; color: #0b5e41; }
+.mr-compara .bien b { color: #0f8a5f; }
+.mr-papel { font-size: 12px; color: #64748b; text-align: center; margin: 10px 0 0; }
+.mr-calma { margin-top: 16px; background: #e8fbf3; border: 1px solid #bfeedb; border-radius: 18px; padding: 18px 16px; text-align: center; }
+.mr-calma .ic { width: 46px; height: 46px; border-radius: 50%; background: #fff; color: #0f8a5f; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; }
+.mr-calma h4 { font-size: 16px; color: #0b5e41; font-weight: 800; margin: 0; }
+.mr-calma p { font-size: 13.5px; color: #0b5e41; margin: 4px 0 0; line-height: 1.45; }
+.mr-rechazo { margin-top: 14px; background: #fdecea; border: 1px solid #f5c2bc; border-radius: 14px; padding: 12px 13px; font-size: 13px; line-height: 1.45; color: #7a1f16; display: flex; gap: 8px; }
+.mr-saldo { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; margin-top: 12px; }
+.mr-saldo small { display: block; font-size: 12.5px; color: #64748b; }
+.mr-saldo b { font-size: 21px; color: #0C2D40; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mr-saldo .para { font-size: 12px; color: #64748b; }
+
+/* Enviado: los pasos (Refero: Coinbase) */
+.mr-f110 { padding: 15px 16px; margin-top: 16px; }
+.mr-f110 .cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.mr-f110 .cab b { font-size: 15px; color: #0C2D40; }
+.mr-f110 .cab .mr-chip { margin: 0; }
+.mr-f110 .monto { font-size: 13.5px; color: #64748b; margin: 2px 0 0; }
+.mr-f110 .monto b { color: #0C2D40; }
+.mr-pasos { margin-top: 13px; }
+.mr-pa { display: flex; gap: 11px; position: relative; padding-bottom: 14px; }
+.mr-pa:last-child { padding-bottom: 0; }
+.mr-pa::before { content: ""; position: absolute; left: 12px; top: 26px; bottom: 2px; width: 2px; background: #e2e8f0; }
+.mr-pa:last-child::before { display: none; }
+.mr-pa .c { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 12px; font-weight: 700; }
+.mr-pa.ok .c { background: #0f8a5f; color: #fff; }
+.mr-pa.va .c { background: #fff7e6; color: #d97706; border: 2px solid #d97706; }
+.mr-pa.falta .c { background: #f1f5f9; color: #94a3b8; border: 1.5px solid #e2e8f0; }
+.mr-pa b { display: block; font-size: 13.5px; color: #0C2D40; }
+.mr-pa small { display: block; font-size: 12px; color: #64748b; }
+
+/* El formulario (Refero: REKKI) */
+.mr-et { display: block; font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #0C2D40; margin: 20px 2px 7px; }
+.mr-et small { font-weight: 500; letter-spacing: .03em; color: #94a3b8; text-transform: none; font-size: 12px; }
+.mr-inp { display: flex; align-items: baseline; gap: 8px; background: #fff; border: 1.5px solid #0C2D40; border-radius: 14px; padding: 12px 15px; }
+.mr-inp span { font-size: 15px; color: #64748b; font-weight: 600; }
+.mr-inp input { flex: 1; min-width: 0; border: 0; outline: none; background: none; font-family: inherit; font-size: 24px; font-weight: 700; color: #0C2D40; font-variant-numeric: tabular-nums; padding: 0; }
+.mr-ayuda-c { font-size: 12.5px; color: #64748b; margin: 6px 2px 0; }
+.mr-revisar { display: flex; gap: 9px; align-items: flex-start; margin-top: 10px; background: #fff7e6; border: 1px solid #fde3b0; border-radius: 12px; padding: 10px 12px; font-size: 12.5px; line-height: 1.45; color: #7c4a03; cursor: pointer; }
+.mr-revisar input { margin-top: 3px; width: 16px; height: 16px; }
+.mr-adj { display: flex; gap: 12px; align-items: center; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px; }
+.mr-adj .mini { width: 54px; height: 70px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f1f5f9 center / cover no-repeat; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #64748b; }
+.mr-adj .tx { flex: 1; min-width: 0; font-size: 12.5px; }
+.mr-adj .tx b { display: block; color: #0C2D40; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mr-adj .tx small { color: #0f8a5f; font-weight: 600; display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+.mr-adj .quitar { background: none; border: 0; font-size: 13px; font-weight: 700; color: #0C2D40; text-decoration: underline; cursor: pointer; }
+.mr-agregar { display: flex; width: 100%; align-items: center; justify-content: center; gap: 8px; border: 1.5px dashed #9fb3c4; border-radius: 14px; padding: 18px; color: #0C2D40; font-size: 14px; font-weight: 600; background: #fff; cursor: pointer; }
+.mr-error { display: block; font-size: 12px; color: #b42318; margin: 6px 2px 0; }
+.mr-ayuda { font-size: 12.5px; color: #64748b; margin-top: 16px; line-height: 1.5; display: flex; gap: 7px; }
+
+/* Lo que va encima del teléfono: la hoja de opciones y el aviso (se dibujan en el marco, no en el scroll) */
+.mr-capa { position: absolute; inset: 0; z-index: 30; zoom: .7; font-family: inherit; pointer-events: none; }
+.mr-velo { position: absolute; inset: 0; background: rgba(12,45,64,.45); pointer-events: auto; }
+.mr-hojaop { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 24px 24px 0 0; padding: 10px 16px 34px; box-shadow: 0 -10px 30px rgba(0,0,0,.15); pointer-events: auto; }
+.mr-hojaop .asa { width: 40px; height: 4px; border-radius: 9px; background: #cbd5e1; margin: 0 auto 12px; }
+.mr-hojaop h4 { font-size: 16px; color: #0C2D40; font-weight: 700; margin: 0; }
+.mr-hojaop p { font-size: 13px; color: #64748b; margin: 2px 0 12px; }
+.mr-op { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 14px; margin-top: 8px; cursor: pointer; }
+.mr-op input { display: none; }
+.mr-op .ic { width: 40px; height: 40px; border-radius: 11px; background: #e8fbf3; color: #0f8a5f; display: flex; align-items: center; justify-content: center; }
+.mr-op b { display: block; font-size: 14.5px; color: #0C2D40; }
+.mr-op small { display: block; font-size: 12px; color: #64748b; }
+.mr-cancelar { display: block; width: 100%; text-align: center; font-size: 14.5px; font-weight: 700; color: #64748b; margin-top: 14px; background: none; border: 0; cursor: pointer; }
+.mr-toast { position: absolute; left: 16px; right: 16px; bottom: 42px; display: flex; align-items: center; gap: 9px; background: #0C2D40; color: #fff; border-radius: 13px; padding: 12px 14px; font-size: 13.5px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.25); pointer-events: auto; animation: mr-sube .25s ease-out; }
+.mr-toast svg { color: #00E091; flex-shrink: 0; }
+@keyframes mr-sube { from { transform: translateY(12px); opacity: 0 } to { transform: none; opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .mr-toast { animation: none; } }
+
+/* Mis vacaciones y Mis préstamos y anticipos (26/11/2026) */
+.mr-grande { margin-top: 16px; background: #0C2D40; color: #fff; border-radius: 18px; padding: 17px; }
+.mr-grande.espera { background: #fff; color: #0C2D40; border: 1px solid #e2e8f0; }
+.mr-grande small { font-size: 12.5px; opacity: .75; display: block; }
+.mr-grande .monto { font-size: 30px; font-weight: 800; margin: 2px 0; font-variant-numeric: tabular-nums; }
+.mr-grande .monto em { font-style: normal; font-size: 15px; font-weight: 600; opacity: .75; }
+.mr-nota { font-size: 13px; color: #475569; line-height: 1.5; margin: 12px 2px 0; }
+.mr-deuda { padding: 14px 15px; margin-top: 10px; }
+.mr-deuda .cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.mr-deuda .cab b { font-size: 14.5px; color: #0C2D40; }
+.mr-deuda .cab .mr-chip { margin: 0; }
+.mr-deuda .det { font-size: 12.5px; color: #64748b; margin: 3px 0 0; line-height: 1.45; }
+.mr-deuda .fila { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: #475569; margin-top: 8px; }
+.mr-deuda .fila b { color: #0C2D40; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mr-deuda .fila.cuota { background: #f1f5f9; border-radius: 10px; padding: 8px 10px; }
+.mr-barra { height: 8px; border-radius: 99px; background: #e2e8f0; overflow: hidden; margin-top: 12px; }
+.mr-barra span { display: block; height: 100%; background: #00B876; border-radius: 99px; }

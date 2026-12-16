@@ -11613,3 +11613,154 @@ html.vt-volver::view-transition-old(telefono) { z-index: 3; }
 .pl-dropdown-menu:has(.pl-dd-punto) { max-height: 340px; }
 .pl-dropdown-trigger > .pl-dd-trigger-estado { flex: 1 1 auto !important; max-width: none !important; width: auto; margin-right: 6px; } .pl-dd-trigger-estado > b { margin-left: auto; }
 .pl-dropdown-trigger.at-dd-estados { padding-right: 12px !important; }
+
+/* ═══════════ REMUNERACIÓN (Planillas y salarios) ═══════════
+   Traído del prototipo «Planillas y salarios» el 15/12/2026. Las tablas del módulo llevan
+   `rm-tabla` para que el estilo de sus campos no cambie las tablas de los demás módulos. */
+/* La foto se apoya encima de las iniciales (ver `Avatar.jsx`): sin esto se veían las dos, una al
+   lado de la otra. */
+.as-avatar { position: relative; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; }
+.as-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Lo que todavía no existe (Remuneración): se ve, más tenue, y no responde. */
+.mn-caja.abierto .mn-sub-item.pronto { opacity: .42; cursor: default; }
+.mn-sub-item.pronto:hover { background: transparent; }
+.cfg-editar-nota.error { color: #B91C1C; font-weight: 600; }
+.dark .cfg-editar-nota.error { color: #F87171; }
+/* ---------- Parámetros generales (Remuneración) ----------
+   Dos parámetros y dos formas de mostrarlos, porque son cosas distintas: la base del año se ELIGE
+   —dos tarjetas, una marcada— y el mínimo nacional se CARGA —un valor grande y un botón para
+   registrar el siguiente—. Todo con los tokens del tema: estas tarjetas se usan tanto en modo
+   oscuro como en claro y un verde escrito a mano se queda plano contra el fondo navy. */
+/* Las dos opciones, del mismo tamaño y una al lado de la otra: elegir entre dos formas de contar
+   es compararlas, y una lista de radios en columna obliga a leer la segunda desde la memoria de
+   la primera. */
+.pg-opciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.pg-opcion {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border-dark);
+  background: var(--surface-card);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color .12s, background .12s, box-shadow .12s;
+}
+.pg-opcion:hover { border-color: var(--navy); }
+/* La elegida se marca con el borde y un halo, no solo con el fondo: el fondo verde claro casi no
+   se distingue del blanco en una pantalla con brillo bajo, que es como se mira una oficina. */
+.pg-opcion.sel {
+  border-color: var(--green-fuerte);
+  background: var(--green-bg);
+  box-shadow: 0 0 0 1px var(--green-fuerte);
+}
+.pg-opcion-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pg-opcion-dias { font-size: 19px; font-weight: 800; color: var(--text-heading); letter-spacing: -.01em; }
+.pg-opcion-check { color: var(--green-fuerte); flex-shrink: 0; }
+.pg-opcion-tit { font-size: 12.5px; font-weight: 700; color: var(--text-heading); }
+.pg-opcion-txt { font-size: 11.5px; color: var(--text-muted); line-height: 1.55; }
+.pg-opcion-quien { font-size: 11px; color: var(--text-muted); line-height: 1.55; font-style: italic; }
+/* El mínimo vigente, en grande. Es el dato que alguien viene a comprobar —«¿está cargado el de
+   este año?»— y tiene que contestarse sin leer una tabla. */
+.pg-valor { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.pg-monto {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text-heading);
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+.pg-desde { font-size: 11.5px; color: var(--text-muted); }
+/* El alta del valor nuevo va DENTRO de la tarjeta y no en un modal: los dos campos se llenan
+   mirando el valor vigente que está justo arriba, que es de lo que hay que diferenciarse. */
+.pg-alta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 11px;
+  border: 1px dashed var(--border-dark);
+  background: var(--surface-hover);
+}
+.pg-alta .cfg-campo { min-width: 180px; }
+.pg-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.pg-pie > button { flex-shrink: 0; white-space: nowrap; }
+/* CAMPOS DENTRO DE UNA TABLA EDITABLE.
+   Sin esto los inputs de una celda se ven como texto plano y nadie se entera de que puede
+   escribir ahí: la tabla parece de solo lectura aunque esté en modo edición. Mismo aspecto que un
+   campo de formulario, en el ancho que tolera una celda. Lo usan la escala del bono de
+   antigüedad, los tramos del Aporte Nacional Solidario y el histórico de la UFV. */
+.rm-tabla input {
+  width: 100%;
+  max-width: 120px;
+  padding: 5px 8px;
+  border: 1px solid var(--border-dark, var(--border));
+  border-radius: 7px;
+  background: var(--surface-card);
+  color: var(--text-heading);
+  font-family: inherit;
+  font-size: 12.5px;
+}
+.rm-tabla input:focus { outline: none; border-color: var(--navy); }
+/* ---------- Planilla de salarios (Remuneración) ----------
+   Una tabla ancha de montos: los números van alineados a la derecha y con cifras de ancho fijo,
+   para que las columnas se puedan sumar con la vista. El líquido pagable es lo que se viene a
+   mirar, así que es lo único en negrita fuerte. */
+.pll-kpi-val { font-size: 22px; font-variant-numeric: tabular-nums; }
+.pll-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
+.pll-buscar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 12px; min-width: 240px;
+  border: 1px solid var(--border-dark); border-radius: 10px;
+  background: var(--surface-card); color: var(--text-muted);
+}
+.pll-buscar input { border: none; outline: none; background: transparent; font: inherit; font-size: 13px; color: var(--text-heading); width: 100%; }
+.pll-tabla { font-size: 12.5px; }
+.pll-tabla th, .pll-tabla td { white-space: nowrap; }
+.pll-tabla td { padding: 9px 12px; }
+.pll-tabla .num { text-align: right; font-variant-numeric: tabular-nums; }
+.pll-tabla td.num input { max-width: 76px; text-align: right; }
+.pll-tabla tfoot td {
+  padding: 11px 12px; font-weight: 700; color: var(--text-heading);
+  border-top: 1px solid var(--border); background: var(--table-head-bg);
+}
+.pll-tenue { color: var(--text-muted); }
+.pll-fuerte { font-weight: 600; color: var(--text-heading); }
+.pll-liquido { font-weight: 800; color: var(--text-heading); }
+.pll-aviso { color: var(--amber, #b45309); display: inline-flex; margin-left: 4px; cursor: help; }
+.pll-sin { background: var(--surface-hover); }
+.pll-falta { color: var(--text-muted); font-style: italic; white-space: normal !important; }
+.pll-link { color: var(--blue); font-style: normal; font-size: 12.5px; }
+.pll-fuera { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+.pll-fuera-fila {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border: 1px solid var(--border-dark); border-radius: 10px;
+}
+/* LOS PENDIENTES EN EL MENÚ (11/11/2026, «Por resolver» de Descuentos): ámbar, porque falta algo. */
+.mn-cuenta {
+  margin-left: auto;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #F59E0B;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.mn-cuenta + .mn-chev { margin-left: 6px; }
+.mn-cuenta-punto {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #F59E0B;
+}

@@ -16,6 +16,7 @@ import AcompanadosPhone from './AcompanadosPhone'
 import OnboardingHubPhone from './OnboardingHubPhone'
 import PerfilPhone from './PerfilPhone'
 import MisDocumentosPhone, { MisSolicitudesPhone } from './MisDocumentosPhone'
+import RemuneracionPhone from './RemuneracionPhone'
 import Marcador, { CorregirMarcaCel } from '../asistencia/Marcador'
 import InicioPhone from './InicioPhone'
 import SolicitarVacacionPhone from './VacacionPhone'
@@ -149,6 +150,9 @@ export default function Layout() {
        donde se decide quién puede hacer qué. El riel no se la enseña a nadie más que a RRHH,
        pero el riel solo esconde —quien escriba la dirección a mano entra igual—. */
     const isConfiguracion = location.pathname.startsWith('/configuracion')
+    /* Remuneración también: lo que gana cada quien es de RR.HH. Lo suyo —sus boletas y su RC-IVA—
+       lo tiene en Zona HR › Mis remuneraciones. */
+    const isRemuneracion = location.pathname.startsWith('/remuneracion')
     // La ficha de una asignación cuelga de Seguimiento (/onboarding/asignaciones/:id): entra
     // por prefijo, si no un colaborador podría quedarse ahí escribiendo la URL a mano.
     const isAdminRoute = ['/onboarding', '/onboarding/asignaciones', '/onboarding/plantillas', '/onboarding/conocimiento', '/onboarding/configuracion'].includes(location.pathname)
@@ -169,7 +173,7 @@ export default function Layout() {
       /* Documentación entra al rebote como el resto: son los expedientes de todos. Lo suyo lo
          tiene en Zona HR › Mis documentos, y ahí se lo lleva. */
       navigate('/mi-espacio/zona-hr/documentos', { replace: true })
-    } else if (sinAccesoAdmin && (isAdminRoute || isPersonas || isOrganizacion || isArchivos || isComunicacion || isConfiguracion)) {
+    } else if (sinAccesoAdmin && (isAdminRoute || isPersonas || isOrganizacion || isArchivos || isComunicacion || isRemuneracion || isConfiguracion)) {
       navigate('/mi-espacio/mi-onboarding', { replace: true })
     }
   }, [currentUser.id, location.pathname])
@@ -295,7 +299,7 @@ export default function Layout() {
 
           {/* Content */}
           <div style={{
-            flex: 1, overflowY: 'auto', padding: '10px 10px 10px',
+            flex: 1, overflowY: 'auto', padding: mobileTab === 'remuneraciones' ? 0 : '10px 10px 10px',
             /* La ficha del colaborador, el inicio y el formulario de vacación siguen el tema; el resto de las
                pantallas del teléfono todavía tiene sus colores fijos y se queda en claro. */
             background: CON_FONDO_INICIO.includes(mobileTab) ? FONDO_SOLICITUDES : SIEMPRE_CLARO.includes(mobileTab) ? FONDO_ONBOARDING : '#f8fafc',
@@ -343,6 +347,8 @@ export default function Layout() {
               <CalendarioPhone onVolver={volverDeModulo} volverA={desdeInicio ? 'Inicio' : 'Zona HR'} diaInicial={desdeInicio ? calendarioDia : null} />
             ) : mobileTab === 'asistencia' ? (
               <div className="at-cel"><Marcador key={marcarCon || 'marcador'} iniciar={marcarCon} onVolver={volverDeModulo} telefono volverA={desdeInicio ? 'Inicio' : 'Zona HR'} /></div>
+            ) : mobileTab === 'remuneraciones' ? (
+              <RemuneracionPhone currentUser={currentUser} onSalir={volverAHR} />
             ) : mobileTab === 'seguimiento' ? (
               <SeguimientoPhone currentUser={currentUser} onVolver={() => setMobileTab('onboarding')} />
             ) : mobileTab === 'acompanados' ? (

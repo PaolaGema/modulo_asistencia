@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { UserRound, Settings, LogOut, Menu, ChevronsRight, Database, RotateCcw, AlertTriangle, X, Bell, Sun, Moon, Users, ChevronDown, BookOpen } from 'lucide-react'
+import { UserRound, Settings, LogOut, Menu, ChevronsRight, Database, RotateCcw, AlertTriangle, X, Bell, Sun, Moon, Users, ChevronDown, BookOpen, Banknote } from 'lucide-react'
 import { useUser } from '../../context/UserContext'
 import { useTheme } from '../../context/ThemeContext'
 import { useOnboardingData } from '../../context/OnboardingDataContext'
@@ -102,7 +102,7 @@ function ListaVerComo({ users, currentUser, onElegir }) {
   )
 }
 
-function MenuDatosDemo({ onCargar, onResetear }) {
+function MenuDatosDemo({ onCargar, onCasos, onGrande, onBonos, onDescuentos, onRetiros, onResetear }) {
   const fila = {
     width: '100%', display: 'flex', alignItems: 'center', gap: 10,
     padding: '10px 12px', borderRadius: 8, border: 'none',
@@ -120,6 +120,61 @@ function MenuDatosDemo({ onCargar, onResetear }) {
         <div>
           <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-heading)' }}>Cargar datos de ejemplo</div>
           <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Llena el sistema con datos ficticios</div>
+        </div>
+      </button>
+      <button
+        onClick={onCasos} style={fila}
+        onMouseEnter={e => e.currentTarget.style.background = 'var(--surface-hover)'}
+        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+      >
+        <Banknote size={14} style={{ color: 'var(--blue)', flexShrink: 0 }} />
+        <div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-heading)' }}>Colaboradores para Remuneración</div>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Los siete casos de la planilla, en sus puestos</div>
+        </div>
+      </button>
+      <button
+        onClick={onGrande} style={fila}
+        onMouseEnter={e => e.currentTarget.style.background = 'var(--surface-hover)'}
+        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+      >
+        <Banknote size={14} style={{ color: 'var(--blue)', flexShrink: 0 }} />
+        <div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-heading)' }}>Empresa grande de ejemplo</div>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Suma 93 personas inventadas, con su organigrama completo</div>
+        </div>
+      </button>
+      <button
+        onClick={onBonos} style={fila}
+        onMouseEnter={e => e.currentTarget.style.background = 'var(--surface-hover)'}
+        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+      >
+        <Banknote size={14} style={{ color: 'var(--blue)', flexShrink: 0 }} />
+        <div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-heading)' }}>Bonos de la empresa de ejemplo</div>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Cinco bonos para los siete casos</div>
+        </div>
+      </button>
+      <button
+        onClick={onDescuentos} style={fila}
+        onMouseEnter={e => e.currentTarget.style.background = 'var(--surface-hover)'}
+        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+      >
+        <Banknote size={14} style={{ color: 'var(--blue)', flexShrink: 0 }} />
+        <div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-heading)' }}>Descuentos de la empresa de ejemplo</div>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Cinco descuentos, un préstamo y uno a una persona</div>
+        </div>
+      </button>
+      <button
+        onClick={onRetiros} style={fila}
+        onMouseEnter={e => e.currentTarget.style.background = 'var(--surface-hover)'}
+        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+      >
+        <Banknote size={14} style={{ color: 'var(--blue)', flexShrink: 0 }} />
+        <div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-heading)' }}>Casos de finiquito</div>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Seis retiros: renuncia, retiro forzoso, con quinquenios, menos de 90 días, abandono y fin de contrato</div>
         </div>
       </button>
       <button
@@ -305,7 +360,12 @@ export default function Sidebar() {
   const location = useLocation()
   const { currentUser, setCurrentUser, users } = useUser()
   const { theme } = useTheme()
-  const { resetDemo, loadSampleData } = useOnboardingData()
+  const { resetDemo, loadSampleData, loadCasosRemuneracion, loadEmpresaGrande, loadBonosEjemplo, loadDescuentosEjemplo, loadRetirosEjemplo } = useOnboardingData()
+  /* Los bonos se escriben directo en el almacenamiento: se recarga en la pantalla de bonos, con
+     un respiro para que los casos, si hubo que cargarlos, terminen de guardarse. */
+  const cargarBonos = () => { setShowDemoMenu(false); loadBonosEjemplo(); setTimeout(() => { window.location.href = '/remuneracion/bonos/catalogo' }, 250) }
+  const cargarRetiros = () => { setShowDemoMenu(false); loadRetirosEjemplo(); setTimeout(() => { window.location.href = '/remuneracion/retiros' }, 250) }
+  const cargarDescuentos = () => { setShowDemoMenu(false); loadDescuentosEjemplo(); setTimeout(() => { window.location.href = '/remuneracion/descuentos/catalogo' }, 250) }
   const { guardNavigate } = useUnsavedChanges()
   const navItems = allNavItems.filter(item => item.roles.includes(currentUser.role))
   const isAdmin = currentUser.role === 'admin'
@@ -462,7 +522,7 @@ export default function Sidebar() {
                   >
                     <Database size={14} />
                   </button>
-                  {showDemoMenu && <MenuDatosDemo onCargar={() => { setShowDemoMenu(false); setShowLoadConfirm(true) }} onResetear={() => { setShowDemoMenu(false); setShowResetConfirm(true) }} />}
+                  {showDemoMenu && <MenuDatosDemo onCargar={() => { setShowDemoMenu(false); setShowLoadConfirm(true) }} onCasos={() => { setShowDemoMenu(false); loadCasosRemuneracion(); go('/remuneracion/planilla') }} onGrande={() => { setShowDemoMenu(false); loadEmpresaGrande(); go('/organizacion/organigrama') }} onBonos={cargarBonos} onDescuentos={cargarDescuentos} onRetiros={cargarRetiros} onResetear={() => { setShowDemoMenu(false); setShowResetConfirm(true) }} />}
                 </div>
               )}
               {/* LA DOCUMENTACIÓN DE PRODUCTO. Tercer botón de la misma fila porque es de la misma
@@ -533,7 +593,7 @@ export default function Sidebar() {
               <div className="relative" ref={demoRef}>
                 <NavItem icon={Database} label="Datos de la demo" expanded={false}
                   onClick={() => { setShowDemoMenu(!showDemoMenu); setShowVerComo(false) }} />
-                {showDemoMenu && <MenuDatosDemo onCargar={() => { setShowDemoMenu(false); setShowLoadConfirm(true) }} onResetear={() => { setShowDemoMenu(false); setShowResetConfirm(true) }} />}
+                {showDemoMenu && <MenuDatosDemo onCargar={() => { setShowDemoMenu(false); setShowLoadConfirm(true) }} onCasos={() => { setShowDemoMenu(false); loadCasosRemuneracion(); go('/remuneracion/planilla') }} onGrande={() => { setShowDemoMenu(false); loadEmpresaGrande(); go('/organizacion/organigrama') }} onBonos={cargarBonos} onDescuentos={cargarDescuentos} onRetiros={cargarRetiros} onResetear={() => { setShowDemoMenu(false); setShowResetConfirm(true) }} />}
               </div>
             )}
             <NavItem

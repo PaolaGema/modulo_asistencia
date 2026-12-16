@@ -126,9 +126,15 @@ const JEFE_NICOLAS = { name: 'Nicolás Zapata', initials: 'NZ', color: '#84cc16'
    queda intacto: sus ids son mayores que cualquiera de la semilla. El precio es que una
    edición hecha sobre una persona de ejemplo se pierde en la próxima subida — y es el precio
    correcto, porque eso es exactamente lo que significa que sea de ejemplo. */
-export const SEMILLA_VERSION = 3
+/* 5 · los cinco casos de la planilla del Ministerio (70–74).
+   6 · los casos ubicados en la estructura de ejemplo, y Daniela (75) en Cochabamba.
+   7 · Daniela con su sucursal ante el Ministerio (003 · Cochabamba).
+   8 · la sucursal de la Gestora con código, como la del Ministerio.
+   9 · cada caso con su puesto en el organigrama (3.11).
+   10 · Andrés (76), el gerente general que pasa el tope de aportes. */
+export const SEMILLA_VERSION = 10
 
-export const colaboradoresData = [
+const directorio = [
   { id: 1, name: 'Diego Morales', email: 'diego.morales@farmavida.com.bo', depto: 'Tecnología', cargo: 'Desarrollador Backend', rol: 'Colaborador', ingreso: '15 Mar 2025', status: 'activo', registro: 100, onb: 'graduado', foto: 'm/32', initials: 'DM', color: '#3b82f6' },
   { id: 2, name: 'Camila Herrera', email: 'camila.herrera@farmavida.com.bo', depto: 'Ventas', cargo: 'Ejecutiva Comercial', rol: 'Colaborador', ingreso: '02 Ene 2026', status: 'activo', registro: 100, onb: 'sin-iniciar', onbPct: 0, foto: 'w/44', initials: 'CH', color: '#f97316', buddy: BUDDY_MARTIN, jefe: JEFE_NICOLAS },
   { id: 3, name: 'Valentina Cruz', email: 'valentina.cruz@farmavida.com.bo', depto: 'Diseño', cargo: 'Diseñadora UX/UI', rol: 'Colaborador', ingreso: '20 May 2026', status: 'activo', registro: 100, onb: 'en-riesgo', onbPct: 25, foto: 'w/68', initials: 'VC', color: '#ec4899', buddy: BUDDY_DIEGO },
@@ -270,4 +276,224 @@ export const colaboradoresData = [
     ficha: { '1.1': 'Luis', '1.2': 'Alberto', '1.4': 'Mamani', '1.5': 'Quispe', '1.10': 'Documento nacional de identidad', '1.11': '6103884', '1.12': 'LP', '1.14': 'Bolivia' } },
   { id: 62, name: 'Gabriela Ortiz Peña', email: 'g.ortiz@farmavida.com.bo', depto: 'Ventas', cargo: 'Ejecutiva Comercial', rol: 'Colaborador', ingreso: '07 Ago 2017', salida: '15 Dic 2020', motivoSalida: 'Renuncia voluntaria', documento: '9218455 CB', empresaGrupo: 'Laboratorios Vida', status: 'desvinculado', registro: 100, onb: 'n-a', foto: 'w/52', initials: 'GO', color: '#f97316',
     ficha: { '1.1': 'Gabriela', '1.4': 'Ortiz', '1.5': 'Peña', '1.10': 'Documento nacional de identidad', '1.11': '9218455', '1.12': 'CB', '1.14': 'Bolivia' } },
+
+  /* ── CINCO CASOS PARA LA PLANILLA DEL MINISTERIO ───────────────────────────────────────
+     Los cincuenta y nueve de arriba tienen solo los datos de pago que les pone
+     `conDatosDePago`. Estos cinco traen la ficha completa en lo que pide la planilla OVT
+     (identificación, vínculo y afiliación, remuneración), y cada uno prueba algo distinto:
+
+       70 Ximena    entra a mitad de octubre de 2026      → 16 días, sin bono
+       71 Hernán    sueldo alto y 22 años de antigüedad   → bono del 42 %, Solidario en sus
+                                                            tres tramos y RC-IVA alto
+       72 Mario     jubilado que sigue trabajando         → no aporta a la Gestora
+       73 Lucía     extranjera con pasaporte, plazo fijo  → otro documento, otra nacionalidad,
+                                                            sucursal de Santa Cruz
+       74 Rubén     obrero con discapacidad, cerca del    → bono del 11 %, sin RC-IVA,
+                    mínimo                                  sucursal de El Alto
+       75 Daniela   visitadora médica en Cochabamba      → la regional Valles, para probar
+                                                            los filtros por sucursal
+       76 Andrés    gerente general extranjero que gana  → pasa el tope de 60 mínimos: la
+                    Bs 250.000                              renta de vejez y la comisión se
+                                                            topan; riesgo común, aporte
+                                                            solidario y Aporte Nacional
+                                                            Solidario van sobre los 250.000
+
+     DÓNDE TRABAJA CADA UNO (3.7 regional · 3.8 sucursal · 3.10 centro · 3.3 unidad de
+     negocio · 3.5 unidad organizacional) lleva los NOMBRES de la estructura de ejemplo de
+     Organización, que es lo que guarda la ficha. Son los filtros de la planilla.
+
+     Los valores de los desplegables son opciones REALES de sus catálogos: uno inventado deja
+     el campo en blanco al dibujarse. */
+  { id: 70, name: 'Ximena Gutiérrez Choque', email: 'ximena.gutierrez@farmavida.com.bo', depto: 'Finanzas', cargo: 'Analista de Nóminas', rol: 'Colaborador', ingreso: '15 Oct 2026', status: 'activo', registro: 100, onb: 'sin-ruta', foto: 'w/21', initials: 'XG', color: '#0891b2',
+    ficha: {
+      '1.1': 'Ximena', '1.4': 'Gutiérrez', '1.5': 'Choque',
+      '1.14': 'Bolivia', '1.10': 'Documento nacional de identidad', '1.11': '7845120', '1.12': 'LP',
+      '1.21': '1998-04-22', '1.27': 'F · Femenino', '1.23': 'Bolivia', '1.22': 'La Paz', '1.24': 'si',
+      '1.29': 'Soltero(a)', '1.36': '+591 712 30 455', '1.39': 'ximena.gch@gmail.com',
+      '1.42': 'Bolivia', '1.43': 'La Paz', '1.45': 'La Paz', '1.46': 'Sopocachi',
+      '1.60': 'no', '1.62': 'no',
+      '2.1': 'Rosa Choque Mamani', '2.2': 'Madre', '2.3': '+591 715 22 081',
+      '3.7': 'Occidente', '3.8': 'Sucursal Sopocachi', '3.3': 'Institucional', '3.5': 'Finanzas',
+      '3.11': 'analista-nom', '3.12': 'Administrativo', '3.25': '2026-10-15',
+      '3.32': '1 · Tiempo indefinido', '3.33': '1 · Escrito', '3.35': 'CT-2026-0141',
+      '3.43': 'si', '3.44': 'Gestora Pública', '3.45': '4110-2287-63', '3.46': '01 · La Paz', '3.47': 'D · Dependiente', '3.48': 'no',
+      '3.49': 'si', '3.50': '1 · Caja Nacional de Salud (C.N.S.)', '3.51': 'CNS-9921540', '3.52': 'La Paz',
+      '3.55': '001 · La Paz', '3.56': 'si', '3.57': 'RC-7845-12',
+      '3.65': '7600', '3.67': 'Mensual', '3.68': 'Mensual', '3.69a': 'no',
+      '3.73': 'si', '3.74': 'si', '3.77': 'no', '3.81': 'si', '3.83': 'no',
+      '3.88': 'Transferencia bancaria', '3.89': 'Banco Unión', '3.90': 'Caja de ahorro', '3.91': '1000-7845-1203', '3.93': 'BOB · Boliviano', '3.95': 'si',
+    } },
+  { id: 71, name: 'Hernán Salazar Vargas', email: 'hernan.salazar@farmavida.com.bo', depto: 'Operaciones', cargo: 'Gerente de Operaciones', rol: 'Líder de área', ingreso: '01 Mar 2004', status: 'activo', registro: 100, onb: 'n-a', foto: 'm/46', initials: 'HS', color: '#475569',
+    ficha: {
+      '1.1': 'Hernán', '1.4': 'Salazar', '1.5': 'Vargas',
+      '1.14': 'Bolivia', '1.10': 'Documento nacional de identidad', '1.11': '3318476', '1.12': 'CB',
+      '1.21': '1972-11-05', '1.27': 'M · Masculino', '1.23': 'Bolivia', '1.22': 'Cochabamba', '1.24': 'si',
+      '1.29': 'Casado(a)', '1.36': '+591 707 18 334', '1.39': 'hsalazar.v@gmail.com',
+      '1.42': 'Bolivia', '1.43': 'La Paz', '1.45': 'La Paz', '1.46': 'Calacoto',
+      '1.60': 'no', '1.62': 'no',
+      '2.1': 'Patricia Rocha de Salazar', '2.2': 'Cónyuge', '2.3': '+591 707 40 921',
+      '3.7': 'Oriente', '3.8': 'Casa Matriz Equipetrol', '3.3': 'Distribución', '3.5': 'Operaciones',
+      '3.11': 'gte-op', '3.12': 'Administrativo', '3.25': '2004-03-01',
+      '3.32': '1 · Tiempo indefinido', '3.33': '1 · Escrito', '3.35': 'CT-2004-0012',
+      '3.43': 'si', '3.44': 'Gestora Pública', '3.45': '1998-3318-47', '3.46': '02 · Santa Cruz', '3.47': 'D · Dependiente', '3.48': 'no',
+      '3.49': 'si', '3.50': '1 · Caja Nacional de Salud (C.N.S.)', '3.51': 'CNS-3318476', '3.52': 'La Paz',
+      '3.55': '002 · Santa Cruz', '3.56': 'si', '3.57': 'RC-3318-47',
+      '3.65': '38500', '3.67': 'Mensual', '3.68': 'Mensual', '3.69a': 'no',
+      '3.73': 'si', '3.74': 'si', '3.77': 'no', '3.81': 'si', '3.83': 'no',
+      '3.88': 'Transferencia bancaria', '3.89': 'Banco Mercantil Santa Cruz', '3.90': 'Cuenta corriente', '3.91': '4010-331847-6', '3.93': 'BOB · Boliviano', '3.95': 'si',
+    } },
+  { id: 72, name: 'Mario Quiroga Arce', email: 'mario.quiroga@farmavida.com.bo', depto: 'Finanzas', cargo: 'Asesor Contable', rol: 'Colaborador', ingreso: '03 May 2010', status: 'activo', registro: 100, onb: 'n-a', foto: 'm/71', initials: 'MQ', color: '#78716c',
+    ficha: {
+      '1.1': 'Mario', '1.4': 'Quiroga', '1.5': 'Arce',
+      '1.14': 'Bolivia', '1.10': 'Documento nacional de identidad', '1.11': '1574032', '1.12': 'OR',
+      '1.21': '1959-08-17', '1.27': 'M · Masculino', '1.23': 'Bolivia', '1.22': 'Oruro', '1.24': 'si',
+      '1.29': 'Viudo(a)', '1.36': '+591 725 11 908', '1.39': 'mquiroga.arce@gmail.com',
+      '1.42': 'Bolivia', '1.43': 'La Paz', '1.45': 'La Paz', '1.46': 'Miraflores',
+      '1.60': 'no', '1.62': 'no',
+      '2.1': 'Carla Quiroga Ríos', '2.2': 'Hijo(a)', '2.3': '+591 725 60 117',
+      '3.7': 'Occidente', '3.8': 'Sucursal Sopocachi', '3.3': 'Institucional', '3.5': 'Finanzas',
+      '3.11': 'asesor-cont', '3.12': 'Administrativo', '3.25': '2010-05-03',
+      '3.32': '1 · Tiempo indefinido', '3.33': '1 · Escrito', '3.35': 'CT-2010-0058',
+      /* Jubilado que sigue en funciones: ya cobra su renta, así que no aporta a la Gestora. Su
+         NUA se guarda igual —es de por vida— y la planilla del Ministerio lo pide marcado. */
+      '3.43': 'no', '3.45': '0874-1574-03', '3.48': 'si', '3.48b': '2024-09-01',
+      '3.49': 'si', '3.50': '1 · Caja Nacional de Salud (C.N.S.)', '3.51': 'CNS-1574032', '3.52': 'La Paz',
+      '3.55': '001 · La Paz', '3.56': 'si', '3.57': 'RC-1574-03',
+      '3.65': '6500', '3.67': 'Mensual', '3.68': 'Mensual', '3.69a': 'no',
+      '3.73': 'si', '3.74': 'si', '3.77': 'no', '3.81': 'si', '3.83': 'no',
+      '3.88': 'Transferencia bancaria', '3.89': 'Banco BISA', '3.90': 'Caja de ahorro', '3.91': '2201-574032-1', '3.93': 'BOB · Boliviano', '3.95': 'si',
+    } },
+  { id: 73, name: 'Lucía Fernández Romero', email: 'lucia.fernandez@farmavida.com.bo', depto: 'Marketing', cargo: 'Gerente de Marca', rol: 'Colaborador', ingreso: '01 Feb 2026', status: 'activo', registro: 100, onb: 'graduado', foto: 'w/39', initials: 'LF', color: '#db2777',
+    ficha: {
+      '1.1': 'Lucía', '1.4': 'Fernández', '1.5': 'Romero',
+      '1.14': 'Argentina', '1.10': 'Pasaporte', '1.11': 'AAG492118', '1.16': '2031-06-30',
+      '1.21': '1990-02-09', '1.27': 'F · Femenino', '1.23': 'Argentina', '1.22': 'Córdoba', '1.24': 'no', '1.25': 'Argentina',
+      '1.29': 'Unión libre', '1.36': '+591 760 48 210', '1.39': 'lu.fernandez.r@gmail.com',
+      '1.42': 'Bolivia', '1.43': 'Santa Cruz', '1.45': 'Santa Cruz de la Sierra', '1.46': 'Las Palmas',
+      '1.60': 'no', '1.62': 'no',
+      '2.1': 'Javier Ortiz Paz', '2.2': 'Conviviente', '2.3': '+591 760 11 532',
+      '3.7': 'Oriente', '3.8': 'Casa Matriz Equipetrol', '3.3': 'Farmacias', '3.5': 'Marketing',
+      '3.11': 'gte-marca', '3.12': 'Administrativo', '3.25': '2026-02-01',
+      '3.32': '2 · A plazo fijo', '3.33': '1 · Escrito', '3.35': 'CT-2026-0019', '3.36': '2027-01-31',
+      '3.43': 'si', '3.44': 'Gestora Pública', '3.45': '5520-4921-18', '3.46': '02 · Santa Cruz', '3.47': 'D · Dependiente', '3.48': 'no',
+      '3.49': 'si', '3.50': '1 · Caja Nacional de Salud (C.N.S.)', '3.51': 'CNS-4921180', '3.52': 'Santa Cruz',
+      '3.55': '002 · Santa Cruz', '3.56': 'si', '3.57': 'RC-4921-18',
+      '3.65': '14500', '3.67': 'Mensual', '3.68': 'Mensual', '3.69a': 'no',
+      '3.73': 'si', '3.74': 'si', '3.77': 'no', '3.81': 'si', '3.83': 'no',
+      '3.88': 'Transferencia bancaria', '3.89': 'Banco Ganadero', '3.90': 'Caja de ahorro', '3.91': '1310-492118-2', '3.93': 'BOB · Boliviano', '3.95': 'si',
+    } },
+  { id: 74, name: 'Rubén Condori Mamani', email: 'ruben.condori@farmavida.com.bo', depto: 'Operaciones', cargo: 'Operario de Almacén', rol: 'Colaborador', ingreso: '01 Ago 2019', status: 'activo', registro: 100, onb: 'n-a', foto: 'm/57', initials: 'RC', color: '#65a30d',
+    ficha: {
+      '1.1': 'Rubén', '1.4': 'Condori', '1.5': 'Mamani',
+      '1.14': 'Bolivia', '1.10': 'Documento nacional de identidad', '1.11': '8812307', '1.12': 'LP', '1.13': '1E',
+      '1.21': '1994-12-01', '1.27': 'M · Masculino', '1.23': 'Bolivia', '1.22': 'El Alto', '1.24': 'si',
+      '1.29': 'Casado(a)', '1.36': '+591 769 03 772',
+      '1.42': 'Bolivia', '1.43': 'La Paz', '1.45': 'El Alto', '1.46': 'Villa Adela',
+      '1.60': 'si', '1.61': 'Física o motora', '1.61b': 'Moderada', '1.62': 'no',
+      '2.1': 'Elena Quispe de Condori', '2.2': 'Cónyuge', '2.3': '+591 769 51 004',
+      '3.7': 'Occidente', '3.8': 'Sucursal 16 de Julio', '3.10': 'Depósito El Alto', '3.3': 'Distribución', '3.5': 'Operaciones',
+      '3.11': 'operario-alm', '3.12': 'Obrero', '3.25': '2019-08-01',
+      '3.32': '1 · Tiempo indefinido', '3.33': '1 · Escrito', '3.35': 'CT-2019-0207',
+      '3.43': 'si', '3.44': 'Gestora Pública', '3.45': '3307-8812-30', '3.46': '01 · La Paz', '3.47': 'D · Dependiente', '3.48': 'no',
+      '3.49': 'si', '3.50': '1 · Caja Nacional de Salud (C.N.S.)', '3.51': 'CNS-8812307', '3.52': 'La Paz',
+      '3.55': '010 · El Alto', '3.56': 'si', '3.57': 'RC-8812-30',
+      '3.65': '3500', '3.67': 'Mensual', '3.68': 'Mensual', '3.69a': 'no',
+      '3.73': 'si', '3.74': 'si', '3.77': 'si', '3.81': 'si', '3.83': 'no',
+      '3.88': 'Transferencia bancaria', '3.89': 'Banco Solidario (BancoSol)', '3.90': 'Caja de ahorro', '3.91': '7700-881230-7', '3.93': 'BOB · Boliviano', '3.95': 'si',
+    } },
+  { id: 75, name: 'Daniela Rocha Claros', email: 'daniela.rocha@farmavida.com.bo', depto: 'Ventas', cargo: 'Visitadora Médica', rol: 'Colaborador', ingreso: '01 Jun 2022', status: 'activo', registro: 100, onb: 'n-a', foto: 'w/62', initials: 'DR', color: '#0d9488',
+    ficha: {
+      '1.1': 'Daniela', '1.4': 'Rocha', '1.5': 'Claros',
+      '1.14': 'Bolivia', '1.10': 'Documento nacional de identidad', '1.11': '6627415', '1.12': 'CB',
+      '1.21': '1993-03-14', '1.27': 'F · Femenino', '1.23': 'Bolivia', '1.22': 'Cochabamba', '1.24': 'si',
+      '1.29': 'Soltero(a)', '1.36': '+591 720 85 316', '1.39': 'dani.rocha.c@gmail.com',
+      '1.42': 'Bolivia', '1.43': 'Cochabamba', '1.45': 'Cochabamba', '1.46': 'Queru Queru',
+      '1.60': 'no', '1.62': 'no',
+      '2.1': 'Martha Claros Vda. de Rocha', '2.2': 'Madre', '2.3': '+591 720 40 228',
+      '3.7': 'Valles', '3.8': 'Sucursal El Prado', '3.3': 'Farmacias', '3.5': 'Ventas',
+      '3.11': 'visitadora', '3.12': 'Administrativo', '3.25': '2022-06-01',
+      '3.32': '1 · Tiempo indefinido', '3.33': '1 · Escrito', '3.35': 'CT-2022-0088',
+      '3.43': 'si', '3.44': 'Gestora Pública', '3.45': '4471-6627-41', '3.46': '03 · Cochabamba', '3.47': 'D · Dependiente', '3.48': 'no',
+      '3.49': 'si', '3.50': '1 · Caja Nacional de Salud (C.N.S.)', '3.51': 'CNS-6627415', '3.52': 'Cochabamba',
+      '3.55': '003 · Cochabamba', '3.56': 'si', '3.57': 'RC-6627-41',
+      '3.65': '5800', '3.67': 'Mensual', '3.68': 'Mensual', '3.69a': 'no',
+      '3.73': 'si', '3.74': 'si', '3.77': 'no', '3.81': 'si', '3.83': 'no',
+      '3.88': 'Transferencia bancaria', '3.89': 'Banco de Crédito de Bolivia', '3.90': 'Caja de ahorro', '3.91': '301-6627415-3-52', '3.93': 'BOB · Boliviano', '3.95': 'si',
+    } },
+  /* El caso del tope (reunión del 05/10/2026). Gana Bs 250.000, el ejemplo con el que se discutió,
+     y entró hace menos de dos años para que no tenga bono: su total ganado es exactamente 250.000.
+     Extranjero a propósito: es el caso real que contó Fabiola el 19/09, el gerente general al que
+     una empresa no le respetó el tope. */
+  { id: 76, name: 'Andrés Montenegro Lagos', email: 'andres.montenegro@farmavida.com.bo', depto: 'Dirección General', cargo: 'Gerente General', rol: 'Gerente', ingreso: '01 Mar 2025', status: 'activo', registro: 100, onb: 'n-a', foto: 'm/52', initials: 'AM', color: '#1e3a8a',
+    ficha: {
+      '1.1': 'Andrés', '1.4': 'Montenegro', '1.5': 'Lagos',
+      '1.14': 'Chile', '1.10': 'Pasaporte', '1.11': 'F28471953', '1.16': '2032-09-14',
+      '1.21': '1971-06-23', '1.27': 'M · Masculino', '1.23': 'Chile', '1.22': 'Santiago', '1.24': 'no', '1.25': 'Chilena',
+      '1.29': 'Casado(a)', '1.36': '+591 770 12 905', '1.39': 'a.montenegro.l@gmail.com',
+      '1.42': 'Bolivia', '1.43': 'Santa Cruz', '1.45': 'Santa Cruz de la Sierra', '1.46': 'Urbarí',
+      '1.60': 'no', '1.62': 'no',
+      '2.1': 'Verónica Alvear Soto', '2.2': 'Cónyuge', '2.3': '+591 770 48 316',
+      '3.7': 'Oriente', '3.8': 'Casa Matriz Equipetrol', '3.3': 'Institucional', '3.5': 'Dirección General',
+      '3.11': 'gg', '3.12': 'Administrativo', '3.25': '2025-03-01',
+      '3.32': '1 · Tiempo indefinido', '3.33': '1 · Escrito', '3.35': 'CT-2025-0031',
+      '3.43': 'si', '3.44': 'Gestora Pública', '3.45': '6620-2847-19', '3.46': '02 · Santa Cruz', '3.47': 'D · Dependiente', '3.48': 'no',
+      '3.49': 'si', '3.50': '1 · Caja Nacional de Salud (C.N.S.)', '3.51': 'CNS-2847195', '3.52': 'Santa Cruz',
+      '3.55': '002 · Santa Cruz', '3.56': 'si', '3.57': 'RC-2847-19',
+      '3.65': '250000', '3.67': 'Mensual', '3.68': 'Mensual', '3.69a': 'no',
+      '3.73': 'si', '3.74': 'si', '3.77': 'no', '3.81': 'si', '3.83': 'no',
+      '3.88': 'Transferencia bancaria', '3.89': 'Banco Nacional de Bolivia', '3.90': 'Cuenta corriente', '3.91': '1500-284719-5', '3.93': 'BOB · Boliviano', '3.95': 'si',
+    } },
 ]
+
+/* ── LOS DATOS DE PAGO DE LA GENTE DE EJEMPLO ─────────────────────────────────────────────
+   La planilla de Remuneración lee de la ficha el haber básico, la fecha de ingreso, el bono de
+   antigüedad, la Gestora y el anticipo. Sin esto los cincuenta y nueve de ejemplo salían en cero
+   y la planilla de la demo no enseñaba ningún cálculo.
+
+   EL SUELDO VA POR CARGO y no inventado fila por fila: dos personas con el mismo puesto ganan lo
+   mismo, que es lo que cualquiera espera ver en una planilla. Hay sueldos por encima de
+   Bs 13.000 a propósito, para que el Aporte Nacional Solidario aparezca en la demo.
+
+   LO QUE LA FICHA YA TRAE MANDA: a los ex-colaboradores con ficha completa no se les pisa nada,
+   solo se les llena lo que falta. Y la fecha de ingreso legal es la misma `ingreso` que enseña
+   el directorio, pasada a fecha: una sola antigüedad por persona en todo el sistema. */
+const HABER_POR_CARGO = {
+  'Gerente General': 28000, 'Contador General': 15500, 'Líder de Marketing': 14500,
+  'DevOps Engineer': 13800, 'Desarrollador Backend': 12500, 'Frontend Developer': 11800,
+  'Tesorero': 11000, 'Ejecutivo Senior': 10500, 'Data Analyst': 9800, 'Diseñadora UX/UI': 9500,
+  'Especialista RRHH': 9200, 'Account Manager': 8800, 'QA Engineer': 8500,
+  'Analista Financiera': 8200, 'Analista de Nóminas': 7600, 'Analista de Tesorería': 7400,
+  'Analista de Procesos': 7400, 'Analista de Marketing': 7200, 'Coordinador Logístico': 7000,
+  'Especialista SEO': 6800, 'Reclutadora': 6500, 'Ejecutiva de Marca': 6500,
+  'Diseñadora Gráfica': 6200, 'Ejecutiva Comercial': 6000, 'Visitadora Médica': 5800,
+  'Community Manager': 5500, 'Content Creator': 5200, 'Asistente de Dirección': 5000,
+  'SDR Junior': 4500, 'Asistente Operativo': 4000, 'Auxiliar de Almacén': 3800,
+  'Pasante Comercial': 3300,
+}
+const MESES_ABR = { Ene: '01', Feb: '02', Mar: '03', Abr: '04', May: '05', Jun: '06', Jul: '07', Ago: '08', Sep: '09', Oct: '10', Nov: '11', Dic: '12' }
+const isoDeCorta = txt => {
+  const [d, m, a] = String(txt || '').split(' ')
+  return MESES_ABR[m] && a ? `${a}-${MESES_ABR[m]}-${d.padStart(2, '0')}` : ''
+}
+
+function conDatosDePago(c) {
+  const pago = {
+    '3.25': isoDeCorta(c.ingreso),
+    '3.65': String(HABER_POR_CARGO[c.cargo] ?? 4200),
+    '3.67': 'Mensual', '3.68': 'Mensual',
+    '3.73': 'si',
+    '3.43': 'si', '3.44': 'Gestora Pública', '3.47': 'D · Dependiente',
+    /* Uno de cada cinco recibe anticipo de quincena: alcanza para verlo restar en el líquido sin
+       que la planilla entera parezca adelantada. */
+    ...(c.id % 5 === 0
+      ? { '3.69a': 'si', '3.69b': 'Porcentaje del haber básico', '3.69c': '30' }
+      : { '3.69a': 'no' }),
+  }
+  return { ...c, ficha: { ...pago, ...(c.ficha || {}) } }
+}
+
+export const colaboradoresData = directorio.map(conDatosDePago)
+
+/* LOS CASOS DE REMUNERACIÓN (70–76), solos. Para probar la planilla del Ministerio sin los
+   cincuenta y nueve de ejemplo de por medio: se cargan desde «Datos de la demo». */
+export const CASOS_REMUNERACION = colaboradoresData.filter(c => c.id >= 70 && c.id <= 76)

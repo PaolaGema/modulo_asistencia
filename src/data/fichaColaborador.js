@@ -710,7 +710,7 @@ const seVe = (campo, form) => {
 const opcionesDeEstructura = (key, ctx, form = {}) => {
   const {
     puestos = [], unidades = [], sucursales = [], personas = [], empresa = null, grupo = [],
-    negocios = [], regiones = [], centros = [],
+    negocios = [], regiones = [], centros = [], sucursalesMinisterio = [], sucursalesGestora = [], cajasSalud = [],
   } = ctx
 
   /* ── UN SELECTOR SE ENCADENA AL DE ARRIBA ─────────────────────────────────
@@ -792,6 +792,13 @@ const opcionesDeEstructura = (key, ctx, form = {}) => {
     case '3.7': return regiones.length ? regiones : null
     case '3.8': return sucursales.length ? bajoDe(sucursales, '3.7') : null
     case '3.10': return centros.length ? bajoDe(centros, '3.7', '3.8') : null
+    /* LA SUCURSAL ANTE EL MINISTERIO sale de Remuneración › Parámetros › Entidades, donde la
+       empresa carga sus sucursales de la OVT con su código. Es el código que va a la planilla. */
+    case '3.55': return sucursalesMinisterio.length ? sucursalesMinisterio : null
+    // Lo mismo con la sucursal de la Gestora (Parámetros › Entidades › Gestora).
+    case '3.46': return sucursalesGestora.length ? sucursalesGestora : null
+    // Y la caja de salud: las que la empresa activó en Entidades, con su código oficial.
+    case '3.50': return cajasSalud.length ? cajasSalud : null
     /* Con la unidad elegida manda la unidad, que es más concreta; sin ella, el negocio. */
     case '3.11': return puestos.length
       ? enLugar(form['3.5'] ? bajoDe(puestos, '3.5') : deNegocio(puestos)) : null

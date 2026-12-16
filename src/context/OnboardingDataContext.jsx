@@ -1,8 +1,15 @@
 import { createContext, useContext, useCallback, useEffect, useMemo } from 'react'
 import { useLocalStorage, clearAllDemoData } from '../hooks/useLocalStorage'
 import { rutasSeedEtapas } from '../data/rutasSeedEtapas'
-import { colaboradoresData, SEMILLA_VERSION } from '../pages/personas/colaboradoresData'
-import { orgSeed, orgVacio, empresa as empresaSeed, sucursales as sucursalesSeed, empresasGrupo as grupoSeed } from '../data/organigramaData'
+import { colaboradoresData, CASOS_REMUNERACION, SEMILLA_VERSION } from '../pages/personas/colaboradoresData'
+import { empresaGrande, RANGO_GENERADOS } from '../data/remuneracion/empresaGrande'
+import { organigramaDeCasos } from '../data/remuneracion/casosOrganigrama'
+import { bonosDeEjemplo, mesDeReferencia, LLAVE_BONOS_EMPRESA, LLAVE_MONTOS_BONOS } from '../data/remuneracion/bonosEmpresa'
+import { retirosDeEjemplo, IDS_RETIROS_EJEMPLO } from '../data/remuneracion/retirosEjemplo'
+import { LLAVE_RETIROS, LLAVE_QUINQUENIOS, LLAVE_CONFIG_RETIROS } from '../data/remuneracion/retiros'
+import { LLAVE_VACACIONES, LLAVE_CONFIG_VACACIONES } from '../data/remuneracion/vacaciones'
+import { descuentosDeEjemplo, LLAVE_DESCUENTOS_EMPRESA, LLAVE_MONTOS_DESCUENTOS, LLAVE_CONFIG_DESCUENTOS, LLAVE_PRESTAMOS, LLAVE_INDIVIDUALES, LLAVE_ANTICIPOS_PUNTUALES, LLAVE_QUINCENA_MES } from '../data/remuneracion/descuentosEmpresa'
+import { orgVacio, empresa as empresaSeed, sucursales as sucursalesSeed, empresasGrupo as grupoSeed } from '../data/organigramaData'
 import {
   semillaNodos, nivelesIniciales, nivelesDeSemilla, estructuraEjemplo, LLAVE_NIVELES, sanearNiveles,
   unidadesDeNodos, aplicarUnidades, cargosDeNodos, aplicarCargos,
@@ -473,7 +480,9 @@ export function OnboardingDataProvider({ children }) {
     setAsignaciones(sampleAsignaciones)
     setFeed(sampleFeed)
     setConfigToggles(sampleConfig)
-    setOrganigrama(orgSeed)
+    /* Con los siete casos de Remuneración sentados en sus puestos, junto a los 59 (ver `casosOrganigrama`). */
+    const orgEjemplo = organigramaDeCasos({ conservar: true })
+    setOrganigrama(orgEjemplo)
     /* La estructura también, y con los tres niveles que la conversión no podía dar: regionales,
        sucursales y depósitos. Sin esto, cargar el ejemplo llenaba el organigrama y dejaba
        Distribución física con una sola casa matriz, que es justo la mitad que hay que ver.
@@ -482,10 +491,104 @@ export function OnboardingDataProvider({ children }) {
        áreas y no las plazas, así que Estructura organizacional abría con sus unidades y las
        pestañas Cargos y Puestos en cero mientras el organigrama de al lado dibujaba cuarenta
        sillas. Los mismos cargos, repartidos en catálogo y sillas por la conversión de siempre. */
-    const ejemplo = estructuraEjemplo(sucursalesSeed, orgSeed.unidades, orgSeed.cargos)
+    const ejemplo = estructuraEjemplo(sucursalesSeed, orgEjemplo.unidades, orgEjemplo.cargos)
     setNodos(ejemplo)
     setNivelesEstructura(nivelesDeSemilla(ejemplo))
   }, [setRecursos, setPlantillas, setAsignaciones, setFeed, setConfigToggles, setOrganigrama, setNodos, setNivelesEstructura])
+
+  /* LOS CASOS DE REMUNERACIÓN (70–76), con su organigrama. En el prototipo de Planillas este botón
+     dejaba solo a los siete; aquí los 59 de ejemplo se quedan —la semilla los mantiene y también tienen
+     datos de pago—, así que asegura que los siete estén y los sienta en sus puestos junto a los demás. */
+  const loadCasosRemuneracion = useCallback(() => {
+    setColaboradores(prev => {
+      const hay = new Set(prev.map(c => c.id))
+      const faltan = CASOS_REMUNERACION.filter(c => !hay.has(c.id))
+      return faltan.length ? [...prev, ...faltan] : prev
+    })
+    const org = organigramaDeCasos({ conservar: true })
+    setOrganigrama(org)
+    const ejemplo = estructuraEjemplo(sucursalesSeed, org.unidades, org.cargos)
+    setNodos(ejemplo)
+    setNivelesEstructura(nivelesDeSemilla(ejemplo))
+  }, [setColaboradores, setOrganigrama, setNodos, setNivelesEstructura])
+
+  /* LA EMPRESA GRANDE DE EJEMPLO (21/10/2026): los siete casos y unas 330 personas inventadas,
+     con organigrama completo y fichas para la planilla (ver `empresaGrande.js`). Pedido de Israel:
+     ver con cientos de personas lo que se diseñó para 1.000 — filtros, criterios, páginas. */
+  const loadEmpresaGrande = useCallback(() => {
+    const sembrados = new Set(colaboradoresData.map(c => c.id))
+    const { org, personas } = empresaGrande()
+    // Saca a TODOS los inventados de una carga anterior (ids 1001 a 9999), no solo a los que se
+    // vuelven a generar: al pasar de 326 a 93 (03/11/2026) los otros quedaban sueltos.
+    const [desde, hasta] = RANGO_GENERADOS
+    setColaboradores(prev => [...CASOS_REMUNERACION, ...personas, ...prev.filter(c => !sembrados.has(c.id) && !(c.id >= desde && c.id <= hasta))])
+    setOrganigrama(org)
+    const ejemplo = estructuraEjemplo(sucursalesSeed, org.unidades, org.cargos)
+    setNodos(ejemplo)
+    setNivelesEstructura(nivelesDeSemilla(ejemplo))
+  }, [setColaboradores, setOrganigrama, setNodos, setNivelesEstructura])
+
+  /* LOS BONOS DE LA EMPRESA DE EJEMPLO (Etapa 2): los casos del análisis —Responsabilidad,
+     Movilidad, Producción, Comisión de ventas con Lucía de responsable y Proyecto ERP de una sola
+     vez—, desde el mes de la planilla abierta. Necesitan a los siete casos y su estructura: si no
+     están, se cargan. Se escriben directo en el almacenamiento y la página se recarga, porque las
+     pantallas de Bonos leen sus llaves al abrirse. Los montos del mes empiezan vacíos. */
+  const loadBonosEjemplo = useCallback(() => {
+    if (!colaboradores.some(c => c.id === 75)) loadCasosRemuneracion()
+    const org = organigramaDeCasos()
+    const ejemplo = estructuraEjemplo(sucursalesSeed, org.unidades, org.cargos)
+    let periodos = {}
+    try { periodos = JSON.parse(localStorage.getItem('onb_demo_remuneracion_periodos') || '{}') } catch { /* vacío */ }
+    try {
+      localStorage.setItem(`onb_demo_${LLAVE_BONOS_EMPRESA}`, JSON.stringify(bonosDeEjemplo(mesDeReferencia(periodos), ejemplo)))
+      localStorage.setItem(`onb_demo_${LLAVE_MONTOS_BONOS}`, '{}')
+    } catch { /* sin espacio */ }
+  }, [colaboradores, loadCasosRemuneracion])
+
+  /* LOS DESCUENTOS DE LA EMPRESA DE EJEMPLO (Etapa 2, 20/10/2026): el seguro con autorización
+     firmada (a Andrés le falta la suya), la cooperativa como categoría propia, uniformes por
+     tres meses, pérdida de ítems y atrasos variables, un préstamo de Bs 6.000 en 12 cuotas y un
+     descuento a una persona en 3 cuotas. La pérdida de ítem de Bs 600 de la persona 74, con su
+     préstamo, pasa el tope del 20 %. Mismo mecanismo que los bonos de ejemplo. */
+  const loadDescuentosEjemplo = useCallback(() => {
+    if (!colaboradores.some(c => c.id === 75)) loadCasosRemuneracion()
+    const org = organigramaDeCasos()
+    const ejemplo = estructuraEjemplo(sucursalesSeed, org.unidades, org.cargos)
+    let periodos = {}
+    try { periodos = JSON.parse(localStorage.getItem('onb_demo_remuneracion_periodos') || '{}') } catch { /* vacío */ }
+    const e = descuentosDeEjemplo(mesDeReferencia(periodos), ejemplo)
+    try {
+      localStorage.setItem(`onb_demo_${LLAVE_DESCUENTOS_EMPRESA}`, JSON.stringify(e.descuentos))
+      localStorage.setItem(`onb_demo_${LLAVE_MONTOS_DESCUENTOS}`, JSON.stringify(e.montos))
+      localStorage.setItem(`onb_demo_${LLAVE_CONFIG_DESCUENTOS}`, JSON.stringify(e.config))
+      localStorage.setItem(`onb_demo_${LLAVE_PRESTAMOS}`, JSON.stringify(e.prestamos))
+      localStorage.setItem(`onb_demo_${LLAVE_INDIVIDUALES}`, JSON.stringify(e.individuales))
+      localStorage.setItem(`onb_demo_${LLAVE_ANTICIPOS_PUNTUALES}`, '[]')
+      localStorage.setItem(`onb_demo_${LLAVE_QUINCENA_MES}`, '{}')
+    } catch { /* sin espacio */ }
+  }, [colaboradores, loadCasosRemuneracion])
+
+  /* LOS CASOS DE FINIQUITO DE EJEMPLO (05/12/2026, para la demo del CEO): seis personas nuevas
+     (650–655), cada una con su retiro en otro punto del protocolo —renuncia, retiro forzoso, con
+     quinquenios cobrados, menos de 90 días, abandono y fin de contrato—, ver `retirosEjemplo.js`.
+     No tocan a nadie más: lo que haya de una carga anterior de estos seis se reemplaza, y los
+     demás retiros, quinquenios y vacaciones quedan como estaban. Mismo mecanismo que los bonos. */
+  const loadRetirosEjemplo = useCallback(() => {
+    const leer = (k, def) => { try { return JSON.parse(localStorage.getItem(`onb_demo_${k}`) || 'null') ?? def } catch { return def } }
+    const e = retirosDeEjemplo({
+      mesAbierto: mesDeReferencia(leer('remuneracion_periodos', {})),
+      smnLista: leer('remuneracion_smn', undefined),
+      cfgRetiros: leer(LLAVE_CONFIG_RETIROS, {}),
+      cfgVac: leer(LLAVE_CONFIG_VACACIONES, undefined),
+    })
+    const ajenos = x => !IDS_RETIROS_EJEMPLO.includes(x.personaId)
+    setColaboradores(prev => [...prev.filter(c => !IDS_RETIROS_EJEMPLO.includes(c.id)), ...e.personas])
+    try {
+      localStorage.setItem(`onb_demo_${LLAVE_RETIROS}`, JSON.stringify([...leer(LLAVE_RETIROS, []).filter(ajenos), ...e.retiros]))
+      localStorage.setItem(`onb_demo_${LLAVE_QUINQUENIOS}`, JSON.stringify([...leer(LLAVE_QUINQUENIOS, []).filter(ajenos), ...e.quinquenios]))
+      localStorage.setItem(`onb_demo_${LLAVE_VACACIONES}`, JSON.stringify([...leer(LLAVE_VACACIONES, []).filter(ajenos), ...e.movsVac]))
+    } catch { /* sin espacio */ }
+  }, [setColaboradores])
 
   const totalDocs = recursos.reduce((s, c) => s + c.docs.length, 0)
   const isDemoFresh = totalDocs === 0 && plantillas.length === 0 && asignaciones.length === 0
@@ -523,7 +626,7 @@ export function OnboardingDataProvider({ children }) {
       sucursales, setSucursales,
       colaboradores, setColaboradores,
     empresasGrupo, setEmpresasGrupo,
-      resetDemo, loadSampleData, isDemoFresh,
+      resetDemo, loadSampleData, loadCasosRemuneracion, loadEmpresaGrande, loadBonosEjemplo, loadDescuentosEjemplo, loadRetirosEjemplo, isDemoFresh,
     }}>
       {children}
     </OnboardingDataContext.Provider>

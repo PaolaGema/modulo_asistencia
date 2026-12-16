@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { EJES, vistasDeEje, tipoDe } from '../../data/estructuraData'
 import { useOnboardingData } from '../../context/OnboardingDataContext'
-import { ChevronRight, Handshake, LayoutDashboard, Users, Route, Rocket, BookOpen, Settings, ShieldCheck, UserRound, Building2, Folder, MessageCircleMore, ClipboardCheck, Info, ChevronsLeft, ChevronsRight, Calendar, HeartHandshake, MapPin, Network, LayoutGrid, Megaphone, Award, CalendarClock, Send, Workflow, FolderOpen, SlidersHorizontal, Inbox, Radio, BookOpenCheck, Home, MessageCircle, User } from 'lucide-react'
+import { ChevronRight, Handshake, LayoutDashboard, Users, Route, Rocket, BookOpen, Settings, ShieldCheck, UserRound, Building2, Folder, MessageCircleMore, ClipboardCheck, Info, ChevronsLeft, ChevronsRight, Calendar, HeartHandshake, MapPin, Network, LayoutGrid, Megaphone, Award, CalendarClock, Send, Workflow, FolderOpen, SlidersHorizontal, Inbox, Radio, BookOpenCheck, Home, MessageCircle, User, PlusCircle, MinusCircle, Percent, Wallet, Receipt, Landmark, Gift, Baby, DoorOpen, TreePalm, FileBarChart } from 'lucide-react'
 import { useAsistencia } from '../../context/AsistenciaContext'
 import { useMisPedidos } from '../../hooks/useMisPedidos'
 import { useUser } from '../../context/UserContext'
@@ -10,6 +10,11 @@ import { useTheme } from '../../context/ThemeContext'
 import { useUnsavedChanges } from '../../context/UnsavedChangesContext'
 import { useDocumentacion } from '../../context/DocumentacionContext'
 import { versionActual } from '../../data/documentacionData'
+import { useLocalStorage } from '../../hooks/useLocalStorage'
+import { LLAVE_BONOS_EMPRESA, bonosQueCarga, bonosQueAprueba } from '../../data/remuneracion/bonosEmpresa'
+import { LLAVE_DESCUENTOS_EMPRESA } from '../../data/remuneracion/descuentosEmpresa'
+import { CuentaMenu, usePendientesDescuentos } from '../../pages/remuneracion/PorResolver'
+import { usePersonasConUbicacion } from '../../pages/remuneracion/bonosComunes'
 
 const sectionInfo = {
   'Administración': 'Las pantallas con las que se administra este módulo.',
@@ -52,7 +57,7 @@ const miEspacioItems = cuentaZona => [
   // «Chat», no «Comunicación» (10 dic 2026): aquí solo están las conversaciones; Comunicación es el
   // módulo de RR.HH. (anuncios, canales y grupos). Adentro, estilo Slack.
   { label: 'Chat', path: '/mi-espacio/chats', icon: MessageCircle },
-  { label: 'Zona HR', path: '/mi-espacio/zona-hr', icon: LayoutGrid, cuenta: cuentaZona, tambien: ['/mi-espacio/mi-asistencia', '/mi-espacio/calendario'] },
+  { label: 'Zona HR', path: '/mi-espacio/zona-hr', icon: LayoutGrid, cuenta: cuentaZona, tambien: ['/mi-espacio/mi-asistencia', '/mi-espacio/calendario', '/mi-espacio/boletas', '/mi-espacio/rc-iva'] },
   { label: 'Perfil', path: '/mi-espacio/perfil', icon: User },
 ]
 
@@ -305,6 +310,93 @@ const onboardingNavByRole = {
   auxiliar: onboardingAuxiliarNav,
 }
 
+/* REMUNERACIÓN, CON EL MENÚ DE LA PROPUESTA D (05/10/2026).
+   Lo que se configura una vez va arriba y en UNA sola entrada —«Parámetros», con sus grupos
+   como pestañas adentro—; debajo, las secciones de trabajo, cada una con sus subentradas. Es el
+   orden del Salar por tipo de dato, pero sin un «Parámetros» repetido dentro de cada sección.
+
+   LO QUE TODAVÍA NO EXISTE SE VE, APAGADO (`pronto`). El menú enseña desde ya dónde va a vivir
+   cada cosa —anticipos, descargos del Form. 110, declaraciones—, y así la estructura se discute
+   completa y no de a una pantalla. Las entradas con hijos llevan una ruta propia que no es
+   pantalla (`/remuneracion/grupo/…`): solo sirve de clave para abrir y cerrar. */
+const remuneracionNav = [
+  { section: 'Configuración', items: [
+    { label: 'Parámetros', path: '/remuneracion/parametros', icon: SlidersHorizontal },
+  ]},
+  { section: 'Planillas y pagos', items: [
+    { label: 'Planilla de sueldos', path: '/remuneracion/grupo/planilla', icon: Wallet, hijos: [
+      { label: 'Planillas', path: '/remuneracion/planilla' },
+      // 23/11/2026 (D3): jubilados y mayores de 65, con las partes del aporte que paga cada uno.
+      { label: 'Aportes especiales', path: '/remuneracion/aportes-especiales' },
+      // 23/11/2026 (D11): las bajas médicas, como registro simple (antes en Subsidios).
+      { label: 'Bajas médicas', path: '/remuneracion/bajas-medicas' },
+    ]},
+    { label: 'Bonos', path: '/remuneracion/grupo/bonos', icon: PlusCircle, hijos: [
+      // 20/10/2026: nombres que dicen qué se hace en cada una. El catálogo se configura una vez;
+      // la carga mensual es la tarea de cada mes (antes «Bonos de la empresa» y «Montos del mes»).
+      { label: 'Catálogo de bonos', path: '/remuneracion/bonos/catalogo' },
+      { label: 'Carga mensual', path: '/remuneracion/bonos/carga' },
+    ]},
+    { label: 'Descuentos', path: '/remuneracion/grupo/descuentos', icon: MinusCircle, hijos: [
+      // 20/10/2026, del HTML «Descuentos · Ejemplo de diseño» (v1 a v7). Los descuentos a una
+      // persona se entran desde el catálogo (una fila) y no llevan entrada propia.
+      { label: 'Catálogo de descuentos', path: '/remuneracion/descuentos/catalogo' },
+      { label: 'Carga mensual', path: '/remuneracion/descuentos/carga' },
+      { label: 'Préstamos', path: '/remuneracion/descuentos/prestamos' },
+      { label: 'Anticipos', path: '/remuneracion/descuentos/anticipos' },
+      // 04/11/2026: el tope, las categorías, el interés y la aprobación, antes en Parámetros.
+      { label: 'Configuración', path: '/remuneracion/descuentos/configuracion' },
+    ]},
+    { label: 'RC-IVA', path: '/remuneracion/grupo/rc-iva', icon: Percent, hijos: [
+      // 22/10/2026, del HTML «RC-IVA y Formulario 110» (v1 a v4).
+      { label: 'Registro del Form. 110', path: '/remuneracion/rc-iva/registro' },
+      { label: 'Saldos a favor', path: '/remuneracion/rc-iva/saldos' },
+      { label: 'Configuración', path: '/remuneracion/rc-iva/configuracion' },
+    ]},
+    // 23/11/2026: el saldo de vacaciones de cada persona (Fabiola, 21/11: «una minisección» en Planillas).
+    { label: 'Vacaciones', path: '/remuneracion/vacaciones', icon: TreePalm },
+    /* PAGOS ANUALES: el aguinaldo (09/11/2026), la prima (10/11/2026) y el retroactivo (13/11/2026);
+       su configuración se abre desde su pantalla. */
+    { label: 'Pagos anuales', path: '/remuneracion/grupo/pagos-anuales', icon: Gift, hijos: [
+      { label: 'Aguinaldo', path: '/remuneracion/aguinaldo' },
+      { label: 'Prima anual', path: '/remuneracion/prima' },
+      { label: 'Retroactivo', path: '/remuneracion/retroactivo' },
+    ]},
+    /* SUBSIDIOS (16/11/2026, HTML «Subsidios y bajas médicas · Para decidir», D1): las bajas
+       médicas que la Caja devuelve en parte y los subsidios de maternidad, cada uno con su pestaña.
+       Antes era un grupo apagado de la demo del 22/10. */
+    { label: 'Subsidios', path: '/remuneracion/grupo/subsidios', icon: Baby, hijos: [
+      // 23/11/2026 (Fabiola 21/11): solo maternidad. Las bajas pasan a Planilla de sueldos; la planilla
+      // de incapacidad y el saldo con la Caja, para más adelante.
+      { label: 'Maternidad', path: '/remuneracion/subsidios/maternidad' },
+      { label: 'Configuración', path: '/remuneracion/subsidios/configuracion' },
+    ]},
+    /* INDEMNIZACIÓN Y RETIRO (23/11/2026, D9): los retiros con su protocolo y el finiquito adentro,
+       y el quinquenio. Antes era un grupo apagado de la demo del 22/10. */
+    { label: 'Indemnización y retiro', path: '/remuneracion/grupo/retiro', icon: DoorOpen, hijos: [
+      { label: 'Retiros y finiquitos', path: '/remuneracion/retiros' },
+      { label: 'Quinquenio', path: '/remuneracion/quinquenio' },
+    ]},
+    { label: 'Boletas de pago', path: '/remuneracion/grupo/boletas', icon: Receipt, hijos: [
+      // 20/10/2026, del HTML «Boleta · Ejemplo de diseño» (v1 a v3). La configuración vive acá y
+      // no en Parámetros (pedido de Israel): no mueve ningún monto.
+      { label: 'Boletas del mes', path: '/remuneracion/boletas' },
+      { label: 'Por persona', path: '/remuneracion/boletas/persona' },
+      { label: 'Configuración', path: '/remuneracion/boletas/configuracion' },
+    ]},
+    { label: 'Declaraciones', path: '/remuneracion/grupo/declaraciones', icon: Landmark, hijos: [
+      { label: 'Planilla del Ministerio', pronto: true },
+      { label: 'Gestora', pronto: true },
+      { label: 'Caja de Salud', pronto: true },
+      { label: 'Planilla tributaria', pronto: true },
+    ]},
+    { label: 'Reportes', path: '/remuneracion/grupo/reportes', icon: FileBarChart, hijos: [
+      { label: 'Totales por mes', pronto: true },
+      { label: 'Por sucursal y regional', pronto: true },
+    ]},
+  ]},
+]
+
 const moduleConfig = {
   inicio: { title: 'Inicio' },
   miEspacio: { title: 'Mi espacio personal' },
@@ -313,6 +405,7 @@ const moduleConfig = {
   personas: { title: 'Gestión de Personas' },
   documentacion: { title: 'Documentación' },
   asistencia: { title: 'Asistencia' },
+  remuneracion: { title: 'Remuneración' },
   comunicacion: { title: 'Comunicación' },
   archivos: { title: 'Mis archivos' },
   configuracion: { title: 'Configuración' },
@@ -330,6 +423,19 @@ export default function ModuleNav({ enPanel = false, ruta } = {}) {
   const navigate = useNavigate()
   const { guardNavigate } = useUnsavedChanges()
   const donde = ruta ?? location.pathname
+  /* «Carga mensual de bonos» aparece en Mi espacio solo a quien carga los montos de un bono
+     variable —por el organigrama o asignado a mano— o a quien los aprueba antes de RR.HH. Lo mismo
+     con los descuentos variables. Van DESPUÉS de las cinco puertas del teléfono, como «Mis
+     acompañados» del buddy: son tareas de algunos, no puertas de todos. */
+  const [bonosEmpresa] = useLocalStorage(LLAVE_BONOS_EMPRESA, [])
+  const { items: itemsBonos, porId: porIdBonos, organigrama: orgBonos } = usePersonasConUbicacion()
+  const cargaBonos = bonosQueCarga(bonosEmpresa, currentUser.colaboradorId, itemsBonos, orgBonos, porIdBonos).length > 0
+    || bonosQueAprueba(bonosEmpresa, currentUser.colaboradorId).length > 0
+  const [descuentosEmpresa] = useLocalStorage(LLAVE_DESCUENTOS_EMPRESA, [])
+  const cargaDesc = bonosQueCarga(descuentosEmpresa, currentUser.colaboradorId, itemsBonos, orgBonos, porIdBonos).length > 0
+    || bonosQueAprueba(descuentosEmpresa, currentUser.colaboradorId).length > 0
+  const extrasMontos = [cargaBonos && { label: 'Carga mensual de bonos', path: '/mi-espacio/carga-bonos', icon: Wallet }, cargaDesc && { label: 'Carga mensual de descuentos', path: '/mi-espacio/carga-descuentos', icon: MinusCircle }].filter(Boolean)
+  const conMontos = nav => (extrasMontos.length ? nav.map(s => ({ ...s, items: [...s.items, ...extrasMontos] })) : nav)
   /* Los contadores de Documentación: lo que espera revisión (subido por colaboradores o sin
      clasificar) y los pedidos sin responder. Salen del mismo estado que las pantallas. */
   const doc = useDocumentacion()
@@ -409,10 +515,15 @@ export default function ModuleNav({ enPanel = false, ruta } = {}) {
   const isMiEspacio = donde.startsWith('/mi-espacio')
   const isDocumentacion = donde.startsWith('/documentos')
   const isAsistencia = donde.startsWith('/asistencia')
-  const moduleKey = isAsistencia ? 'asistencia' : isDocumentacion ? 'documentacion' : isConfiguracion ? 'configuracion' : isArchivos ? 'archivos' : isComunicacion ? 'comunicacion' : isOrganizacion ? 'organizacion' : isPersonas ? 'personas' : isMiEspacio ? 'miEspacio' : isInicio ? 'inicio' : 'onboarding'
+  const isRemuneracion = donde.startsWith('/remuneracion')
+  // Los pendientes de Descuentos: solo existen dentro de Remuneración (el contexto, en App.jsx).
+  const pendientes = usePendientesDescuentos()
+  const moduleKey = isRemuneracion ? 'remuneracion' : isAsistencia ? 'asistencia' : isDocumentacion ? 'documentacion' : isConfiguracion ? 'configuracion' : isArchivos ? 'archivos' : isComunicacion ? 'comunicacion' : isOrganizacion ? 'organizacion' : isPersonas ? 'personas' : isMiEspacio ? 'miEspacio' : isInicio ? 'inicio' : 'onboarding'
   const config = moduleConfig[moduleKey]
 
-  const sections = isAsistencia
+  const sections = isRemuneracion
+    ? remuneracionNav
+    : isAsistencia
     ? asistenciaNav(cuentasAt)
     : isDocumentacion
     ? documentacionNav(cuentasDoc)
@@ -427,11 +538,25 @@ export default function ModuleNav({ enPanel = false, ruta } = {}) {
       : isPersonas
         ? personasNav
         : isMiEspacio
-          ? (currentUser.role === 'buddy' ? miEspacioBuddyNav : miEspacioNav)(cuentaZona)
+          ? conMontos((currentUser.role === 'buddy' ? miEspacioBuddyNav : miEspacioNav)(cuentaZona))
           : isInicio
             ? inicioNav
             : (onboardingNavByRole[currentUser.role] || onboardingAdminNav)
 
+
+  /* LAS ENTRADAS CON HIJOS FIJOS (`hijos`) se abren solas al entrar a uno de sus hijos, igual
+     que los ejes de Organización. La clave es la ruta del padre. */
+  const hijoActivo = (h, hermanos = []) => {
+    const en = x => !!x.path && (location.pathname === x.path || location.pathname.startsWith(x.path + '/'))
+    // «Boletas del mes» (/remuneracion/boletas) no se marca en «Por persona» (/remuneracion/boletas/persona).
+    return en(h) && !hermanos.some(o => o !== h && o.path?.length > h.path.length && en(o))
+  }
+  useEffect(() => {
+    for (const g of sections) for (const it of g.items) {
+      if (it.hijos?.some(h => hijoActivo(h))) setEjesAbiertos(prev => (prev.has(it.path) ? prev : new Set(prev).add(it.path)))
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname])
 
   const cabecera = (
     <>
@@ -512,9 +637,12 @@ export default function ModuleNav({ enPanel = false, ruta } = {}) {
               </div>
             )}
             <div className="flex flex-col" style={{ gap: '0.3rem', alignItems: expanded ? undefined : 'center' }}>
-              {group.items.map(({ label, path, icon: Icon, end, eje: ejeOrg, cuenta, subs, tambien }) => {
-                /* Unas subsecciones fijas se pliegan igual que un eje: su clave es la ruta. */
-                const eje = ejeOrg || (subs ? path : null)
+              {group.items.map(({ label, path, icon: Icon, end, eje: ejeOrg, cuenta, subs, tambien, hijos }) => {
+                /* Unas subsecciones fijas —por `?ver=` (`subs`) o con ruta propia (`hijos`, Remuneración)— se
+                   pliegan igual que un eje: su clave es la ruta. */
+                const eje = ejeOrg || (subs || hijos ? path : null)
+                /* LOS PENDIENTES DE REMUNERACIÓN: el padre suma los de sus hijos; cada hijo, los suyos. */
+                const cuentaPadre = hijos && pendientes ? hijos.reduce((n, h) => n + (pendientes.porPath[h.path] || 0), 0) : 0
                 /* DOS VERDES NO PUEDEN DECIR «ESTÁS AQUÍ» A LA VEZ. Estando dentro, el padre deja
                    de ser un destino y pasa a ser el nombre del sitio: se vuelve rótulo y le cede
                    el verde al hijo, que es donde uno está de verdad. */
@@ -537,6 +665,14 @@ export default function ModuleNav({ enPanel = false, ruta } = {}) {
                   onClick={e => {
                     e.preventDefault()
                     if (eje && expanded) { alternarEje(eje); return }
+                    /* Plegado, un padre de hijos fijos lleva a su primer hijo que exista; si no
+                       tiene ninguno todavía, despliega el menú para enseñarlos. */
+                    if (hijos) {
+                      const destino = hijos.find(h => !h.pronto)?.path
+                      if (destino) guardNavigate(() => navigate(destino))
+                      else { setExpanded(true); setEjesAbiertos(prev => new Set(prev).add(path)) }
+                      return
+                    }
                     guardNavigate(() => navigate(path))
                   }}
                   className={({ isActive }) =>
@@ -546,7 +682,7 @@ export default function ModuleNav({ enPanel = false, ruta } = {}) {
                       : 'text-[#0C2D40] hover:bg-[#0C2D40]/10 hover:text-[#0C2D40] dark:text-[#C6D6DE] dark:hover:bg-[#24586F] dark:hover:text-white'
                     }`
                   }
-                  style={expanded ? { padding: '0.6rem 0.85rem' } : { width: 36, height: 36, padding: 0, justifyContent: 'center' }}
+                  style={expanded ? { padding: '0.6rem 0.85rem' } : { width: 36, height: 36, padding: 0, justifyContent: 'center', position: 'relative' }}
                 >
                   {/* El ícono ya no lleva color propio: hereda el del ítem. Activo eso es azul
                       sobre el relleno menta —verde sobre verde se perdería— e inactivo, el azul
@@ -562,6 +698,7 @@ export default function ModuleNav({ enPanel = false, ruta } = {}) {
                         display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontVariantNumeric: 'tabular-nums',
                       }}>{cuenta}</span>
                     )}
+                    {cuentaPadre > 0 && (expanded ? <CuentaMenu n={cuentaPadre} /> : <span className="mn-cuenta-punto" aria-label={`${cuentaPadre} por resolver`} />)}
                     {/* LA FLECHA ES LO QUE HACE QUE ALGUIEN PULSE LA PRIMERA VEZ. El efecto de
                         despliegue solo se ve DESPUÉS de abrir; cerrado —que es como está el 90 %
                         del tiempo— lo único que promete que ahí abajo hay algo es esto. */}
@@ -584,7 +721,9 @@ export default function ModuleNav({ enPanel = false, ruta } = {}) {
                   <div className={`mn-caja${abierto ? ' abierto' : ''}`} aria-hidden={!abierto}>
                    <div className="mn-caja-dentro">
                     <div className="mn-sub">
-                    {(subs
+                    {(hijos
+                      ? hijos.map(h => ({ path: h.path || h.label, label: h.label, activa: hijoActivo(h, hijos), pronto: h.pronto, cuenta: pendientes?.porPath[h.path] || 0 }))
+                      : subs
                       ? subs.map((sb, i) => {
                           /* Un sub-ítem con su propia dirección (los temas del Libro) se marca por la ruta. */
                           if (sb.ruta) return { label: sb.label, path: sb.ruta, activa: location.pathname === sb.ruta }
@@ -594,16 +733,20 @@ export default function ModuleNav({ enPanel = false, ruta } = {}) {
                       : opcionesDeEje(eje, nivelesNav, location.search, location.pathname === path, ejeActivo ? tipoEnFicha : null)).map(op => (
                       <button
                         key={op.path}
-                        className={`mn-sub-item${op.activa ? ' on' : ''}`}
+                        className={`mn-sub-item${op.activa ? ' on' : ''}${op.pronto ? ' pronto' : ''}`}
                         aria-current={op.activa ? 'page' : undefined}
-                        onClick={() => guardNavigate(() => navigate(op.path))}
-                        tabIndex={abierto ? 0 : -1}
+                        /* Lo que todavía no existe se ve pero no lleva a ningún lado. */
+                        disabled={op.pronto}
+                        title={op.pronto ? 'Llega en una etapa siguiente' : undefined}
+                        onClick={() => !op.pronto && guardNavigate(() => navigate(op.path))}
+                        tabIndex={abierto && !op.pronto ? 0 : -1}
                       >
                         {/* El punto va DENTRO del botón, no en el contenedor: así viaja con su
                             opción en la cascada, y el conjunto se lee como una parada que llega
                             entera en vez de un texto que se acerca a una marca ya puesta. */}
                         <span className="mn-punto" aria-hidden="true" />
                         {op.label}
+                        <CuentaMenu n={op.cuenta} />
                       </button>
                     ))}
                     </div>

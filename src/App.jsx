@@ -25,9 +25,59 @@ import ZonaHR from './pages/colaborador/ZonaHR'
 import Perfil from './pages/colaborador/Perfil'
 import { MisSolicitudesWeb, MisDocumentosWeb, OrganigramaWeb, SolicitarWeb } from './pages/colaborador/EnWeb'
 import Colaboradores from './pages/personas/Colaboradores'
-import ColaboradorNuevo from './pages/personas/ColaboradorNuevo'
+import ColaboradorNuevo, { EditarColaborador } from './pages/personas/ColaboradorNuevo'
 import ClientesExternos from './pages/personas/ClientesExternos'
 import ConfiguracionFicha from './pages/personas/ConfiguracionFicha'
+import ParametrosGenerales from './pages/remuneracion/ParametrosGenerales'
+import Bonos from './pages/remuneracion/Bonos'
+import Descuentos from './pages/remuneracion/Descuentos'
+import AportesPatronales from './pages/remuneracion/AportesPatronales'
+import Aprobacion from './pages/remuneracion/Aprobacion'
+import RcIva from './pages/remuneracion/RcIva'
+import Planillas from './pages/remuneracion/Planillas'
+import PlanillaMes from './pages/remuneracion/PlanillaMes'
+import AportesEspeciales from './pages/remuneracion/AportesEspeciales'
+import ParametrosNovedades from './pages/remuneracion/ParametrosNovedades'
+import ParametrosFormato from './pages/remuneracion/ParametrosFormato'
+import Vacaciones from './pages/remuneracion/Vacaciones'
+import Retiros from './pages/remuneracion/Retiros'
+import Quinquenios from './pages/remuneracion/Quinquenios'
+import BajasMedicas from './pages/remuneracion/BajasMedicas'
+import CatalogoBonos from './pages/remuneracion/CatalogoBonos'
+import EditorBono from './pages/remuneracion/EditorBono'
+import CargaMensual, { CargaDeUnBono, MiCargaDeBonos } from './pages/remuneracion/CargaMensual'
+import EntidadesRemuneracion from './pages/remuneracion/Entidades'
+import CatalogoDescuentos from './pages/remuneracion/CatalogoDescuentos'
+import EditorDescuento from './pages/remuneracion/EditorDescuento'
+import CargaDescuentos, { CargaDeUnDescuento, MiCargaDeDescuentos } from './pages/remuneracion/CargaDescuentos'
+import Prestamos, { Prestamo } from './pages/remuneracion/Prestamos'
+import DescuentosIndividuales from './pages/remuneracion/DescuentosIndividuales'
+import Anticipos from './pages/remuneracion/Anticipos'
+import { QuincenaExcel, QuincenaGrupo } from './pages/remuneracion/QuincenaLote'
+import DescuentosConfiguracion from './pages/remuneracion/DescuentosConfiguracion'
+import BoletasMes from './pages/remuneracion/BoletasMes'
+import Boleta from './pages/remuneracion/Boleta'
+import BoletasPersona from './pages/remuneracion/BoletasPersona'
+import ConfiguracionBoleta from './pages/remuneracion/ConfiguracionBoleta'
+import MisBoletas from './pages/remuneracion/MisBoletas'
+import VerificarBoleta from './pages/remuneracion/VerificarBoleta'
+import RcIvaRegistro from './pages/remuneracion/RcIvaRegistro'
+import RcIvaExcel from './pages/remuneracion/RcIvaExcel'
+import RcIvaSaldos from './pages/remuneracion/RcIvaSaldos'
+import RcIvaConfiguracion from './pages/remuneracion/RcIvaConfiguracion'
+import MiRcIva from './pages/remuneracion/MiRcIva'
+import Aguinaldo from './pages/remuneracion/Aguinaldo'
+import AguinaldoPlanilla from './pages/remuneracion/AguinaldoPlanilla'
+import AguinaldoConfiguracion from './pages/remuneracion/AguinaldoConfiguracion'
+import Prima from './pages/remuneracion/Prima'
+import PrimaPlanilla from './pages/remuneracion/PrimaPlanilla'
+import PrimaConfiguracion from './pages/remuneracion/PrimaConfiguracion'
+import Retroactivo from './pages/remuneracion/Retroactivo'
+import RetroactivoConfiguracion from './pages/remuneracion/RetroactivoConfiguracion'
+import RetroactivoPlanilla from './pages/remuneracion/RetroactivoPlanilla'
+import { PendientesDescuentosProvider } from './pages/remuneracion/PorResolver'
+import Subsidios from './pages/remuneracion/Subsidios'
+import SubsidiosConfiguracion from './pages/remuneracion/SubsidiosConfiguracion'
 import Organigrama from './pages/personas/Organigrama'
 import DatosEmpresa from './pages/organizacion/DatosEmpresa'
 import Sucursales from './pages/organizacion/Sucursales'
@@ -102,6 +152,9 @@ export default function App() {
           {/* Lo personal vive junto y aparte de lo administrativo: Inicio y Onboarding
               quedaron solo para quien administra. Las rutas viejas siguen respondiendo
               —redirigen— porque hay enlaces y marcadores apuntando ahí. */}
+          {/* Verificar una boleta por su QR (06/11/2026, P8): fuera del menú, como la ve un banco. */}
+          <Route path="/verificar" element={<VerificarBoleta />} />
+          <Route path="/verificar/:codigo" element={<VerificarBoleta />} />
           <Route path="/mi-espacio" element={<Layout />}>
             <Route index element={<Navigate to="/mi-espacio/mi-dia" replace />} />
             <Route path="mi-dia" element={<InicioWeb />} />
@@ -123,6 +176,14 @@ export default function App() {
             {/* Pedir vacación, permiso o trabajo remoto: su propia página, con la papeleta al lado (opción P2). */}
             <Route path="solicitar/:tipo" element={<SolicitarWeb />} />
             <Route path="perfil" element={<Perfil />} />
+            {/* Quien carga los montos de un bono variable, o los aprueba antes de RRHH (Etapa 2). */}
+            <Route path="carga-bonos" element={<MiCargaDeBonos />} />
+            <Route path="montos-bonos" element={<Navigate to="/mi-espacio/carga-bonos" replace />} />
+            {/* Lo mismo para los descuentos variables (Etapa 2, 20/10/2026). */}
+            <Route path="carga-descuentos" element={<MiCargaDeDescuentos />} />
+            {/* Las boletas de pago propias (Etapa 2, 20/10/2026): solo las publicadas. */}
+            <Route path="boletas" element={<MisBoletas />} />
+            <Route path="rc-iva" element={<MiRcIva />} />
           </Route>
 
           <Route path="/inicio" element={<Layout />}>
@@ -190,6 +251,100 @@ export default function App() {
             <Route path="eventos" element={<Eventos />} />
             <Route path="programados" element={<MensajesProgramados />} />
           </Route>
+          {/* REMUNERACIÓN, con el menú de la propuesta D (05/10/2026). La raíz lleva a la planilla,
+              que es a lo que se entra casi siempre. Parámetros es UNA entrada con pestañas, y cada
+              pestaña es su propia dirección con la misma pantalla de antes. Las direcciones viejas
+              (/remuneracion/bonos, /descuentos, /rc-iva, /ufv) se redirigen para no romper enlaces. */}
+          {/* Los pendientes de Descuentos se calculan una vez para todo Remuneración (11/11/2026): los
+              leen el menú y la franja «Por resolver» de cada pantalla. */}
+          <Route path="/remuneracion" element={<PendientesDescuentosProvider><Layout /></PendientesDescuentosProvider>}>
+            <Route index element={<Navigate to="/remuneracion/planilla" replace />} />
+            {/* La lista de meses y, adentro de cada uno, sus cinco pasos (`?paso=`). */}
+            <Route path="planilla" element={<Planillas />} />
+            <Route path="planilla/:periodo" element={<PlanillaMes />} />
+            {/* Quién aporta distinto a la Gestora: jubilados y mayores de 65 (23/11/2026, D3). */}
+            <Route path="aportes-especiales" element={<AportesEspeciales />} />
+            {/* El saldo de vacaciones de cada persona, con su kárdex (23/11/2026). */}
+            <Route path="vacaciones" element={<Vacaciones />} />
+            {/* Retiros y finiquito: el protocolo de retiro (23/11/2026, D9). */}
+            <Route path="retiros" element={<Retiros />} />
+            <Route path="retiros/:id" element={<Retiros />} />
+            <Route path="quinquenio" element={<Quinquenios />} />
+            {/* Bajas médicas: un registro simple (23/11/2026, D11); antes, una pestaña de Subsidios. */}
+            <Route path="bajas-medicas" element={<BajasMedicas />} />
+            <Route path="parametros" element={<ParametrosGenerales />} />
+            <Route path="parametros/bonos" element={<Bonos />} />
+            <Route path="parametros/descuentos" element={<Descuentos />} />
+            <Route path="parametros/aportes-patronales" element={<AportesPatronales />} />
+            {/* Horas y faltas: cómo se valoran las novedades del mes (23/11/2026). */}
+            <Route path="parametros/horas-y-faltas" element={<ParametrosNovedades />} />
+            {/* Cómo viene el Excel del biométrico (23/11/2026, D4). */}
+            <Route path="parametros/archivo-novedades" element={<ParametrosFormato />} />
+            <Route path="parametros/aprobacion" element={<Aprobacion />} />
+            <Route path="parametros/rc-iva" element={<RcIva />} />
+            <Route path="parametros/entidades" element={<EntidadesRemuneracion />} />
+            {/* El menú «Bonos» (Etapa 2): el catálogo —crear o editar un bono es su propia
+                pantalla— y la carga mensual de los variables. Las rutas viejas redirigen. */}
+            <Route path="bonos/catalogo" element={<CatalogoBonos />} />
+            <Route path="bonos/catalogo/:id" element={<EditorBono />} />
+            <Route path="bonos/carga" element={<CargaMensual />} />
+            <Route path="bonos/carga/:id" element={<CargaDeUnBono />} />
+            <Route path="bonos/empresa" element={<Navigate to="/remuneracion/bonos/catalogo" replace />} />
+            <Route path="bonos/montos" element={<Navigate to="/remuneracion/bonos/carga" replace />} />
+            {/* El menú «Descuentos» (Etapa 2, 20/10/2026): el catálogo con su editor, la carga
+                mensual de los variables, los préstamos, los descuentos a una persona y los
+                anticipos. */}
+            <Route path="descuentos/catalogo" element={<CatalogoDescuentos />} />
+            <Route path="descuentos/catalogo/:id" element={<EditorDescuento />} />
+            <Route path="descuentos/carga" element={<CargaDescuentos />} />
+            <Route path="descuentos/carga/:id" element={<CargaDeUnDescuento />} />
+            <Route path="descuentos/prestamos" element={<Prestamos />} />
+            <Route path="descuentos/prestamos/:id" element={<Prestamo />} />
+            <Route path="descuentos/individuales" element={<DescuentosIndividuales />} />
+            <Route path="descuentos/anticipos" element={<Anticipos />} />
+            {/* 05/11/2026: la quincena a muchas personas, en pantalla entera. */}
+            <Route path="descuentos/anticipos/grupo" element={<QuincenaGrupo />} />
+            <Route path="descuentos/anticipos/excel" element={<QuincenaExcel />} />
+            {/* 04/11/2026: lo de la empresa salió de Parámetros › Descuentos a su menú. */}
+            <Route path="descuentos/configuracion" element={<DescuentosConfiguracion />} />
+            {/* El menú «Boletas de pago» (Etapa 2, 20/10/2026): las del mes, una boleta, por persona
+                y la configuración. La boleta es la planilla aprobada vista por una persona. */}
+            <Route path="boletas" element={<BoletasMes />} />
+            <Route path="boletas/persona" element={<BoletasPersona />} />
+            <Route path="boletas/configuracion" element={<ConfiguracionBoleta />} />
+            <Route path="boletas/:periodo/:id" element={<Boleta />} />
+            {/* El menú «RC-IVA» (Etapa 2, 22/10/2026): el registro del Formulario 110 por mes, los
+                saldos a favor y la configuración. «rc-iva» suelto sigue llevando a Parámetros. */}
+            <Route path="rc-iva/registro" element={<RcIvaRegistro />} />
+            <Route path="rc-iva/registro/excel" element={<RcIvaExcel />} />
+            <Route path="rc-iva/saldos" element={<RcIvaSaldos />} />
+            <Route path="rc-iva/configuracion" element={<RcIvaConfiguracion />} />
+            {/* «Pagos anuales › Aguinaldo» (09/11/2026): la lista por gestión, su configuración —en
+                su sección, no en Parámetros— y cada planilla con sus tres pasos (`?paso=`). */}
+            {/* «Subsidios» (16/11/2026): bajas médicas, maternidad, planilla de incapacidad y saldo con
+                la Caja, como pestañas; la configuración, en su sección. */}
+            <Route path="subsidios" element={<Navigate to="/remuneracion/subsidios/maternidad" replace />} />
+            <Route path="subsidios/bajas" element={<Navigate to="/remuneracion/bajas-medicas" replace />} />
+            <Route path="subsidios/configuracion" element={<SubsidiosConfiguracion />} />
+            <Route path="subsidios/:tab" element={<Subsidios />} />
+            <Route path="aguinaldo" element={<Aguinaldo />} />
+            <Route path="aguinaldo/configuracion" element={<AguinaldoConfiguracion />} />
+            <Route path="aguinaldo/:gestion" element={<AguinaldoPlanilla />} />
+            {/* «Pagos anuales › Prima» (10/11/2026): la lista por gestión, su configuración —solo el
+                cierre— y cada planilla con sus cuatro pasos; «2026-2» es la segunda prima (D1). */}
+            <Route path="prima" element={<Prima />} />
+            <Route path="prima/configuracion" element={<PrimaConfiguracion />} />
+            <Route path="prima/:clave" element={<PrimaPlanilla />} />
+            {/* «Pagos anuales › Retroactivo» (13/11/2026): la lista por gestión, su configuración —a quién
+                no se le sube el haber (D3)— y cada planilla con sus cuatro pasos. */}
+            <Route path="retroactivo" element={<Retroactivo />} />
+            <Route path="retroactivo/configuracion" element={<RetroactivoConfiguracion />} />
+            <Route path="retroactivo/:gestion" element={<RetroactivoPlanilla />} />
+            <Route path="bonos" element={<Navigate to="/remuneracion/parametros/bonos" replace />} />
+            <Route path="descuentos" element={<Navigate to="/remuneracion/parametros/descuentos" replace />} />
+            <Route path="rc-iva" element={<Navigate to="/remuneracion/parametros/rc-iva" replace />} />
+            <Route path="ufv" element={<Navigate to="/remuneracion/parametros/rc-iva" replace />} />
+          </Route>
           <Route path="/personas" element={<Layout />}>
             <Route path="colaboradores" element={<Colaboradores />} />
             {/* DAR DE ALTA TIENE DIRECCIÓN PROPIA, y el paso viaja en la consulta:
@@ -197,6 +352,7 @@ export default function App() {
                 paso. Va ANTES que cualquier `:id` que llegue después, para que "nuevo" no se lea
                 como el identificador de un colaborador que no existe. */}
             <Route path="colaboradores/nuevo" element={<ColaboradorNuevo />} />
+            <Route path="colaboradores/:id/editar" element={<EditarColaborador />} />
             <Route path="clientes-externos" element={<ClientesExternos />} />
             <Route path="configuracion/ficha" element={<ConfiguracionFicha />} />
             <Route path="organigrama" element={<Navigate to="/organizacion/organigrama" replace />} />
