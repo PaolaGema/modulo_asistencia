@@ -1,13 +1,37 @@
 import { useState } from 'react'
-import { SlidersHorizontal } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { SlidersHorizontal, AlertTriangle, Plus, Trash2 } from 'lucide-react'
 import Desplegable from '../../components/layout/Desplegable'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
+import { useConfigNovedades } from '../remuneracion/useRemuneracion'
+import { RUBROS, factorHENDe, normalizarConfigNovedades } from '../../data/remuneracion/novedades'
+import { errorAtrasos } from '../../data/asistenciaPro/motor'
+import { errorClientes } from '../../data/asistenciaPro/clientes'
+import { nuevoId } from '../../data/asistenciaPro/util'
 import { Cabecera, Carpeta, Numero, Hora, Ajuste, GrupoAjustes, Interruptor, ConfirmarAccionModal } from './comunes'
 
 /* ── ASISTENCIA PRO › PARÁMETROS ───────────────────────────────────────────────────────────────
-   Las reglas de toda la empresa, en cuatro pestañas como en SALAR (generales, faltas, atrasos,
-   recargo nocturno). Los valores de fábrica son los observados en el relevamiento. Lo que cambia
+   Las reglas de toda la empresa, por temas, como en SALAR (generales, faltas, atrasos, horas extra,
+   recargo nocturno, domingos, feriados y solicitudes). Cuánto se paga cada hora se define en un solo
+   lugar, Remuneración › Parámetros › Horas y faltas: aquí solo se lee. Los valores de fábrica son los observados en el relevamiento. Lo que cambia
    aquí vale para lo que se procese desde ahora; lo cerrado no se mueve. */
+
+const veces = n => `× ${String(n).replace('.', ',')}`
+const Valor = ({ children }) => <strong className="ap-valor-fijo">{children}</strong>
+
+/* Lo que paga la planilla: se lee aquí y se cambia en Remuneración. */
+function GrupoPago({ titulo, desc, sinGuardar, children }) {
+  const navegar = useNavigate()
+  return (
+    <section className="cfg-card ap-grupo">
+      <div className="ap-grupo-cab">
+        <div><p className="ap-grupo-tit">{titulo}</p><p className="ap-grupo-desc">{desc}</p></div>
+        <button type="button" className="chip-link" disabled={sinGuardar} title={sinGuardar ? 'Primero guarda o descarta tus cambios' : undefined} onClick={() => navegar('/remuneracion/parametros/horas-y-faltas')}>Cambiar en Remuneración</button>
+      </div>
+      <div className="ap-grupo-cuerpo">{children}</div>
+    </section>
+  )
+}
 
 const APRUEBA = [{ valor: 'superior', etiqueta: 'Su jefe inmediato' }, { valor: 'administrador', etiqueta: 'RR.HH.' }, { valor: 'ambos', etiqueta: 'Su jefe y después RR.HH.' }]
 
@@ -19,8 +43,19 @@ export default function Parametros() {
   // Cuántos ajustes cambiaron respecto de lo guardado: cada campo de cada pestaña cuenta uno.
   const cambios = Object.keys(b).reduce((n, sec) => n + Object.keys(b[sec]).filter(k => JSON.stringify(b[sec][k]) !== JSON.stringify(ap.parametros[sec]?.[k])).length, 0)
 
+  const pago = normalizarConfigNovedades(useConfigNovedades()[0])
+  const recargo = Number(pago.recargos[pago.rubro])
+  const rubro = RUBROS.find(r => r.id === pago.rubro)?.t.toLowerCase()
+  const deNoche = veces(factorHENDe(pago, recargo))
+  const mujeres = pago.mujeres.activo && Number(pago.mujeres.pct) > recargo ? ` Para las mujeres, ${pago.mujeres.pct} %.` : ''
+  const domPierde = b.domingos.pierdeSinLicencia
+
+  const clientes = b.clientes.lista
+  const error = errorAtrasos(b.atrasos) || (b.clientes.activo ? errorClientes(clientes) : null)
+  const ponCliente = (id, campos) => pon('clientes', 'lista', clientes.map(c => (c.id === id ? { ...c, ...campos } : c)))
+
   const pon = (sec, k, v) => setB(x => ({ ...x, [sec]: { ...x[sec], [k]: v } }))
-  const num = (sec, k, unidad) => <Numero valor={b[sec][k]} onCambio={v => pon(sec, k, v)} unidad={unidad} aria={k} />
+  const num = (sec, k, unidad, paso) => <Numero paso={paso} valor={b[sec][k]} onCambio={v => pon(sec, k, v)} unidad={unidad} aria={k} />
   const desp = (sec, k, opciones) => <div className="ap-desp"><Desplegable valor={b[sec][k]} onCambio={v => pon(sec, k, v)} opciones={opciones} ariaLabel={k} /></div>
   const descuenta = b.generales.marcaIncompleta !== 'horario'
   const sw = (sec, k, label) => <Interruptor on={b[sec][k]} onCambio={v => pon(sec, k, v)} label={label} />
@@ -28,12 +63,43 @@ export default function Parametros() {
   return (
     <div className="content-scroll">
       <div className="ap-pagina">
-        <Cabecera titulo="Parámetros" sub="Las reglas con las que el motor calcula faltas, atrasos, horas extra y recargo nocturno." />
-        <Carpeta valor={vista} onCambio={setVista} aria="Sección de parámetros" items={[['generales', 'Generales'], ['faltas', 'Faltas'], ['atrasos', 'Atrasos'], ['rn', 'Recargo nocturno'], ['solicitudes', 'Solicitudes']]}>
+        <Cabecera titulo="Parámetros" sub="Las reglas con las que se calculan faltas, atrasos, horas extra, noche, domingos y feriados." />
+        <Carpeta valor={vista} onCambio={setVista} aria="Sección de parámetros" items={[['generales', 'Generales'], ['faltas', 'Faltas'], ['atrasos', 'Atrasos'], ['he', 'Horas extra'], ['rn', 'Recargo nocturno'], ['domingos', 'Domingos'], ['feriados', 'Feriados'], ['solicitudes', 'Solicitudes']]}>
 
         {vista === 'generales' && (
           <>
-            <GrupoAjustes titulo="Procesamiento" desc="Cómo lee el motor las marcaciones.">
+            <GrupoAjustes titulo="Marcaciones" desc="Qué marcaciones valen.">
+              <Ajuste titulo="Tiempo mínimo entre marcaciones" ayuda={{"que":"Evita contar dos veces la misma marcación cuando alguien marca seguido sin querer.","caso":"Luis marcó a las 08:00 y otra vez a las 08:01, por si acaso. Mínimo: 3 min.","si":[["Resultado","Queda solo la de las 08:00."]]}} desc="Dos marcaciones más juntas que esto son la misma: la segunda se ignora.">{num('generales', 'minEntreMarcaciones', 'min')}</Ajuste>
+              <Ajuste titulo="Distancia máxima al marcar con el celular o la web" ayuda={{"que":"Qué tan lejos de su sucursal puede estar alguien para marcar desde el celular o la web.","caso":"Carla marca desde el celular. Límite: 50 m.","si":[["A 30 m","Puede marcar."],["A 200 m","No puede: le pide acercarse."]]}} desc="Desde la ubicación de la sucursal.">{num('generales', 'virtualDistancia', 'm')}</Ajuste>
+            </GrupoAjustes>
+            <GrupoAjustes titulo="Tiempo trabajado" desc="Cómo se suman las horas trabajadas del período.">
+              <Ajuste titulo="De dónde salen las horas" ayuda={{"que":"Decide si las horas trabajadas se cuentan con las marcaciones reales o con las horas del horario. No cambia los atrasos ni las faltas.","caso":"Horario de Raúl: 08:00 a 17:00. Llegó a las 08:20 y salió a las 17:00.","si":[["De las marcaciones","Cuenta desde las 08:20."],["Del horario","Cuenta desde las 08:00."]]}}>
+                {desp('generales', 'tiempoTrabajado', [{ valor: 'marcaciones', etiqueta: 'De las marcaciones' }, { valor: 'programado', etiqueta: 'Del horario programado' }])}
+              </Ajuste>
+              <Ajuste titulo="Sumar vacaciones y permisos con goce" ayuda={{"que":"Si las horas de una vacación o de un permiso con goce cuentan como trabajadas.","caso":"Ana tiene un día de vacación. Su jornada es de 8 horas.","si":[["Prendido","Ese día suma 8 horas."],["Apagado","Ese día suma 0 horas. Tampoco es falta."]]}} desc="Apagado: esos días suman 0 horas, sin ser falta.">{sw('generales', 'sumarVacPermisos', 'Sumar vacaciones y permisos con goce')}</Ajuste>
+            </GrupoAjustes>
+            <GrupoAjustes titulo="Tope de horas por semana" desc="Avisa al crear un horario o asignarlo a alguien. No lo impide.">
+              <Ajuste titulo="Hombres" ayuda={{"que":"El máximo de horas normales por semana. Si un horario suma más, el sistema avisa.","caso":"Tope: 48 horas.","si":[["Horario de 48 h","No avisa."],["Horario de 50 h","Avisa que se pasa."]]}}>{num('generales', 'horasSemanaHombres', 'h')}</Ajuste>
+              <Ajuste titulo="Mujeres" ayuda={{"que":"Lo mismo, para las mujeres. Se toma el sexo de la ficha de cada colaborador.","caso":"Tope: 40 horas.","si":[["Horario de 40 h","No avisa."],["Horario de 48 h","Avisa quiénes se pasan."]]}}>{num('generales', 'horasSemanaMujeres', 'h')}</Ajuste>
+            </GrupoAjustes>
+            <GrupoAjustes titulo="Revisión" desc="El tiempo para revisar antes de cerrar.">
+              <Ajuste titulo="Días para revisar después de procesar" ayuda={{"que":"Los días que hay para revisar la asistencia antes de cerrar el período. Si se cierra antes, el sistema avisa.","caso":"Se procesa el 2 de enero. Plazo: 1 día.","si":[["Cerrar el 2 o el 3","Avisa que el plazo no terminó. Se puede cerrar igual."],["Desde el 4","Cierra sin aviso."]]}} desc="Si se cierra antes de ese plazo, avisa.">{num('generales', 'diasLimiteRevision', 'días')}</Ajuste>
+            </GrupoAjustes>
+          </>
+        )}
+
+        {vista === 'faltas' && (
+          <>
+            <GrupoAjustes titulo="Cuando falta a trabajar" desc="Cuánto se descuenta en la planilla por cada día de falta.">
+              <Ajuste titulo="Falta sin licencia, día hábil" ayuda={{"que":"Cuántos días de sueldo se descuentan por cada día que alguien falta sin permiso en un día de trabajo normal.","caso":"Juan falta un martes sin permiso. Valor: 1 día.","si":[["Resultado","Se le descuenta el martes."],["Su dominical","Va aparte, en la pestaña Domingos: se pierde uno por semana como máximo."]]}} desc="Días que se descuentan por cada día de falta, sin contar el dominical.">
+                <Numero valor={b.faltas.multSinLicencia.regular} paso={0.5} unidad="días" aria="Falta sin licencia, día hábil" onCambio={v => pon('faltas', 'multSinLicencia', { ...b.faltas.multSinLicencia, regular: v })} />
+              </Ajuste>
+              <Ajuste titulo="Falta sin licencia en domingo o feriado" ayuda={{"que":"Lo mismo, pero cuando la falta es en un domingo o feriado que le tocaba trabajar.","caso":"Rosa trabaja domingos y falta uno sin permiso. Valor: 1 día.","si":[["Resultado","Se le descuenta 1 día."]]}}>
+                <Numero valor={b.faltas.multSinLicencia.domingo} paso={0.5} unidad="días" aria="Falta sin licencia en domingo o feriado" onCambio={v => pon('faltas', 'multSinLicencia', { ...b.faltas.multSinLicencia, domingo: v, feriado: v })} />
+              </Ajuste>
+              <Ajuste titulo="Falta con licencia sin goce" ayuda={{"que":"Cuántos días se descuentan cuando alguien pidió permiso sin goce de haber: tuvo permiso, pero ese día no se le paga.","caso":"Luis pide un día sin goce para un trámite. Valor: 1 día.","si":[["Resultado","Se le descuenta 1 día, sin dominical."]]}}>{num('faltas', 'multConLicencia', 'días')}</Ajuste>
+            </GrupoAjustes>
+            <GrupoAjustes titulo="Cuando le falta una marcación" desc="Vino, pero solo tiene la entrada o solo la salida.">
               {/* Sin ninguna marca, el tramo es falta siempre (no es un ajuste). Con una sola, queda por revisar en
                     Procesamiento; esto decide qué pasa si nadie la corrige antes del cierre. Primero sí o no; si es
                     sí, cuánto: las tres de SALAR (toda la falta, la mitad, un cuarto). Apagado = se toma la hora del horario. */}
@@ -41,57 +107,82 @@ export default function Parametros() {
                 <Interruptor on={descuenta} onCambio={v => pon('generales', 'marcaIncompleta', v ? 'falta' : 'horario')} label="Se descuenta si le falta una marcación" />
               </Ajuste>
               {descuenta && (
-                <Ajuste hijo titulo="¿Cuánto se descuenta?" ayuda={{"que":"Cada parte del día tiene un valor en su horario (medio día o un día). Aquí eliges qué parte de ese valor se descuenta.","caso":"A Ana le faltó marcar la salida de la tarde, que vale medio día.","si":[["Toda la falta","Medio día."],["La mitad","Un cuarto de día."],["Un cuarto","Un octavo de día."]]}} desc="Del valor de falta de esa parte del día (por ejemplo, medio día).">
-                  {desp('generales', 'marcaIncompleta', [{ valor: 'falta', etiqueta: 'Toda la falta' }, { valor: 'media', etiqueta: 'La mitad' }, { valor: 'cuarto', etiqueta: 'Un cuarto' }])}
+                <Ajuste hijo titulo="¿Cuánto se descuenta?" ayuda={{"que":"Cada parte del día tiene un valor de falta en su horario, en días: 0,5 es medio día. Aquí eliges qué parte de ese valor se descuenta.","caso":"A Ana le faltó marcar la salida de la tarde, que en su horario vale 0,5.","si":[["Toda la falta","0,5 día."],["La mitad","0,25 día."],["Un cuarto","0,125 día."]]}} desc="Del valor de falta que esa parte del día tiene en su horario. El ejemplo es con 0,5 (medio día).">
+                  {desp('generales', 'marcaIncompleta', [{ valor: 'falta', etiqueta: 'Toda la falta (0,5 → 0,5)' }, { valor: 'media', etiqueta: 'La mitad (0,5 → 0,25)' }, { valor: 'cuarto', etiqueta: 'Un cuarto (0,5 → 0,125)' }])}
                 </Ajuste>
               )}
-              <Ajuste titulo="Tiempo mínimo entre marcaciones" ayuda={{"que":"Evita contar dos veces la misma marcación cuando alguien marca seguido sin querer.","caso":"Luis marcó a las 08:00 y otra vez a las 08:01, por si acaso. Mínimo: 3 min.","si":[["Resultado","Queda solo la de las 08:00."]]}} desc="Dos marcaciones más juntas que esto son la misma: la segunda se ignora.">{num('generales', 'minEntreMarcaciones', 'min')}</Ajuste>
-              <Ajuste titulo="Tiempo mínimo para contar horas extra" ayuda={{"que":"Cuánto tiene que quedarse alguien después de su salida para que se pueda contar como hora extra. Si se queda menos, no cuenta, aunque la pida o se la aprueben.","caso":"La salida de María es a las 18:00. Tiempo mínimo: 30 min.","si":[["Marca 18:20","No cuenta: se quedó 20 min."],["Marca 18:45","Cuentan los 45 min, si se acordaron."]]}} desc="Si se queda menos que esto después de su salida, no cuenta como hora extra.">{num('generales', 'minMinutosHE', 'min')}</Ajuste>
-              <Ajuste titulo="Horas extra de más que se pueden pedir" ayuda={{"que":"Al registrar horas extra, el sistema compara con lo que muestran las marcaciones. No deja pedir más que eso, salvo este margen. Con 0, no se puede pedir ni un minuto de más.","caso":"Pedro se quedó 1 h 50 min después de su salida, según sus marcaciones. Margen: 10 min.","si":[["Pide 1 h 50 min","Se acepta."],["Pide 2 h","Se acepta: son 10 min de más."],["Pide 2 h 30 min","No se acepta: pasa del margen."]]}} desc="Cuánto más de lo marcado se acepta al pedir horas extra.">{num('generales', 'toleranciaValidacionHE', 'min')}</Ajuste>
-              <Ajuste titulo="Tiempo trabajado" ayuda={{"que":"Decide si las horas trabajadas se cuentan con las marcaciones reales o con las horas del horario.","caso":"Horario de Raúl: 08:00 a 17:00. Llegó a las 08:20.","si":[["De las marcaciones","Cuenta desde las 08:20."],["Del horario","Cuenta desde las 08:00."]]}} desc="De dónde sale el tiempo trabajado efectivo (TEF).">
-                {desp('generales', 'tiempoTrabajado', [{ valor: 'marcaciones', etiqueta: 'De las marcaciones' }, { valor: 'programado', etiqueta: 'Del horario programado' }])}
+            </GrupoAjustes>
+            <GrupoPago titulo="Cuánto vale un día de falta" desc="Asistencia Pro cuenta los días; la planilla los pasa a bolivianos con este valor." sinGuardar={cambios > 0}>
+              <Ajuste titulo="Valor del día" desc="Sin bonos."><Valor>Haber básico ÷ {pago.diasValor}</Valor></Ajuste>
+            </GrupoPago>
+          </>
+        )}
+
+        {vista === 'atrasos' && (
+          <>
+            <GrupoAjustes titulo="Cada día" desc="Los minutos de gracia para llegar se ponen en cada horario.">
+              <Ajuste titulo="Si pasa los minutos de gracia, cuentan todos" ayuda={{"que":"Cada horario tiene unos minutos de gracia para llegar. Esto decide qué pasa cuando alguien llega después de ese margen.","caso":"Entrada 08:00, con 5 minutos de gracia. Ana llega 08:08.","si":[["Prendido","Cuentan los 8 minutos."],["Apagado","Cuentan solo 3: los que pasaron del margen."]]}} desc="Apagado: cuentan solo los que pasaron de la gracia.">{sw('atrasos', 'toleranciaCuenta', 'Si pasa los minutos de gracia, cuentan todos')}</Ajuste>
+            </GrupoAjustes>
+            <GrupoAjustes titulo="Al sumar el mes" desc="Qué se perdona de los atrasos de todo el período.">
+              <Ajuste titulo="Tolerancia del mes" ayuda={{"que":"Los minutos de atraso que se perdonan al sumar todo el mes. Con 0, no se perdona nada.","caso":"Tolerancia: 15 minutos en el mes.","si":[["Suma 12 min","No se le descuenta nada."],["Suma 20 min","Se pasó: se le descuenta."]]}} desc="Si el mes suma hasta esto, no se descuenta nada.">{num('atrasos', 'tolerancia', 'min', 5)}</Ajuste>
+              {b.atrasos.tolerancia > 0 && <Ajuste hijo titulo="Si se pasa, se descuenta todo" ayuda={{"que":"Qué se descuenta cuando alguien pasa la tolerancia del mes.","caso":"Tolerancia: 15 minutos. Ana suma 20.","si":[["Prendido","Se descuentan los 20 minutos."],["Apagado","Se descuentan 5: los que pasaron."]]}} desc="Apagado: solo lo que pasa de la tolerancia.">{sw('atrasos', 'toleranciaMesCuenta', 'Si se pasa, se descuenta todo')}</Ajuste>}
+              <Ajuste titulo="Las salidas anticipadas suman como atraso" ayuda={{"que":"Irse antes de la hora de salida se llama abandono. Esto decide si se junta con los atrasos del mes o va por separado.","caso":"Tolerancia del mes: 15 minutos. Luis llega 10 minutos tarde un día y otro se va 10 minutos antes.","si":[["Prendido","Suma 20 minutos: se pasa de la tolerancia."],["Apagado","Los 10 de atraso se perdonan; los 10 de salida se descuentan aparte."]]}} desc="Apagado: se descuentan aparte, sin tolerancia.">{sw('atrasos', 'juntarAbandonos', 'Las salidas anticipadas suman como atraso')}</Ajuste>
+            </GrupoAjustes>
+            <GrupoAjustes titulo="Cómo se descuenta" desc="En qué se convierten los minutos que no se perdonaron.">
+              <Ajuste titulo="Forma de descontar" ayuda={{"que":"Cómo se convierten en plata los minutos de atraso del mes.","caso":"Ana tiene 30 minutos para descontar. Haber básico: Bs 3.000.","si":[["Proporcional","Se descuenta lo que valen esos minutos de su sueldo: unos Bs 6."],["En faltas","Cada cierta cantidad de minutos cuenta como una falta."],["Monto fijo","Cada minuto se descuenta a un monto fijo."]]}} desc={b.atrasos.modo === 'haber_basico' ? 'La planilla pone el valor del minuto según el sueldo.' : undefined}>
+                {desp('atrasos', 'modo', [{ valor: 'haber_basico', etiqueta: 'Proporcional al haber básico' }, { valor: 'minutos_a_faltas', etiqueta: 'Convertir minutos en faltas' }, { valor: 'monto_por_minuto', etiqueta: 'Monto fijo por minuto' }])}
               </Ajuste>
-            </GrupoAjustes>
-            <GrupoAjustes titulo="Jornada laboral" desc="El tope semanal según la Ley General del Trabajo.">
-              <Ajuste titulo="Horas por semana, hombres" ayuda={{"que":"El máximo de horas normales por semana. Sirve para saber cuándo empieza el tiempo extra.","caso":"Ley General del Trabajo.","si":[["Tope","48 horas a la semana."],["Lo que pase","Es tiempo extra."]]}}>{num('generales', 'horasSemanaHombres', 'h')}</Ajuste>
-              <Ajuste titulo="Horas por semana, mujeres" ayuda={{"que":"El máximo de horas normales por semana. Sirve para saber cuándo empieza el tiempo extra.","caso":"Ley General del Trabajo.","si":[["Tope","40 horas a la semana."],["Lo que pase","Es tiempo extra."]]}}>{num('generales', 'horasSemanaMujeres', 'h')}</Ajuste>
-            </GrupoAjustes>
-            <GrupoAjustes titulo="Revisión y marcación virtual" desc="Plazos de la revisión y reglas del marcador web y celular.">
-              <Ajuste titulo="Días para revisar después de procesar" ayuda={{"que":"Los días que tienen los jefes para revisar la asistencia del mes antes de que RR.HH. pueda cerrarlo.","caso":"Diciembre se procesa el 2 de enero. Plazo: 1 día.","si":[["Hasta el 3 de enero","Los jefes revisan."],["Desde el 4 de enero","RR.HH. puede cerrar aunque falten revisiones."]]}} desc="Pasado este plazo, el período se puede cerrar aunque falten revisiones.">{num('generales', 'diasLimiteRevision', 'días')}</Ajuste>
-              <Ajuste titulo="Distancia máxima al marcar virtual" ayuda={{"que":"Qué tan lejos de su sucursal puede estar alguien para marcar desde el celular o la web.","caso":"Carla marca desde el celular. Límite: 50 m.","si":[["A 30 m","Puede marcar."],["A 200 m","No puede: tiene que acercarse."]]}} desc="Desde la ubicación de la sucursal.">{num('generales', 'virtualDistancia', 'm')}</Ajuste>
+              {b.atrasos.modo === 'minutos_a_faltas' && <>
+                <Ajuste hijo titulo="Minutos que hacen una falta" ayuda={{"que":"Cada cuántos minutos de atraso se cuenta una falta. Solo cuentan los grupos completos.","caso":"Cada 60 minutos hacen una falta.","si":[["Suma 50 min","Ninguna falta."],["Suma 130 min","2 faltas; los 10 que sobran no se descuentan."]]}} desc="Los que no completan una falta no se descuentan.">{num('atrasos', 'minutosFalta', 'min', 10)}</Ajuste>
+                <Ajuste hijo titulo="Cuánto descuenta cada una" desc="En días de sueldo. No quita el dominical.">{num('atrasos', 'diasFalta', 'días', 0.5)}</Ajuste>
+              </>}
+              {b.atrasos.modo === 'monto_por_minuto' && <Ajuste hijo titulo="Monto por minuto" desc="El mismo para todos, en bolivianos.">{num('atrasos', 'montoMinuto', 'Bs', 0.5)}</Ajuste>}
+              <Ajuste titulo="Coeficiente" ayuda={{"que":"Un multiplicador para los minutos de atraso antes de descontarlos.","caso":"Ana tiene 20 minutos para descontar.","si":[["Con 1","Se descuentan 20 minutos."],["Con 2","Se descuentan 40 minutos."]]}}>{num('atrasos', 'coeficiente', '×', 0.5)}</Ajuste>
             </GrupoAjustes>
           </>
         )}
 
-        {vista === 'faltas' && (
-          <GrupoAjustes titulo="Descuento por faltas" desc="Cuánto se descuenta en la planilla por cada día de falta.">
-            <Ajuste titulo="Falta sin licencia, día hábil" ayuda={{"que":"Cuántos días de sueldo se descuentan por cada día que alguien falta sin permiso en un día de trabajo normal.","caso":"Juan falta un martes sin permiso. Valor: 2 días.","si":[["Resultado","Se le descuentan 2 días: el martes y el dominical de esa semana."]]}} desc="Días que se descuentan por cada día de falta. Lo común es descontar el día y el dominical: 2.">
-              <Numero valor={b.faltas.multSinLicencia.regular} paso={0.5} unidad="días" aria="Falta sin licencia, día hábil" onCambio={v => pon('faltas', 'multSinLicencia', { ...b.faltas.multSinLicencia, regular: v })} />
-            </Ajuste>
-            <Ajuste titulo="Falta sin licencia en domingo o feriado" ayuda={{"que":"Lo mismo, pero cuando la falta es en un domingo o feriado que le tocaba trabajar.","caso":"Rosa trabaja domingos y falta uno sin permiso. Valor: 1 día.","si":[["Resultado","Se le descuenta 1 día."]]}}>
-              <Numero valor={b.faltas.multSinLicencia.domingo} paso={0.5} unidad="días" aria="Falta sin licencia en domingo o feriado" onCambio={v => pon('faltas', 'multSinLicencia', { ...b.faltas.multSinLicencia, domingo: v, feriado: v })} />
-            </Ajuste>
-            <Ajuste titulo="Falta con licencia sin goce" ayuda={{"que":"Cuántos días se descuentan cuando alguien pidió permiso sin goce de haber: tuvo permiso, pero ese día no se le paga.","caso":"Luis pide un día sin goce para un trámite. Valor: 1 día.","si":[["Resultado","Se le descuenta 1 día, sin dominical."]]}}>{num('faltas', 'multConLicencia', 'días')}</Ajuste>
-            <Ajuste titulo="¿De qué sueldo sale el descuento?" ayuda={{"que":"Para descontar una falta hay que saber cuánto vale un día de sueldo: se toma este sueldo y se divide entre 30. La planilla hace la cuenta en plata; aquí se elige qué sueldo usa.","caso":"Ana tiene Bs 3.000 de haber básico. Con bonos, este mes gana Bs 3.600; el mes pasado ganó Bs 3.450.","si":[["Haber básico","Un día vale Bs 100 (3.000 ÷ 30). Los bonos no cuentan."],["Total ganado del mes","Un día vale Bs 120 (3.600 ÷ 30). Cuenta con los bonos."],["Total ganado del mes anterior","Un día vale Bs 115 (3.450 ÷ 30). Sirve cuando el mes todavía no tiene su total."]]}} desc="Un día de falta vale ese sueldo dividido entre 30.">
-              {desp('faltas', 'base', [{ valor: 'monto_base', etiqueta: 'Haber básico' }, { valor: 'total_ganado', etiqueta: 'Total ganado del mes' }, { valor: 'total_ganado_anterior', etiqueta: 'Total ganado del mes anterior' }])}
-            </Ajuste>
-            <Ajuste titulo="Si hay permiso, no hay falta" ayuda={{"que":"Si alguien no marcó pero tenía un permiso aprobado para ese día, no se le cuenta falta.","caso":"Juan no marca el lunes porque tenía permiso por cita médica.","si":[["Prendido","No hay falta."],["Apagado","Se le cuenta falta aunque tenga permiso."]]}} desc="Un permiso aprobado del mismo día anula la falta.">{sw('faltas', 'disminuirSiPermiso', 'Si hay permiso, no hay falta')}</Ajuste>
-          </GrupoAjustes>
-        )}
-
-        {vista === 'atrasos' && (
-          <GrupoAjustes titulo="Descuento por atrasos" desc="Cómo se convierten los minutos de atraso en descuento.">
-            <Ajuste titulo="Forma de descontar" ayuda={{"que":"Cómo se convierten en plata los minutos de atraso del mes.","caso":"Ana suma 30 minutos de atraso en el mes. Haber básico: Bs 3.000.","si":[["Proporcional","Se descuenta lo que valen esos minutos de su sueldo: unos Bs 6."],["En faltas","Los minutos se juntan y se descuentan como días de falta."],["Monto fijo","Cada minuto se descuenta a un monto fijo."]]}}>
-              {desp('atrasos', 'modo', [{ valor: 'haber_basico', etiqueta: 'Proporcional al haber básico' }, { valor: 'minutos_a_faltas', etiqueta: 'Convertir minutos en faltas' }, { valor: 'monto_por_minuto', etiqueta: 'Monto fijo por minuto' }])}
-            </Ajuste>
-            <Ajuste titulo="Tolerancia del mes" ayuda={{"que":"Los minutos de atraso que se perdonan en el mes. Solo se descuenta lo que pase de ahí.","caso":"Tolerancia: 15 minutos en el mes.","si":[["Suma 12 min","No se le descuenta nada."],["Suma 20 min","Se le descuenta el atraso."]]}} desc="Minutos de atraso acumulados en el mes que no se descuentan.">{num('atrasos', 'tolerancia', 'min')}</Ajuste>
-            <Ajuste titulo="Si se pasa la tolerancia, cuenta todo" ayuda={{"que":"Cada horario tiene unos minutos de gracia para llegar. Esto decide qué pasa cuando alguien llega después de ese margen.","caso":"Entrada 08:00, con 5 minutos de gracia. Ana llega 08:08.","si":[["Prendido","Cuentan los 8 minutos."],["Apagado","Cuentan solo 3: los que pasaron del margen."]]}} desc="Encendido: pasar la tolerancia de un horario cuenta todos los minutos. Apagado: solo los que la exceden.">{sw('atrasos', 'toleranciaCuenta', 'Cuenta todo')}</Ajuste>
-            <Ajuste titulo="Coeficiente" ayuda={{"que":"Un multiplicador para los minutos de atraso antes de descontarlos.","caso":"Ana suma 20 minutos de atraso.","si":[["Con 1","Se descuentan 20 minutos."],["Con 2","Se descuentan 40 minutos."]]}}>{num('atrasos', 'coeficiente', '×')}</Ajuste>
-            <Ajuste titulo="Las salidas anticipadas suman como atraso" ayuda={{"que":"Irse antes de la hora de salida se llama abandono. Esto decide si se junta con los atrasos o va por separado.","caso":"Salida 17:00. Luis se va 16:50.","si":[["Prendido","Sus 10 minutos se suman a sus atrasos."],["Apagado","Se descuentan aparte, como abandono."]]}} desc="Apagado: el abandono se descuenta aparte.">{sw('atrasos', 'juntarAbandonos', 'Juntar abandonos')}</Ajuste>
-          </GrupoAjustes>
+        {vista === 'he' && (
+          <>
+            <GrupoAjustes titulo="Qué cuenta como hora extra" desc="Desde cuándo cuentan y cuánto se puede pedir.">
+              <Ajuste titulo="Tiempo mínimo para contar horas extra" ayuda={{"que":"Cuánto tiene que quedarse alguien después de su salida para que se pueda contar como hora extra. Si se queda menos, no cuenta, aunque la pida o se la aprueben.","caso":"La salida de María es a las 18:00. Tiempo mínimo: 30 min.","si":[["Marca 18:20","No cuenta: se quedó 20 min."],["Marca 18:45","Cuentan los 45 min, si se acordaron."]]}} desc="Si se queda menos que esto después de su salida, no cuenta como hora extra.">{num('generales', 'minMinutosHE', 'min')}</Ajuste>
+              <Ajuste titulo="Horas extra de más que se pueden pedir" ayuda={{"que":"Al registrar horas extra, el sistema compara con lo que muestran las marcaciones. No deja pedir más que eso, salvo este margen. Con 0, no se puede pedir ni un minuto de más.","caso":"Pedro se quedó 1 h 50 min después de su salida, según sus marcaciones. Margen: 10 min.","si":[["Pide 1 h 50 min","Se acepta."],["Pide 2 h","Se acepta: son 10 min de más."],["Pide 2 h 30 min","No se acepta: pasa del margen."]]}} desc="Cuánto más de lo marcado se acepta al pedir horas extra.">{num('generales', 'toleranciaValidacionHE', 'min')}</Ajuste>
+              <Ajuste titulo="No procesar con horas extra pendientes" ayuda={{"que":"Obliga a aprobar o rechazar todas las horas extra antes de procesar el mes, para que ninguna quede afuera.","caso":"Quedan 2 horas extra de Pedro sin decidir.","si":[["Prendido","No se puede procesar el mes hasta decidirlas."],["Apagado","Se procesa igual; esas horas quedan pendientes."]]}} desc="Obliga a decidir las HE antes de procesar el período, como en SALAR.">{sw('solicitudes', 'bloquearConHePendientes', 'Bloquear con HE pendientes')}</Ajuste>
+            </GrupoAjustes>
+            <GrupoAjustes titulo="Quién asume las horas extra" desc="Cuando se trabaja para un cliente, él puede asumir todas las horas o una parte.">
+              <Ajuste titulo="Repartir horas extra con clientes" ayuda={{"que":"Al registrar horas extra aparece la pregunta «¿Quién asume estas horas?»: la empresa, un cliente o los dos. Solo sirve para saber a quién cobrarlas.","caso":"Pedro hace 4 horas extra para un cliente que asume el 60 %.","si":[["Asume el cliente","2 h 24 min."],["Asume la empresa","1 h 36 min."],["A Pedro","Se le pagan sus 4 horas igual."]]}} desc="Al registrar horas extra se elige quién las asume. Al colaborador se le pagan todas igual.">{sw('clientes', 'activo', 'Repartir horas extra con clientes')}</Ajuste>
+            </GrupoAjustes>
+            {b.clientes.activo && (
+              <section className="cfg-card ap-grupo">
+                <div className="ap-grupo-cab">
+                  <div><p className="ap-grupo-tit">Clientes</p><p className="ap-grupo-desc">Qué parte asume cada uno normalmente. Se puede cambiar en cada registro.</p></div>
+                  <button type="button" className="pl-btn-new" onClick={() => pon('clientes', 'lista', [...clientes, { id: nuevoId('cli'), nombre: '', pct: 100 }])}><Plus size={15} /> Agregar cliente</button>
+                </div>
+                <div className="ap-grupo-cuerpo">
+                  {!clientes.length && <p className="ap-ajuste-desc" style={{ padding: '14px 0' }}>Todavía no hay clientes. Sin clientes, todas las horas las asume la empresa.</p>}
+                  {clientes.map(c => (
+                    <div key={c.id} className="ap-ajuste ap-cliente">
+                      <input className="pl-input" value={c.nombre} autoFocus={!c.nombre} onChange={e => ponCliente(c.id, { nombre: e.target.value })} placeholder="Nombre del cliente" aria-label="Nombre del cliente" />
+                      <div className="ap-ajuste-ctl">
+                        <Numero valor={c.pct} onCambio={v => ponCliente(c.id, { pct: v === '' ? '' : Math.min(100, v) })} unidad="%" paso={5} aria={`parte de ${c.nombre || 'el cliente'}`} />
+                        <button type="button" className="ap-cliente-quitar" title="Quitar de la lista" aria-label={`Quitar ${c.nombre || 'cliente'}`} onClick={() => pon('clientes', 'lista', clientes.filter(x => x.id !== c.id))}><Trash2 size={15} /></button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+            <GrupoPago titulo="Cuánto se paga cada hora extra" desc="Asistencia Pro cuenta las horas y las separa; la planilla las paga con estos valores." sinGuardar={cambios > 0}>
+              <Ajuste titulo="En día normal" desc="De lunes a sábado."><Valor>{veces(pago.factorHE)}</Valor></Ajuste>
+              <Ajuste titulo="De noche" desc="La hora extra más el recargo nocturno."><Valor>{deNoche}</Valor></Ajuste>
+              <Ajuste titulo="En domingo"><Valor>{veces(pago.factorDom)}</Valor></Ajuste>
+              <Ajuste titulo="En feriado"><Valor>{veces(pago.factorHE)}</Valor></Ajuste>
+            </GrupoPago>
+          </>
         )}
 
         {vista === 'rn' && (
+          <>
           <GrupoAjustes titulo="Recargo nocturno" desc="Para los horarios marcados con recargo nocturno.">
             <Ajuste titulo="Calcular recargo nocturno" ayuda={{"que":"Las horas trabajadas de noche se pagan con un recargo. Esto lo activa para los horarios marcados como nocturnos.","caso":"Pedro trabaja de 22:00 a 06:00.","si":[["Prendido","Sus horas de noche llevan recargo."],["Apagado","Se pagan como horas normales."]]}}>{sw('rn', 'habilitado', 'Calcular recargo nocturno')}</Ajuste>
             <Ajuste titulo="Tramo nocturno" ayuda={{"que":"Desde qué hora y hasta qué hora se considera trabajo nocturno.","caso":"Nocturno: 20:00 a 06:00. Pedro trabaja de 18:00 a 02:00.","si":[["Con recargo","De 20:00 a 02:00: 6 horas."],["Sin recargo","De 18:00 a 20:00: 2 horas."]]}} desc="Las horas trabajadas dentro de este tramo llevan recargo.">
@@ -100,7 +191,46 @@ export default function Parametros() {
               <Hora valor={b.rn.fin} onCambio={v => pon('rn', 'fin', v)} aria="Hasta" />
             </Ajuste>
             <Ajuste titulo="Tope por día" ayuda={{"que":"El máximo de horas con recargo nocturno que se pagan en un mismo día.","caso":"Tope: 10 horas.","si":[["Trabaja 8 h de noche","Las 8 llevan recargo."],["Trabaja 12 h de noche","Solo 10 llevan recargo."]]}}>{num('rn', 'limiteHorasDia', 'h')}</Ajuste>
+            <Ajuste hijo titulo="Lo que pasa del tope" ayuda={{"que":"Qué se hace con las horas de noche de su horario que superan el tope del día.","caso":"Tope: 7 horas. Pedro trabaja 8 horas de noche.","si":[["Hora extra normal","7 con recargo y 1 como hora extra normal."],["Hora extra de noche","7 con recargo y 1 como hora extra de noche, que se paga más."]]}} desc="Cómo se cuentan las horas de noche que superan el tope.">
+              {desp('rn', 'pasaTope', [{ valor: 'extra', etiqueta: 'Hora extra normal' }, { valor: 'noche', etiqueta: 'Hora extra de noche' }])}
+            </Ajuste>
           </GrupoAjustes>
+          <GrupoPago titulo="Cuánto se paga" desc={`Según el rubro de la empresa: ${rubro}.`} sinGuardar={cambios > 0}>
+            <Ajuste titulo="Hora de noche dentro de su horario" desc={`Se agrega a su hora normal.${mujeres}`}><Valor>+ {recargo} %</Valor></Ajuste>
+            <Ajuste titulo="Hora extra de noche" desc="Es la hora extra con el recargo ya incluido."><Valor>{deNoche}</Valor></Ajuste>
+          </GrupoPago>
+          </>
+        )}
+
+        {vista === 'domingos' && (
+          <>
+            <GrupoAjustes titulo="Trabajar en domingo" desc="Cómo se cuentan las horas de ese día.">
+              <Ajuste titulo="Domingo que le tocaba trabajar" ayuda={{"que":"Hay personas que trabajan domingos por su horario. Esto decide si esas horas se cuentan aparte, como domingo, o como un día más.","caso":"Rosa atiende la tienda los domingos de 09:00 a 13:00, según su horario.","si":[["Como domingo","Sus 4 horas van a la planilla como horas de domingo."],["Como día normal","Van como horas normales, igual que un martes."]]}} desc="Por ejemplo, turnos de guardia o de atención al público.">
+                {desp('domingos', 'trabajado', [{ valor: 'domingo', etiqueta: 'Se paga como domingo' }, { valor: 'normal', etiqueta: 'Se paga como día normal' }])}
+              </Ajuste>
+            </GrupoAjustes>
+            <GrupoAjustes titulo="Dominical" desc="El pago del domingo de descanso. Se pierde como máximo uno por semana.">
+              <Ajuste titulo="Se pierde por falta sin licencia" ayuda={{"que":"Quien trabaja toda la semana cobra también su domingo de descanso. Esto decide si lo pierde cuando falta sin permiso. Por medio día de falta, pierde medio dominical.","caso":"Juan falta sin permiso.","si":[["Falta el martes","Se le descuentan 2 días: el martes y el dominical."],["Falta martes y jueves","Se le descuentan 3 días: la semana tiene un solo domingo."],["Apagado","Solo se le descuentan los días que faltó."]]}} desc="Faltó sin permiso algún día de esa semana.">{sw('domingos', 'pierdeSinLicencia', 'Se pierde por falta sin licencia')}</Ajuste>
+              {domPierde && Number(pago.diasPorFalta) > 1 && <div className="ap-aviso"><AlertTriangle size={15} /><p>En Remuneración cada falta ya descuenta {String(pago.diasPorFalta).replace('.', ',')} días. Con esto prendido, el dominical se descontaría dos veces: deja allá 1 día por falta.</p></div>}
+              <Ajuste titulo="Se pierde por licencia sin goce" ayuda={{"que":"Lo mismo, cuando la persona pidió permiso sin goce de haber.","caso":"Luis pide el miércoles sin goce para un trámite.","si":[["Prendido","Se le descuentan 2 días: el miércoles y el dominical."],["Apagado","Se le descuenta solo el miércoles."]]}} desc="Tuvo permiso, pero ese día no se paga.">{sw('domingos', 'pierdeConLicencia', 'Se pierde por licencia sin goce')}</Ajuste>
+              <Ajuste titulo="Se pierde por atrasos" ayuda={{"que":"Quita el dominical a quien suma muchos atrasos en la misma semana, aunque no haya faltado.","caso":"Límite: 60 minutos por semana.","si":[["Ana suma 40 min","Cobra su dominical."],["Ana suma 75 min","Pierde el dominical de esa semana."]]}} desc="Cuando los atrasos de la semana pasan de un límite.">{sw('domingos', 'pierdePorAtrasos', 'Se pierde por atrasos')}</Ajuste>
+              {b.domingos.pierdePorAtrasos && <Ajuste hijo titulo="Límite de atraso por semana" desc="Si suma más que esto, pierde el dominical.">{num('domingos', 'minutosAtraso', 'min')}</Ajuste>}
+            </GrupoAjustes>
+            <GrupoPago titulo="Cuánto se paga" desc="La planilla paga con este valor cada hora trabajada en domingo." sinGuardar={cambios > 0}>
+              <Ajuste titulo="Hora trabajada en domingo"><Valor>{veces(pago.factorDom)}</Valor></Ajuste>
+            </GrupoPago>
+          </>
+        )}
+
+        {vista === 'feriados' && (
+          <>
+            <GrupoAjustes titulo="Feriado en día de trabajo" desc="Qué pasa con las horas de ese día. Las fechas están en Períodos y feriados.">
+              <Ajuste titulo="El feriado cuenta como día trabajado" ayuda={{"que":"Cuando un feriado cae en un día de trabajo, la persona descansa. Esto decide si igual se le suman las horas de ese día. Nunca es una falta.","caso":"El feriado cae jueves. El horario de Ana ese día es de 8 horas.","si":[["Prendido","Se le suman 8 horas trabajadas."],["Apagado","Ese día suma 0 horas."]]}} desc="Si cae en día hábil y no trabaja, igual suma sus horas del día.">{sw('feriados', 'cuentaTrabajado', 'El feriado cuenta como día trabajado')}</Ajuste>
+            </GrupoAjustes>
+            <GrupoPago titulo="Cuánto se paga" desc="Para quien trabaja en feriado. La planilla lo paga como hora extra." sinGuardar={cambios > 0}>
+              <Ajuste titulo="Hora trabajada en feriado"><Valor>{veces(pago.factorHE)}</Valor></Ajuste>
+            </GrupoPago>
+          </>
         )}
 
         {vista === 'solicitudes' && (
@@ -113,15 +243,13 @@ export default function Parametros() {
                 </Ajuste>
               ))}
               <Ajuste titulo="Recordatorio al aprobador" ayuda={{"que":"Si una solicitud lleva estos días sin respuesta, se resalta para que no se olvide.","caso":"Ana pide un permiso el lunes. Plazo: 3 días.","si":[["Jueves","Si nadie respondió, aparece resaltada en «Por aprobar»."]]}} desc="Pasado este plazo, la solicitud se marca en «Por aprobar».">{num('solicitudes', 'recordatorioDias', 'días')}</Ajuste>
-              <Ajuste titulo="No procesar con horas extra pendientes" ayuda={{"que":"Obliga a aprobar o rechazar todas las horas extra antes de procesar el mes, para que ninguna quede afuera.","caso":"Quedan 2 horas extra de Pedro sin decidir.","si":[["Prendido","No se puede procesar el mes hasta decidirlas."],["Apagado","Se procesa igual; esas horas quedan pendientes."]]}} desc="Obliga a decidir las HE antes de procesar el período, como en SALAR.">{sw('solicitudes', 'bloquearConHePendientes', 'Bloquear con HE pendientes')}</Ajuste>
             </GrupoAjustes>
             <GrupoAjustes titulo="Permisos y vacaciones" desc="Qué se puede pedir.">
               <Ajuste titulo="Permisos por hora" ayuda={{"que":"Permite pedir permiso por unas horas, no solo por días completos.","caso":"Ana necesita salir de 10:00 a 12:00 para un trámite.","si":[["Prendido","Pide permiso solo por esas 2 horas."],["Apagado","Tiene que pedir el día completo."]]}}>{sw('solicitudes', 'permitirPorHora', 'Permisos por hora')}</Ajuste>
               <Ajuste titulo="Vacaciones de medio día" ayuda={{"que":"Permite pedir vacación solo por la mañana o solo por la tarde.","caso":"Luis quiere la tarde del viernes libre.","si":[["Prendido","Usa medio día de vacación."],["Apagado","Tiene que usar el día completo."]]}}>{sw('solicitudes', 'permitirMedioDia', 'Medio día')}</Ajuste>
               <Ajuste titulo="Vencimiento de la vacación programada" ayuda={{"que":"Cuando alguien programa sus vacaciones con anticipación, tiene este plazo para confirmarlas.","caso":"Ana programa sus vacaciones el 1 de marzo. Plazo: 30 días.","si":[["Confirma antes del 31","Sus vacaciones quedan firmes."],["No confirma","El plan vence y tiene que pedirlas de nuevo."]]}} desc="Si no se confirma en este plazo, el plan vence.">{num('solicitudes', 'vencimientoProgramacion', 'días')}</Ajuste>
             </GrupoAjustes>
-            <GrupoAjustes titulo="Horas extra y compensaciones" desc="Cómo se pagan y cómo se acumulan.">
-              <Ajuste titulo="Multiplicador de horas extra" ayuda={{"que":"Por cuánto se multiplica cada hora extra aprobada para pagarla.","caso":"Pedro hace 3 horas extra aprobadas. Multiplicador: 2.","si":[["Resultado","Se le pagan como 6 horas."]]}} desc="Cada hora extra aprobada se paga por este factor (Ley General del Trabajo: doble).">{num('solicitudes', 'multiplicadorHE', '×')}</Ajuste>
+            <GrupoAjustes titulo="Trabajos por compensar" desc="Cómo se acumulan las horas.">
               <Ajuste titulo="Coeficiente de compensación" ayuda={{"que":"Cuando alguien trabaja un día que no le tocaba, gana horas para tomarse libres después. Esto dice cuántas horas gana por cada hora trabajada.","caso":"Rosa trabaja 4 horas un domingo.","si":[["Con 1","Le quedan 4 horas para compensar."],["Con 2","Le quedan 8 horas para compensar."]]}} desc="Cuántas horas por compensar vale cada hora trabajada, según el día.">
                 <div className="ap-columna-num">
                   {['regular', 'domingo', 'feriado'].map(k => (
@@ -141,9 +269,9 @@ export default function Parametros() {
         {cambios > 0 && (
           <div className="ap-aviso-cambios" role="status">
             <div>
-              <span className="ap-aviso-txt"><i />{cambios === 1 ? 'Tienes 1 cambio sin guardar' : `Tienes ${cambios} cambios sin guardar`}</span>
+              <span className="ap-aviso-txt"><i />{error || (cambios === 1 ? 'Tienes 1 cambio sin guardar' : `Tienes ${cambios} cambios sin guardar`)}</span>
               <button type="button" className="ap-aviso-descartar" onClick={() => setB(structuredClone(ap.parametros))}>Descartar</button>
-              <button type="button" className="ap-aviso-guardar" onClick={() => setConfirmar(true)}>Guardar cambios</button>
+              <button type="button" className="ap-aviso-guardar" disabled={!!error} onClick={() => setConfirmar(true)}>Guardar cambios</button>
             </div>
           </div>
         )}
@@ -154,7 +282,7 @@ export default function Parametros() {
           descripcion="Valen para lo que se procese desde ahora. Los períodos cerrados no cambian; los que están en revisión cambian al volver a procesar."
           textoConfirmar="Sí, guardar"
           onCancelar={() => setConfirmar(null)}
-          onConfirmar={() => { ap.setParametros(b); setConfirmar(null) }} />
+          onConfirmar={() => { const limpio = { ...b, clientes: { ...b.clientes, lista: clientes.map(c => ({ ...c, nombre: c.nombre.trim() })) } }; ap.setParametros(limpio); setB(structuredClone(limpio)); setConfirmar(null) }} />
       )}
     </div>
   )

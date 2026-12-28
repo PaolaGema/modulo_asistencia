@@ -12,6 +12,7 @@
 :root {
   --navy: #0C2D40;
   --navy-alt: #1a4a63;
+  --banner-isotipo: rgba(95,168,201,.17);
   --navy-dark: #051B26;
   --blue: #3b82f6;
   --green: #00E091;
@@ -198,6 +199,7 @@
      familia, pero elevado, que es lo que un botón tiene que estar. */
   --navy: #1D4B60;
   --navy-alt: #2B6379;
+  --banner-isotipo: rgba(12,45,64,.42);
   --green: #00E091;
   /* Sobre fondo oscuro el verde de marca ya se lee solo —6.59:1— así que acá no se oscurece. */
   --green-fuerte: #00E091;
@@ -364,17 +366,18 @@ body {
   flex-shrink: 0;
 }
 
+/* EL SÍMBOLO DE SOULY, ENTERO Y SIN ESTIRAR (28/12/2026, opción A de «Fondo del banner · Propuestas»).
+   Antes era un pedazo del logo deformado al ancho y se leía como una mancha. El dibujo es la máscara y
+   el color sale de `--banner-isotipo`: en claro, apenas más claro que el fondo; en oscuro, más oscuro,
+   para que el texto de encima no pierda contraste. */
 .welcome-banner::before {
   content: '';
   position: absolute;
-  top: 0;
-  right: 0;
-  width: 340px;
-  height: 100%;
+  inset: 0;
   pointer-events: none;
-  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNDAgMTUwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj48cGF0aCBkPSJNNzQsOTkgQzc1LjAsOTYuMCA3Ny4zLDg2LjUgODAsODEgQzgyLjcsNzUuNSA4Ni43LDcwLjIgOTAsNjYgQzkzLjMsNjEuOCA5Ni43LDU4LjcgMTAwLDU2IEMxMDMuMyw1My4zIDEwNi43LDUxLjUgMTEwLDUwIEMxMTMuMyw0OC41IDExNi43LDQ3LjcgMTIwLDQ3IEMxMjMuMyw0Ni4zIDEyNi43LDQ1LjggMTMwLDQ2IEMxMzMuMyw0Ni4yIDEzNi43LDQ2LjcgMTQwLDQ4IEMxNDMuMyw0OS4zIDE0Ni43LDUxLjIgMTUwLDU0IEMxNTMuMyw1Ni44IDE1Ni43LDYwLjcgMTYwLDY1IEMxNjMuMyw2OS4zIDE2Ni43LDc2LjIgMTcwLDgwIEMxNzMuMyw4My44IDE3Ni43LDg1LjggMTgwLDg4IEMxODMuMyw5MC4yIDE4Ni43LDkxLjggMTkwLDkzIEMxOTMuMyw5NC4yIDE5Ni43LDk0LjcgMjAwLDk1IEMyMDMuMyw5NS4zIDIwNi43LDk1LjIgMjEwLDk1IEMyMTMuMyw5NC44IDIxNi43LDk0LjUgMjIwLDk0IEMyMjMuMyw5My41IDIyNi43LDkyLjggMjMwLDkyIEMyMzMuMyw5MS4yIDIzNi43LDkwLjAgMjQwLDg5IEMyNDMuMyw4OC4wIDI0Ni43LDg3LjMgMjUwLDg2IEMyNTMuMyw4NC43IDI1Ni43LDgyLjUgMjYwLDgxIEMyNjMuMyw3OS41IDI2Ni43LDc4LjUgMjcwLDc3IEMyNzMuMyw3NS41IDI3Ni43LDczLjggMjgwLDcyIEMyODMuMyw3MC4yIDI4Ni43LDY4LjAgMjkwLDY2IEMyOTMuMyw2NC4wIDI5Ni43LDYyLjAgMzAwLDYwIEMzMDMuMyw1OC4wIDMwNi43LDU2LjMgMzEwLDU0IEMzMTMuMyw1MS43IDMxNi43LDQ4LjcgMzIwLDQ2IEMzMjMuMyw0My4zIDMyNy4zLDQwLjMgMzMwLDM4IEMzMzIuNywzNS43IDMzNS4wLDMzLjAgMzM2LDMyIEw0MDAsLTMwIEw0MDAsMjAwIEw3NCwyMDAgWiIgZmlsbD0iIzFhNGE2MyIvPjxjaXJjbGUgY3g9IjIxNSIgY3k9IjQxIiByPSIyMiIgZmlsbD0iIzFhNGE2MyIvPjxjaXJjbGUgY3g9IjI3MCIgY3k9IjIxIiByPSIyMCIgZmlsbD0iIzFhNGE2MyIvPjwvc3ZnPg==");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
+  background: var(--banner-isotipo);
+  -webkit-mask: url('./assets/imagenes/isotipo_souly.svg') right 28px center / auto 150% no-repeat;
+  mask: url('./assets/imagenes/isotipo_souly.svg') right 28px center / auto 150% no-repeat;
 }
 
 .welcome-left {

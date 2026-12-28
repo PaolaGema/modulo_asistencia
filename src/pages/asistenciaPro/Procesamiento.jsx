@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Play, Lock, LockOpen, Download, Calculator, AlertTriangle, CheckCircle2, ChevronRight, History, Ban } from 'lucide-react'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { fmtFecha, fmtCuando, descargarCsv, hoyPro } from '../../data/asistenciaPro/util'
-import { fmtMMSS, fmtHHMM, fmtFalta } from '../../data/asistenciaPro/motor'
+import { fmtMMSS, fmtHHMM, fmtFalta, textoDescuentoAtrasos, sumarDias } from '../../data/asistenciaPro/motor'
 import { Cabecera, Buscador, Filtro, Modal, Campo, PersonaCelda, EstadoProceso, Vacio, ConfirmarAccionModal, TablaPaginada } from './comunes'
 
 /* ── ASISTENCIA PRO › PROCESAMIENTO ────────────────────────────────────────────────────────────
@@ -61,10 +61,17 @@ export default function Procesamiento() {
     return out
   }, [ap, gente, periodo, hoy, regionalId, regional])
 
+  /* Lo cerrado antes del 28 dic no traía las horas por tipo, el dominical ni lo que se descuenta por atrasos: esas columnas van vacías. */
+  const dias = v => (v == null ? '' : fmtFalta(v).replace('.', ','))
+  const horas = v => (v == null ? '' : (v / 60).toFixed(2).replace('.', ','))
   const exportar = () => descargarCsv(`asistencia-pro-${periodo.id}-${regional?.nombre}.csv`.toLowerCase(), [
-    ['Código', 'Colaborador', 'Regional', 'Sucursal', 'Período', 'Faltas (días)', 'Atraso (min)', 'Abandono (min)', 'HE aprobadas (h)', 'Recargo nocturno (h)', 'Tiempo programado (h)', 'Tiempo trabajado (h)'],
-    ...resultados.map(r => [r.persona.codigo, r.persona.name, r.persona.regionalNombre, r.persona.sucursalNombre, periodo.nombre, fmtFalta(r.efe.falta).replace('.', ','), Math.round(r.efe.atraso / 60), Math.round(r.efe.abandono / 60), (r.heApr / 60).toFixed(2).replace('.', ','), (r.efe.rnMin / 60).toFixed(2).replace('.', ','), (r.efe.tpMin / 60).toFixed(2).replace('.', ','), (r.efe.tefMin / 60).toFixed(2).replace('.', ',')]),
+    ['Código', 'Colaborador', 'Regional', 'Sucursal', 'Período', 'Faltas (días)', 'Dominical perdido (días)', 'Días a descontar', 'De ellos, por atrasos (días)', 'Atraso marcado (min)', 'Abandono marcado (min)', 'Atraso a descontar (min)', 'Abandono a descontar (min)', 'Descuento por atrasos (Bs)', 'HE aprobadas (h)', 'HE día normal (h)', 'HE de noche (h)', 'HE domingo (h)', 'HE feriado (h)', 'Domingo de su horario (h)', 'Feriado de su horario (h)', 'Recargo nocturno (h)', 'Tiempo programado (h)', 'Tiempo trabajado (h)'],
+    ...resultados.map(r => [r.persona.codigo, r.persona.name, r.persona.regionalNombre, r.persona.sucursalNombre, periodo.nombre, fmtFalta(r.efe.falta).replace('.', ','), dias(r.efe.dominical), dias(r.efe.descuentoDias), dias(r.efe.dtoAtraso?.dias), Math.floor(r.efe.atraso / 60), Math.floor(r.efe.abandono / 60), r.efe.dtoAtraso?.minutos ?? '', r.efe.dtoAtraso?.abandono ?? '', r.efe.dtoAtraso ? r.efe.dtoAtraso.monto.toFixed(2).replace('.', ',') : '', (r.heApr / 60).toFixed(2).replace('.', ','), ...['normal', 'noche', 'dom', 'fer'].map(k => horas(r.efe.tipos?.[k])), horas(r.efe.domTurnoMin), horas(r.efe.ferTurnoMin), (r.efe.rnMin / 60).toFixed(2).replace('.', ','), (r.efe.tpMin / 60).toFixed(2).replace('.', ','), (r.efe.tefMin / 60).toFixed(2).replace('.', ',')]),
   ])
+
+  /* El plazo para revisar (Parámetros › Generales): cerrar antes avisa, no lo impide. */
+  const plazo = pr.estado === 'revision' && pr.procesadoEl ? sumarDias(pr.procesadoEl.slice(0, 10), +ap.parametros.generales.diasLimiteRevision || 0) : null
+  const enPlazo = !!plazo && hoy <= plazo && +ap.parametros.generales.diasLimiteRevision > 0
 
   const confirmarCierre = () => {
     const resumen = Object.fromEntries(resultados.map(r => [r.persona.id, { ...r.efe, cal: r.cal, heApr: r.heApr, editadas: r.editadas }]))
@@ -99,7 +106,7 @@ export default function Procesamiento() {
           </div>
           <div className="dc-tarjeta-cuerpo" style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
             {pr.estado === 'no_iniciado' && <>Todavía no se procesó. Al procesar, el motor cruza el horario de cada uno de los {gente.length} colaboradores con sus marcaciones y deja el resultado en revisión.</>}
-            {pr.estado === 'revision' && <>Procesado por {pr.procesadoPor} el {fmtCuando(pr.procesadoEl)}. Revisa a cada colaborador y ajusta lo que vaya a la planilla (EFE); cuando esté todo, cierra el período.</>}
+            {pr.estado === 'revision' && <>Procesado por {pr.procesadoPor} el {fmtCuando(pr.procesadoEl)}. Revisa a cada colaborador y ajusta lo que vaya a la planilla (EFE); cuando esté todo, cierra el período.{enPlazo && <> Plazo para revisar: hasta el <strong>{fmtFecha(plazo)}</strong>.</>}</>}
             {pr.estado === 'cerrado' && <>Cerrado por {pr.cerradoPor} el {fmtCuando(pr.cerradoEl)}. Las fechas del período ya no admiten cambios; el resumen está listo para la planilla.</>}
           </div>
         </div>
@@ -126,8 +133,10 @@ export default function Procesamiento() {
                   <tr>
                     <th>Colaborador</th>
                     <th className="num" title="Días de falta (EFE)">Faltas</th>
+                    <th className="num" title="Días de dominical perdidos: como máximo uno por semana">Dominical</th>
                     <th className="num" title="Minutos y segundos (EFE)">Atraso</th>
                     <th className="num" title="Salida anticipada, minutos y segundos (EFE)">Abandono</th>
+                    <th className="num" title="Lo que se descuenta por atrasos, según Parámetros › Atrasos">A descontar</th>
                     <th className="num borde" title="Horas extra potenciales: llegó antes o se quedó después">HE potencial</th>
                     <th className="num" title="Horas extra que van a la planilla">HE aprobada</th>
                     <th className="num" title="Recargo nocturno">Rec. nocturno</th>
@@ -142,8 +151,10 @@ export default function Procesamiento() {
                     <tr key={r.persona.id} className="ap-clic" onClick={() => navegar(`/asistencia-pro/procesamiento/${periodo.id}/${regionalId}/${r.persona.id}`)}>
                       <td><PersonaCelda persona={r.persona} sub={`${r.persona.codigo} · ${r.persona.sucursalNombre}`} size={28} /></td>
                       <td className={`num${r.efe.falta ? ' ap-mal' : ' ap-cero'}`}>{fmtFalta(r.efe.falta)}</td>
+                      <td className={`num${r.efe.dominical ? ' ap-mal' : ' ap-cero'}`}>{fmtFalta(r.efe.dominical)}</td>
                       <td className={`num${r.efe.atraso ? ' ap-mal' : ' ap-cero'}`}>{fmtMMSS(r.efe.atraso)}</td>
                       <td className={`num${r.efe.abandono ? ' ap-mal' : ' ap-cero'}`}>{fmtMMSS(r.efe.abandono)}</td>
+                      <td className={`num${textoDescuentoAtrasos(r.efe.dtoAtraso) ? '' : ' ap-cero'}`} style={{ whiteSpace: 'nowrap' }}>{textoDescuentoAtrasos(r.efe.dtoAtraso) || (r.efe.dtoAtraso ? '0' : '—')}</td>
                       <td className={`num borde${r.cal.heMin ? '' : ' ap-cero'}`}>{fmtHHMM(r.cal.heMin)}</td>
                       <td className={`num${r.heApr ? ' ap-bien' : ' ap-cero'}`}>{fmtHHMM(r.heApr)}</td>
                       <td className={`num${r.efe.rnMin ? '' : ' ap-cero'}`}>{fmtHHMM(r.efe.rnMin)}</td>
@@ -174,7 +185,7 @@ export default function Procesamiento() {
       {accion === 'cerrar' && (
         <ConfirmarAccionModal tono="normal" icono={Lock}
           titulo={`¿Cerrar ${periodo.nombre} de ${regional?.nombre}?`}
-          descripcion={`Se congela el resultado de ${resultados.length} colaboradores (${fmtFalta(tot.falta)} días de falta, ${tot.aj} ajustes). Desde ese momento no se registran ni anulan marcaciones ni se reprograma en esas fechas. Se puede reabrir.`}
+          descripcion={`${enPlazo ? `Ojo: el plazo para revisar termina el ${fmtFecha(plazo)}. ` : ''}Se congela el resultado de ${resultados.length} colaboradores (${fmtFalta(tot.falta)} días de falta, ${tot.aj} ajustes). Desde ese momento no se registran ni anulan marcaciones ni se reprograma en esas fechas. Se puede reabrir.`}
           textoConfirmar="Sí, cerrar" onCancelar={() => setAccion(null)} onConfirmar={confirmarCierre} />
       )}
       {accion === 'reabrir' && <Reabrir periodo={periodo} regional={regional} onCerrar={() => setAccion(null)} />}

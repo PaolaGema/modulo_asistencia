@@ -216,6 +216,8 @@
 .ap-grupo-cab > div { flex: 1; min-width: 0; }
 .ap-grupo-tit { margin: 0; font-size: 15px; font-weight: 700; color: var(--text-heading); }
 .ap-grupo-desc { margin: 2px 0 0; font-size: 12.5px; color: var(--text-muted); }
+.ap-cifra small.ap-cifra-mas { display: block; margin-top: 2px; }
+.ap-valor-fijo { font-size: 14px; color: var(--text-heading); }
 .ap-grupo-n { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
 .ap-grupo-cuerpo { padding: 4px 22px 8px; }
 .ap-grupo-cuerpo .ap-ajuste:first-of-type { padding-top: 14px; }
@@ -556,3 +558,17 @@
 .ap-grupo-form .pl-input { height: 38px; border-color: var(--border-soft); border-radius: 10px; box-shadow: none; }
 .ap-grupo-form .pl-input:focus { border-color: var(--dc-verde); box-shadow: 0 0 0 3px var(--dc-verde-bg); }
 .ap-historial-vacio { margin: 0; padding: 14px 18px; font-size: 12.5px; }
+
+/* Quién asume las horas extra (28 dic 2026): la lista de clientes de Parámetros y el reparto en la ventana. */
+.ap-cliente .pl-input { max-width: 340px; }
+.ap-cliente-quitar { display: grid; place-items: center; width: 34px; height: 34px; border: none; border-radius: 8px; background: none; color: var(--text-muted); cursor: pointer; }
+.ap-cliente-quitar:hover { background: var(--bg-canal); color: var(--dc-rojo); }
+.ap-partes { margin-top: 12px; display: grid; gap: 8px; justify-items: start; }
+.ap-parte { display: grid; grid-template-columns: minmax(0, 1fr) 140px 92px 34px; gap: 10px; align-items: center; width: 100%; }
+.ap-parte-cab { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-muted); }
+.ap-parte-mas { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; border: none; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--text-heading); cursor: pointer; }
+.ap-parte-mas svg { color: var(--dc-verde, #00875A); }
+.ap-parte-mas:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 560px) { .ap-parte { grid-template-columns: 1fr 84px 34px; } .ap-parte > :first-child { grid-column: 1 / -1; } .ap-parte-cab { display: none; } }
+.ap-aviso-guardar:disabled { opacity: .5; cursor: not-allowed; }
+.ap-rep-cli .ap-barra > :first-child { flex: 1 1 180px; min-width: 0; }

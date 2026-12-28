@@ -4,10 +4,22 @@
    Asistencia Pro › Configuración. Todo con llaves propias (`ap_*`): nada se comparte con el
    módulo Asistencia de siempre. */
 
+import { CLIENTES_DEMO } from './clientes.js'
+
 export const LLAVES = {
   parametros: 'ap_parametros', horarios: 'ap_horarios', grupos: 'ap_grupos', individuales: 'ap_asig_individual',
   reprog: 'ap_reprogramacion', periodos: 'ap_periodos', feriados: 'ap_feriados', marcadores: 'ap_marcadores',
   marcaciones: 'ap_marcaciones', anuladas: 'ap_marcaciones_anuladas', procesos: 'ap_procesos', resultados: 'ap_resultados',
+}
+
+/* Lo guardado antes del 28 dic no tenía `domingos`: el dominical iba dentro de «Falta sin licencia» (2 días =
+   el día y el dominical). Se separa sin cambiar lo que la empresa eligió: 2 pasa a 1 más el dominical; quien
+   descontaba menos de 2 no quitaba el dominical, y sigue así. */
+export function separarDominical(guardados) {
+  const f = { ...PARAMETROS_FABRICA.faltas, ...guardados.faltas }
+  if (guardados.domingos || !guardados.faltas) return { faltas: f, domingos: { ...PARAMETROS_FABRICA.domingos, ...guardados.domingos } }
+  const reg = Number(f.multSinLicencia?.regular ?? 2), pierde = reg >= 2
+  return { faltas: { ...f, multSinLicencia: { ...f.multSinLicencia, regular: pierde ? reg - 1 : reg } }, domingos: { ...PARAMETROS_FABRICA.domingos, pierdeSinLicencia: pierde } }
 }
 
 export const PARAMETROS_FABRICA = {
@@ -32,23 +44,27 @@ export const PARAMETROS_FABRICA = {
     planilla: { faltas: true, atrasos: true, he: true, rn: true },
   },
   faltas: {
-    multSinLicencia: { regular: 2, domingo: 1, feriado: 1 },
+    multSinLicencia: { regular: 1, domingo: 1, feriado: 1 }, // sin el dominical: ese va aparte, en `domingos`
     multConLicencia: 1,
-    multAtrasos: 2,
     modoDescuento: 'total_ganado', // total_ganado · dias_trabajados · ambos
     limiteDias: 99,
-    disminuirSiPermiso: true,
-    base: 'monto_base', // monto_base · total_ganado · total_ganado_anterior
   },
   atrasos: {
     modo: 'haber_basico', // haber_basico · minutos_a_faltas · monto_por_minuto
-    tolerancia: 15,
+    tolerancia: 15, // del mes
+    toleranciaMesCuenta: true, // pasada la del mes: se descuenta todo · solo lo que pasa
     coeficiente: 1,
-    toleranciaCuenta: true,
-    abandonoSeparado: false,
+    toleranciaCuenta: true, // lo mismo, con los minutos de gracia de cada horario
+    minutosFalta: 480, diasFalta: 1, // con minutos_a_faltas: cada cuántos minutos y cuántos días
+    montoMinuto: '', // Bs, con monto_por_minuto: lo pone la empresa
     juntarAbandonos: true,
   },
-  rn: { habilitado: true, inicio: '20:00', fin: '06:00', limiteHorasDia: 10, combinar: 'suma' },
+  rn: { habilitado: true, inicio: '20:00', fin: '06:00', limiteHorasDia: 10, pasaTope: 'extra' }, // pasaTope: extra (hora extra normal) · noche
+  /* Domingos: cómo se paga el que le tocaba trabajar (domingo · normal) y cuándo se pierde el dominical. */
+  domingos: { trabajado: 'domingo', pierdeSinLicencia: true, pierdeConLicencia: false, pierdePorAtrasos: false, minutosAtraso: 60 },
+  feriados: { cuentaTrabajado: true },
+  // Quién asume las horas extra: los clientes con los que se reparten y su parte de siempre.
+  clientes: { activo: true, lista: CLIENTES_DEMO },
 }
 
 /* LOS HORARIOS DE EJEMPLO. El administrativo es el del caso verificado (48 h: L–V 08:00–12:00 y

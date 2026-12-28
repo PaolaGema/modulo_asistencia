@@ -6,6 +6,8 @@ import { fmtHHMM, sumarDias, procesarDia, horaDeTs } from '../../data/asistencia
 import { fmtFecha, hoyPro } from '../../data/asistenciaPro/util'
 import { Cabecera, Modal, Campo, ConfirmarAccionModal, Pestanas, Hora } from './comunes'
 import { ListaSolicitudes, ModoEnvio } from './solicitudesComunes'
+import QuienAsume from './QuienAsume'
+import { ASUME_EMPRESA, asumeDe, asumeListo, textoAsume } from '../../data/asistenciaPro/clientes'
 import SelectorFecha from '../../components/layout/SelectorFecha'
 import { quienAprueba } from '../../data/asistenciaPro/textos'
 
@@ -42,6 +44,7 @@ function RegistrarHE({ onCerrar }) {
   const [cuando, setCuando] = useState('despues')
   const [hIni, setHIni] = useState('18:00')
   const [hFin, setHFin] = useState('20:00')
+  const [asume, setAsume] = useState(ASUME_EMPRESA)
   const [confirmar, setConfirmar] = useState(false)
   const p = ap.personaPorId.get(colabId)
   const proponer = cuando === 'antes'
@@ -65,7 +68,9 @@ function RegistrarHE({ onCerrar }) {
   if (sug && min > sug.minutos + margen) errores.push(`No pueden pasar de las sugeridas (${fmtHHMM(sug.minutos)}) más ${margen} min de margen.`)
   if (p && ap.fechaCerrada(fecha, p.regionalId)) errores.push('Esa fecha cae en un período cerrado.')
   if (p && ap.solicitudes.some(s => s.tipo === 'he' && s.colabId === p.id && s.desde === fecha && ['pendiente', 'aprobado', 'propuesta'].includes(s.estado))) errores.push('Ya hay horas extra pedidas o propuestas para ese día.')
-  const listo = proponer ? p && minProp > 0 && obs.trim().length >= 4 && !errores.length : p && sug && min > 0 && !errores.length
+  const reparto = asumeDe(asume, ap.parametros.clientes.lista)
+  const conReparto = reparto ? { asume: reparto } : {}
+  const listo = asumeListo(asume) && (proponer ? p && minProp > 0 && obs.trim().length >= 4 && !errores.length : p && sug && min > 0 && !errores.length)
   const boton = proponer ? 'Proponer' : modo === 'auto' ? 'Registrar y aprobar' : 'Enviar a aprobación'
   const elegir = v => { setCuando(v); setFecha(v === 'antes' ? hoyPro() : sumarDias(hoyPro(), -1)); setEfectivas('') }
 
@@ -98,6 +103,7 @@ function RegistrarHE({ onCerrar }) {
           </div>
         </>
       )}
+      {ap.parametros.clientes.activo && <QuienAsume valor={asume} onCambio={setAsume} minutos={proponer ? minProp : min} />}
       <div className="ap-form" style={{ marginTop: 12 }}>
         <Campo label={proponer ? 'Para qué' : 'Para qué fueron'}><textarea className="pl-input ap-textarea" value={obs} onChange={e => setObs(e.target.value)} placeholder="Cierre de inventario, entrega de pedidos…" /></Campo>
       </div>
@@ -106,11 +112,11 @@ function RegistrarHE({ onCerrar }) {
       {confirmar && (
         <ConfirmarAccionModal tono="normal" icono={Timer} zIndex={1100}
           titulo={proponer ? '¿Proponer las horas extra?' : modo === 'auto' ? '¿Registrar y aprobar las horas extra?' : '¿Enviar las horas extra a aprobación?'}
-          descripcion={proponer ? `${p.name}, el ${fmtFecha(fecha)} de ${hIni} a ${hFin} (${fmtHHMM(minProp)} h). Le llega a su celular y a la web: solo valen si acepta.` : `${fmtHHMM(min)} h de ${p.name} el ${fmtFecha(fecha)}. ${modo === 'auto' ? 'Pasan a «HE aprobada» en el próximo procesamiento.' : `Las aprueba ${quienAprueba(ap, 'he')}. Mientras estén pendientes, ese período no se puede procesar.`}`}
+          descripcion={proponer ? `${p.name}, el ${fmtFecha(fecha)} de ${hIni} a ${hFin} (${fmtHHMM(minProp)} h). Le llega a su celular y a la web: solo valen si acepta.` : `${fmtHHMM(min)} h de ${p.name} el ${fmtFecha(fecha)}. ${modo === 'auto' ? 'Pasan a «HE aprobada» en el próximo procesamiento.' : `Las aprueba ${quienAprueba(ap, 'he')}. Mientras estén pendientes, ese período no se puede procesar.`}${reparto ? ` Asume ${textoAsume(reparto, min, ap.parametros.clientes.lista)}.` : ''}`}
           textoConfirmar={proponer ? 'Sí, proponer' : modo === 'auto' ? 'Sí, aprobar' : 'Sí, enviar'} onCancelar={() => setConfirmar(false)}
           onConfirmar={() => {
-            if (proponer) ap.crearSolicitud({ tipo: 'he', colabId: p.id, desde: fecha, hasta: fecha, horaIni: hIni, horaFin: hFin, minutos: minProp, obs: obs.trim(), estado: 'propuesta', propuesta: { por: ap.yo } })
-            else ap.crearSolicitud({ tipo: 'he', colabId: p.id, desde: fecha, hasta: fecha, minutos: min, sugeridos: sug.minutos, obs: obs.trim() }, modo === 'auto')
+            if (proponer) ap.crearSolicitud({ tipo: 'he', colabId: p.id, desde: fecha, hasta: fecha, horaIni: hIni, horaFin: hFin, minutos: minProp, obs: obs.trim(), estado: 'propuesta', propuesta: { por: ap.yo }, ...conReparto })
+            else ap.crearSolicitud({ tipo: 'he', colabId: p.id, desde: fecha, hasta: fecha, minutos: min, sugeridos: sug.minutos, obs: obs.trim(), ...conReparto }, modo === 'auto')
             onCerrar()
           }} />
       )}

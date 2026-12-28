@@ -49,6 +49,9 @@ export function erroresSemana(h) {
     if (js[1] && min(js[1].inicio) <= finDe(js[0])) out.push(`${dia}: el segundo tramo entra a las ${js[1].inicio} y el primero recién sale a las ${js[0].fin}. Tiene que entrar después.`)
     const sig = h.dias?.[d === 7 ? 1 : d + 1]?.[0]
     if (js.length && sig?.inicio && finDe(js[js.length - 1]) > min(sig.inicio) + 1440) out.push(`${dia}: termina a las ${js[js.length - 1].fin} del día siguiente, cuando la jornada del ${NOMBRES_DIA[d === 7 ? 1 : d + 1].toLowerCase()} ya empezó.`)
+    const vale = js.map(j => Number(j.valorFalta ?? 0.5))
+    if (vale.some(v => !(v > 0))) out.push(`${dia}: lo que vale por falta cada parte del día tiene que ser mayor que 0.`)
+    else if (vale.reduce((t, v) => t + v, 0) > 1.0001) out.push(`${dia}: lo que vale por falta suma ${String(Math.round(vale.reduce((t, v) => t + v, 0) * 100) / 100).replace('.', ',')} días. En un día no puede pasar de 1.`)
     for (const j of js) {
       if ([j.ventIngIni, j.ventIngFin, j.ventSalIni, j.ventSalFin].some(v => !(v >= VENTANA_MINIMA))) out.push(`${dia}: las ventanas de marcación son de ${VENTANA_MINIMA} minutos como mínimo.`)
       const x = j.descanso
@@ -87,4 +90,27 @@ export function resumenHorario(h) {
     else tramos.push({ desde: d, hasta: d, txt })
   }
   return tramos.map(t => `${CORTO[t.desde]}${t.hasta > t.desde ? `–${CORTO[t.hasta]}` : ''} ${t.txt}`).join(' / ') || 'Sin jornadas'
+}
+
+/* EL TOPE DE HORAS POR SEMANA (Parámetros › Generales): distinto para hombres y mujeres. Solo avisa: no impide
+   guardar ni asignar. `g` = parametros.generales. */
+export function avisoSemana(h, g) {
+  const horas = horasSemana(h), hombres = +g.horasSemanaHombres || 0, mujeres = +g.horasSemanaMujeres || 0
+  const pasaH = hombres > 0 && horas > hombres, pasaM = mujeres > 0 && horas > mujeres
+  return pasaH && pasaM ? `pasa el tope de ${hombres} h (${mujeres} h para mujeres)` : pasaM ? `pasa el tope de ${mujeres} h para mujeres` : pasaH ? `pasa el tope de ${hombres} h para hombres` : ''
+}
+/* Las personas a las que ese horario les pasa el tope, según el sexo de su ficha; sin ficha, no se sabe. */
+export function pasanDelTope(h, personas, g) {
+  if (!h) return []
+  const horas = horasSemana(h)
+  return personas.filter(p => {
+    const sexo = p?.ficha?.['1.27']?.[0], tope = sexo === 'F' ? +g.horasSemanaMujeres : sexo === 'M' ? +g.horasSemanaHombres : 0
+    return tope > 0 && horas > tope
+  })
+}
+export function textoPasan(h, personas, g) {
+  const l = pasanDelTope(h, personas, g)
+  if (!l.length) return ''
+  const nombres = l.slice(0, 2).map(p => p.name).join(l.length === 2 ? ' y ' : ', ') + (l.length > 2 ? ` y ${l.length - 2} más` : '')
+  return ` Ojo: con ${String(horasSemana(h)).replace('.', ',')} h por semana, ${l.length === 1 ? 'pasa su tope' : 'pasan su tope'} ${nombres}.`
 }

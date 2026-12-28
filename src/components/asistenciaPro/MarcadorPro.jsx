@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { LogIn, LogOut, X, Check, ScanFace, MapPin, Clock, Plus, PencilLine, Repeat, Hourglass, ChevronLeft, ChevronRight } from 'lucide-react'
+import { LogIn, LogOut, X, Check, ScanFace, MapPin, Clock, Plus, PencilLine, Repeat, Hourglass, ChevronLeft, ChevronRight, RotateCcw, Navigation } from 'lucide-react'
 import BarraVolver from '../layout/BarraVolver'
 import { DosCol } from '../layout/webDos'
 import { useAncho } from '../../hooks/useAncho'
@@ -57,7 +57,7 @@ export default function MarcadorPro({ onVolver, volverA = 'Zona HR', iniciar = f
   const h = t.getHours()
 
   const cerrarFlujo = () => { setFlujo(false); if (iniciar && onVolver) onVolver() }
-  if (flujo) return <div className="at-marcador"><FlujoPro sig={sig} yo={yo} onMarcar={() => ap.marcarApp(yo.id)} onCerrar={cerrarFlujo} /></div>
+  if (flujo) return <div className="at-marcador"><FlujoPro sig={sig} yo={yo} radio={+ap.parametros.generales.virtualDistancia || 50} onMarcar={() => ap.marcarApp(yo.id)} onCerrar={cerrarFlujo} /></div>
 
   const enviada = texto => { setEncima(null); setVerMes(false); setAviso(texto) }
   const volverA2 = dos ? 'Mi mes' : 'Mi asistencia'
@@ -387,19 +387,21 @@ const FLECHA = { width: 22, height: 22, borderRadius: '50%', border: 'none', bac
 /* ── EL FLUJO DE MARCAR ── el de siempre (ubicación → rostro → listo, con las mismas clases y Vía),
    copiado de Marcador.jsx sin el registro ni el consentimiento del rostro, que siguen en Asistencia. */
 const PASO_MS = 1300
-function FlujoPro({ sig: sigInicial, yo, onMarcar, onCerrar }) {
+function FlujoPro({ sig: sigInicial, yo, radio, onMarcar, onCerrar }) {
   /* La marca con la que empezó: al guardarla, «lo que sigue» cambia (o se acaba) y el flujo no debe cambiar con ella. */
   const [sig] = useState(sigInicial)
   const [paso, setPaso] = useState('ubicacion')
   const [pos, setPos] = useState(null)
   const [score, setScore] = useState(null)
   const [hecha, setHecha] = useState(null)
-  const radio = 150
+  const [lejos, setLejos] = useState(false)
   useEffect(() => {
     if (paso !== 'ubicacion') return
-    const tm = setTimeout(() => setPos({ distancia: 18 + Math.round(Math.random() * 60) }), PASO_MS)
+    /* En la maqueta, un punto dentro de la distancia de Parámetros › Generales (o lejos, si se pide). */
+    const tm = setTimeout(() => setPos({ distancia: lejos ? radio + 590 : Math.max(1, Math.round(radio * (0.2 + Math.random() * 0.6))) }), PASO_MS)
     return () => clearTimeout(tm)
-  }, [paso])
+  }, [paso, lejos, radio])
+  const fuera = !!pos && pos.distancia > radio
   useEffect(() => {
     if (paso !== 'rostro') return
     let siguiente
@@ -416,7 +418,7 @@ function FlujoPro({ sig: sigInicial, yo, onMarcar, onCerrar }) {
   const Icono = sig.tipo === 'entrada' ? LogIn : LogOut
   const lugar = yo.sucursalNombre || 'su lugar'
   const ceja = sig.boton.replace(/^Marcar /, '').toUpperCase()
-  const enc = paso === 'ubicacion' ? (pos ? { titulo: 'Está en su lugar', sub: `${lugar} · a ${pos.distancia} m` } : { titulo: 'Buscando su ubicación', sub: `${lugar} · hasta ${radio} m` })
+  const enc = paso === 'ubicacion' ? (fuera ? { titulo: 'Está fuera de su lugar', sub: `A ${pos.distancia} m de ${lugar} · se puede hasta ${radio} m` } : pos ? { titulo: 'Está en su lugar', sub: `${lugar} · a ${pos.distancia} m` } : { titulo: 'Buscando su ubicación', sub: `${lugar} · hasta ${radio} m` })
     : paso === 'rostro' ? (score != null ? { titulo: 'Es usted', sub: 'Rostro verificado' } : { titulo: 'Mire la cámara', sub: 'Un segundo, quédese quieto · sin lentes oscuros ni gorra' }) : null
   const tarde = hecha != null && sig.tipo === 'entrada' ? minDe(hecha) - minDe(sig.jornada.ini) : null
   const despedida = sig.i === 0 ? { titulo: '¡Que tenga un gran día! ☀️', sub: 'Su entrada ya quedó guardada.' }
@@ -437,7 +439,16 @@ function FlujoPro({ sig: sigInicial, yo, onMarcar, onCerrar }) {
         {paso === 'ubicacion' && (
           <>
             <div className="at-flujo-centro"><MapaBusqueda buscando={!pos} dentro={pos ? pos.distancia <= radio : null} /></div>
-            {pos && (
+            {fuera ? (
+              <div style={{ width: '100%' }}>
+                <button type="button" className="at-flujo-btn" onClick={() => { setLejos(false); setPos(null) }}><RotateCcw size="1em" style={{ verticalAlign: '-.15em' }} /> Volver a intentar</button>
+                <button type="button" className="at-flujo-btn sec" onClick={onCerrar}>Cancelar</button>
+              </div>
+            ) : !pos ? (
+              <button type="button" onClick={() => setLejos(true)} style={{ border: 'none', background: 'none', color: '#9AABBB', font: 'inherit', fontSize: '.7em', cursor: 'pointer', textDecoration: 'underline' }}>
+                <Navigation size="1em" style={{ verticalAlign: '-.15em' }} /> Demo: probar desde lejos
+              </button>
+            ) : (
               <div className="at-flujo-decide">
                 <button type="button" className="at-flujo-btn verde" onClick={() => setPaso('rostro')} autoFocus><ScanFace size="1.2em" /> Escanear rostro</button>
                 <button type="button" className="at-flujo-btn texto" onClick={onCerrar}>Ahora no, cancelar</button>

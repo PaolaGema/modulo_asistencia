@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react'
-import { Check, X, Ban, Eye, FileText, Paperclip, CalendarCheck } from 'lucide-react'
+import { Handshake, Check, X, Ban, Eye, FileText, Paperclip, CalendarCheck } from 'lucide-react'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { TIPOS, ESTADOS_SOLICITUD } from '../../data/asistenciaPro/solicitudes'
 import { fmtHHMM } from '../../data/asistenciaPro/motor'
 import { fmtFecha, fmtCuando } from '../../data/asistenciaPro/util'
 import { fmtRango, detalleDe, diasEsperando, bloqueada } from '../../data/asistenciaPro/textos'
+import { textoAsume, resumenAsume } from '../../data/asistenciaPro/clientes'
+import { CambiarAsume } from './QuienAsume'
 import { Buscador, Filtro, Modal, Campo, PersonaCelda, MenuAcciones, Etiqueta, Vacio, ConfirmarAccionModal, TablaPaginada, Pestanas } from './comunes'
 
 /* ── LAS SOLICITUDES DE ASISTENCIA PRO: LAS PIEZAS COMUNES ─────────────────────────────────────
@@ -26,6 +28,7 @@ export function ListaSolicitudes({ tipo, soloPendientes = false, columna, accion
   const [tipoF, setTipoF] = useState('')
   const [ver, setVer] = useState(null)
   const [decidir, setDecidir] = useState(null)
+  const [asumir, setAsumir] = useState(null)
 
   const lista = useMemo(() => ap.solicitudes
     .filter(s => (!tipo || s.tipo === tipo) && (!tipoF || s.tipo === tipoF) && (soloPendientes ? s.estado === 'pendiente' : !estado || s.estado === estado))
@@ -66,7 +69,7 @@ export function ListaSolicitudes({ tipo, soloPendientes = false, columna, accion
                     <td><PersonaCelda persona={p} sub={`${p.codigo} · ${p.regionalNombre}`} size={28} /></td>
                     {!tipo && <td><TipoSolicitud tipo={s.tipo} /></td>}
                     <td style={{ whiteSpace: 'nowrap' }}>{fmtRango(s)}</td>
-                    <td style={{ fontSize: 12.5 }}>{detalleDe(s, ap)}{s.adjunto && <Paperclip size={12} className="dc-muted" style={{ marginLeft: 6, verticalAlign: -1 }} aria-label="Con adjunto" />}</td>
+                    <td style={{ fontSize: 12.5 }}>{detalleDe(s, ap)}{s.adjunto && <Paperclip size={12} className="dc-muted" style={{ marginLeft: 6, verticalAlign: -1 }} aria-label="Con adjunto" />}{s.asume && <div className="dc-muted" style={{ fontSize: 11, marginTop: 3 }}>Asume {resumenAsume(s.asume, ap.parametros.clientes.lista)}</div>}</td>
                     <td style={{ whiteSpace: 'nowrap' }}>{soloPendientes ? <>{espera === 0 ? 'Hoy' : `${espera} ${espera === 1 ? 'día' : 'días'}`}{recordar && <> <Etiqueta tono="rojo" titulo="Ya pasó el plazo de recordatorio">Recordatorio</Etiqueta></>}</> : fmtFecha(s.creada)}</td>
                     <td><EstadoSolicitud estado={s.estado} />{s.estado === 'pendiente' && s.aprobJefe && <div className="dc-muted" style={{ fontSize: 11, marginTop: 3 }}>Aprobó su jefe · falta RR.HH.</div>}{s.despues && <div className="dc-muted" style={{ fontSize: 11, marginTop: 3 }}>Pedidas después de trabajarlas</div>}{s.origen === 'revision' && <div className="dc-muted" style={{ fontSize: 11, marginTop: 3 }}>Desde la revisión</div>}{s.estado === 'programada' && s.vence && <div className="dc-muted" style={{ fontSize: 11, marginTop: 3 }}>Vence el {fmtFecha(s.vence)}</div>}</td>
                     <td onClick={e => e.stopPropagation()} style={{ width: 44 }}>
@@ -74,6 +77,7 @@ export function ListaSolicitudes({ tipo, soloPendientes = false, columna, accion
                         { label: 'Ver detalle', Icono: Eye, onClick: () => setVer(s) },
                         s.estado === 'pendiente' && { label: 'Aprobar', Icono: Check, onClick: () => setDecidir({ s, accion: 'aprobar' }) },
                         s.estado === 'pendiente' && { label: 'Rechazar', Icono: X, peligro: true, onClick: () => setDecidir({ s, accion: 'rechazar' }) },
+                        puedeAsumir(s, ap) && { label: 'Quién asume las horas', Icono: Handshake, onClick: () => setAsumir(s) },
                         s.estado === 'programada' && { label: 'Confirmar y pedir', Icono: CalendarCheck, onClick: () => setDecidir({ s, accion: 'confirmar' }) },
                         ['pendiente', 'aprobado', 'programada', 'propuesta'].includes(s.estado) && { label: s.estado === 'propuesta' ? 'Retirar la propuesta' : 'Anular', Icono: Ban, peligro: true, onClick: () => setDecidir({ s, accion: 'anular' }), disabled: bloqueada(s, ap), titulo: bloqueada(s, ap) ? 'Cae en un período cerrado' : undefined },
                       ]} />
@@ -86,11 +90,15 @@ export function ListaSolicitudes({ tipo, soloPendientes = false, columna, accion
       </TablaPaginada>
       </section>
       {ver && <DetalleSolicitud s={ap.solicitudes.find(x => x.id === ver.id) || ver} onCerrar={() => setVer(null)} onDecidir={accion => { setDecidir({ s: ver, accion }); setVer(null) }} />}
+      {asumir && <CambiarAsume s={asumir} onCerrar={() => setAsumir(null)} />}
       {decidir && <Decidir {...decidir} onCerrar={() => setDecidir(null)} />}
     </>
   )
 }
 
+
+/* Se reparte con clientes mientras el período siga abierto. */
+const puedeAsumir = (s, ap) => s.tipo === 'he' && ap.parametros.clientes.activo && ['pendiente', 'aprobado', 'propuesta'].includes(s.estado) && !bloqueada(s, ap)
 
 export function DetalleSolicitud({ s, onCerrar, onDecidir }) {
   const ap = useAsistenciaPro()
@@ -101,6 +109,7 @@ export function DetalleSolicitud({ s, onCerrar, onDecidir }) {
     ['Detalle', detalleDe(s, ap)],
     s.tipo === 'permiso' && ['Con goce de haber', ap.motivoPorId.get(s.motivoId)?.goce === false ? 'No: se descuenta como falta con licencia' : 'Sí'],
     s.tipo === 'he' && s.sugeridos > 0 && ['Sugeridas por marcaciones', `${fmtHHMM(s.sugeridos)} h`],
+    s.tipo === 'he' && (s.asume || ap.parametros.clientes.activo) && ['Quién asume las horas', textoAsume(s.asume, s.minutos, ap.parametros.clientes.lista)],
     s.tipo === 'vacacion' && s.retorno && ['Vuelve a trabajar', fmtFecha(s.retorno)],
     s.tipo === 'vacacion' && s.papeleta && ['N.° de papeleta', s.papeleta],
     s.adjunto && ['Adjunto', s.adjunto],

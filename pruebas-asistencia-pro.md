@@ -2,8 +2,8 @@ Souly HR · Módulo Asistencia Pro · Pruebas para QA
 
 # Pruebas de Asistencia Pro
 
-- **Versión del módulo:** 1.1
-- **Fecha:** 17 de diciembre de 2026
+- **Versión del módulo:** 1.2
+- **Fecha:** 28 de diciembre de 2026
 - **Documento del módulo:** modulo-asistencia-pro.html
 
 El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué se prueba, qué requisito (RF) y qué regla de negocio (BR) prueba, los pasos y lo que tiene que pasar. Se mantiene junto con el documento del módulo: cuando cambia una regla o una pantalla, cambia su prueba.
@@ -45,7 +45,7 @@ El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué 
 | QA‑ASP‑11 | Partir la jornada | En un día con un tramo, «Agregar tramo (después del almuerzo)» y guardar | El día queda con Mañana y Tarde; las horas por semana se recalculan | RF‑ASP‑003, 007 |   |
 | QA‑ASP‑12 | Turno que cruza la medianoche | Abrir Turno noche almacén | 22:00–06:00, con recargo nocturno y restringido | RF‑ASP‑004 · BR‑ASP‑003 |   |
 | QA‑ASP‑13 | La cabecera | Mirar la cabecera de un horario | Tolerancia de atraso y de adelanto, tiempos muertos de HE, programar feriados, recargo nocturno, restringido, regionales y cambios de horario permitidos | — |   |
-| QA‑ASP‑14 | Ventana y valor de falta por tramo | Abrir un tramo | Minutos antes y después para la entrada y la salida (180) y «Si falta, cuenta como: Medio día»; no hay «Cuándo hay falta» | BR‑ASP‑009, 013 |   |
+| QA‑ASP‑14 | Ventana y valor de falta por tramo | Abrir un tramo | Minutos antes y después para la entrada y la salida (180) y «Si falta, cuenta como 0,5 días»; no hay «Cuándo hay falta» | BR‑ASP‑009, 013 |   |
 | QA‑ASP‑15 | Desactivar, no borrar | Desactivar un horario | Pide confirmación; queda «Inactivo» en la lista y no se ofrece para asignar | RF‑ASP‑005 · BR‑ASP‑004 |   |
 | QA‑ASP‑16 | Crear un horario | «Nuevo horario»: poner nombre y código, revisar la semana y «Crear horario» | Aparece en la lista con su código | — |   |
 | QA‑ASP‑146 | Muchos horarios | Mirar el pie y pasar a la página 2 | «1–10 de 22 horarios» y tres páginas; al buscar o filtrar vuelve a la primera | — |   |
@@ -200,11 +200,11 @@ El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué 
 
 | ID | Qué se prueba | Pasos | Resultado esperado | Requisito y regla | Resultado |
 | --- | --- | --- | --- | --- | --- |
-| QA‑ASP‑83 | Seis pestañas | Abrir Liquidar › Reportes | Control de asistencia, Marcaciones faltantes, Atrasos, Ausencias, Horas extra y Resultados por período | — |   |
+| QA‑ASP‑83 | Siete pestañas | Abrir Liquidar › Reportes | Control de asistencia, Marcaciones faltantes, Atrasos, Ausencias, Horas extra, Por cliente y Resultados por período | — |   |
 | QA‑ASP‑84 | Filtro de fechas | En Control, elegir últimos 7 días, últimos 30, un período y un rango | La tabla cambia; el rango se ve en las fechas | RF‑ASP‑049 |   |
 | QA‑ASP‑85 | Marcaciones faltantes | Abrir la pestaña | Jornadas con una sola marca y sin permiso que las cubra; el enlace lleva a Marcaciones | RF‑ASP‑051 |   |
 | QA‑ASP‑86 | Atrasos por tramos | Abrir Atrasos | Por colaborador: veces, total, promedio y los tramos hasta 5, 6 a 15, 16 a 30 y más de 30 min | RF‑ASP‑049 |   |
-| QA‑ASP‑87 | Resultados por período | Abrir Resultados con un período procesado | Lo que va a planilla (EFE), el estado de cada regional y «Atraso a disminuir» | RF‑ASP‑050 |   |
+| QA‑ASP‑87 | Resultados por período | Abrir Resultados con un período procesado | Lo que va a planilla (EFE), el estado de cada regional y «A descontar» por atrasos | RF‑ASP‑050 |   |
 | QA‑ASP‑88 | Exportar | «Exportar» en cualquier pestaña | Baja un CSV con lo que se ve y los mismos filtros | — |   |
 | QA‑ASP‑89 | Sin procesar | Resultados con un período sin procesar | Mensaje con «Ir a Procesamiento» | RF‑ASP‑050 |   |
 
@@ -212,16 +212,47 @@ El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué 
 
 | ID | Qué se prueba | Pasos | Resultado esperado | Requisito y regla | Resultado |
 | --- | --- | --- | --- | --- | --- |
-| QA‑ASP‑90 | Cinco pestañas | Abrir Configurar › Parámetros | Generales, Faltas, Atrasos, Recargo nocturno y Solicitudes, con los valores de fábrica (3 min entre marcaciones, 10 min de horas extra de más, 20:00–06:00, cada tipo aprobado por su jefe, recordatorio 3 días) | RF‑ASP‑052 |   |
+| QA‑ASP‑90 | Ocho pestañas | Abrir Parámetros | Generales, Faltas, Atrasos, Horas extra, Recargo nocturno, Domingos, Feriados y Solicitudes, con los valores de fábrica (3 min entre marcaciones, 10 min de horas extra de más, 20:00–06:00, cada tipo aprobado por su jefe, recordatorio 3 días) | RF‑ASP‑052 · RF‑ASP‑080 |   |
 | QA‑ASP‑91 | Lo cerrado no se mueve | Cambiar «minutos entre marcaciones» con un período cerrado | El cerrado sigue igual; el cambio vale al procesar otro | RF‑ASP‑052 · BR‑ASP‑027 |   |
-| QA‑ASP‑92 | Bloqueo por HE apagado | Parámetros › Solicitudes › apagar el bloqueo y procesar Diciembre 2026 · Oriente | Ya no bloquea | BR‑ASP‑020 |   |
+| QA‑ASP‑92 | Bloqueo por HE apagado | Parámetros › Horas extra › apagar «No procesar con horas extra pendientes» y procesar Diciembre 2026 · Oriente | Ya no bloquea | BR‑ASP‑020 |   |
 | QA‑ASP‑93 | Períodos | Abrir Períodos y feriados | Cada período con el nombre del mes de la planilla y el mes anterior como fechas | BR‑ASP‑026 |   |
 | QA‑ASP‑94 | Feriado departamental | Mirar el Aniversario de Santa Cruz (24/09) | Solo para Oriente | RF‑ASP‑053 · BR‑ASP‑014 |   |
 | QA‑ASP‑118 | «?» en cada ajuste | En cada pestaña de Parámetros, pasar el mouse por el «?» de un ajuste (o llegar con Tab) | Globo con qué hace, «Ejemplo» y una fila por opción; las horas se escriben 09:00, nunca «9»; la línea gris sigue visible | RF‑ASP‑066 |   |
-| QA‑ASP‑119 | La marca faltante | Generales › «¿Se descuenta si le falta una marcación?» | Prendido de fábrica; debajo «¿Cuánto se descuenta?» con Toda la falta, La mitad y Un cuarto | RF‑ASP‑065 · BR‑ASP‑013 |   |
+| QA‑ASP‑119 | La marca faltante | Faltas › «¿Se descuenta si le falta una marcación?» | Prendido de fábrica; debajo «¿Cuánto se descuenta?» con Toda la falta (0,5 → 0,5), La mitad (0,5 → 0,25) y Un cuarto (0,5 → 0,125) | RF‑ASP‑065 · BR‑ASP‑013 |   |
 | QA‑ASP‑120 | Apagar el interruptor | Apagar «¿Se descuenta…?» | «¿Cuánto se descuenta?» desaparece; aparece «Tienes 1 cambio sin guardar» | RF‑ASP‑065 |   |
-| QA‑ASP‑121 | El cálculo con cada opción | Un día con la tarde sin salida, sin corregir: procesar con «Toda la falta», «La mitad» e interruptor apagado | Falta de la tarde: 0,500 / 0,250 / 0 (con apagado, «Completada con el horario» en la revisión) | BR‑ASP‑013 |   |
-| QA‑ASP‑122 | Sin marcas siempre es falta | Un día sin ninguna marca en la tarde, con el interruptor apagado | Igual suma 0,500 de falta | BR‑ASP‑013 |   |
+| QA‑ASP‑121 | El cálculo con cada opción | Un día con la tarde sin salida, sin corregir: procesar con «Toda la falta», «La mitad» e interruptor apagado | Falta de la tarde: 0,5 / 0,25 / 0 (con apagado, «Completada con el horario» en la revisión) | BR‑ASP‑013 |   |
+| QA‑ASP‑161 | Cuánto se paga | Horas extra › mirar «Cuánto se paga cada hora extra» y tocar «Cambiar en Remuneración» | Día normal × 2, de noche × 2,25, domingo × 3, feriado × 2; no se editan ahí y el botón lleva a Horas y faltas | RF‑ASP‑081 |   |
+| QA‑ASP‑162 | Con cambios sin guardar | Cambiar un ajuste y mirar «Cambiar en Remuneración» | Apagado, con «Primero guarda o descarta tus cambios» | RF‑ASP‑081 |   |
+| QA‑ASP‑163 | El valor viene de Remuneración | En Remuneración, poner Domingo en × 2 y guardar; volver a Domingos | Dice × 2 | RF‑ASP‑081 |   |
+| QA‑ASP‑164 | Límite de atrasos | Domingos › prender «Se pierde por atrasos» | Aparece «Límite de atraso por semana», 60 min | BR‑ASP‑036 |   |
+| QA‑ASP‑165 | Dominical dos veces | En Remuneración, poner 2 días por falta; abrir Domingos | Aviso: el dominical se descontaría dos veces | BR‑ASP‑036 |   |
+| QA‑ASP‑166 | Dos faltas, un dominical | `node herramientas/probar-motor-pro.mjs`, líneas «dominical» | Martes = 2 días; martes y jueves = 3; dos semanas = 4 | BR‑ASP‑036 |   |
+| QA‑ASP‑167 | Dominical apagado | Apagar «Se pierde por falta sin licencia», guardar y mirar una regional en revisión | La columna Dominical queda en 0 | BR‑ASP‑036 |   |
+| QA‑ASP‑168 | Resumen por tipo | Procesamiento › período cerrado › «Resumen para planilla» | HE de día normal + noche + domingo + feriado = HE aprobadas, en cada fila | RF‑ASP‑082 · BR‑ASP‑035 |   |
+| QA‑ASP‑169 | Tope de noche | Recargo nocturno › tope 7 h; Procesamiento › Noviembre 2026 › regional con turno noche en revisión › Exportar | Cada noche de 8 h: 7 con recargo y 1 como HE; con «Hora extra de noche», esa hora va a su columna | RF‑ASP‑084 · BR‑ASP‑012 |   |
+| QA‑ASP‑170 | Feriado apagado | Feriados › apagar «cuenta como día trabajado», guardar y abrir a alguien con un feriado en su día | Ese día, TP y TEF en 0; sigue sin falta | BR‑ASP‑014 |   |
+| QA‑ASP‑171 | Valor de falta libre | Horario de dos tramos › Marcación y descanso: Mañana 0,6 y Tarde 0,4; guardar. Después, 0,6 y 0,5 | Lo primero se guarda; lo segundo avisa que en un día no puede pasar de 1 | BR‑ASP‑013 |   |
+| QA‑ASP‑172 | Lista de clientes | Parámetros › Horas extra › Agregar cliente; dejarlo sin nombre, repetir uno y después ponerle uno nuevo | Los dos primeros avisan y no dejan guardar; el último se guarda y sigue al recargar | RF‑ASP‑085 |   |
+| QA‑ASP‑173 | Reparto apagado | Apagar «Repartir horas extra con clientes», guardar y abrir Registrar horas extra | No aparece «¿Quién asume estas horas?» | RF‑ASP‑086 |   |
+| QA‑ASP‑174 | Compartido | Proponer 2 h, Compartido, Clínica Los Álamos; después escribir 00:30 en sus horas | Primero 60 %: 01:12 y 00:48. Con 00:30 pasa a 25 % y la empresa a 01:30 | BR‑ASP‑037 |   |
+| QA‑ASP‑175 | Cambiar quién asume | Horas extra › ⋯ › Quién asume las horas › La empresa | Pide confirmar, cambia y queda en el historial; en un período cerrado no se ofrece | RF‑ASP‑087 |   |
+| QA‑ASP‑176 | Reporte por cliente | Reportes › Por cliente, período Diciembre 2026; tocar un cliente | Asume el cliente + otros clientes + asume la empresa = horas extra; el detalle por colaborador y día suma lo mismo | RF‑ASP‑088 |   |
+| QA‑ASP‑177 | Se le paga igual | Procesar con unas horas extra repartidas y mirar el resumen para planilla | Las HE del colaborador son las mismas que sin reparto | BR‑ASP‑037 |   |
+| QA‑ASP‑178 | Varios clientes | Proponer 2 h, Compartido: Clínica Los Álamos 60 % › Agregar otro cliente › Constructora Norte; subir su parte con + | El segundo entra con el 40 % que queda y no deja pasar de 100 %; el primero ya no sale en su lista. En Reportes › Por cliente, el total cuenta esas horas una sola vez | BR‑ASP‑037 |   |
+| QA‑ASP‑179 | Tolerancia del mes | Parámetros › Atrasos: subirla a 40 y guardar; Reportes › Resultados, un período en revisión | Quien suma hasta 40 min (atraso y abandono) tiene «A descontar» en 0; quien pasa, todo | BR‑ASP‑038 |   |
+| QA‑ASP‑180 | Solo lo que pasa | Apagar «Si se pasa, se descuenta todo» | «A descontar» baja en los minutos de la tolerancia | BR‑ASP‑038 |   |
+| QA‑ASP‑181 | Salidas anticipadas aparte | Apagar «Las salidas anticipadas suman como atraso» | Los minutos de abandono se descuentan aunque el atraso quede perdonado | BR‑ASP‑038 |   |
+| QA‑ASP‑182 | En faltas | Forma: Convertir minutos en faltas, 30 min y 1 día | «A descontar» sale en días, solo grupos completos, y suma en «Días a descontar» del resumen | RF‑ASP‑089 |   |
+| QA‑ASP‑183 | Monto por minuto | Forma: Monto fijo por minuto, sin poner el monto; después 0,50 | Primero avisa y no deja guardar; después sale en Bs | RF‑ASP‑089 |   |
+| QA‑ASP‑184 | Lo cerrado no se mueve | Cambiar cualquier ajuste de Atrasos y mirar una regional cerrada | Sus cifras son las mismas | RF‑ASP‑091 |   |
+| QA‑ASP‑185 | Tiempo trabajado del horario | Generales › «De dónde salen las horas»: Del horario programado; mirar un período en revisión | T. trabajado nunca pasa de T. programado; faltas y atrasos no cambian | RF‑ASP‑092 |   |
+| QA‑ASP‑186 | Vacaciones y permisos | Apagar «Sumar vacaciones y permisos con goce» y revisar a alguien con vacación en el período | Su T. trabajado baja en las horas de esos días; sigue sin falta | RF‑ASP‑092 |   |
+| QA‑ASP‑187 | Tope al crear un horario | Abrir Administrativo 48 h | Bajo el nombre: «48 horas por semana · pasa el tope de 40 h para mujeres» | RF‑ASP‑093 |   |
+| QA‑ASP‑188 | Tope al asignar | Asignar un horario de 48 h a una colaboradora con sexo en su ficha | La confirmación dice que pasa su tope y deja asignar | RF‑ASP‑093 |   |
+| QA‑ASP‑189 | Plazo de revisión | Procesar una regional y cerrarla el mismo día | Dice hasta cuándo hay para revisar; la confirmación avisa y deja cerrar | RF‑ASP‑094 |   |
+| QA‑ASP‑190 | Marcar desde lejos | En el celular, marcar › «Demo: probar desde lejos» | «Está fuera de su lugar», con la distancia y el límite de Parámetros; solo «Volver a intentar» y «Cancelar». No queda marca | RF‑ASP‑095 |   |
+| QA‑ASP‑191 | Valor del día | Parámetros › Faltas | «Haber básico ÷ 30» solo se lee; «Cambiar en Remuneración» lleva a donde se cambia | RF‑ASP‑096 |   |
+| QA‑ASP‑122 | Sin marcas siempre es falta | Un día sin ninguna marca en la tarde, con el interruptor apagado | Igual suma 0,5 de falta | BR‑ASP‑013 |   |
 | QA‑ASP‑123 | Quién aprueba, por tipo | Solicitudes › grupo «Aprobación» | Cinco listas (Permisos, Vacaciones, Horas extra, Trabajos por compensar, Cambios de horario), cada una con Su jefe inmediato, RR.HH. y Su jefe y después RR.HH. | RF‑ASP‑063 · BR‑ASP‑033 |   |
 | QA‑ASP‑124 | Dos aprobaciones | Horas extra en «Su jefe y después RR.HH.», guardar; aprobar una HE pendiente | Sigue Pendiente con «Aprobó su jefe · falta RR.HH.»; la segunda aprobación la deja Aprobada | RF‑ASP‑064 · BR‑ASP‑033 |   |
 | QA‑ASP‑125 | Las pantallas dicen quién aprueba | Con Permisos en «RR.HH.», abrir Permisos | El texto de la cabecera dice que aprueba RR.HH. | BR‑ASP‑033 |   |

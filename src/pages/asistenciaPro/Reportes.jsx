@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
+import ReporteClientes from './ReporteClientes'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { Download, FileBarChart, Fingerprint } from 'lucide-react'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
-import { fmtMMSS, fmtHHMM, fmtFalta, horaDeTs, sumarDias } from '../../data/asistenciaPro/motor'
+import { fmtMMSS, fmtHHMM, fmtFalta, horaDeTs, sumarDias, textoDescuentoAtrasos } from '../../data/asistenciaPro/motor'
 import { fmtFecha, fmtDia, hoyPro, descargarCsv, etiquetaTramo } from '../../data/asistenciaPro/util'
 import SelectorFecha from '../../components/layout/SelectorFecha'
-import { Cabecera, Carpeta, Buscador, Filtro, PersonaCelda, Vacio, Etiqueta, EstadoProceso, TablaPaginada, Numero } from './comunes'
+import { Cabecera, Carpeta, Buscador, Filtro, PersonaCelda, Vacio, Etiqueta, EstadoProceso, TablaPaginada } from './comunes'
 
 /* ── ASISTENCIA PRO › REPORTES ─────────────────────────────────────────────────────────────────
    Los reportes de SALAR que más se usan, en seis pestañas. Como en Documentación › Reportes, todo
@@ -20,19 +21,23 @@ const PESTANAS = [
   ['atrasos', 'Atrasos'],
   ['ausencias', 'Ausencias'],
   ['he', 'Horas extra'],
+  ['clientes', 'Por cliente'],
   ['resultados', 'Resultados por período'],
 ]
 const hhmm = ts => (ts == null ? '—' : horaDeTs(ts, false))
 
 export default function Reportes() {
   const [params, setParams] = useSearchParams()
-  const ver = PESTANAS.some(([k]) => k === params.get('ver')) ? params.get('ver') : 'control'
+  const ap = useAsistenciaPro()
+  /* «Por cliente» solo si la empresa reparte horas (o si ya repartió alguna). */
+  const pestanas = PESTANAS.filter(([k]) => k !== 'clientes' || ap.parametros.clientes.activo || ap.solicitudes.some(s => s.asume))
+  const ver = pestanas.some(([k]) => k === params.get('ver')) ? params.get('ver') : 'control'
   return (
     <div className="content-scroll">
       <div className="ap-pagina">
         <Cabecera titulo="Reportes" sub="Todo se ve en pantalla antes de exportarse; el archivo sale con los mismos filtros." />
-        <Carpeta valor={ver} onCambio={k => setParams(k === 'control' ? {} : { ver: k })} items={PESTANAS} aria="Reportes">
-          {ver === 'resultados' ? <Resultados key="r" /> : <Seguimiento key={ver} ver={ver} />}
+        <Carpeta valor={ver} onCambio={k => setParams(k === 'control' ? {} : { ver: k })} items={pestanas} aria="Reportes">
+          {ver === 'clientes' ? <PorCliente key="c" /> : ver === 'resultados' ? <Resultados key="r" /> : <Seguimiento key={ver} ver={ver} />}
         </Carpeta>
       </div>
     </div>
@@ -40,10 +45,12 @@ export default function Reportes() {
 }
 
 /* El rango de los reportes de seguimiento: atajos y, al lado, las dos fechas. */
-function useRango() {
+function useRango(enPeriodo = false) {
   const ap = useAsistenciaPro()
   const ayer = sumarDias(hoyPro(), -1)
-  const [rango, setRango] = useState({ atajo: '7', desde: sumarDias(ayer, -6), hasta: ayer })
+  /* Por cliente se abre en el último período terminado: es lo que se cobra. */
+  const ultimo = enPeriodo && [...ap.periodos].filter(p => p.fin <= ayer).sort((a, b) => b.inicio.localeCompare(a.inicio))[0]
+  const [rango, setRango] = useState(ultimo ? { atajo: ultimo.id, desde: ultimo.inicio, hasta: ultimo.fin } : { atajo: '7', desde: sumarDias(ayer, -6), hasta: ayer })
   const opciones = [
     { valor: '7', etiqueta: 'Últimos 7 días' },
     { valor: '30', etiqueta: 'Últimos 30 días' },
@@ -58,6 +65,8 @@ function useRango() {
   }
   return { ...rango, opciones, elegir, setDesde: d => setRango(r => ({ ...r, atajo: 'otro', desde: d })), setHasta: h => setRango(r => ({ ...r, atajo: 'otro', hasta: h })) }
 }
+
+const PorCliente = () => <ReporteClientes rango={useRango(true)} />
 
 function Seguimiento({ ver }) {
   const ap = useAsistenciaPro()
@@ -238,7 +247,6 @@ function Resultados() {
   const [periodoId, setPeriodoId] = useState(porDefecto?.id)
   const [regional, setRegional] = useState('')
   const [busca, setBusca] = useState('')
-  const [minAtraso, setMinAtraso] = useState(0)
   const periodo = ap.periodos.find(p => p.id === periodoId)
 
   const filas = useMemo(() => {
@@ -248,17 +256,15 @@ function Resultados() {
       if (pr.estado === 'no_iniciado') return { p, estado: pr.estado }
       const congelado = pr.estado === 'cerrado' && pr.resumen?.[p.id]
       const x = congelado ? { efe: pr.resumen[p.id], heApr: pr.resumen[p.id].heApr, editadas: pr.resumen[p.id].editadas } : ap.resultadoDe(periodo, p.id)
-      /* «Minutos de atraso a disminuir» de SALAR: se descuentan antes de pasar a planilla. */
-      const atraso = Math.max(0, Math.round(x.efe.atraso / 60) - minAtraso)
-      return { p, estado: pr.estado, falta: x.efe.falta, atraso, abandono: Math.round(x.efe.abandono / 60), he: x.heApr || 0, rn: x.efe.rnMin || 0, ajustes: x.editadas || 0 }
+      return { p, estado: pr.estado, falta: x.efe.falta, dom: x.efe.dominical, atraso: Math.floor(x.efe.atraso / 60), dto: x.efe.dtoAtraso, abandono: Math.floor(x.efe.abandono / 60), he: x.heApr || 0, rn: x.efe.rnMin || 0, ajustes: x.editadas || 0 }
     })
-  }, [ap, periodo, regional, busca, minAtraso])
+  }, [ap, periodo, regional, busca])
 
   const sinProcesar = new Set(filas.filter(f => f.estado === 'no_iniciado').map(f => f.p.regionalNombre))
   const exportar = () => descargarCsv(`asistencia-pro-resultados-${periodo.id}.csv`, [
-    [`Resultados · ${periodo.nombre} (${fmtFecha(periodo.inicio)} a ${fmtFecha(periodo.fin)})${regional ? ` · ${ap.regionalPorId.get(regional)?.nombre}` : ''}${minAtraso ? ` · menos ${minAtraso} min de atraso` : ''}`],
-    ['Código', 'Colaborador', 'Regional', 'Estado', 'Faltas (días)', 'Atraso (min)', 'Abandono (min)', 'HE aprobadas (h)', 'Recargo nocturno (h)', 'Ajustes de RR.HH.'],
-    ...filas.filter(f => f.estado !== 'no_iniciado').map(f => [f.p.codigo, f.p.name, f.p.regionalNombre, f.estado === 'cerrado' ? 'Cerrado' : 'En revisión', fmtFalta(f.falta).replace('.', ','), f.atraso, f.abandono, fmtHHMM(f.he), fmtHHMM(f.rn), f.ajustes]),
+    [`Resultados · ${periodo.nombre} (${fmtFecha(periodo.inicio)} a ${fmtFecha(periodo.fin)})${regional ? ` · ${ap.regionalPorId.get(regional)?.nombre}` : ''}`],
+    ['Código', 'Colaborador', 'Regional', 'Estado', 'Faltas (días)', 'Dominical perdido (días)', 'Atraso (min)', 'Abandono (min)', 'A descontar por atrasos', 'HE aprobadas (h)', 'Recargo nocturno (h)', 'Ajustes de RR.HH.'],
+    ...filas.filter(f => f.estado !== 'no_iniciado').map(f => [f.p.codigo, f.p.name, f.p.regionalNombre, f.estado === 'cerrado' ? 'Cerrado' : 'En revisión', fmtFalta(f.falta).replace('.', ','), f.dom == null ? '' : fmtFalta(f.dom).replace('.', ','), f.atraso, f.abandono, textoDescuentoAtrasos(f.dto) || (f.dto ? '0' : ''), fmtHHMM(f.he), fmtHHMM(f.rn), f.ajustes]),
   ])
 
   return (
@@ -268,15 +274,11 @@ function Resultados() {
         <Buscador valor={busca} onCambio={setBusca} />
         <Filtro valor={periodoId} onCambio={setPeriodoId} ph="Período" ancho={200} opciones={ap.periodos.map(p => ({ valor: p.id, etiqueta: p.nombre }))} />
         <Filtro valor={regional} onCambio={setRegional} ph="Regional" ancho={170} opciones={[{ valor: '', etiqueta: 'Todas las regionales' }, ...ap.regionales.map(x => ({ valor: x.id, etiqueta: x.nombre }))]} />
-        <span className="ap-unidad" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-          Atraso a disminuir
-          <Numero valor={minAtraso} onCambio={v => setMinAtraso(Math.max(0, +v || 0))} unidad="min" aria="minutos de atraso a disminuir" />
-        </span>
         <div className="ap-barra-der">
           <button type="button" className="pl-btn-new" disabled={!filas.some(f => f.estado !== 'no_iniciado')} onClick={exportar}><Download size={14} /> Exportar a Excel</button>
         </div>
       </div>
-      <p className="ap-resultado">{periodo?.nombre} ({fmtFecha(periodo?.inicio)} – {fmtFecha(periodo?.fin)}). Lo que va a planilla, con los ajustes de RR.HH.</p>
+      <p className="ap-resultado">{periodo?.nombre} ({fmtFecha(periodo?.inicio)} – {fmtFecha(periodo?.fin)}). Lo que va a planilla, con los ajustes de RR.HH. Faltas y dominical en días; atraso y abandono en minutos.</p>
       {sinProcesar.size > 0 && (
         <div className="ap-aviso info">
           <p>{[...sinProcesar].join(', ')} todavía no {sinProcesar.size === 1 ? 'se procesó' : 'se procesaron'} en este período: sus colaboradores salen sin cifras. <button type="button" className="ap-enlace" onClick={() => navegar(`/asistencia-pro/procesamiento?periodo=${periodo.id}`)}>Ir a Procesamiento</button></p>
@@ -285,17 +287,19 @@ function Resultados() {
       <TablaPaginada lista={filas} clave={`${periodoId}|${busca}|${regional}`} nombre="colaboradores" nombreUno="colaborador"
         vacio={<Vacio Icono={FileBarChart} titulo="Nadie coincide con esos filtros" texto="Pruebe con otra regional o borre la búsqueda." />}>
         {visibles => <table className="as-table ap-tabla">
-          <thead><tr><th>Colaborador</th><th>Estado</th><th className="num">Faltas (días)</th><th className="num">Atraso (min)</th><th className="num">Abandono (min)</th><th className="num">HE aprobadas</th><th className="num">Recargo nocturno</th><th className="num">Ajustes</th></tr></thead>
+          <thead><tr><th>Colaborador</th><th>Estado</th><th className="num">Faltas</th><th className="num">Dominical</th><th className="num">Atraso</th><th className="num">Abandono</th><th className="num" title="Lo que se descuenta por atrasos, según Parámetros › Atrasos">A descontar</th><th className="num" title="Horas extra aprobadas">HE aprob.</th><th className="num" title="Recargo nocturno">Rec. noct.</th><th className="num">Ajustes</th></tr></thead>
           <tbody>{visibles.map(f => (
             <tr key={f.p.id}>
               <td><PersonaCelda persona={f.p} sub={`${f.p.codigo} · ${f.p.regionalNombre}`} size={28} /></td>
               <td><EstadoProceso estado={f.estado} /></td>
               {f.estado === 'no_iniciado'
-                ? <td colSpan={6} className="ap-cero">Sin procesar</td>
+                ? <td colSpan={8} className="ap-cero">Sin procesar</td>
                 : <>
                   <td className={`num${f.falta ? '' : ' ap-cero'}`}>{fmtFalta(f.falta)}</td>
+                  <td className={`num${f.dom ? '' : ' ap-cero'}`}>{fmtFalta(f.dom)}</td>
                   <td className={`num${f.atraso ? '' : ' ap-cero'}`}>{f.atraso}</td>
                   <td className={`num${f.abandono ? '' : ' ap-cero'}`}>{f.abandono}</td>
+                  <td className={`num${textoDescuentoAtrasos(f.dto) ? '' : ' ap-cero'}`} style={{ whiteSpace: 'nowrap' }}>{textoDescuentoAtrasos(f.dto) || (f.dto ? '0' : '—')}</td>
                   <td className={`num${f.he ? '' : ' ap-cero'}`}>{fmtHHMM(f.he)}</td>
                   <td className={`num${f.rn ? '' : ' ap-cero'}`}>{fmtHHMM(f.rn)}</td>
                   <td className={`num${f.ajustes ? '' : ' ap-cero'}`}>{f.ajustes}</td>

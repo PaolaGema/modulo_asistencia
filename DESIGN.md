@@ -295,6 +295,15 @@ Si una elección cambia lo que ve otra persona, al lado se muestra **cómo lo ve
 
 Píldora 11/600, relleno 3 × 9, con un punto de color opcional. Texto y fondo del tono del estado.
 
+### Banner de bienvenida
+
+Fondo `navy`, radio 20, mascota, saludo 22/700 y una línea. A la derecha, **el símbolo de Souly grande, entero y sin
+estirar** (28 dic 2026, opción A): recortado arriba y abajo por el banner, a 28 px del borde y al 150 % de su alto. El color es
+`--banner-isotipo`: en claro, un azul apenas más claro que el fondo; en oscuro, más oscuro que el fondo, para que el texto
+conserve su contraste. Nunca en verde: en el banner el verde dice «hecho» o es el botón. Es el mismo en Inicio, Asistencia,
+Asistencia Pro, Remuneración y Onboarding: se usa la clase `welcome-banner` y no se dibuja otro fondo. El dibujo está en
+`src/assets/imagenes/isotipo_souly.svg`.
+
 ### Tablas
 
 Cabecera `table-head` con texto 11/700 en mayúsculas. La primera columna es la persona —siempre
@@ -511,6 +520,22 @@ el Inicio, ícono de cada tipo dentro de un círculo con aro menta, una sola lí
 4. Probar en claro y en oscuro, en 1440 y en 390 de ancho.
 5. Revisar los textos: usted, «Colaborador», «rostro», sucursal/unidad.
 6. Toda acción que cambia datos de otra persona pide confirmación.
+
+### Asistencia Pro: pantallas de referencia
+
+Revisadas y aprobadas por la usuaria (28 dic 2026): **Inicio**, **Horarios**, **Parámetros** y **Períodos y feriados**. No se
+rediseñan. El resto del módulo las respeta: antes de tocar otra pantalla se busca ahí la pieza equivalente y se copia.
+
+| Para… | Se copia de |
+| --- | --- |
+| Banner, tarjetas, avance y listas de la derecha | Inicio (`InicioPro.jsx`) |
+| Lista con filtros, tabla y paginación en una tarjeta | Horarios (`Horarios.jsx`) y Feriados (`Calendario.jsx`) |
+| Carpetas y tablas con cajita de fecha | Períodos y feriados (`Calendario.jsx`) |
+| Ajustes: grupos, números, horas, interruptores y el «?» | Parámetros (`Parametros.jsx`) |
+
+Si algo no existe en esas cuatro, se propone antes de inventarlo.
+
+**Un valor que se define en otro módulo** (Parámetros › Horas extra, «Cuánto se paga»): mismo grupo de ajustes, el valor en negrita sin caja (`.ap-valor-fijo`) y, en la cabecera, `chip-link` «Cambiar en Remuneración» en lugar de la cuenta de ajustes. Con cambios sin guardar, el botón se apaga y dice por qué. Nunca se edita el mismo valor en dos lugares.
 
 ### Ajuste que depende de otro (Parámetros)
 

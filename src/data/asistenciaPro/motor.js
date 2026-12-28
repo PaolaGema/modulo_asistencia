@@ -42,7 +42,8 @@ export const horaDeTs = (ts, conSeg = true) => { const s = ((ts % 86400) + 86400
 export const fmtMMSS = seg => (seg ? `${dos(Math.floor(seg / 60))}:${dos(Math.round(seg % 60))}` : '0')
 /* HE, RN, TP y TEF: horas y minutos (214:30). */
 export const fmtHHMM = min => (min ? `${dos(Math.floor(min / 60))}:${dos(Math.round(min % 60))}` : '0')
-export const fmtFalta = v => (v ? v.toFixed(3) : '0')
+/* Faltas en días, con coma y sin ceros de más: 0,5 · 0,125 · 1. */
+export const fmtFalta = v => (v ? String(Math.round(v * 1000) / 1000).replace('.', ',') : '0')
 
 // ── El horario de un día ──────────────────────────────────────────────────────────────────────
 /* Las jornadas que el horario programa para una fecha, en `ts` absolutos. Una jornada cuyo fin es
@@ -150,12 +151,18 @@ export function calcularJornada(j, ent, sal, h, p) {
   }
   const antes = ent != null ? Math.floor(Math.max(0, j.ini - ent - (h.tmHeEnt || 0) * 60) / 60) : 0
   const despues = sal != null ? Math.floor(Math.max(0, sal - j.fin - (h.tmHeSal || 0) * 60) / 60) : 0
+  /* Dónde cayeron esas horas extra: primero las de después de su salida, luego las de antes de entrar.
+     Sirve para saber cuáles fueron de noche (`separarHE`). */
+  const finHE = j.fin + (h.tmHeSal || 0) * 60
   r.heMin = !j.flexible ? antes + despues
     : trabajado != null ? Math.floor(Math.max(0, trabajado - prog - ((h.tmHeEnt || 0) + (h.tmHeSal || 0)) * 60) / 60) : 0
   if (r.heMin < (p.minMinutosHE || 0)) r.heMin = 0
+  r.heTramos = !r.heMin ? [] : j.flexible ? [[sal - r.heMin * 60, sal]] : [[finHE, finHE + despues * 60], [ent, ent + antes * 60]].filter(([a, b]) => b > a)
   if (ent != null && sal != null && sal > ent) {
     r.tefMin = Math.floor(trabajado / 60)
-    if (h.rn && p.rn?.habilitado) r.rnMin = minutosNocturnos(ent, sal, p.rn.inicio, p.rn.fin)
+    /* El recargo es de las horas de noche DENTRO de su horario: las de fuera son hora extra de noche, que
+       ya se paga con el recargo incluido (si no, se pagaría dos veces). */
+    if (h.rn && p.rn?.habilitado) r.rnMin = j.flexible ? minutosNocturnos(ent, sal - r.heMin * 60, p.rn.inicio, p.rn.fin) : minutosNocturnos(Math.max(ent, j.ini), Math.min(sal, j.fin), p.rn.inicio, p.rn.fin)
   }
   return r
 }
@@ -167,7 +174,7 @@ export function procesarDia({ iso, horario, marcas, feriado, p }) {
   const jornadas = jornadasDelDia(horario, iso)
   if (!jornadas.length) return []
   if (feriado && !horario.programarFeriados) {
-    return jornadas.map(j => ({ fecha: iso, n: j.n, progEnt: j.ini, progSal: j.fin, feriado: feriado.nombre, ...vacia(j) }))
+    return jornadas.map(j => ({ fecha: iso, n: j.n, progEnt: j.ini, progSal: j.fin, feriado: feriado.nombre, ...vacia(j), ...(p.feriadoCuenta ? (min => ({ tpMin: min, tefMin: min }))(Math.round((j.fin - j.ini - (j.desc?.seg || 0)) / 60)) : {}) }))
   }
   const limpias = limpiarMarcas(marcas, (p.minEntreMarcaciones ?? 3) * 60)
   const { ents, sals } = emparejar(jornadas, limpias)
@@ -179,6 +186,94 @@ export function procesarDia({ iso, horario, marcas, feriado, p }) {
   })
 }
 const vacia = j => ({ ent: null, sal: null, falta: 0, atraso: 0, abandono: 0, heMin: 0, rnMin: 0, tpMin: 0, tefMin: 0, _j: j.n })
+
+// ── Horas extra por tipo y dominical (28 dic 2026) ────────────────────────────────────────────
+/* EN QUÉ SE PAGAN LAS HORAS EXTRA APROBADAS DE UNA JORNADA. La planilla paga distinto la de día normal,
+   la de domingo, la de feriado y la de noche; cada minuto va a un solo tipo:
+     · domingo: todas, también las de noche;
+     · las demás, si cayeron en el tramo nocturno, de noche (aunque sea feriado: se paga más);
+     · el resto, de feriado o de día normal.
+   Si se aprobó menos de lo que marcó, se toman primero las que siguen a su salida. El día es el día en
+   que empezó la jornada. `p`: { rn, domingoTrabajado }. */
+export function separarHE(j, minutos, p) {
+  const t = { normal: 0, dom: 0, fer: 0, noche: 0 }
+  if (!(minutos > 0)) return t
+  if (diaSemana(j.fecha) === 7 && p.domingoTrabajado !== 'normal') { t.dom = minutos; return t }
+  let falta = minutos
+  if (p.rn?.habilitado) for (const [a, b] of j.heTramos || []) {
+    const usa = Math.min(falta, Math.round((b - a) / 60))
+    t.noche += minutosNocturnos(a, a + usa * 60, p.rn.inicio, p.rn.fin)
+    falta -= usa
+  }
+  t[j.feriado ? 'fer' : 'normal'] = minutos - t.noche
+  return t
+}
+
+/* El lunes de la semana de una fecha. */
+export const lunesDe = iso => sumarDias(iso, 1 - diaSemana(iso))
+
+/* EL DOMINICAL que se pierde, semana por semana: como mucho uno. Una falta de medio día pierde medio.
+   `dias`: [{ fecha, falta, conLicencia, atraso (seg), feriado }]. Las faltas de un domingo o feriado que le
+   tocaba trabajar no cuentan. El dominical es del período donde cae su domingo, así una semana partida entre
+   dos meses no lo pierde dos veces. `reglas` = parametros.domingos. Devuelve [{ lunes, valor }]. */
+export function dominicalesPerdidos(dias, reglas, desde, hasta) {
+  const semanas = new Map()
+  for (const d of dias) {
+    const lunes = lunesDe(d.fecha), domingo = sumarDias(lunes, 6)
+    if (domingo < desde || domingo > hasta) continue
+    const s = semanas.get(lunes) || { faltas: 0, atraso: 0 }
+    if (diaSemana(d.fecha) !== 7 && !d.feriado && (d.conLicencia ? reglas.pierdeConLicencia : reglas.pierdeSinLicencia)) s.faltas += d.falta || 0
+    s.atraso += d.atraso || 0
+    semanas.set(lunes, s)
+  }
+  return [...semanas].map(([lunes, s]) => ({ lunes, valor: Math.min(1, s.faltas + (reglas.pierdePorAtrasos && s.atraso > (reglas.minutosAtraso || 0) * 60 ? 1 : 0)) })).filter(s => s.valor > 0)
+}
+
+/* Los días de sueldo que se descuentan por faltas: cada una por su valor de Parámetros, más los dominicales. */
+export function diasDescuento(dias, faltas, dominical = 0) {
+  const m = faltas.multSinLicencia
+  const total = dias.reduce((t, d) => t + (d.falta || 0) * (d.conLicencia ? faltas.multConLicencia : d.feriado ? m.feriado : diaSemana(d.fecha) === 7 ? m.domingo : m.regular), dominical)
+  return Math.round(total * 1000) / 1000
+}
+
+/* CUÁNTO SE DESCUENTA POR LOS ATRASOS DEL PERÍODO (28 dic 2026). `atraso` y `abandono` en segundos; `r` =
+   parametros.atrasos. En orden: se juntan las salidas anticipadas (si la empresa lo eligió), se perdona la
+   tolerancia del mes, se multiplica por el coeficiente y se toman los minutos completos. Sale en una sola
+   forma: minutos (la planilla los paga por su valor), días de falta o bolivianos. Las salidas anticipadas
+   que van aparte salen siempre en minutos, sin tolerancia ni coeficiente. */
+export function descuentoAtrasos(atraso, abandono, r) {
+  const base = atraso + (r.juntarAbandonos ? abandono : 0), tolerancia = (+r.tolerancia || 0) * 60
+  const cuenta = base <= tolerancia ? 0 : r.toleranciaMesCuenta ? base : base - tolerancia
+  const min = Math.floor(cuenta * r.coeficiente / 60 + 1e-6)
+  return {
+    minutos: r.modo === 'haber_basico' ? min : 0,
+    dias: r.modo === 'minutos_a_faltas' ? Math.round(Math.floor(min / r.minutosFalta) * r.diasFalta * 1000) / 1000 : 0,
+    monto: r.modo === 'monto_por_minuto' ? Math.round(min * r.montoMinuto * 100) / 100 : 0,
+    abandono: r.juntarAbandonos ? 0 : Math.floor(abandono / 60),
+  }
+}
+/* En palabras: «45 min», «1 día», «Bs 12,50»; vacío si no se descuenta nada. */
+export function textoDescuentoAtrasos(d) {
+  if (!d) return ''
+  const min = d.minutos + d.abandono
+  return [min > 0 && `${min} min`, d.dias > 0 && `${fmtFalta(d.dias)} ${d.dias === 1 ? 'día' : 'días'}`, d.monto > 0 && `Bs ${d.monto.toFixed(2).replace('.', ',')}`].filter(Boolean).join(' + ')
+}
+/* Lo que impide guardar los ajustes de atrasos, o null. */
+export function errorAtrasos(r) {
+  if (!(r.coeficiente > 0)) return 'El coeficiente de atrasos tiene que ser mayor que 0.'
+  if (r.modo === 'minutos_a_faltas' && !(r.minutosFalta > 0 && r.diasFalta > 0)) return 'Falta cuántos minutos de atraso hacen una falta y cuánto descuenta.'
+  if (r.modo === 'monto_por_minuto' && !(r.montoMinuto > 0)) return 'Falta el monto por minuto de atraso.'
+  return null
+}
+
+/* EL TIEMPO TRABAJADO (TEF) de una jornada, según Parámetros › Generales: con sus marcaciones, o las horas de su
+   horario si vino («programado»). Una vacación o un permiso con goce suman las horas que cubren, sin pasar de
+   las programadas. `permisoMin`: los minutos de un permiso por horas; null si cubre toda la jornada. */
+export function tiempoTrabajado(j, conGoce, g, permisoMin = null) {
+  const t = g.tiempoTrabajado === 'programado' && j.ent != null && j.sal != null ? j.tpMin : j.tefMin
+  if (!conGoce || g.sumarVacPermisos === false) return t
+  return Math.max(t, permisoMin == null ? j.tpMin : Math.min(j.tpMin, t + permisoMin))
+}
 
 /* Los totales de una lista de jornadas (CAL o EFE). */
 export function totales(filas, lado = 'efe') {

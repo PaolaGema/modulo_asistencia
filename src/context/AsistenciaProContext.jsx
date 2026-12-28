@@ -7,11 +7,12 @@ import { useConfig } from './ConfigContext'
 import { useVacaciones, useConfigVacaciones } from '../pages/remuneracion/useRemuneracion'
 import { siguientePapeleta } from '../data/remuneracion/vacaciones'
 import { aMovimiento, aSolicitud, sembrarEnRegistro, saldoDe } from '../data/asistenciaPro/registroVacaciones'
-import { LLAVES, PARAMETROS_FABRICA, HORARIOS_FABRICA, HORARIOS_DEMO, PERIODOS_FABRICA, FERIADOS_FABRICA, procesosDemo, marcadoresDe, gruposDemo, REGIONALES_RESPALDO, regionalDeCiudad } from '../data/asistenciaPro/semilla'
+import { LLAVES, PARAMETROS_FABRICA, separarDominical, HORARIOS_FABRICA, HORARIOS_DEMO, PERIODOS_FABRICA, FERIADOS_FABRICA, procesosDemo, marcadoresDe, gruposDemo, REGIONALES_RESPALDO, regionalDeCiudad } from '../data/asistenciaPro/semilla'
 import { DEMO_DESDE, hoyPro, nuevoId, fijoVale } from '../data/asistenciaPro/util'
 import { MOTIVOS_FABRICA, PARAMETROS_SOLICITUDES, solicitudesDemo, solicitudesHistoricas, cubre, diasHabiles, minutosEntre } from '../data/asistenciaPro/solicitudes'
+import { textoAsume } from '../data/asistenciaPro/clientes'
 import { queCambio } from '../data/asistenciaPro/horarios'
-import { diaNum, fechasEntre, sumarDias, tsDe, fechaDeTs, procesarDia, marcasDemo, totales, hmsASeg, jornadasDelDia } from '../data/asistenciaPro/motor'
+import { diaNum, fechasEntre, sumarDias, tsDe, fechaDeTs, procesarDia, marcasDemo, totales, hmsASeg, jornadasDelDia, separarHE, lunesDe, dominicalesPerdidos, diasDescuento, descuentoAtrasos, tiempoTrabajado, diaSemana } from '../data/asistenciaPro/motor'
 
 /* ── ASISTENCIA PRO: LOS DATOS DEL MÓDULO (15 dic 2026) ────────────────────────────────────────
    Configurar → planificar → capturar → liquidar, con su propia memoria (`ap_*`). De afuera solo lee
@@ -75,7 +76,7 @@ export function AsistenciaProProvider({ children }) {
     const g = parametrosGuardados.generales || {}
     const deAntes = g.marcaIncompleta === 'nada' ? { marcaIncompleta: 'horario' }
       : g.sinMarcacion && !g.marcaIncompleta ? { marcaIncompleta: g.sinMarcacion === 'atraso' ? 'horario' : g.sinMarcacion } : {}
-    return { ...PARAMETROS_FABRICA, ...parametrosGuardados, generales: { ...PARAMETROS_FABRICA.generales, ...g, ...deAntes }, solicitudes: solicitudesConReglas(parametrosGuardados.solicitudes) }
+    return { ...PARAMETROS_FABRICA, ...parametrosGuardados, ...separarDominical(parametrosGuardados), atrasos: { ...PARAMETROS_FABRICA.atrasos, ...parametrosGuardados.atrasos }, rn: { ...PARAMETROS_FABRICA.rn, ...parametrosGuardados.rn }, feriados: { ...PARAMETROS_FABRICA.feriados, ...parametrosGuardados.feriados }, clientes: { ...PARAMETROS_FABRICA.clientes, ...parametrosGuardados.clientes }, generales: { ...PARAMETROS_FABRICA.generales, ...g, ...deAntes }, solicitudes: solicitudesConReglas(parametrosGuardados.solicitudes) }
   }, [parametrosGuardados])
   /* La historia de la demo (desde enero de 2025) se suma a lo guardado: un navegador que ya abrió
      períodos o cargó feriados también ve los meses y feriados viejos. */
@@ -208,25 +209,39 @@ export function AsistenciaProProvider({ children }) {
 
   /* El resultado de un colaborador en un período: jornada por jornada, CAL (lo que calcula el motor)
      y EFE (lo que va a la planilla: CAL con los ajustes de RR.HH. encima). */
+  const vigentes = parametros
   const resultadoDe = useCallback((periodo, colabId) => {
     const persona = personaPorId.get(colabId)
     if (!persona) return null
-    const p = { ...parametros.generales, toleranciaCuenta: parametros.atrasos.toleranciaCuenta, rn: parametros.rn }
-    const marcas = marcacionesDe(colabId, sumarDias(periodo.inicio, -1), sumarDias(periodo.fin, 1)).map(m => m.ts)
+    /* Los cierres de la demo no traen su resumen congelado: se leen con las reglas de fábrica, así cambiar
+       Parámetros no mueve un período cerrado. */
+    const pr = procesoDe(periodo.id, persona.regionalId)
+    const parametros = pr.estado === 'cerrado' && !pr.resumen ? PARAMETROS_FABRICA : vigentes
+    const p = { ...parametros.generales, toleranciaCuenta: parametros.atrasos.toleranciaCuenta, rn: parametros.rn, feriadoCuenta: parametros.feriados.cuentaTrabajado, domingoTrabajado: parametros.domingos.trabajado }
+    /* Se empieza el lunes de la primera semana: el dominical de esa semana es de este período, y pueden
+       perderlo faltas de los últimos días del anterior. Esos días no salen en la lista ni en los totales. */
+    const desdeLunes = lunesDe(periodo.inicio)
+    const previas = []
+    const marcas = marcacionesDe(colabId, sumarDias(desdeLunes, -1), sumarDias(periodo.fin, 1)).map(m => m.ts)
     const filas = []
-    for (const iso of fechasEntre(periodo.inicio, periodo.fin)) {
+    for (const iso of fechasEntre(desdeLunes, periodo.fin)) {
+      const antes = iso < periodo.inicio
+      // (un reporte no es un período: sus ajustes de RR.HH. son los del período de cada día)
+      const periodoDia = antes || String(periodo.id).startsWith('rep:') ? periodos.find(x => x.inicio <= iso && x.fin >= iso)?.id : periodo.id
       const prog = programacionDe(colabId, iso)
       const feriado = feriadoDe(iso, persona.regionalId)
       const desdeTs = tsDe(iso, '00:00') - 6 * 3600, hastaTs = tsDe(iso, '23:59') + 14 * 3600
       const delDia = iso >= hoyPro() ? [] : marcas.filter(t => t >= desdeTs && t <= hastaTs)
       const jornadas = iso >= hoyPro() ? [] : procesarDia({ iso, horario: prog.horario, marcas: delDia, feriado, p })
-      if (!jornadas.length) { filas.push({ fecha: iso, n: 0, sinJornada: true, libre: prog.libre, feriado: feriado?.nombre || null, futuro: iso >= hoyPro() }); continue }
+      if (!jornadas.length) { if (!antes) filas.push({ fecha: iso, n: 0, sinJornada: true, libre: prog.libre, feriado: feriado?.nombre || null, futuro: iso >= hoyPro() }); continue }
       /* Lo que justifica ese día: vacaciones, permisos y HE aprobadas. */
       const vacs = aprobadaEn(colabId, iso, 'vacacion')
       const perms = aprobadaEn(colabId, iso, 'permiso')
       const hes = aprobadaEn(colabId, iso, 'he')
       let heDia = hes.reduce((t, x) => t + (x.minutos || 0), 0)
       const potDia = jornadas.reduce((t, j) => t + j.heMin, 0)
+      let rnDia = (parametros.rn.limiteHorasDia ?? 24) * 60
+      const esDom = diaSemana(iso) === 7 && parametros.domingos.trabajado !== 'normal'
       for (const j of jornadas) {
         let just = null
         const vac = vacs.find(v => !v.medioDia || j.n === 1)
@@ -241,15 +256,43 @@ export function AsistenciaProProvider({ children }) {
            reparten entre las jornadas del día según cuánto potencial tiene cada una. */
         const heApr = heDia > 0 ? Math.min(heDia, j.heMin, potDia) : 0
         heDia -= heApr
-        const cal = { ...base, heMin: j.heMin, heApr, rnMin: j.rnMin }
-        const ed = ediciones[`${periodo.id}|${colabId}|${iso}|${j.n}`]
+        /* El tope de noche es por día: lo que pasa se cuenta como hora extra, sin pedirla (es de su horario). */
+        const rnMin = Math.min(j.rnMin, rnDia), rnPasa = j.rnMin - rnMin
+        rnDia -= rnMin
+        const cal = { ...base, heMin: j.heMin, heApr, rnMin }
+        const ed = ediciones[`${periodoDia}|${colabId}|${iso}|${j.n}`]
         const efe = { ...cal, ...(ed?.valores || {}) }
-        filas.push({ ...j, cal, efe, editada: ed || null, origen: prog.origen, justificada: just })
+        const tipos = separarHE(j, efe.heApr, p)
+        tipos[parametros.rn.pasaTope === 'noche' ? 'noche' : 'normal'] += rnPasa
+        /* Las horas de su horario que cayeron en domingo o feriado (sin las extra). */
+        const enTurno = j.ent != null && j.sal != null ? Math.max(0, j.tefMin - j.heMin) : 0
+        const conGoce = !!just && just.goce !== false
+        const tefMin = tiempoTrabajado(j, conGoce, parametros.generales, just?.tipo === 'permiso' && per?.porHora ? minutosEntre(per.horaIni, per.horaFin) : null)
+        const fila = { ...j, tefMin, cal, efe, tipos, rnPasa, domTurnoMin: esDom ? enTurno : 0, ferTurnoMin: j.feriado && !esDom ? enTurno : 0, editada: ed || null, origen: prog.origen, justificada: just }
+        ;(antes ? previas : filas).push(fila)
       }
     }
     const jornadas = filas.filter(f => !f.sinJornada)
-    return { persona, filas, cal: totales(jornadas.map(f => ({ ...f.cal, tpMin: f.tpMin, tefMin: f.tefMin }))), efe: totales(jornadas.map(f => ({ ...f.efe, heMin: f.efe.heApr, tpMin: f.tpMin, tefMin: f.tefMin }))), heApr: jornadas.reduce((s, f) => s + (f.efe.heApr || 0), 0), editadas: jornadas.filter(f => f.editada).length }
-  }, [personaPorId, parametros, marcacionesDe, programacionDe, feriadoDe, ediciones, aprobadaEn, motivoPorId])
+    /* Lo que se descuenta por faltas, calculado y con los ajustes de RR.HH.: si se quita la falta, vuelve el dominical. */
+    const descuento = lado => {
+      const dia = f => ({ fecha: f.fecha, feriado: f.feriado, conLicencia: f.justificada?.goce === false, falta: f[lado].falta, atraso: f[lado].atraso })
+      const semanas = dominicalesPerdidos([...previas, ...jornadas].map(dia), parametros.domingos, periodo.inicio, periodo.fin)
+      const dominical = semanas.reduce((t, x) => t + x.valor, 0)
+      const seg = k => jornadas.reduce((t, f) => t + (f[lado][k] || 0), 0)
+      const dtoAtraso = descuentoAtrasos(seg('atraso'), seg('abandono'), parametros.atrasos)
+      return { dominical, dominicalSemanas: semanas, dtoAtraso, descuentoDias: diasDescuento(jornadas.map(dia), parametros.faltas, dominical + dtoAtraso.dias) }
+    }
+    const suma = k => jornadas.reduce((t, f) => t + (f[k] || 0), 0)
+    const tipos = jornadas.reduce((t, f) => { for (const k of Object.keys(t)) t[k] += f.tipos[k]; return t }, { normal: 0, dom: 0, fer: 0, noche: 0 })
+    return {
+      persona, filas,
+      cal: { ...totales(jornadas.map(f => ({ ...f.cal, tpMin: f.tpMin, tefMin: f.tefMin }))), ...descuento('cal') },
+      efe: { ...totales(jornadas.map(f => ({ ...f.efe, heMin: f.efe.heApr, tpMin: f.tpMin, tefMin: f.tefMin }))), ...descuento('efe'), tipos, domTurnoMin: suma('domTurnoMin'), ferTurnoMin: suma('ferTurnoMin') },
+      // Las aprobadas y las que pasan del tope de noche: lo mismo que suman los tipos.
+      heApr: jornadas.reduce((s, f) => s + (f.efe.heApr || 0) + f.rnPasa, 0),
+      editadas: jornadas.filter(f => f.editada).length,
+    }
+  }, [personaPorId, vigentes, procesoDe, marcacionesDe, programacionDe, feriadoDe, ediciones, aprobadaEn, motivoPorId, periodos])
 
   /* ── LAS ACCIONES ── */
   const accion = (texto, extra = {}) => ({ texto, por: yo, cuando: ahoraLocal(), ...extra })
@@ -333,6 +376,8 @@ export function AsistenciaProProvider({ children }) {
     if (regla === 'ambos' && !s.aprobJefe) return cambiarSolicitud(id, 'pendiente', 'Aprobó su jefe · falta RR.HH.', motivo, { aprobJefe: { cuando: ahoraLocal() } })
     return cambiarSolicitud(id, 'aprobado', 'Aprobó', motivo)
   }, [cambiarSolicitud, solicitudes, parametros])
+  /* Quién asume las horas extra: no cambia el estado ni lo que se paga. */
+  const asignarAsume = useCallback((s, asume) => cambiarSolicitud(s.id, s.estado, `Quién asume: ${textoAsume(asume, s.minutos, parametros.clientes.lista)}`, null, { asume }), [cambiarSolicitud, parametros])
   const rechazar = useCallback((id, motivo) => cambiarSolicitud(id, 'rechazado', 'Rechazó', motivo), [cambiarSolicitud])
   /* Horas extra que propuso el jefe: el colaborador acepta o no. Aceptar vale como el acuerdo de las dos
      partes (quien propuso ya estaba de acuerdo); con «su jefe y después RR.HH.» falta todavía RR.HH. */
@@ -393,7 +438,7 @@ export function AsistenciaProProvider({ children }) {
     horarios, horarioPorId, guardarHorario, setHorarios, grupos, guardarGrupos, grupoDe, individuales, setIndividuales, reprog, setReprog, programacionDe,
     marcadores, marcacionesDe, registrarMarcacion, importarMarcaciones, anularMarcacion, restaurarMarcacion, manuales,
     procesos, procesoDe, procesar, cerrar, reabrir, ediciones, editarEfe, resultadoDe, fechaCerrada,
-    motivos, setMotivos, motivoPorId, solicitudes, crearSolicitud, aprobar, rechazar, responderPropuesta, anularSolicitud, confirmarProgramada, seCruza, saldoVacaciones, ajustarVacaciones, anularAjuste, retornoDeVacacion, papeletaSiguiente, cfgVacaciones, saldoCompensacion, hePendientes, aprobadaEn,
+    motivos, setMotivos, motivoPorId, solicitudes, crearSolicitud, aprobar, asignarAsume, rechazar, responderPropuesta, anularSolicitud, confirmarProgramada, seCruza, saldoVacaciones, ajustarVacaciones, anularAjuste, retornoDeVacacion, papeletaSiguiente, cfgVacaciones, saldoCompensacion, hePendientes, aprobadaEn,
     yo, yoPersona, marcarApp,
     reiniciar,
   }

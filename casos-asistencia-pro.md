@@ -2,8 +2,8 @@ Souly HR · Módulo Asistencia Pro · Casos para desarrollo
 
 # Casos de Asistencia Pro
 
-- **Versión del módulo:** 1.1
-- **Fecha:** 17 de diciembre de 2026
+- **Versión del módulo:** 1.2
+- **Fecha:** 28 de diciembre de 2026
 - **Documento del módulo:** modulo-asistencia-pro.html
 
 Cada situación real de Asistencia Pro en una ficha, para construirla igual que en el prototipo. La ficha dice la situación («Dado que · Cuando · Entonces»), los datos, lo que calcula el sistema, cómo verlo en la maqueta, dónde está en el código del prototipo y las capturas de la web de RR.HH. y del teléfono. Las reglas no se repiten aquí: cada ficha nombra las suyas (BR‑ASP) y su pantalla (W‑ASP) del documento del módulo.
@@ -37,7 +37,7 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 ### CASO-ASP-02 · Una jornada partida en mañana y tarde
 
 - **Reglas:** BR‑ASP‑003, BR‑ASP‑009 · W‑ASP‑03
-- **Situación:** **Dado que** el administrativo trabaja mañana y tarde · **Cuando** se arma su horario · **Entonces** cada día de lunes a viernes tiene la jornada en dos tramos, **Mañana** 08:00–12:00 y **Tarde** 13:00–17:30, cada uno con su ventana y «Si falta, cuenta como: Medio día», y el sábado un solo tramo 08:00–13:30 que vale «Un día».
+- **Situación:** **Dado que** el administrativo trabaja mañana y tarde · **Cuando** se arma su horario · **Entonces** cada día de lunes a viernes tiene la jornada en dos tramos, **Mañana** 08:00–12:00 y **Tarde** 13:00–17:30, cada uno con su ventana y «Si falta, cuenta como 0,5 días», y el sábado un solo tramo 08:00–13:30 que vale 1.
 - **Datos:** Administrativo 48 h (`h-adm48`) · ventana 180 min antes y después · la última salida del día busca hasta 300 min después · cada tramo vale medio día; el sábado, un día.
 - **Calcula:** `horas por semana = (4 + 4,5) × 5 + 5,5 = 48 h`
   `nombres: 2 tramos → Mañana / Tarde (según la hora); 1 tramo → sin nombre`
@@ -152,10 +152,10 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - **Calcula:** `una sola marca → modo = marcaIncompleta`
   `'falta' → 0,5 · 'media' → 0,25 · 'cuarto' → 0,125 · 'horario' (apagado) → la marca que falta toma la hora del horario (18:00, o 14:00 si faltaba la entrada) y falta 0`
   `sin marcas → 0,5 siempre`
-- **Para probarlo:** `node herramientas/probar-motor-pro.mjs` (última línea) y Parámetros › Generales; en la revisión, la fila «· tarde».
+- **Para probarlo:** `node herramientas/probar-motor-pro.mjs` (línea «solo entrada») y Parámetros › Faltas; en la revisión, la fila «· tarde».
 - **En el código:** `data/asistenciaPro/motor.js › calcularJornada()`, `pages/asistenciaPro/Parametros.jsx`, `pages/asistenciaPro/Revisar.jsx` (etiquetas «Falta una marca» y «Completada con el horario»), `context/AsistenciaProContext.jsx` (convierte lo guardado antes: «solo atraso» → apagado).
 - **Qué mirar:** con el interruptor apagado, «¿Cuánto se descuenta?» desaparece; el «?» explica los dos casos (sin salida y sin entrada).
-- ![Web · Parámetros › Procesamiento](public/assets/casos-pro/35-param-marca.png)
+- ![Web · Parámetros › Faltas](public/assets/casos-pro/35-param-marca.png)
 - ![Web · El «?» de la marca faltante](public/assets/casos-pro/35-param-ayuda.png)
 
 ## 5 · Justificar
@@ -405,3 +405,48 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - ![Web · Ajustar jornada con horas extra sin pedir](public/assets/casos-pro/42-ajustar-he.png)
 - ![Web · Convertir en horas extra](public/assets/casos-pro/42-convertir-he.png)
 - ![Web · Confirmar el envío](public/assets/casos-pro/42-convertir-confirmar.png)
+
+### CASO-ASP-30 · Horas extra por tipo y dominical
+
+- **Reglas:** BR‑ASP‑012, BR‑ASP‑035, BR‑ASP‑036 · RF‑ASP‑080 a 084 · W‑ASP‑16
+- **Situación:** **Dado que** Juan falta sin permiso martes y jueves de la misma semana, y otro día se queda hasta las 21:30 con salida 17:30 y 4 h aprobadas · **Cuando** RR.HH. procesa el período · **Entonces** se le descuentan 3 días (dos faltas y un dominical) y sus horas extra van separadas: 02:30 de día normal y 01:30 de noche.
+- **Datos:** `domingos: { trabajado: 'domingo', pierdeSinLicencia: true, pierdeConLicencia: false, pierdePorAtrasos: false, minutosAtraso: 60 }` · `feriados: { cuentaTrabajado: true }` · `rn: { limiteHorasDia: 10, pasaTope: 'extra' }`. Los factores de pago son de `remuneracion_config_novedades`.
+- **Calcula:** `dominical de la semana = mín(1, Σ faltas que lo quitan + (atraso > límite ? 1 : 0))`
+  `días a descontar = Σ falta × su valor + Σ dominicales`
+  `HE aprobadas = día normal + noche + domingo + feriado`
+- **Para probarlo:** `node herramientas/probar-motor-pro.mjs` (líneas «HE» y «dominical»); Parámetros › Horas extra, Recargo nocturno, Domingos y Feriados.
+- **En el código:** `data/asistenciaPro/motor.js (separarHE, dominicalesPerdidos, diasDescuento)`, `data/asistenciaPro/semilla.js (separarDominical)`, `context/AsistenciaProContext.jsx (resultadoDe)`, `pages/asistenciaPro/Parametros.jsx`.
+- **Qué mirar:** el dominical es del período donde cae su domingo: puede venir de una falta de los últimos días del período anterior.
+- ![Web · Parámetros › Horas extra](public/assets/casos-pro/43-param-horas-extra.png)
+- ![Web · Parámetros › Recargo nocturno](public/assets/casos-pro/43-param-nocturno.png)
+- ![Web · Parámetros › Domingos](public/assets/casos-pro/43-param-domingos.png)
+- ![Web · Parámetros › Feriados](public/assets/casos-pro/43-param-feriados.png)
+
+### CASO-ASP-31 · Quién asume las horas extra
+
+- **Reglas:** BR‑ASP‑037, BR‑ASP‑012 · RF‑ASP‑085 a 088
+- **Situación:** **Dado que** un cliente asume el 60 % · **Cuando** se aprueban 4 h extra y las marcaciones respaldan 3 · **Entonces** el cliente asume 1 h 48 min, la empresa 1 h 12 min y al colaborador se le pagan sus 3 h.
+- **Datos:** en Parámetros, `clientes: { activo: true, lista: [{ id, nombre, pct }] }`; en la solicitud, `asume: { partes: [{ clienteId, cliente, pct }] }`, una por cliente. Sin `asume`, las asume la empresa; una sola parte con `pct: 100`, el cliente asume todas.
+- **Calcula:** `minutos = Σ efe.heApr del día`
+  `hasta cada cliente = redondear(minutos × Σ pct hasta él / 100) · su parte = hasta él − hasta el anterior`
+  `empresa = minutos − Σ partes`
+- **Para probarlo:** `node herramientas/probar-motor-pro.mjs` (líneas «reparto»); Horas extra › Registrar horas extra › Compartido; Reportes › Por cliente.
+- **En el código:** `data/asistenciaPro/clientes.js`, `pages/asistenciaPro/QuienAsume.jsx`, `pages/asistenciaPro/ReporteClientes.jsx`, `context/AsistenciaProContext.jsx (asignarAsume)`.
+- **Qué mirar:** el reparto no entra en el motor ni en el resumen para la planilla. La solicitud guarda el nombre del cliente por si después sale de la lista.
+- ![Web · Parámetros · Clientes](public/assets/casos-pro/44-clientes.png)
+- ![Web · Registrar horas extra compartidas](public/assets/casos-pro/44-asume.png)
+- ![Web · Reportes · Por cliente](public/assets/casos-pro/44-reporte-clientes.png)
+
+### CASO-ASP-32 · El descuento por atrasos del mes
+
+- **Reglas:** BR‑ASP‑038, BR‑ASP‑010 · RF‑ASP‑089 a 091
+- **Situación:** **Dado que** la tolerancia del mes es 15 min y las salidas anticipadas suman · **Cuando** alguien suma 10 min de atraso y 10 de salida anticipada · **Entonces** se pasó: se descuentan 20 min.
+- **Datos:** `atrasos: { modo, tolerancia: 15, toleranciaMesCuenta: true, toleranciaCuenta: true, coeficiente: 1, juntarAbandonos: true, minutosFalta: 480, diasFalta: 1, montoMinuto: '' }`; `modo`: haber_basico · minutos_a_faltas · monto_por_minuto.
+- **Calcula:** `base = atraso + (juntarAbandonos ? abandono : 0)` (segundos del período)
+  `cuenta = base ≤ tolerancia ? 0 : toleranciaMesCuenta ? base : base − tolerancia`
+  `min = ⌊cuenta × coeficiente ÷ 60⌋ → minutos, ⌊min ÷ minutosFalta⌋ × diasFalta, o min × montoMinuto`
+- **Para probarlo:** `node herramientas/probar-motor-pro.mjs` (líneas «atraso»); Parámetros › Atrasos y Reportes › Resultados por período.
+- **En el código:** `data/asistenciaPro/motor.js (descuentoAtrasos, textoDescuentoAtrasos, errorAtrasos)`, `context/AsistenciaProContext.jsx (resultadoDe → efe.dtoAtraso)`.
+- **Qué mirar:** la planilla recibe los minutos ya decididos y no vuelve a aplicar tolerancia. Solo una de las tres formas trae valor.
+- ![Web · Parámetros › Atrasos](public/assets/casos-pro/45-param-atrasos.png)
+- ![Web · Reportes › Resultados por período](public/assets/casos-pro/19-reportes-resultados.png)

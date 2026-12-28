@@ -4,7 +4,7 @@ import { ArrowLeft, Plus, Copy, CopyCheck, X } from 'lucide-react'
 import Desplegable from '../../components/layout/Desplegable'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { nuevoId, nombresTramos, fmtCuando, hoyPro } from '../../data/asistenciaPro/util'
-import { NOMBRES_DIA, horasSemana, minutosJornada, erroresSemana, valeEn, VENTANA_MINIMA } from '../../data/asistenciaPro/horarios'
+import { NOMBRES_DIA, horasSemana, minutosJornada, erroresSemana, valeEn, avisoSemana, VENTANA_MINIMA } from '../../data/asistenciaPro/horarios'
 import { Cabecera, Carpeta, Campo, Ajuste, GrupoAjustes, Hora, Numero, Interruptor, Vacio, ConfirmarAccionModal } from './comunes'
 
 /* ── ASISTENCIA PRO › HORARIOS › EDITAR ────────────────────────────────────────────────────────
@@ -25,8 +25,6 @@ const TURNOS = [
 const VACIO = { codigo: '', nombre: '', descripcion: '', toleranciaAtraso: 0, toleranciaAdelanto: 0, tmHeEnt: 0, tmHeSal: 0, programarFeriados: false, rn: false, restringido: false, cambiosA: null, deteccionFalta: 'una', regionales: [], estado: 'activo', 
   // Lo más común ya viene puesto: de lunes a viernes, mañana y tarde.
   dias: Object.fromEntries(DIAS.map(d => [d, +d <= 5 ? [nuevaJornada(), nuevaJornada('13:00', '17:00')] : []])) }
-/* En palabras y no en decimales: «0,5 día» obligaba a hacer la cuenta para saber qué significaba. */
-const VALORES_FALTA = [{ valor: 0.25, etiqueta: 'Un cuarto de día' }, { valor: 0.5, etiqueta: 'Medio día' }, { valor: 1, etiqueta: 'Un día' }]
 
 /* Mañana y tarde (o primer y segundo tramo), según a qué hora empieza cada uno. */
 const tramos = js => nombresTramos(js.map(j => { const [hh, mm] = (j.inicio || '00:00').split(':').map(Number); return hh * 60 + (mm || 0) }))
@@ -143,7 +141,7 @@ export default function HorarioEditor() {
     if (enUso.length) mal.push(`Hay colaboradores con este horario en ${enUso.map(r => r.nombre).join(' y ')}. Cámbialos de horario antes de quitar la regional.`)
     setErrores(mal)
     // Se abre la carpeta donde está lo que hay que corregir.
-    if (mal.length) setVista(mal.every(m => /ventana|descanso/.test(m)) ? 'marcacion' : mal.some(m => /tramo|falta la hora|termina a las|ningún día/.test(m)) ? 'semana' : vista)
+    if (mal.length) setVista(mal.every(m => /ventana|descanso|vale por falta/.test(m)) ? 'marcacion' : mal.some(m => /tramo|falta la hora|termina a las|ningún día/.test(m)) ? 'semana' : vista)
     if (!mal.length) setConfirmar(true)
   }
 
@@ -153,7 +151,7 @@ export default function HorarioEditor() {
         <div>
           <button type="button" className="dc-btn dc-btn-sm dc-btn-texto" onClick={() => navegar('/asistencia-pro/horarios')}><ArrowLeft size={14} /> Horarios</button>
         </div>
-        <Cabecera titulo={original ? original.nombre : 'Nuevo horario'} sub={`${horasSemana(h)} horas por semana`} />
+        <Cabecera titulo={original ? original.nombre : 'Nuevo horario'} sub={`${String(horasSemana(h)).replace('.', ',')} horas por semana${avisoSemana(h, ap.parametros.generales) && ` · ${avisoSemana(h, ap.parametros.generales)}`}`} />
 
         <section className="at-q-card ap-hed-datos">
           <div className="ap-form ap-grupo-form">
@@ -254,7 +252,8 @@ export default function HorarioEditor() {
                     </div>
                     <div className="ap-jornada-linea ap-jornada-sw">
                       <Grupo label="Si falta, cuenta como">
-                        <div className="ap-desp" style={{ width: 170 }}><Desplegable valor={j.valorFalta} onCambio={v => ponerG(g.dias, i, 'valorFalta', v)} opciones={VALORES_FALTA} ariaLabel="Valor de falta" /></div>
+                        {/* En número, como en SALAR (lo pidió RR.HH., 28 dic 2026): 0,5 = medio día. */}
+                        <Numero valor={j.valorFalta ?? 0.5} onCambio={v => ponerG(g.dias, i, 'valorFalta', v)} unidad="días" paso={0.1} aria="valor de falta" />
                       </Grupo>
                       <label title="Si no marca, cuenta como falta"><Interruptor on={j.obligatoria} onCambio={v => ponerG(g.dias, i, 'obligatoria', v)} label="Obligatoria" /> Obligatoria</label>
                       <label title="No cuenta atraso: cuentan las horas trabajadas"><Interruptor on={!!j.flexible} onCambio={v => ponerG(g.dias, i, 'flexible', v)} label="Flexible" /> Flexible</label>

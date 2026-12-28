@@ -61,7 +61,6 @@ export const PARAMETROS_SOLICITUDES = {
   permitirPorHora: true,
   diasPrevios: 30,
   vencimientoProgramacion: 30,
-  multiplicadorHE: 2,
   coefCompensacion: { regular: 1, domingo: 1, feriado: 1 },
   bloquearConHePendientes: true,
   movimientosDespuesDeProcesar: true,
@@ -132,8 +131,8 @@ export function solicitudesDemo(personas, hoy, jefe = 'Juan Pérez Gómez') {
   add('vacacion', conDerecho(ps, 16, '2027-02-08', out), 'programada', { desde: '2027-02-08', hasta: '2027-02-19', medioDia: false, dias: 10, obs: 'Plan anual.', vence: sumarDias(hoy, 18) }, sumarDias(hoy, -12))
   add('vacacion', conDerecho(ps, 17, '2027-03-01', out), 'programada', { desde: '2027-03-01', hasta: '2027-03-05', medioDia: false, dias: 5, obs: 'Plan anual.', vence: sumarDias(hoy, 25) }, sumarDias(hoy, -5))
   // Horas extra (con respaldo de marcaciones: la fecha la elige el ejemplo, las horas las sugiere el motor)
-  add('he', p(18), 'aprobado', { desde: '2026-10-13', hasta: '2026-10-13', minutos: 180, sugeridos: 0, obs: 'Cierre de inventario.' })
-  add('he', p(19), 'aprobado', { desde: '2026-11-03', hasta: '2026-11-03', minutos: 120, sugeridos: 0, obs: 'Auditoría externa.' })
+  add('he', p(18), 'aprobado', { desde: '2026-10-13', hasta: '2026-10-13', minutos: 180, sugeridos: 0, obs: 'Cierre de inventario.', asume: { partes: [{ clienteId: 'cli-2', cliente: 'Clínica Los Álamos', pct: 60 }] } })
+  add('he', p(19), 'aprobado', { desde: '2026-11-03', hasta: '2026-11-03', minutos: 120, sugeridos: 0, obs: 'Auditoría externa.', asume: { partes: [{ clienteId: 'cli-1', cliente: 'Supermercados Andinos', pct: 100 }] } })
   add('he', p(20), 'rechazado', { desde: '2026-11-17', hasta: '2026-11-17', minutos: 90, sugeridos: 0, obs: '', motivoRechazo: 'No estaba autorizado con anticipación.' })
   add('he', p(21), 'pendiente', { desde: '2026-11-20', hasta: '2026-11-20', minutos: 120, sugeridos: 0, obs: 'Entrega de pedidos de fin de mes.' }, '2026-11-23')
   add('he', p(22), 'pendiente', { desde: '2026-11-27', hasta: '2026-11-27', minutos: 60, sugeridos: 0, obs: 'Reunión con proveedores.' }, '2026-11-30')
@@ -146,6 +145,10 @@ export function solicitudesDemo(personas, hoy, jefe = 'Juan Pérez Gómez') {
   // Cambios de horario
   add('cambio', p(27), 'aprobado', { desde: '2026-10-24', hasta: '2026-10-24', horarioId: 'h-com40', obs: 'Cubre a una compañera en caja.' })
   add('cambio', p(28), 'pendiente', { desde: sumarDias(hoy, 3), hasta: sumarDias(hoy, 3), horarioId: 'h-com40', obs: 'Capacitación por la tarde.' }, sumarDias(hoy, -1))
+  // Horas extra que asume un cliente (al final, para no mover los ids de las de arriba)
+  add('he', p(44), 'aprobado', { desde: '2026-11-10', hasta: '2026-11-10', minutos: 180, sugeridos: 0, obs: 'Inventario de la clínica.', asume: { partes: [{ clienteId: 'cli-2', cliente: 'Clínica Los Álamos', pct: 60 }] } })
+  add('he', p(45), 'aprobado', { desde: '2026-11-12', hasta: '2026-11-12', minutos: 120, sugeridos: 0, obs: 'Reposición en sala.', asume: { partes: [{ clienteId: 'cli-1', cliente: 'Supermercados Andinos', pct: 100 }] } })
+  add('he', p(46), 'aprobado', { desde: '2026-11-18', hasta: '2026-11-18', minutos: 150, sugeridos: 0, obs: 'Entrega de obra.', asume: { partes: [{ clienteId: 'cli-3', cliente: 'Constructora Norte', pct: 50 }, { clienteId: 'cli-1', cliente: 'Supermercados Andinos', pct: 30 }] } })
   return out
 }
 

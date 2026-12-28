@@ -3,9 +3,11 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, ChevronLeft, ChevronRight, PencilLine, Lock, Timer, AlertTriangle } from 'lucide-react'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { fmtFecha, fmtDia, fmtCuando, etiquetaTramo } from '../../data/asistenciaPro/util'
-import { fmtMMSS, fmtHHMM, fmtFalta, horaDeTs } from '../../data/asistenciaPro/motor'
+import { fmtMMSS, fmtHHMM, fmtFalta, horaDeTs, textoDescuentoAtrasos } from '../../data/asistenciaPro/motor'
 import { Cabecera, Modal, Campo, PersonaCelda, EstadoProceso, Vacio, TablaPaginada, Etiqueta, ConfirmarAccionModal } from './comunes'
 import { EstadoSolicitud, ModoEnvio } from './solicitudesComunes'
+import QuienAsume from './QuienAsume'
+import { ASUME_EMPRESA, asumeDe, asumeListo } from '../../data/asistenciaPro/clientes'
 import { quienAprueba } from '../../data/asistenciaPro/textos'
 
 /* ── ASISTENCIA PRO › REVISAR ASISTENCIA DE UN COLABORADOR ─────────────────────────────────────
@@ -17,6 +19,7 @@ import { quienAprueba } from '../../data/asistenciaPro/textos'
    solicitud desde aquí («Convertir en horas extra»): se envía a aprobación o se aprueba directamente,
    igual que «Ya las trabajó» en Horas extra. */
 
+const TIPOS_HE = [['normal', 'en día normal'], ['noche', 'de noche'], ['dom', 'en domingo'], ['fer', 'en feriado']]
 const mmss = seg => fmtMMSS(seg)
 const leerMMSS = t => { const [m, s] = String(t).split(':').map(Number); return (m || 0) * 60 + (s || 0) }
 const leerHHMM = t => { const [h, m] = String(t).split(':').map(Number); return (h || 0) * 60 + (m || 0) }
@@ -74,10 +77,10 @@ export default function Revisar() {
         </div>
 
         <div className="ap-cifras">
-          <div className={`dc-tarjeta ap-cifra${r.efe.falta ? ' alerta' : ''}`}><p>Faltas</p><strong>{fmtFalta(r.efe.falta)}</strong><small>días · CAL {fmtFalta(r.cal.falta)}</small></div>
-          <div className={`dc-tarjeta ap-cifra${r.efe.atraso ? ' alerta' : ''}`}><p>Atraso</p><strong>{mmss(r.efe.atraso)}</strong><small>min:seg · CAL {mmss(r.cal.atraso)}</small></div>
+          <div className={`dc-tarjeta ap-cifra${r.efe.falta ? ' alerta' : ''}`}><p>Faltas</p><strong>{fmtFalta(r.efe.falta)}</strong><small>días · CAL {fmtFalta(r.cal.falta)}</small>{r.efe.dominical > 0 && <small className="ap-cifra-mas">+ {fmtFalta(r.efe.dominical)} dominical · semana del {r.efe.dominicalSemanas.map(s => fmtFecha(s.lunes).slice(0, 5)).join(', ')}</small>}</div>
+          <div className={`dc-tarjeta ap-cifra${r.efe.atraso ? ' alerta' : ''}`}><p>Atraso</p><strong>{mmss(r.efe.atraso)}</strong><small>min:seg · CAL {mmss(r.cal.atraso)}</small>{(r.efe.atraso > 0 || r.efe.abandono > 0) && r.efe.dtoAtraso && <small className="ap-cifra-mas">{textoDescuentoAtrasos(r.efe.dtoAtraso) ? `A descontar: ${textoDescuentoAtrasos(r.efe.dtoAtraso)}` : 'No se descuenta'}</small>}</div>
           <div className="dc-tarjeta ap-cifra"><p>Abandono</p><strong>{mmss(r.efe.abandono)}</strong><small>min:seg</small></div>
-          <div className="dc-tarjeta ap-cifra"><p>Horas extra</p><strong>{fmtHHMM(r.heApr)}</strong><small>aprobadas · potencial {fmtHHMM(r.cal.heMin)}</small></div>
+          <div className="dc-tarjeta ap-cifra"><p>Horas extra</p><strong>{fmtHHMM(r.heApr)}</strong><small>aprobadas · potencial {fmtHHMM(r.cal.heMin)}</small>{TIPOS_HE.some(([k]) => k !== 'normal' && r.efe.tipos[k] > 0) && <small className="ap-cifra-mas">{TIPOS_HE.filter(([k]) => r.efe.tipos[k] > 0).map(([k, t]) => `${fmtHHMM(r.efe.tipos[k])} ${t}`).join(' · ')}</small>}</div>
           <div className="dc-tarjeta ap-cifra"><p>Trabajado</p><strong>{fmtHHMM(r.efe.tefMin)}</strong><small>de {fmtHHMM(r.efe.tpMin)} programadas</small></div>
           <div className="dc-tarjeta ap-cifra"><p>Ajustes</p><strong>{r.editadas}</strong><small>registros con EFE ≠ CAL</small></div>
         </div>
@@ -132,8 +135,8 @@ export default function Revisar() {
                   {celda(f.cal.atraso, f.efe.atraso, mmss)}
                   {celda(f.cal.abandono, f.efe.abandono, mmss)}
                   <td className={`num borde${f.cal.heMin ? '' : ' ap-cero'}`}>{fmtHHMM(f.cal.heMin)}</td>
-                  <td className={`num${f.efe.heApr ? ' ap-ajustada' : ' ap-cero'}`}>{fmtHHMM(f.efe.heApr)}</td>
-                  <td className={`num borde${f.rnMin ? '' : ' ap-cero'}`}>{fmtHHMM(f.rnMin)}</td>
+                  <td className={`num${f.efe.heApr + f.rnPasa ? ' ap-ajustada' : ' ap-cero'}`}>{fmtHHMM(f.efe.heApr + f.rnPasa)}</td>
+                  <td className={`num borde${f.efe.rnMin ? '' : ' ap-cero'}`}>{fmtHHMM(f.efe.rnMin)}</td>
                   <td className="num">{fmtHHMM(f.tpMin)}</td>
                   <td className={`num${f.tefMin ? '' : ' ap-cero'}`}>{fmtHHMM(f.tefMin)}</td>
                 </tr>
@@ -160,7 +163,7 @@ const heViva = (ap, colabId, fecha) => ap.solicitudes.find(s => s.tipo === 'he' 
 
 function AjustarJornada({ f, periodo, persona, heDia, onCerrar, onConvertir }) {
   const ap = useAsistenciaPro()
-  const [v, setV] = useState({ falta: String(f.efe.falta), atraso: mmss(f.efe.atraso), abandono: mmss(f.efe.abandono), heApr: fmtHHMM(f.efe.heApr) })
+  const [v, setV] = useState({ falta: fmtFalta(f.efe.falta), atraso: mmss(f.efe.atraso), abandono: mmss(f.efe.abandono), heApr: fmtHHMM(f.efe.heApr) })
   const [motivo, setMotivo] = useState('')
   const [confirmar, setConfirmar] = useState(false)
   const marcas = ap.marcacionesDe(persona.id, f.fecha, f.fecha)
@@ -244,6 +247,7 @@ function ConvertirHE({ f, persona, heDia, horario, onCerrar }) {
   const [horas, setHoras] = useState(fmtHHMM(heDia))
   const [obs, setObs] = useState('')
   const [modo, setModo] = useState('enviar')
+  const [asume, setAsume] = useState(ASUME_EMPRESA)
   const [confirmar, setConfirmar] = useState(false)
   const margen = ap.parametros.generales.toleranciaValidacionHE || 0
   const min = leerHHMM(horas)
@@ -251,7 +255,8 @@ function ConvertirHE({ f, persona, heDia, horario, onCerrar }) {
   const errores = []
   if (min > heDia + margen) errores.push(`No pueden pasar de las ${fmtHHMM(heDia)} que muestran las marcaciones${margen ? ` más ${margen} min de margen` : ''}.`)
   if (heViva(ap, persona.id, f.fecha)) errores.push('Ya hay horas extra pedidas o propuestas para ese día.')
-  const listo = min > 0 && obs.trim().length >= 4 && !errores.length
+  const listo = min > 0 && obs.trim().length >= 4 && !errores.length && asumeListo(asume)
+  const reparto = asumeDe(asume, ap.parametros.clientes.lista)
   return (
     <Modal titulo="Convertir en horas extra" Icono={Timer} onCerrar={onCerrar} ancho={520}
       pie={<><button type="button" className="pl-btn-cancel" onClick={onCerrar}>Cancelar</button><button type="button" className="pl-btn-save" disabled={!listo} onClick={() => setConfirmar(true)}>{modo === 'auto' ? 'Registrar y aprobar' : 'Enviar a aprobación'}</button></>}>
@@ -264,6 +269,7 @@ function ConvertirHE({ f, persona, heDia, horario, onCerrar }) {
       <div className="ap-form" style={{ marginTop: 12 }}>
         <Campo label="Horas extra (hh:mm)" ancho={180}><input className="pl-input" value={horas} onChange={e => setHoras(e.target.value)} placeholder="01:00" /></Campo>
       </div>
+      {ap.parametros.clientes.activo && <QuienAsume valor={asume} onCambio={setAsume} minutos={min} />}
       <div className="ap-form" style={{ marginTop: 12 }}>
         <Campo label="Para qué fueron"><textarea className="pl-input ap-textarea" value={obs} onChange={e => setObs(e.target.value)} placeholder="Cierre de inventario, entrega de pedidos…" /></Campo>
       </div>
@@ -274,7 +280,7 @@ function ConvertirHE({ f, persona, heDia, horario, onCerrar }) {
           titulo={modo === 'auto' ? '¿Registrar y aprobar las horas extra?' : '¿Enviar las horas extra a aprobación?'}
           descripcion={`${fmtHHMM(min)} h de ${persona.name} el ${fmtFecha(f.fecha)}. ${modo === 'auto' ? 'Pasan a «HE aprobada» en esta revisión.' : `Las aprueba ${quienAprueba(ap, 'he')}. Mientras estén pendientes, el período no se puede volver a procesar.`}`}
           textoConfirmar={modo === 'auto' ? 'Sí, aprobar' : 'Sí, enviar'} onCancelar={() => setConfirmar(false)}
-          onConfirmar={() => { ap.crearSolicitud({ tipo: 'he', colabId: persona.id, desde: f.fecha, hasta: f.fecha, minutos: min, sugeridos: heDia, obs: obs.trim(), origen: 'revision' }, modo === 'auto'); onCerrar() }} />
+          onConfirmar={() => { ap.crearSolicitud({ tipo: 'he', colabId: persona.id, desde: f.fecha, hasta: f.fecha, minutos: min, sugeridos: heDia, obs: obs.trim(), origen: 'revision', ...(reparto ? { asume: reparto } : {}) }, modo === 'auto'); onCerrar() }} />
       )}
     </Modal>
   )

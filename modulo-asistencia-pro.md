@@ -2,7 +2,7 @@ Souly HR · Módulo Asistencia Pro · Documentación de producto
 
 # Módulo Asistencia Pro
 
-> **Módulo Asistencia Pro — versión en Markdown.** Reúne completo el documento de producto `public/modulo-asistencia-pro.html` (versión 1.1, 17 de diciembre de 2026): glosario, contexto, integraciones, funcionalidades por rol, reglas de negocio con sus escenarios, modelo de datos, roadmap, flujos, pantallas, historias de usuario y los anexos. Los flujos y las reglas salen del relevamiento del módulo de asistencia de SALAR (informe del 12/12/2026), con el diseño y las palabras de SoulyHR. Asistencia Pro es un módulo aparte: no reemplaza ni toca el módulo Asistencia (`modulo-asistencia.md`).
+> **Módulo Asistencia Pro — versión en Markdown.** Reúne completo el documento de producto `public/modulo-asistencia-pro.html` (versión 1.2, 28 de diciembre de 2026): glosario, contexto, integraciones, funcionalidades por rol, reglas de negocio con sus escenarios, modelo de datos, roadmap, flujos, pantallas, historias de usuario y los anexos. Los flujos y las reglas salen del relevamiento del módulo de asistencia de SALAR (informe del 12/12/2026), con el diseño y las palabras de SoulyHR. Asistencia Pro es un módulo aparte: no reemplaza ni toca el módulo Asistencia (`modulo-asistencia.md`).
 
 ## Índice
 
@@ -24,8 +24,8 @@ Souly HR · Módulo Asistencia Pro · Documentación de producto
 
 Asistencia Pro lleva la asistencia *del horario a la planilla*: lo que cada colaborador tenía que trabajar, lo que pasó de verdad y lo que se paga, con un motor que calcula cada jornada al segundo y una revisión donde RR.HH. corrige sin borrar lo que el sistema calculó. Este documento define qué es el módulo, qué reglas cumple y cómo se opera.
 
-- **Versión:** 1.1
-- **Fecha:** 17 de diciembre de 2026
+- **Versión:** 1.2
+- **Fecha:** 28 de diciembre de 2026
 - **Autoría:** Paola Gema — Diseñadora UX
 - **Revisa y aprueba:** Por definir
 - **Estado:** Borrador
@@ -34,11 +34,11 @@ Asistencia Pro lleva la asistencia *del horario a la planilla*: lo que cada cola
 | --- | --- |
 | roles con su vista | 2 |
 | pasos de la cadena | 5 |
-| reglas de negocio | 34 |
-| requisitos funcionales | 79 |
+| reglas de negocio | 38 |
+| requisitos funcionales | 96 |
 | historias de usuario | 14 |
-| pruebas para QA (documento aparte) | 160 |
-| casos para desarrollo (documento aparte) | 29 |
+| pruebas para QA (documento aparte) | 191 |
+| casos para desarrollo (documento aparte) | 32 |
 | pantallas | 24 |
 
 > **El módulo, de un vistazo.** Asistencia Pro es una cadena de cinco pasos. **Configurar**: las reglas de la empresa (faltas, atrasos, recargo nocturno), los períodos y los feriados. **Planificar**: los horarios —cada día con una o dos jornadas, H1 y H2—, los grupos que comparten horario y la programación de cada día. **Capturar**: las marcaciones, que entran por el biométrico, el marcador virtual (la app), el registro manual o un Excel, y nunca se borran: se anulan con motivo. **Justificar**: permisos, vacaciones, horas extra, trabajos por compensar y cambios de horario, todos con el mismo modelo de solicitud y una sola bandeja «Por aprobar». **Liquidar**: se procesa por período y regional, RR.HH. revisa cada jornada con lo que calculó el motor (**CAL**) al lado de lo que va a planilla (**EFE**), cierra y baja el resumen para planilla. El colaborador marca y pide desde Mi espacio, en el teléfono y en la web.
@@ -53,7 +53,7 @@ Asistencia Pro lleva la asistencia *del horario a la planilla*: lo que cada cola
 | --- | --- |
 | **Horario** | Una plantilla de semana: para cada día, la **jornada** de trabajo (o ninguna, si es libre), partida en uno o dos **tramos**, y en su cabecera las tolerancias, los tiempos muertos, si programa feriados y en qué regionales vale. Se desactiva, no se borra |
 | **Jornada** | El día de trabajo completo, como lo dice la gente: «mi jornada es de 09:00 a 18:00». Desde la versión 1.1 ya no se llama así a cada parte del día |
-| **Tramo (mañana / tarde)** | Cada parte de la jornada que se marca: su inicio y su fin, su **ventana de marcación** y cuánto vale faltar («Si falta, cuenta como: Medio día / Un día»). Con dos tramos se llaman **Mañana** y **Tarde** (o Primer y Segundo tramo si los dos caen del mismo lado del mediodía); con uno no lleva nombre. Antes se llamaban H1 y H2 |
+| **Tramo (mañana / tarde)** | Cada parte de la jornada que se marca: su inicio y su fin, su **ventana de marcación** y cuánto vale faltar («Si falta, cuenta como», en días: 0,5 es medio día). Con dos tramos se llaman **Mañana** y **Tarde** (o Primer y Segundo tramo si los dos caen del mismo lado del mediodía); con uno no lleva nombre. Antes se llamaban H1 y H2 |
 | **Ventana de marcación** | Cuántos minutos antes y después de la hora programada se acepta una marcación como entrada o salida de ese tramo (de fábrica, 180) |
 | **Grupo** | Colaboradores que comparten horario (por ejemplo, «Administrativos Oriente»). Se le asigna un horario desde una fecha |
 | **Horario individual** | Un horario solo para una persona; manda sobre el de su grupo |
@@ -72,7 +72,7 @@ Asistencia Pro lleva la asistencia *del horario a la planilla*: lo que cada cola
 
 | Palabra | Qué es |
 | --- | --- |
-| **Falta** | Lo que vale un tramo cuando falta a él, en días: «Medio día» (0,5) o «Un día» (1). **Sin ninguna marca** en el tramo es falta siempre. **Con una sola marca** (marcó la entrada y no la salida, o al revés) el tramo queda «Falta una marca» para corregirlo antes del cierre; si nadie lo corrige, decide Parámetros (BR‑ASP‑013) |
+| **Falta** | Lo que vale un tramo cuando falta a él, en días y en número: 0,5 es medio día y 1, un día. Se puede poner otro valor (0,6 y 0,4); un día no pasa de 1. **Sin ninguna marca** en el tramo es falta siempre. **Con una sola marca** (marcó la entrada y no la salida, o al revés) el tramo queda «Falta una marca» para corregirlo antes del cierre; si nadie lo corrige, decide Parámetros (BR‑ASP‑013) |
 | **Atraso** | Lo que la entrada pasó de la hora de inicio, al segundo (se muestra mm:ss) |
 | **Abandono** | Lo que la salida se adelantó a la hora de fin, al segundo |
 | **HE potencial** | Los minutos completos que llegó antes y que se quedó después, menos el tiempo muerto del horario. Es solo una posibilidad: para pagarse, la HE se pide y se aprueba |
@@ -165,7 +165,7 @@ Decide qué módulo de asistencia usa la empresa. Pide confirmación antes de ca
 
 ### 2.5 Remuneración
 
-Al cerrar un período, su **resumen para planilla** (faltas, atraso, abandono, HE aprobadas, recargo nocturno, tiempo programado y trabajado por colaborador) se baja como archivo. Remuneración todavía no lo lee solo.
+Al cerrar un período, su **resumen para planilla** (faltas, dominical perdido, días a descontar, atraso y abandono marcados y a descontar, HE aprobadas y separadas en día normal, de noche, domingo y feriado, horas de su horario en domingo y en feriado, recargo nocturno, tiempo programado y trabajado por colaborador) se baja como archivo. Remuneración todavía no lo lee solo.
 
 ## 03 · Funcionalidades
 
@@ -343,7 +343,7 @@ La revisión de un colaborador en el período: sus datos, seis cifras (faltas, a
 
 ### 3.14 Reportes
 
-Seis pestañas, todo en pantalla antes de bajarlo, con los mismos filtros en el archivo: **Control de asistencia**, **Marcaciones faltantes**, **Atrasos** (por tramos: hasta 5, 6 a 15, 16 a 30 y más de 30 minutos), **Ausencias**, **Horas extra** y **Resultados por período** (lo que va a planilla, con «Atraso a disminuir»). Los cinco primeros se filtran por regional y fechas (últimos 7 días, últimos 30, un período o un rango).
+Siete pestañas, todo en pantalla antes de bajarlo, con los mismos filtros en el archivo: **Control de asistencia**, **Marcaciones faltantes**, **Atrasos** (por tramos: hasta 5, 6 a 15, 16 a 30 y más de 30 minutos), **Ausencias**, **Horas extra**, **Por cliente** (cuántas horas extra asume cada cliente; al tocar uno, el detalle por colaborador y día) y **Resultados por período** (lo que va a planilla, con lo que se descuenta por atrasos). Los cinco primeros se filtran por regional y fechas (últimos 7 días, últimos 30, un período o un rango).
 
 | Código | Requisito | Prioridad | Criterio |
 | --- | --- | --- | --- |
@@ -353,14 +353,20 @@ Seis pestañas, todo en pantalla antes de bajarlo, con los mismos filtros en el 
 
 ### 3.15 Parámetros
 
-Cinco pestañas con los valores de fábrica observados en SALAR: **Generales**, **Faltas**, **Atrasos**, **Recargo nocturno** y **Solicitudes**. Lo que se cambia aparece en un aviso «Tienes N cambios sin guardar» con «Descartar» y «Guardar cambios».
+Ocho pestañas: **Generales**, **Faltas**, **Atrasos**, **Horas extra**, **Recargo nocturno**, **Domingos**, **Feriados** y **Solicitudes**. Los valores de fábrica son los observados en SALAR, salvo donde se dice. Lo que se cambia aparece en un aviso «Tienes N cambios sin guardar» con «Descartar» y «Guardar cambios».
 
 - **Cada ajuste tiene un «?»** junto al título: al pasar el mouse (o con el teclado) abre un globo con **qué hace**, un **ejemplo** con nombre y horas completas, y **una fila por opción** con lo que pasa. La línea gris bajo el título dice qué es en una frase y no se esconde.
-- **¿Se descuenta si le falta una marcación?** (interruptor, de fábrica prendido). Prendido aparece debajo **¿Cuánto se descuenta?**: Toda la falta (de fábrica), La mitad o Un cuarto, las tres de SALAR. Apagado, a la marcación que falta se le pone la hora de su horario y no se descuenta.
-- **Falta sin licencia** (faltar sin permiso; de fábrica, como en SALAR): **2 días** en día hábil —el día y el dominical de esa semana, que es lo común— y **1 día** en domingo o feriado que le tocaba trabajar (ahí no hay otro dominical que perder). Lo decide cada empresa: no encontramos una ley que fije estos números, y el texto de ayuda no cita la ley hasta que el área legal confirme el artículo del dominical.
-- **¿De qué sueldo sale el descuento?** (antes «Se descuenta del»): cuánto vale un día de falta = el sueldo elegido ÷ 30 (la base 30 de SALAR para descuentos). Opciones: Haber básico (sin bonos, de fábrica), Total ganado del mes (con bonos) o Total ganado del mes anterior. La cuenta en plata la hace la planilla; Asistencia Pro exporta las faltas en días.
+- **¿Se descuenta si le falta una marcación?** (interruptor, de fábrica prendido). Prendido aparece debajo **¿Cuánto se descuenta?**: Toda la falta (0,5 → 0,5, de fábrica), La mitad (0,5 → 0,25) o Un cuarto (0,5 → 0,125), las tres de SALAR. El 0,5 es el valor de falta que esa parte del día tiene en su horario. Apagado, a la marcación que falta se le pone la hora de su horario y no se descuenta.
+- **Falta sin licencia** (faltar sin permiso): **1 día** en día hábil y **1 día** en domingo o feriado que le tocaba trabajar. El dominical ya no va aquí: se descuenta aparte, uno por semana como máximo (pestaña Domingos, BR‑ASP‑036). A quien tenía guardado 2 días le queda 1 más el dominical; a quien tenía menos de 2, el dominical le queda apagado. Lo decide cada empresa: no encontramos una ley que fije estos números, y el texto de ayuda no cita la ley hasta que el área legal confirme el artículo del dominical.
+- **Cuánto vale un día de falta**: haber básico ÷ 30. Solo se lee; se cambia en Remuneración › Parámetros › Horas y faltas. Reemplaza a «¿De qué sueldo sale el descuento?», que se podía cambiar y no movía ninguna cuenta.
+- **Generales**, en cuatro grupos. **Marcaciones**: tiempo mínimo entre dos y distancia máxima al marcar con el celular o la web (más lejos, no deja marcar). **Tiempo trabajado**: de las marcaciones (de fábrica) o del horario, y si suman las vacaciones y permisos con goce (prendido, como SALAR). **Tope de horas por semana**: 48 h hombres y 40 h mujeres; avisa al crear o asignar un horario, no lo impide. **Revisión**: los días para revisar; cerrar antes avisa.
 - **Horas extra de más que se pueden pedir** (de fábrica, 10 min): el margen para redondear lo pedido sobre lo marcado.
 - **Tiempo mínimo para contar horas extra**: si se queda menos que esto después de su salida, no cuenta como hora extra, aunque la pida o se la aprueben. «Ya las trabajé» no deja pedir menos.
+- **Horas extra**: junta el tiempo mínimo, el margen de más y «No procesar con horas extra pendientes». Debajo, **Cuánto se paga cada hora extra** (día normal, de noche, domingo y feriado): solo se lee; se cambia en Remuneración › Parámetros › Horas y faltas, con «Cambiar en Remuneración».
+- **Atrasos**: en tres grupos. **Cada día**: si pasa los minutos de gracia de su horario, cuentan todos o solo los que pasaron. **Al sumar el mes**: la tolerancia del mes (15 min), si al pasarla se descuenta todo, y si las salidas anticipadas suman como atraso. **Cómo se descuenta**: proporcional al haber básico (de fábrica), convertir minutos en faltas (cada cuántos minutos y cuántos días) o monto fijo por minuto; y el coeficiente (BR‑ASP‑038).
+- **Recargo nocturno**: además del tramo y el tope por día, **Lo que pasa del tope** se cuenta como hora extra normal (de fábrica) o de noche.
+- **Domingos**: cómo se paga el domingo que le tocaba trabajar por su horario (como domingo, de fábrica, o como día normal) y cuándo se pierde el **dominical**: por falta sin licencia (prendido), por licencia sin goce (apagado) o por atrasos de la semana (apagado; al prenderlo pide el límite, 60 min). Si Remuneración descuenta 2 días por falta, un aviso dice que el dominical saldría dos veces.
+- **Feriados**: si el feriado que cae en día de trabajo suma las horas de ese día (prendido). La lista de fechas sigue en Períodos y feriados.
 - **Aprobación**, una lista por tipo: Permisos, Vacaciones, Horas extra, Trabajos por compensar y Cambios de horario, cada una con «Su jefe inmediato», «RR.HH.» o «Su jefe y después RR.HH.».
 
 | Código | Requisito | Prioridad | Criterio |
@@ -368,7 +374,24 @@ Cinco pestañas con los valores de fábrica observados en SALAR: **Generales**, 
 | RF‑ASP‑052 | Lo que cambia vale desde el próximo procesamiento; lo cerrado no se mueve | Oblig. | — |
 | RF‑ASP‑063 | Quién aprueba se elige por tipo de solicitud, con la opción de las dos aprobaciones | Oblig. | Horas extra: «Su jefe y después RR.HH.»; permisos: su jefe |
 | RF‑ASP‑065 | La marca faltante se decide con un interruptor y, si se descuenta, cuánto | Oblig. | Apagado: «¿Cuánto se descuenta?» no aparece |
-| RF‑ASP‑066 | Cada ajuste tiene un «?» con qué hace, un ejemplo y una fila por opción | Import. | 31 ajustes con su globo |
+| RF‑ASP‑066 | Cada ajuste tiene un «?» con qué hace, un ejemplo y una fila por opción | Import. | 38 globos de ayuda |
+| RF‑ASP‑080 | Horas extra, Domingos y Feriados tienen su propia pestaña | Oblig. | Ocho pestañas |
+| RF‑ASP‑081 | Cuánto se paga cada hora se define solo en Remuneración; en Parámetros se lee y se llega con un botón | Oblig. | Cambiar × 3 por × 2 en Remuneración se ve al volver |
+| RF‑ASP‑082 | Las horas extra aprobadas se separan en día normal, de noche, domingo y feriado | Oblig. | Los cuatro tipos suman las HE aprobadas |
+| RF‑ASP‑083 | El dominical perdido se calcula por semana y va en su columna | Oblig. | Procesamiento, Revisar, Resultados y el resumen para planilla |
+| RF‑ASP‑084 | Las horas de noche que pasan del tope del día se cuentan como hora extra | Import. | Tope 7 h, 8 h de noche: 7 con recargo y 1 extra |
+| RF‑ASP‑085 | En Parámetros › Horas extra se prende el reparto con clientes y se lleva la lista, cada uno con la parte que asume normalmente | Oblig. | No deja guardar un cliente sin nombre, repetido o fuera de 1 a 100 % |
+| RF‑ASP‑086 | Al registrar, proponer o convertir horas extra se elige quién las asume: la empresa, un cliente o compartido entre uno o varios | Oblig. | Con el reparto apagado, la pregunta no aparece |
+| RF‑ASP‑087 | Quién asume se puede cambiar desde la solicitud, con confirmación e historial | Oblig. | También en las que pidió el colaborador |
+| RF‑ASP‑088 | Reportes › Por cliente suma las horas que asume cada uno y las de la empresa, y se exporta con el detalle | Oblig. | Clientes + empresa = horas extra |
+| RF‑ASP‑089 | El descuento por atrasos aplica la tolerancia del mes, las salidas anticipadas, el coeficiente y la forma elegida en Parámetros › Atrasos | Oblig. | 20 min con tolerancia 15: 20, o 5 si se descuenta solo lo que pasa |
+| RF‑ASP‑090 | Lo que se descuenta por atrasos se ve en Procesamiento, Revisar, Resultados y el resumen para planilla, al lado de lo marcado | Oblig. | La misma cifra en los cuatro |
+| RF‑ASP‑091 | Cambiar Parámetros no mueve un período cerrado | Oblig. | — |
+| RF‑ASP‑092 | El tiempo trabajado sale de las marcaciones o del horario, y suma o no las vacaciones y permisos con goce | Oblig. | Vacación de un día de 8 h: 8 h, o 0 apagado |
+| RF‑ASP‑093 | Un horario que pasa el tope semanal avisa al crearlo y al asignarlo, según el sexo de la ficha | Import. | 48 h: avisa solo para mujeres. Sin sexo en la ficha, no avisa |
+| RF‑ASP‑094 | Cerrar antes del plazo de revisión avisa y deja cerrar | Import. | Procesado hoy, plazo 1 día: avisa hasta mañana |
+| RF‑ASP‑095 | El marcador del celular y la web no deja marcar más lejos que la distancia de Parámetros | Oblig. | 50 m: a 640 m dice «Está fuera de su lugar» |
+| RF‑ASP‑096 | El valor del día de falta se lee de Remuneración | Oblig. | — |
 
 ### 3.16 Períodos y feriados
 
@@ -762,7 +785,7 @@ La HE potencial suma los minutos completos que llegó antes y que se quedó desp
 
 *Descripción general*
 
-En los horarios que lo llevan, se suman los minutos trabajados dentro del tramo nocturno (de fábrica, 20:00 a 06:00), con un límite de horas por día.
+En los horarios que lo llevan, se suman los minutos de noche (de fábrica, 20:00 a 06:00) trabajados **dentro de su horario**, con un límite de horas por día. Los que pasan del límite se cuentan como hora extra, normal o de noche según Parámetros.
 
 **2. Escenarios ágiles de ejecución**
 
@@ -774,6 +797,7 @@ En los horarios que lo llevan, se suman los minutos trabajados dentro del tramo 
 
 **3. Condiciones y excepciones**
 
+- Las horas de noche fuera de su horario no suman aquí: son hora extra de noche, que ya se paga con el recargo incluido.
 - Se apaga para toda la empresa en Parámetros › Recargo nocturno.
 
 #### 4.13 · BR-ASP-013 · Sin marcas es falta; con una, se corrige
@@ -790,7 +814,7 @@ En los horarios que lo llevan, se suman los minutos trabajados dentro del tramo 
 
 *Descripción general*
 
-Cada **tramo** se mira por separado. **Sin ninguna marca** en un tramo, suma siempre su valor de falta (Medio día o Un día). **Con una sola marca** (la entrada sin la salida, o al revés) el tramo queda **«Falta una marca»** en la revisión, para corregirlo antes del cierre. Si nadie lo corrige, decide Parámetros › «¿Se descuenta si le falta una marcación?»: prendido, se descuenta **toda la falta** (de fábrica, como SALAR), **la mitad** o **un cuarto**; apagado, a la marca que falta se le pone la hora de su horario y no se descuenta.
+Cada **tramo** se mira por separado. **Sin ninguna marca** en un tramo, suma siempre su valor de falta (0,5 = medio día; 1 = un día). **Con una sola marca** (la entrada sin la salida, o al revés) el tramo queda **«Falta una marca»** en la revisión, para corregirlo antes del cierre. Si nadie lo corrige, decide Parámetros › «¿Se descuenta si le falta una marcación?»: prendido, se descuenta **toda la falta** (de fábrica, como SALAR), **la mitad** o **un cuarto**; apagado, a la marca que falta se le pone la hora de su horario y no se descuenta.
 
 **2. Escenarios ágiles de ejecución**
 
@@ -838,6 +862,7 @@ Un feriado no tiene jornadas, salvo en los horarios que «programan feriados». 
 **3. Condiciones y excepciones**
 
 - Los fijos se repiten cada año; los ocasionales tienen su fecha.
+- Si cae en su día de trabajo, suma las horas de ese día como trabajadas (se apaga en Parámetros › Feriados). Nunca es falta.
 - Un feriado fijo vale desde el año en que se creó. Se puede quitar **solo de un año** (queda como excepción de ese año) o **desde un año en adelante** (los anteriores lo conservan). Nunca se borra hacia atrás: los meses ya procesados no cambian.
 
 #### 4.15 · BR-ASP-015 · El motor da siempre lo mismo
@@ -988,7 +1013,7 @@ Una hora extra es un acuerdo entre la persona y su jefe. Se pide y se aprueba (o
 
 **3. Condiciones y excepciones**
 
-- El multiplicador de pago (de fábrica, 2) es de Parámetros › Solicitudes.
+- Cuánto se paga cada tipo de hora extra es de Remuneración (BR‑ASP‑035).
 - Desde la revisión, RR.HH. convierte la HE potencial de un día en una solicitud con las mismas reglas que «Ya las trabajó»: tope en la potencial más el margen, un solo pedido vivo por día.
 
 #### 4.20 · BR-ASP-020 · Con HE pendientes no se procesa
@@ -1371,6 +1396,84 @@ Si ayer marcó su salida **15 minutos o más** después de su hora (o más, si e
 
 - Los avisos por correo o notificación del teléfono son del sistema real; en el prototipo la campana todavía no tiene contenido.
 
+#### 4.35 · BR-ASP-035 · Cada hora extra, a su tipo
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-035
+- **Grupo:** Acuerdos y aprobación
+- **Qué gobierna:** Horas extra
+- **Antes:** SALAR · HE, HED, HEF y HEN
+- **Estado:** Borrador
+
+*Descripción general*
+
+Las horas extra aprobadas se separan en cuatro tipos y cada minuto va a uno solo. **Domingo**: todas las de una jornada que empezó en domingo. En los demás días, las que caen en el tramo nocturno son **de noche**, aunque sea feriado. El resto es de **feriado** o de **día normal**. Asistencia Pro cuenta; la planilla paga con los valores de Remuneración (de fábrica, × 3 domingo, × 2,25 noche, × 2 feriado y día normal).
+
+**2. Escenarios ágiles de ejecución**
+
+*Se queda hasta la noche*
+
+- **Dado que** su salida es 17:30 y se le aprobaron 4 h
+- **Cuando** marca 21:30
+- **Entonces** van 2 h 30 min de día normal y 1 h 30 min de noche
+
+*Le aprobaron menos*
+
+- **Dado que** marcó hasta las 21:30 y se le aprobaron 2 h
+- **Cuando** se procesa
+- **Entonces** van 2 h de día normal: se toman primero las que siguen a su salida
+
+**3. Condiciones y excepciones**
+
+- Con «Domingo que le tocaba trabajar» = como día normal, el domingo se trata como cualquier otro día.
+- Quien viene un domingo o feriado sin horario ese día se registra en Trabajos por compensar: el motor no calcula horas extra sin horario.
+- Lo cerrado antes de la versión 1.2 no trae la separación: esas columnas salen vacías.
+
+#### 4.36 · BR-ASP-036 · El dominical se pierde una vez por semana
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-036
+- **Grupo:** Acuerdos y aprobación
+- **Qué gobierna:** Motor
+- **Antes:** SALAR · Dominicales
+- **Estado:** Borrador
+
+*Descripción general*
+
+El dominical es el pago del domingo de descanso. Se pierde por faltas sin licencia de esa semana y, si la empresa lo prende, por licencia sin goce o por atrasos. **Como máximo uno por semana**; una falta de medio día pierde medio. Cuenta en el período donde cae ese domingo.
+
+**2. Escenarios ágiles de ejecución**
+
+*Dos faltas en la misma semana*
+
+- **Dado que** falta sin permiso martes y jueves
+- **Cuando** se procesa
+- **Entonces** se descuentan 3 días: los dos y un dominical
+
+*Semana partida entre dos períodos*
+
+- **Dado que** falta el último día de un período y el primero del siguiente, en la misma semana
+- **Cuando** se procesan los dos
+- **Entonces** el dominical se descuenta una sola vez, en el que tiene el domingo
+
+*RR.HH. quita la falta*
+
+- **Dado que** la revisión tiene una falta que no correspondía
+- **Cuando** la ajusta a 0
+- **Entonces** vuelve también el dominical
+
+**3. Condiciones y excepciones**
+
+- Las faltas de un domingo o feriado que le tocaba trabajar no quitan el dominical.
+- Días a descontar = faltas × su valor de Parámetros + dominicales. En Remuneración, «días por falta» tiene que quedar en 1.
+- Los valores los decide cada empresa; el área legal tiene que confirmarlos.
+
 ### Para El colaborador
 
 Lo que el colaborador ve y pide, con Asistencia Pro elegida.
@@ -1378,6 +1481,87 @@ Lo que el colaborador ve y pide, con Asistencia Pro elegida.
 ### Marcar y pedir
 
 *Las reglas de la app*
+
+#### 4.37 · BR-ASP-037 · Quién asume las horas extra
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-037
+- **Grupo:** Acuerdos y aprobación
+- **Qué gobierna:** Horas extra
+- **Antes:** SALAR · «Cliente que asume» y «Horas que asume»
+- **Estado:** Borrador
+
+*Descripción general*
+
+Las horas extra las asume la empresa, un cliente, o se comparten entre uno o varios clientes y la empresa. Con un cliente, él asume todas; compartidas, se escribe el porcentaje o las horas de cada cliente, lo otro se calcula y lo que falta es de la empresa. El reparto solo dice a quién se le cobran: **al colaborador se le pagan todas igual**. Se calcula sobre las horas que se pagan, no sobre las pedidas.
+
+**2. Escenarios ágiles de ejecución**
+
+*Compartidas*
+
+- **Dado que** el cliente asume el 60 %
+- **Cuando** se pagan 4 h extra
+- **Entonces** el cliente asume 2 h 24 min y la empresa 1 h 36 min
+
+*Dos clientes*
+
+- **Dado que** un cliente asume el 50 % y otro el 30 %
+- **Cuando** se pagan 2 h 30 min
+- **Entonces** asumen 1 h 15 min y 45 min, y la empresa 30 min
+
+*Marcó menos de lo aprobado*
+
+- **Dado que** se aprobaron 4 h y el cliente asume el 60 %
+- **Cuando** las marcaciones respaldan 3 h
+- **Entonces** el cliente asume 1 h 48 min y la empresa 1 h 12 min
+
+**3. Condiciones y excepciones**
+
+- Lo elige quien registra, convierte o revisa las horas extra; el colaborador no ve la pregunta. Si las pidió desde su celular, se elige después, en su solicitud.
+- Cada cliente va una sola vez y entre todos no pasan del 100 %. Se puede cambiar mientras el período siga abierto y queda en el historial.
+- Quitar un cliente de Parámetros no borra las horas que ya asumió.
+- Los minutos de cada cliente se redondean y la empresa asume el resto: las partes siempre suman el total.
+- En el reporte, las horas que comparten varios clientes aparecen en cada uno y en el total se cuentan una sola vez.
+
+#### 4.38 · BR-ASP-038 · Cuánto se descuenta por los atrasos del mes
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-038
+- **Grupo:** El cálculo de la jornada
+- **Qué gobierna:** Atrasos
+- **Antes:** SALAR · Parámetros de atrasos
+- **Estado:** Borrador
+
+*Descripción general*
+
+Al sumar el período: se juntan los atrasos y, si la empresa lo eligió, las salidas anticipadas; hasta la **tolerancia del mes** no se descuenta nada; pasada, se descuenta todo (de fábrica, como SALAR) o solo lo que pasa; se multiplica por el coeficiente y se toman los minutos completos. Sale en **una sola forma**: minutos (la planilla pone su valor), días de falta o bolivianos.
+
+**2. Escenarios ágiles de ejecución**
+
+*Se pasó de la tolerancia*
+
+- **Dado que** la tolerancia del mes es 15 min
+- **Cuando** Ana suma 20 min
+- **Entonces** se descuentan 20 min; con «Si se pasa, se descuenta todo» apagado, 5
+
+*En faltas*
+
+- **Dado que** cada 60 min hacen una falta de 1 día
+- **Cuando** Luis suma 130 min
+- **Entonces** se descuentan 2 días y los 10 min que sobran no
+
+**3. Condiciones y excepciones**
+
+- Con «Las salidas anticipadas suman como atraso» apagado, van aparte, en minutos, sin tolerancia ni coeficiente.
+- Las faltas por atrasos se suman a «Días a descontar» y no quitan el dominical; para eso está «Se pierde por atrasos» en Domingos.
+- No confundir con los minutos de gracia del horario (BR‑ASP‑010): esos se perdonan cada día, antes de sumar.
+- El monto por minuto no trae valor de fábrica: no se guarda sin ponerlo.
 
 #### 4.29 · BR-ASP-029 · El botón es la marca que sigue
 
@@ -1443,7 +1627,7 @@ Con Asistencia Pro elegida, marcar, Mi asistencia, «¿Qué necesita?» y Mis so
 
 | Entidad | Qué es | Campos principales |
 | --- | --- | --- |
-| **Parámetros** | Las reglas de la empresa | generales, faltas, atrasos, recargo nocturno, solicitudes |
+| **Parámetros** | Las reglas de la empresa | generales, faltas, atrasos, horas extra, recargo nocturno, domingos, feriados, solicitudes |
 | **Horario** | Una plantilla de semana | código, nombre, cabecera (tolerancias, tiempos muertos, programar feriados, recargo nocturno, restringido, detección de falta, regionales, estado), días 1–7 con sus jornadas (inicio, fin, ventanas, valor de falta) |
 | **Grupo** | Colaboradores que comparten horario | nombre, regional, miembros, asignaciones (horario, desde, hasta) |
 | **Horario individual** | El horario de una persona | colaborador, horario, desde |
@@ -1615,6 +1799,7 @@ Para desarrollo, cada situación del módulo está en fichas con capturas de la 
 | --- | --- | --- |
 | **1.0** | 15 dic 2026 | **Primera versión.** Asistencia Pro como módulo aparte, que se elige en Configuración › Módulos (nunca junto con Asistencia). **Parte 1**: parámetros, horarios con dos jornadas, grupos y asignación, programación, marcaciones por cuatro caminos, el motor verificado con los cinco casos reales del informe de SALAR, procesamiento por período y regional con CAL/EFE, cierre y reapertura. **Parte 2**: un solo modelo de solicitud para permisos, vacaciones, horas extra, trabajos por compensar y cambios de horario, la bandeja Por aprobar y el bloqueo por HE pendientes. **Parte 3**: seis reportes y el lado del colaborador (opciones A1, B1 y C1): el botón con la marca que sigue, el día que viene con lo que le toca y los pedidos nuevos desde el teléfono. 30 reglas BR‑ASP, 58 requisitos, 14 historias y 24 pantallas |
 | **1.1** | 17 dic 2026 | **Revisión pantalla por pantalla.** **Jornada** pasa a ser el día y sus partes, **tramos** (Mañana y Tarde; nunca H1/H2); «Si falta, cuenta como: Medio día / Un día». **Marca faltante**: sin marcas es falta siempre; con una, «Falta una marca» para corregir, y en Parámetros «¿Se descuenta…?» con «¿Cuánto?» (se conservan las tres de SALAR); sale «Cuándo hay falta» del horario. **Parámetros**: un «?» con ejemplo en los 32 ajustes; quién aprueba por tipo, con «Su jefe y después RR.HH.». **Horas extra como acuerdo**: el jefe propone y el colaborador acepta, el colaborador pide después hasta el cierre, línea de aviso en su Inicio. **Períodos y feriados**: años separados con línea, meses con viñeta y solo lo que falta, feriados en una tabla con filtros y 10 por página, eliminar un feriado fijo solo un año o desde un año. **En todo el módulo**: filtros siempre en lista desplegable en la barra de siempre, fechas con el calendario del sistema, el «+» verde en los botones de crear y un selector para revisar el módulo por partes. **Revisar asistencia**: la HE potencial de un día sin horas extra pedidas se convierte en horas extra desde «Ajustar jornada». Reglas nuevas BR‑ASP‑031 a 034; requisitos RF‑ASP‑059 a 074. **Marcador virtual**: se quita «Días previos visibles» de SALAR; el colaborador ve todo su historial y nunca marca un día pasado. |
+| **1.2** | 28 dic 2026 | **Parámetros por tema.** Pestañas nuevas **Horas extra**, **Domingos** y **Feriados**, y «Lo que pasa del tope» en Recargo nocturno. Cuánto se paga cada hora se define solo en Remuneración. **El cálculo**: horas extra separadas por tipo, dominical por semana, tope de noche aplicado y recargo solo dentro del horario. Sale el multiplicador único de horas extra. **Valor de falta en número**, como en SALAR: en el horario se escribe (0,5) y en Parámetros se ve el resultado de cada opción. Columnas nuevas en Procesamiento, Resultados y el resumen para planilla. Reglas BR‑ASP‑035 y 036; requisitos RF‑ASP‑080 a 084. **Quién asume las horas extra**: la empresa, un cliente o compartido entre varios, con su lista de clientes y el reporte «Por cliente» (BR‑ASP‑037; RF‑ASP‑085 a 088). **Atrasos**: sus ajustes ya calculan el descuento del mes; «Atraso a disminuir» sale de Resultados porque lo reemplaza la tolerancia del mes (BR‑ASP‑038; RF‑ASP‑089 a 091). **Generales y Faltas** ordenadas: la marcación que falta pasa a Faltas y todos los ajustes tienen efecto; salen «¿De qué sueldo sale el descuento?» y «Si hay permiso, no hay falta», que ya pasa siempre con goce (RF‑ASP‑092 a 096). |
 
 ## Anexo · Por qué decidimos así
 

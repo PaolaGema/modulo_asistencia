@@ -147,11 +147,32 @@ const espera = ms => new Promise(r => setTimeout(r, ms))
   /* VERSIÓN 1.1 · Parámetros con «?», la marca faltante, quién aprueba, períodos, feriados y horas extra como acuerdo. */
   await intentar('35-param', async () => {
     await ir('/asistencia-pro/parametros')
-    await foto(p.locator('.ap-grupo').first(), '35-param-marca')
-    await p.locator('.ap-ajuste-tit .og-ayuda').first().hover(); await espera(400)
+    await p.getByRole('tab', { name: 'Faltas', exact: true }).click(); await espera(300)
+    const g35 = p.locator('.ap-grupo', { hasText: 'Cuando le falta una marcación' }).first(); await foto(g35, '35-param-marca')
+    await g35.locator('.ap-ajuste-tit .og-ayuda').first().hover(); await espera(400)
     await foto(p.locator('.og-ayuda-globo').first(), '35-param-ayuda'); await p.mouse.move(5, 5)
     await p.getByRole('tab', { name: 'Solicitudes' }).click(); await espera(400)
     await foto(p.locator('.ap-grupo', { hasText: 'Aprobación' }).first(), '36-param-aprobacion')
+  })
+  await intentar('43-param', async () => {
+    await ir('/asistencia-pro/parametros')
+    for (const [t, n] of [['Horas extra', 'horas-extra'], ['Recargo nocturno', 'nocturno'], ['Domingos', 'domingos'], ['Feriados', 'feriados']]) {
+      await p.getByRole('tab', { name: t, exact: true }).click(); await espera(300); await foto(p.locator('.ap-carpeta').first(), `43-param-${n}`)
+    }
+  })
+  await intentar('45-param-atrasos', async () => {
+    await ir('/asistencia-pro/parametros'); await p.getByRole('tab', { name: 'Atrasos', exact: true }).click(); await espera(300)
+    await foto(p.locator('.ap-carpeta').first(), '45-param-atrasos')
+  })
+  await intentar('44-asume', async () => {
+    await ir('/asistencia-pro/parametros'); await p.getByRole('tab', { name: 'Horas extra', exact: true }).click(); await espera(300)
+    const g = p.locator('.ap-grupo', { hasText: 'Agregar cliente' }).first(); await g.scrollIntoViewIfNeeded(); await foto(g, '44-clientes')
+    await ir('/asistencia-pro/horas-extra'); await boton(/Registrar horas extra/).click(); await p.getByRole('tab', { name: 'Proponer al colaborador' }).click()
+    await p.getByRole('tab', { name: 'Compartido' }).click(); await p.getByLabel('Cliente que asume').first().click(); await p.getByRole('option', { name: /Álamos/ }).click(); await boton('Agregar otro cliente').click()
+    await p.getByLabel('Cliente que asume').last().click(); await p.getByRole('option', { name: /Constructora/ }).click()
+    await p.getByLabel('Horas que asume (hh:mm)').last().fill('00:30'); await espera(300)
+    await foto(modal(), '44-asume'); await cerrar()
+    await ir('/asistencia-pro/reportes?ver=clientes'); await foto(pagina(), '44-reporte-clientes')
   })
   await intentar('37-periodos', async () => {
     await ir('/asistencia-pro/calendario'); await p.mouse.move(5, 5)

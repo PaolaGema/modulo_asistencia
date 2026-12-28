@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Plus, Pencil, Users, UserCog, X, CalendarClock, Undo2 } from 'lucide-react'
 import Desplegable from '../../components/layout/Desplegable'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
-import { horariosPara, valeEn } from '../../data/asistenciaPro/horarios'
+import { horariosPara, valeEn, textoPasan } from '../../data/asistenciaPro/horarios'
 import { sumarDias } from '../../data/asistenciaPro/motor'
 import { fmtFecha, hoyPro, nuevoId } from '../../data/asistenciaPro/util'
 import SelectorFecha from '../../components/layout/SelectorFecha'
@@ -96,6 +96,7 @@ function EditarGrupo({ grupo, onCerrar }) {
     setAsignaciones([...antes, { id: nuevoId('a'), horarioId: nueva.horarioId, desde: nueva.desde, hasta: null }])
     setNueva({ horarioId: '', desde: hoy })
   }
+  const ultimo = ap.horarioPorId.get(asignaciones[asignaciones.length - 1]?.horarioId)
   const listo = nombre.trim() && asignaciones.length && !fuera
 
   const guardar = () => {
@@ -144,7 +145,7 @@ function EditarGrupo({ grupo, onCerrar }) {
       {confirmar && (
         <ConfirmarAccionModal tono="normal" icono={Users} zIndex={1100}
           titulo={grupo ? `¿Guardar «${nombre}»?` : `¿Crear «${nombre}»?`}
-          descripcion={`${miembros.length} colaboradores trabajarán con el horario del grupo desde las fechas indicadas. Quien estaba en otro grupo sale de ese.`}
+          descripcion={`${miembros.length} colaboradores trabajarán con el horario del grupo desde las fechas indicadas. Quien estaba en otro grupo sale de ese.${textoPasan(ultimo, miembros.map(id => ap.personaPorId.get(id)), ap.parametros.generales)}`}
           textoConfirmar={grupo ? 'Sí, guardar' : 'Sí, crear'}
           onCancelar={() => setConfirmar(false)} onConfirmar={guardar} />
       )}
@@ -238,7 +239,7 @@ function AsignarIndividual({ persona, onCerrar }) {
       {confirmar && (
         <ConfirmarAccionModal tono="normal" icono={UserCog} zIndex={1100}
           titulo={`¿Asignar ${h?.codigo} a ${persona.name}?`}
-          descripcion={`Desde el ${fmtFecha(desde)}${hasta ? ` hasta el ${fmtFecha(hasta)}` : ''} trabaja con «${h?.nombre}» en vez del horario de su grupo.`}
+          descripcion={`Desde el ${fmtFecha(desde)}${hasta ? ` hasta el ${fmtFecha(hasta)}` : ''} trabaja con «${h?.nombre}» en vez del horario de su grupo.${textoPasan(h, [persona], ap.parametros.generales)}`}
           textoConfirmar="Sí, asignar" onCancelar={() => setConfirmar(false)}
           onConfirmar={() => { ap.setIndividuales(prev => ({ ...prev, [persona.id]: [...(prev[persona.id] || []), { id: nuevoId('i'), horarioId, desde, hasta: hasta || null }] })); onCerrar() }} />
       )}
