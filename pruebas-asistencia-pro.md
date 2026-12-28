@@ -11,7 +11,7 @@ El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué 
 ## Antes de empezar
 
 - **Dónde:** el prototipo publicado (Vercel) o `npm run dev` en `http://localhost:5173`. Navegador de escritorio, 1440 × 900 o más; el teléfono se prueba en el marco de la misma web.
-- **Elegir el módulo:** Configuración › Módulos › **Asistencia Pro** y confirmar. Sin esto, el riel muestra Asistencia y nada de Pro aparece.
+- **Elegir el módulo:** **Asistencia Pro** viene elegida de fábrica. Si el riel muestra Asistencia, elegirla en Configuración › Módulos y confirmar.
 - **Datos:** los de la demo de Pro nacen solos la primera vez: 3 regionales (Oriente 30, Occidente 19 y Valles 21 colaboradores), 24 horarios (22 activos y 2 inactivos; los grupos usan tres: Administrativo 48 h, Comercial 40 h y Turno noche almacén), 7 grupos, 12 marcadores, marcaciones de cada día desde el 1 de septiembre de 2026 hasta ayer y unas 30 solicitudes. Los períodos son **Octubre 2026** (septiembre trabajado), **Noviembre 2026** (octubre), **Diciembre 2026** (noviembre) y **Enero 2027** (diciembre).
 - **Quién:** las pantallas de RR.HH. se prueban como **Juan Pérez Gómez · Administrador HR**. El teléfono, como **Carlos Mendoza Ríos** (menú lateral › «Ver la demo como» › Colaborador Mobile — Tecnología): Occidente, Sucursal Sopocachi, Administrativo 48 h (L–V 08:00–12:00 y 13:00–17:30, sábado 08:00–13:30).
 - **Volver a empezar:** borrar los datos del sitio en el navegador (o una ventana privada) y volver a elegir Asistencia Pro.
@@ -22,8 +22,8 @@ El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué 
 
 | ID | Qué se prueba | Pasos | Resultado esperado | Requisito y regla | Resultado |
 | --- | --- | --- | --- | --- | --- |
-| QA‑ASP‑01 | De fábrica, Asistencia | En un navegador limpio, abrir Configuración › Módulos | La tarjeta «Asistencia» está elegida; el riel muestra «Asistencia» y no «Asistencia Pro» | BR‑ASP‑030 |   |
-| QA‑ASP‑02 | Pasar a Pro pide confirmación | Tocar la tarjeta «Asistencia Pro» | Ventana «¿Pasar a Asistencia Pro?» que avisa que no se borra nada; Cancelar no cambia nada | BR‑ASP‑030 |   |
+| QA‑ASP‑01 | De fábrica, Asistencia Pro | En un navegador limpio, abrir Configuración › Módulos | La tarjeta «Asistencia Pro» está elegida; el riel muestra «Asistencia Pro» y no «Asistencia» | BR‑ASP‑030 |   |
+| QA‑ASP‑02 | Pasar a Pro pide confirmación | Con «Asistencia» elegida, tocar la tarjeta «Asistencia Pro» | Ventana «¿Pasar a Asistencia Pro?» que avisa que no se borra nada; Cancelar no cambia nada | BR‑ASP‑030 |   |
 | QA‑ASP‑03 | Con Pro, solo Pro en el riel | Confirmar el cambio | El riel muestra «Asistencia Pro» y no «Asistencia» | BR‑ASP‑030 |   |
 | QA‑ASP‑04 | Una dirección de Asistencia lleva a Pro | Con Pro elegida, escribir `/asistencia` en la barra | Lleva a `/asistencia-pro` | BR‑ASP‑030 |   |
 | QA‑ASP‑05 | Volver a Asistencia no borra nada | Elegir Asistencia y abrir Asistencia › Hoy | Todo está como antes del cambio; al volver a Pro, lo de Pro sigue | BR‑ASP‑030 |   |

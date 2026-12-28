@@ -57,5 +57,5 @@ export const allNavItems = [
 ]
 
 /* Los módulos que ve una persona: los de su rol, y de asistencia solo el que eligió la empresa. */
-export const visiblesPara = (role, moduloAsistencia = 'normal') =>
+export const visiblesPara = (role, moduloAsistencia = 'pro') =>
   allNavItems.filter(m => m.roles.includes(role) && (!m.asistencia || m.asistencia === moduloAsistencia))

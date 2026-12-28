@@ -113,7 +113,7 @@ Es la versión de asistencia para empresas que liquidan la planilla con la asist
 
 ### 1.2 Asistencia o Asistencia Pro, nunca las dos
 
-Cada empresa usa uno de los dos módulos. Se elige en **Configuración › Módulos**; de fábrica está **Asistencia**. Con Pro elegida, el riel muestra «Asistencia Pro» y el colaborador marca y pide en Pro; con Asistencia, todo sigue como antes. Cambiar de uno a otro no borra nada: cada módulo guarda sus datos aparte.
+Cada empresa usa uno de los dos módulos. Se elige en **Configuración › Módulos**; de fábrica está **Asistencia Pro**. Con Pro elegida, el riel muestra «Asistencia Pro» y el colaborador marca y pide en Pro; con Asistencia, todo sigue como antes. Cambiar de uno a otro no borra nada: cada módulo guarda sus datos aparte.
 
 ### 1.3 El problema que resuelve
 

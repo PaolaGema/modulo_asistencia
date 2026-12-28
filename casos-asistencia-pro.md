@@ -23,10 +23,10 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 
 - **Reglas:** BR‑ASP‑030 · W‑ASP‑18, W‑ASP‑01
 - **Situación:** **Dado que** la empresa usa Asistencia · **Cuando** RR.HH. elige Asistencia Pro en Configuración › Módulos y confirma · **Entonces** el riel muestra solo «Asistencia Pro», las direcciones de Asistencia llevan a Pro y el colaborador marca en Pro.
-- **Datos:** de fábrica, `moduloAsistencia = 'normal'`.
+- **Datos:** de fábrica, `moduloAsistencia = 'pro'`; para este caso, primero elegir Asistencia (`'normal'`).
 - **Calcula:** `moduloAsistencia === 'pro' → riel con Asistencia Pro; /asistencia → /asistencia-pro`
   `nada se borra: cada módulo guarda con sus llaves (Pro: ap_*)`
-- **Para probarlo:** Configuración › Módulos › tarjeta Asistencia Pro › confirmar.
+- **Para probarlo:** Configuración › Módulos › elegir Asistencia y confirmar; después, tarjeta Asistencia Pro › confirmar.
 - **En el código:** `context/ConfigContext.jsx`, `pages/configuracion/Modulos.jsx`, `components/layout/Layout.jsx` (redirige), `hooks/useProColaborador.js` (el colaborador).
 - **Qué mirar:** la ventana de confirmar avisa que no se borra nada; Inicio de Pro muestra la cadena de cinco pasos.
 - ![Web · Configuración › Módulos](public/assets/casos-pro/01-modulos.png)

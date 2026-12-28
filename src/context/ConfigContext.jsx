@@ -17,9 +17,9 @@ export function ConfigProvider({ children }) {
      una barra superior— y un conmutador para enseñarlas una al lado de la otra. Elegida la de la
      barra, el conmutador dejó de ser una comparación y pasó a ser una forma de romperla. */
 
-  /* EL MÓDULO DE ASISTENCIA DE LA EMPRESA: «normal» (el de siempre, de fábrica) o «pro». Nunca los dos.
+  /* EL MÓDULO DE ASISTENCIA DE LA EMPRESA: «pro» (Asistencia Pro, de fábrica) o «normal» (el de siempre). Nunca los dos.
      Lo leen el riel, el menú del teléfono y el guardia de rutas (Configuración › Módulos). */
-  const moduloAsistencia = configToggles.moduloAsistencia === 'pro' ? 'pro' : 'normal'
+  const moduloAsistencia = configToggles.moduloAsistencia === 'normal' ? 'normal' : 'pro'
   function setModuloAsistencia(val) {
     setConfigToggles(prev => ({ ...prev, moduloAsistencia: val }))
   }

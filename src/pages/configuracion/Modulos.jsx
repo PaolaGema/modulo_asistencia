@@ -11,12 +11,12 @@ const OPCIONES = [
   {
     id: 'normal', titulo: 'Asistencia',
     resumen: 'El módulo de siempre: Hoy, Libro de asistencia, Solicitudes y Configuración.',
-    quien: 'Viene de fábrica.',
+    quien: 'Los datos de Asistencia Pro no se borran: si se vuelve, siguen ahí.',
   },
   {
     id: 'pro', titulo: 'Asistencia Pro',
-    resumen: 'El módulo nuevo, en construcción. Reemplaza al de siempre en el menú mientras esté elegido.',
-    quien: 'Los datos de Asistencia no se borran: si se vuelve, siguen ahí.',
+    resumen: 'El módulo nuevo. Reemplaza al de siempre en el menú mientras esté elegido.',
+    quien: 'Viene de fábrica. Los datos de Asistencia no se borran: si se vuelve, siguen ahí.',
   },
 ]
 

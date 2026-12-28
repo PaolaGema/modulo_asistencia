@@ -43,6 +43,9 @@ const DIAS = [
   const cerrar = async () => { await p.keyboard.press('Escape'); await espera(300) }
   const intentar = async (nombre, fn) => { if (!quiere(nombre)) return; try { await fn() } catch (e) { console.log('✗', nombre, e.message.split('\n').slice(0, 3).join(' | ')) } }
 
+  /* Estas capturas son de la Asistencia de siempre; de fábrica está Asistencia Pro (Configuración › Módulos). */
+  await p.addInitScript(() => { if (!localStorage.getItem('onb_demo_config')) localStorage.setItem('onb_demo_config', JSON.stringify({ moduloAsistencia: 'normal' })) })
+
   /* La demo desde cero. */
   await p.goto(URL + '/asistencia'); await espera(1500)
   await p.evaluate(async () => { const m = await import('/src/data/asistenciaData.js'); m.cargarDemoAsistencia() })

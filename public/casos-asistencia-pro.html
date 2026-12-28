@@ -72,10 +72,10 @@ figcaption { font-size: 12px; color: var(--gris); margin-top: 5px; }
   <div class="ficha-cuerpo">
     <div class="datos">
       <div class="par"><span>Situación</span><div><b class="g">Dado que</b> la empresa usa Asistencia · <b class="g">Cuando</b> RR.HH. elige Asistencia Pro en Configuración › Módulos y confirma · <b class="g">Entonces</b> el riel muestra solo «Asistencia Pro», las direcciones de Asistencia llevan a Pro y el colaborador marca en Pro.</div></div>
-      <div class="par"><span>Datos</span><div>de fábrica, <code>moduloAsistencia = 'normal'</code>.</div></div>
+      <div class="par"><span>Datos</span><div>de fábrica, <code>moduloAsistencia = 'pro'</code>; para este caso, primero elegir Asistencia (<code>'normal'</code>).</div></div>
       <div class="par"><span>Calcula</span><div><pre class="calc">moduloAsistencia === 'pro' → riel con Asistencia Pro; /asistencia → /asistencia-pro
 nada se borra: cada módulo guarda con sus llaves (Pro: ap_*)</pre></div></div>
-      <div class="par"><span>Para probarlo</span><div>Configuración › Módulos › tarjeta Asistencia Pro › confirmar.</div></div>
+      <div class="par"><span>Para probarlo</span><div>Configuración › Módulos › elegir Asistencia y confirmar; después, tarjeta Asistencia Pro › confirmar.</div></div>
       <div class="par"><span>En el código</span><div><code>context/ConfigContext.jsx</code>, <code>pages/configuracion/Modulos.jsx</code>, <code>components/layout/Layout.jsx</code> (redirige), <code>hooks/useProColaborador.js</code> (el colaborador).</div></div>
       <div class="par"><span>Qué mirar</span><div>la ventana de confirmar avisa que no se borra nada; Inicio de Pro muestra la cadena de cinco pasos.</div></div>
     </div>

@@ -11,6 +11,7 @@ El plan de pruebas del módulo, para quien lo testea. Cada caso dice qué se pru
 ## Antes de empezar
 
 - **Dónde:** el prototipo publicado (Vercel) o `npm run dev` en `http://localhost:5173`. Navegador de escritorio, 1440 × 900 o más; el celular se prueba en el marco de teléfono de la misma web.
+- **Elegir el módulo:** Configuración › Módulos › **Asistencia** y confirmar (de fábrica está Asistencia Pro).
 - **Datos:** con la **demo cargada** (menú lateral › «Cargar la demo»). El reloj de la demo queda en un **viernes a las 16:10** y la empresa de ejemplo es **FarmaVida S.R.L.**, con 63 colaboradores. Los ejemplos de abajo usan octubre de 2026; si la demo cae en otra semana, se usan los mismos casos con otras fechas.
 - **Quién:** las pantallas de Asistencia se prueban como **Juan Pérez Gómez · Administrador HR**. Lo del celular, como colaborador (menú lateral › «Ver la demo como»).
 - **Volver a empezar:** «Cargar la demo» borra lo que se cambió y vuelve a sembrar todo.
