@@ -18,12 +18,10 @@ export default function DescuentosConfiguracion() {
       <div className="pl-header">
         <div>
           <h1 className="pl-title">Configuración de los descuentos</h1>
-          <p className="pl-subtitle">Lo que su empresa decide de sus propios descuentos, préstamos y anticipos. Los de ley (Gestora y Aporte Nacional Solidario) están en <Link to="/remuneracion/parametros/descuentos">Parámetros › Descuentos de ley</Link>.</p>
+          <p className="pl-subtitle">Lo que su empresa decide de sus propios descuentos, préstamos y anticipos. Los de ley (Gestora y Aporte Nacional Solidario) están en <Link to="/remuneracion/parametros/descuentos">Parámetros › Descuentos</Link>.</p>
         </div>
       </div>
-      <div className="pg-grupos">
-        <DescuentosEmpresaParametros mostrarAviso={mostrarAviso} />
-      </div>
+      <DescuentosEmpresaParametros mostrarAviso={mostrarAviso} />
       {aviso}
     </div>
   )

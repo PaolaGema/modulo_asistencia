@@ -127,6 +127,7 @@ export function faltaEnDescuento(d, cuantos, area = textosArea('')) {
   if (!d.vigencia.desde) return 'Elija desde qué mes corre'
   if (d.vigencia.tipo === 'rango' && (!d.vigencia.hasta || d.vigencia.hasta < d.vigencia.desde)) return 'Elija hasta qué mes corre (igual o después del primero)'
   if (d.asignacion.modo === 'org' && !d.asignacion.personas.length && !Object.values(d.asignacion.criterios).some(l => l.length)) return 'Agregue al menos un criterio de Organización, o una persona con nombre'
+  if (d.asignacion.modo === 'excel' && !d.asignacion.excel?.personas?.length) return 'Suba la lista desde un Excel'
   if (!cuantos) return 'Elija a quién le toca: hoy no le toca a nadie'
   if (d.calculo === 'mes' && d.carga.modo === 'responsables') {
     if (!(Number(d.carga.diaLimite) >= 1 && Number(d.carga.diaLimite) <= 31)) return 'Escriba el día límite del mes (1 a 31)'
@@ -166,11 +167,22 @@ export function programadoDelDescuento(d, personaId, mes = MES_VACIO, resp = nul
    UN PAGO ADELANTADO (por caja o transferencia) baja el saldo, y según su modo:
      'acorta'  las cuotas siguen iguales: el préstamo termina antes
      'baja'    el saldo se reparte en las cuotas que quedan: la cuota baja
-   Cancelar es un pago adelantado por todo el saldo. */
+   Cancelar es un pago adelantado por todo el saldo.
+
+   UN PRÉSTAMO QUE VIENE DE ANTES DE SOULY (17/12/2026, aviso 30; punto 2 de las preguntas de TI,
+   flujo C): se registra como un préstamo nuevo por LO QUE FALTA, sin interés nuevo (si tenía, ya va
+   dentro de lo que falta) y sin cadena de aprobación, con
+     deAntes: { total, pagado, cuotas }   el total del préstamo y lo ya pagado antes de Souly (de
+                                          referencia, pueden faltar) y cuántas cuotas se pagaron
+   El cálculo de cada mes es el de siempre: solo la numeración suma las cuotas ya pagadas, para que
+   la planilla, la boleta y el celular digan «cuota 3 de 5». Por eso no puede cobrar dos veces lo
+   que se pagó antes. */
 const bsTxt = n => (n ?? 0).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' })
 const mesDe = fecha => String(fecha || '').slice(0, 7)
 
 const capitalDe = d => redondear(Number(d.capital ?? d.monto) || 0)
+/* Las cuotas pagadas antes de Souly (solo para numerar). */
+export const cuotasDeAntes = d => Math.max(0, Math.round(Number(d?.deAntes?.cuotas) || 0))
 const formaDe = d => (d.interes?.forma === 'unaVez' || d.interes?.forma === 'mensual') && Number(d.interes?.tasa) > 0 ? d.interes.forma : 'no'
 
 /* Lo que se debe en total: el capital más el interés. Con interés mensual, el de su cronograma (que
@@ -212,7 +224,7 @@ function cronogramaMensual(d) {
     if (pend <= 0.005) break
     const interes = redondear(pend * i)
     const capital = k === n - 1 ? pend : redondear(Math.min(pend, Math.max(0, cuota - interes)))
-    filas.push({ nro: k + 1, de: n, per, cuota: redondear(capital + interes), capital, interes })
+    filas.push({ nro: k + 1 + cuotasDeAntes(d), de: n + cuotasDeAntes(d), per, cuota: redondear(capital + interes), capital, interes })
     pend = redondear(pend - capital)
     if (pend <= 0.005) break
   }
@@ -246,7 +258,7 @@ export function cronograma(d) {
     const ultima = i === n - 1 || resta - esta <= 0
     const interes = ultima ? redondear(Math.min(esta, Math.max(0, total - capitalDe(d) - interesAcum))) : redondear(esta * parteInteres)
     interesAcum = redondear(interesAcum + interes)
-    filas.push({ nro: i + 1, de: n, per, cuota: esta, ...(parteInteres ? { capital: redondear(esta - interes), interes } : {}) })
+    filas.push({ nro: i + 1 + cuotasDeAntes(d), de: n + cuotasDeAntes(d), per, cuota: esta, ...(parteInteres ? { capital: redondear(esta - interes), interes } : {}) })
     if (resta - esta <= 0) break
   }
   pagos.forEach(x => delete x._contado)
@@ -266,7 +278,7 @@ export function cuotaDelMes(d, per, pagadoPlanilla = 0) {
   const debido = redondear(hasta.reduce((a, x) => a + x.cuota, 0))
   const monto = redondear(Math.max(0, Math.min(saldo, debido - pagadoPlanilla)))
   const esteMes = plan.find(x => x.per === per)?.cuota || 0
-  return { monto, nro: Math.max(1, hasta.length), de: plan.length, saldo, atrasada: monto - esteMes > 0.005 }
+  return { monto, nro: Math.max(1, hasta.length) + cuotasDeAntes(d), de: plan.length + cuotasDeAntes(d), saldo, atrasada: monto - esteMes > 0.005 }
 }
 
 /* El saldo de una deuda hoy: lo que falta, con lo pagado por planilla y lo adelantado. */

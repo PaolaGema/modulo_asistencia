@@ -16,6 +16,7 @@ import { LLAVE_BONOS_EMPRESA, bonosQueCarga, bonosQueAprueba } from '../../data/
 import { LLAVE_DESCUENTOS_EMPRESA } from '../../data/remuneracion/descuentosEmpresa'
 import { CuentaMenu, usePendientesDescuentos } from '../../pages/remuneracion/PorResolver'
 import { usePersonasConUbicacion } from '../../pages/remuneracion/bonosComunes'
+import { useParteRevision, enParte } from '../asistenciaPro/partes'
 
 const sectionInfo = {
   'Administración': 'Las pantallas con las que se administra este módulo.',
@@ -291,21 +292,22 @@ const archivosNav = [
 /* Configuración nace con una sola entrada. Se lista igual que si tuviera diez: el menú del
    módulo dice dónde estás parado, y una pantalla suelta sin menú se siente como un callejón. */
 /* ASISTENCIA PRO: el módulo nuevo, aparte del de siempre. Su menú crece a medida que se construye. */
-/* ASISTENCIA PRO: la cadena del módulo en el orden en que se trabaja (planificar → capturar →
-   liquidar), y la configuración al final porque se toca una vez. */
+/* ASISTENCIA PRO: la cadena del módulo en el orden en que se trabaja, con los nombres de lo que hay
+   adentro (como Talana y Buk): turnos → marcaciones → solicitudes → cierre del mes. Los ajustes
+   van al final porque se tocan una vez. */
 const asistenciaProNav = (porAprobar = 0) => [
   { section: 'Asistencia Pro', items: [
     { label: 'Inicio', path: '/asistencia-pro', icon: Radio, end: true },
   ]},
-  { section: 'Planificar', items: [
+  { section: 'Turnos', items: [
     { label: 'Horarios', path: '/asistencia-pro/horarios', icon: Clock },
     { label: 'Grupos y asignación', path: '/asistencia-pro/grupos', icon: Users },
     { label: 'Programación', path: '/asistencia-pro/programacion', icon: CalendarClock },
   ]},
-  { section: 'Capturar', items: [
-    { label: 'Marcaciones', path: '/asistencia-pro/marcaciones', icon: Fingerprint },
+  { section: 'Marcaciones', items: [
+    { label: 'Registro de marcaciones', path: '/asistencia-pro/marcaciones', icon: Fingerprint },
   ]},
-  { section: 'Justificar', items: [
+  { section: 'Solicitudes', items: [
     { label: 'Por aprobar', path: '/asistencia-pro/bandeja', icon: Inbox, cuenta: porAprobar },
     { label: 'Permisos', path: '/asistencia-pro/permisos', icon: FileText },
     { label: 'Vacaciones', path: '/asistencia-pro/vacaciones', icon: Palmtree },
@@ -313,15 +315,27 @@ const asistenciaProNav = (porAprobar = 0) => [
     { label: 'Trabajos por compensar', path: '/asistencia-pro/compensaciones', icon: Hourglass },
     { label: 'Cambios de horario', path: '/asistencia-pro/cambios', icon: Repeat },
   ]},
-  { section: 'Liquidar', items: [
+  { section: 'Cierre del mes', items: [
     { label: 'Procesamiento', path: '/asistencia-pro/procesamiento', icon: Calculator },
     { label: 'Reportes', path: '/asistencia-pro/reportes', icon: FileBarChart },
   ]},
-  { section: 'Configurar', items: [
+  { section: 'Ajustes', items: [
     { label: 'Parámetros', path: '/asistencia-pro/parametros', icon: SlidersHorizontal },
     { label: 'Períodos y feriados', path: '/asistencia-pro/calendario', icon: CalendarDays },
   ]},
 ]
+
+/* Con una parte elegida arriba (Header), el menú muestra solo sus pantallas. La parte 3 suma el lado
+   del colaborador, que vive en Mi espacio y no en el menú del módulo. */
+const asistenciaProPorParte = (secciones, parte) => {
+  if (!parte) return secciones
+  const filtradas = secciones
+    .map(g => ({ ...g, items: g.items.filter(it => enParte(parte, it.path)) }))
+    .filter(g => g.items.length)
+  return parte === '3'
+    ? [...filtradas, { section: 'Colaborador', items: [{ label: 'Mi asistencia', path: '/mi-espacio/mi-asistencia', icon: UserRound }] }]
+    : filtradas
+}
 
 const configuracionNav = [
   { section: 'Sistema', items: [
@@ -347,26 +361,25 @@ const onboardingNavByRole = {
 }
 
 /* REMUNERACIÓN, CON EL MENÚ DE LA PROPUESTA D (05/10/2026).
-   Lo que se configura una vez va arriba y en UNA sola entrada —«Parámetros», con sus grupos
-   como pestañas adentro—; debajo, las secciones de trabajo, cada una con sus subentradas. Es el
-   orden del Salar por tipo de dato, pero sin un «Parámetros» repetido dentro de cada sección.
+   Lo que se configura una vez va en UNA sola entrada —«Parámetros», con sus grupos como carpetas
+   adentro—; las secciones de trabajo llevan cada una sus subentradas.
+
+   EL ORDEN DEL TRABAJO (24/12/2026, elegido por la usuaria tras ver el flujo de una planilla):
+   primero lo que se carga, después la planilla y lo que sale de ella; aparte lo de una vez al año
+   y lo que depende de cada persona; lo que se ajusta, al final, como en Asistencia Pro. Solo
+   cambió el orden: están las mismas pantallas y las mismas direcciones.
 
    LO QUE TODAVÍA NO EXISTE SE VE, APAGADO (`pronto`). El menú enseña desde ya dónde va a vivir
    cada cosa —anticipos, descargos del Form. 110, declaraciones—, y así la estructura se discute
    completa y no de a una pantalla. Las entradas con hijos llevan una ruta propia que no es
    pantalla (`/remuneracion/grupo/…`): solo sirve de clave para abrir y cerrar. */
 const remuneracionNav = [
-  { section: 'Configuración', items: [
-    { label: 'Parámetros', path: '/remuneracion/parametros', icon: SlidersHorizontal },
+  // 24/12/2026: en qué punto va la planilla del mes, como el Inicio de Asistencia Pro.
+  { section: 'Planillas y salarios', items: [
+    { label: 'Inicio', path: '/remuneracion', icon: Radio, end: true },
   ]},
-  { section: 'Planillas y pagos', items: [
-    { label: 'Planilla de sueldos', path: '/remuneracion/grupo/planilla', icon: Wallet, hijos: [
-      { label: 'Planillas', path: '/remuneracion/planilla' },
-      // 23/11/2026 (D3): jubilados y mayores de 65, con las partes del aporte que paga cada uno.
-      { label: 'Aportes especiales', path: '/remuneracion/aportes-especiales' },
-      // 23/11/2026 (D11): las bajas médicas, como registro simple (antes en Subsidios).
-      { label: 'Bajas médicas', path: '/remuneracion/bajas-medicas' },
-    ]},
+  // Lo que se carga antes de calcular.
+  { section: 'Datos del mes', items: [
     { label: 'Bonos', path: '/remuneracion/grupo/bonos', icon: PlusCircle, hijos: [
       // 20/10/2026: nombres que dicen qué se hace en cada una. El catálogo se configura una vez;
       // la carga mensual es la tarea de cada mes (antes «Bonos de la empresa» y «Montos del mes»).
@@ -378,47 +391,29 @@ const remuneracionNav = [
       // persona se entran desde el catálogo (una fila) y no llevan entrada propia.
       { label: 'Catálogo de descuentos', path: '/remuneracion/descuentos/catalogo' },
       { label: 'Carga mensual', path: '/remuneracion/descuentos/carga' },
-      { label: 'Préstamos', path: '/remuneracion/descuentos/prestamos' },
-      { label: 'Anticipos', path: '/remuneracion/descuentos/anticipos' },
-      // 04/11/2026: el tope, las categorías, el interés y la aprobación, antes en Parámetros.
-      { label: 'Configuración', path: '/remuneracion/descuentos/configuracion' },
     ]},
+    { label: 'Anticipos', path: '/remuneracion/descuentos/anticipos', icon: Timer },
+    { label: 'Préstamos', path: '/remuneracion/descuentos/prestamos', icon: Handshake },
+    // 23/11/2026 (D11): las bajas médicas, como registro simple (antes en Subsidios).
+    { label: 'Bajas médicas', path: '/remuneracion/bajas-medicas', icon: HeartHandshake },
     { label: 'RC-IVA', path: '/remuneracion/grupo/rc-iva', icon: Percent, hijos: [
       // 22/10/2026, del HTML «RC-IVA y Formulario 110» (v1 a v4).
       { label: 'Registro del Form. 110', path: '/remuneracion/rc-iva/registro' },
       { label: 'Saldos a favor', path: '/remuneracion/rc-iva/saldos' },
-      { label: 'Configuración', path: '/remuneracion/rc-iva/configuracion' },
     ]},
-    // 23/11/2026: el saldo de vacaciones de cada persona (Fabiola, 21/11: «una minisección» en Planillas).
-    { label: 'Vacaciones', path: '/remuneracion/vacaciones', icon: TreePalm },
-    /* PAGOS ANUALES: el aguinaldo (09/11/2026), la prima (10/11/2026) y el retroactivo (13/11/2026);
-       su configuración se abre desde su pantalla. */
-    { label: 'Pagos anuales', path: '/remuneracion/grupo/pagos-anuales', icon: Gift, hijos: [
-      { label: 'Aguinaldo', path: '/remuneracion/aguinaldo' },
-      { label: 'Prima anual', path: '/remuneracion/prima' },
-      { label: 'Retroactivo', path: '/remuneracion/retroactivo' },
-    ]},
-    /* SUBSIDIOS (16/11/2026, HTML «Subsidios y bajas médicas · Para decidir», D1): las bajas
-       médicas que la Caja devuelve en parte y los subsidios de maternidad, cada uno con su pestaña.
-       Antes era un grupo apagado de la demo del 22/10. */
-    { label: 'Subsidios', path: '/remuneracion/grupo/subsidios', icon: Baby, hijos: [
-      // 23/11/2026 (Fabiola 21/11): solo maternidad. Las bajas pasan a Planilla de sueldos; la planilla
-      // de incapacidad y el saldo con la Caja, para más adelante.
-      { label: 'Maternidad', path: '/remuneracion/subsidios/maternidad' },
-      { label: 'Configuración', path: '/remuneracion/subsidios/configuracion' },
-    ]},
-    /* INDEMNIZACIÓN Y RETIRO (23/11/2026, D9): los retiros con su protocolo y el finiquito adentro,
-       y el quinquenio. Antes era un grupo apagado de la demo del 22/10. */
-    { label: 'Indemnización y retiro', path: '/remuneracion/grupo/retiro', icon: DoorOpen, hijos: [
-      { label: 'Retiros y finiquitos', path: '/remuneracion/retiros' },
-      { label: 'Quinquenio', path: '/remuneracion/quinquenio' },
+  ]},
+  // Lo que sale: calcular, aprobar, entregar y declarar.
+  { section: 'Planilla del mes', items: [
+    { label: 'Planilla de sueldos', path: '/remuneracion/grupo/planilla', icon: Wallet, hijos: [
+      { label: 'Planillas', path: '/remuneracion/planilla' },
+      // 23/11/2026 (D3): jubilados y mayores de 65, con las partes del aporte que paga cada uno.
+      { label: 'Aportes especiales', path: '/remuneracion/aportes-especiales' },
     ]},
     { label: 'Boletas de pago', path: '/remuneracion/grupo/boletas', icon: Receipt, hijos: [
-      // 20/10/2026, del HTML «Boleta · Ejemplo de diseño» (v1 a v3). La configuración vive acá y
-      // no en Parámetros (pedido de Israel): no mueve ningún monto.
+      // 20/10/2026, del HTML «Boleta · Ejemplo de diseño» (v1 a v3). La configuración no va en
+      // Parámetros (pedido de Israel): no mueve ningún monto. Desde el 24/12/2026, en Ajustes.
       { label: 'Boletas del mes', path: '/remuneracion/boletas' },
       { label: 'Por persona', path: '/remuneracion/boletas/persona' },
-      { label: 'Configuración', path: '/remuneracion/boletas/configuracion' },
     ]},
     { label: 'Declaraciones', path: '/remuneracion/grupo/declaraciones', icon: Landmark, hijos: [
       { label: 'Planilla del Ministerio', pronto: true },
@@ -429,6 +424,54 @@ const remuneracionNav = [
     { label: 'Reportes', path: '/remuneracion/grupo/reportes', icon: FileBarChart, hijos: [
       { label: 'Totales por mes', pronto: true },
       { label: 'Por sucursal y regional', pronto: true },
+      // 24/12/2026: los dos que estaban dentro de Vacaciones y de Indemnización, juntos acá.
+      { label: 'Vacaciones', path: '/remuneracion/vacaciones/reportes' },
+      // 08/12/2026: la provisión de indemnización por sucursal y los quinquenios de los próximos 12 meses.
+      { label: 'Indemnización', path: '/remuneracion/indemnizacion/reportes' },
+    ]},
+  ]},
+  { section: 'Pagos anuales', items: [
+    { label: 'Aguinaldo', path: '/remuneracion/aguinaldo', icon: Gift },
+    { label: 'Prima anual', path: '/remuneracion/prima', icon: Award },
+    { label: 'Retroactivo', path: '/remuneracion/retroactivo', icon: Repeat },
+  ]},
+  // Lo que depende de cada persona, en cualquier momento del año.
+  { section: 'Vacaciones y retiros', items: [
+    // 23/11/2026: el saldo de vacaciones de cada persona (Fabiola, 21/11: «una minisección» en Planillas).
+    // 05/12/2026 (aviso 23, maqueta «Vacaciones reestructuradas»): un submenú con pantallas completas.
+    { label: 'Vacaciones', path: '/remuneracion/grupo/vacaciones', icon: TreePalm, hijos: [
+      { label: 'Saldos', path: '/remuneracion/vacaciones/saldos', tambien: ['/remuneracion/vacaciones/registrar'] },
+      { label: 'Solicitudes', path: '/remuneracion/vacaciones/solicitudes' },
+      { label: 'Programación', path: '/remuneracion/vacaciones/programacion' },
+      { label: 'Todas las vacaciones', path: '/remuneracion/vacaciones/todas' },
+    ]},
+    /* SUBSIDIOS (16/11/2026, HTML «Subsidios y bajas médicas · Para decidir», D1): las bajas
+       médicas que la Caja devuelve en parte y los subsidios de maternidad, cada uno con su pestaña.
+       Antes era un grupo apagado de la demo del 22/10. */
+    // 23/11/2026 (Fabiola 21/11): solo maternidad. Las bajas pasan a Planilla de sueldos; la planilla
+    // de incapacidad y el saldo con la Caja, para más adelante.
+    { label: 'Subsidios', path: '/remuneracion/subsidios/maternidad', icon: Baby },
+    { label: 'Quinquenio', path: '/remuneracion/quinquenio', icon: CalendarClock },
+    /* INDEMNIZACIÓN Y RETIRO (23/11/2026, D9): los retiros con su protocolo y el finiquito adentro,
+       y el quinquenio. Antes era un grupo apagado de la demo del 22/10. */
+    { label: 'Retiros y finiquitos', path: '/remuneracion/retiros', icon: DoorOpen },
+  ]},
+  // TODO LO QUE SE AJUSTA, JUNTO Y AL FINAL, como en Asistencia Pro (24/12/2026).
+  { section: 'Ajustes', items: [
+    { label: 'Parámetros', path: '/remuneracion/parametros', icon: SlidersHorizontal },
+    { label: 'Configuración', path: '/remuneracion/grupo/configuracion', icon: Settings, hijos: [
+      // 04/11/2026: el tope, las categorías, el interés y la aprobación, antes en Parámetros.
+      { label: 'Descuentos', path: '/remuneracion/descuentos/configuracion' },
+      { label: 'RC-IVA', path: '/remuneracion/rc-iva/configuracion' },
+      { label: 'Boletas de pago', path: '/remuneracion/boletas/configuracion' },
+      // Estas tres también se abren con el botón de su pantalla.
+      { label: 'Aguinaldo', path: '/remuneracion/aguinaldo/configuracion' },
+      { label: 'Retroactivo', path: '/remuneracion/retroactivo/configuracion' },
+      { label: 'Prima anual', path: '/remuneracion/prima/configuracion' },
+      { label: 'Subsidios', path: '/remuneracion/subsidios/configuracion' },
+      { label: 'Vacaciones', path: '/remuneracion/vacaciones/configuracion' },
+      // 14/12/2026: la configuración de retiros y quinquenios, una pantalla protegida (antes, una ventana).
+      { label: 'Retiros y quinquenio', path: '/remuneracion/retiros/configuracion' },
     ]},
   ]},
 ]
@@ -486,6 +529,7 @@ export default function ModuleNav({ enPanel = false, ruta } = {}) {
   const misPedidos = useMisPedidos(currentUser.name)
   const cuentaZona = misPedidos.pendientes.length + (misPedidos.md?.porHacer?.length || 0)
   const apPro = useAsistenciaPro()
+  const [parteRevision] = useParteRevision()
   const cuentasAt = { incidencias: at?.incidencias.length || 0, solicitudes: (at?.horasExtra.filter(x => x.estado === 'pendiente').length || 0) + (at?.solicitudes.filter(x => x.estado === 'pendiente').length || 0) }
 
   const isPersonas = donde.startsWith('/personas')
@@ -564,7 +608,7 @@ export default function ModuleNav({ enPanel = false, ruta } = {}) {
   const sections = isRemuneracion
     ? remuneracionNav
     : isAsistenciaPro
-    ? asistenciaProNav(apPro?.solicitudes.filter(s => s.estado === 'pendiente').length || 0)
+    ? asistenciaProPorParte(asistenciaProNav(apPro?.solicitudes.filter(s => s.estado === 'pendiente').length || 0), parteRevision)
     : isAsistencia
     ? asistenciaNav(cuentasAt)
     : isDocumentacion
@@ -588,8 +632,13 @@ export default function ModuleNav({ enPanel = false, ruta } = {}) {
 
   /* LAS ENTRADAS CON HIJOS FIJOS (`hijos`) se abren solas al entrar a uno de sus hijos, igual
      que los ejes de Organización. La clave es la ruta del padre. */
+  /* Una configuración de Remuneración se marca en «Ajustes» y no, además, en el tema del que cuelga su
+     dirección (/remuneracion/retiros/configuracion no enciende «Retiros y finiquitos»). */
+  const enConfiguracion = /^\/remuneracion\/[^/]+\/configuracion$/.test(location.pathname)
   const hijoActivo = (h, hermanos = []) => {
-    const en = x => !!x.path && (location.pathname === x.path || location.pathname.startsWith(x.path + '/'))
+    if (enConfiguracion && h.path !== location.pathname) return false
+    // `tambien`: otras rutas que marcan al mismo hijo (Registrar una vacación se marca en «Saldos»).
+    const en = x => !!x.path && [x.path, ...(x.tambien || [])].some(r => location.pathname === r || location.pathname.startsWith(r + '/'))
     // «Boletas del mes» (/remuneracion/boletas) no se marca en «Por persona» (/remuneracion/boletas/persona).
     return en(h) && !hermanos.some(o => o !== h && o.path?.length > h.path.length && en(o))
   }
@@ -641,7 +690,7 @@ export default function ModuleNav({ enPanel = false, ruta } = {}) {
      módulo vivía aquí, ella hacía de aire; al irse, el rótulo de sección quedó lamiendo el
      borde. Este respiro es el mismo que el riel se da bajo el logo. */
   const menu = (
-      <nav className="flex flex-col" style={expanded ? { paddingTop: '1rem', paddingLeft: '1.25rem', paddingRight: '1rem' } : { paddingTop: '1rem', width: '100%', alignItems: 'center' }}>
+      <nav className="flex flex-col" style={expanded ? { paddingTop: '1rem', paddingBottom: '2rem', paddingLeft: '1.25rem', paddingRight: '1rem' } : { paddingTop: '1rem', paddingBottom: '2rem', width: '100%', alignItems: 'center' }}>
         {sections.map((group, gi) => (
           <div key={group.section} style={{ marginBottom: gi < sections.length - 1 ? '1rem' : 0, paddingTop: gi > 0 ? '0.75rem' : 0, borderTop: gi > 0 && expanded ? '1px solid var(--border-soft)' : 'none', width: expanded ? undefined : '100%', display: expanded ? undefined : 'flex', flexDirection: expanded ? undefined : 'column', alignItems: expanded ? undefined : 'center' }}>
             {expanded && (
@@ -684,7 +733,7 @@ export default function ModuleNav({ enPanel = false, ruta } = {}) {
                    pliegan igual que un eje: su clave es la ruta. */
                 const eje = ejeOrg || (subs || hijos ? path : null)
                 /* LOS PENDIENTES DE REMUNERACIÓN: el padre suma los de sus hijos; cada hijo, los suyos. */
-                const cuentaPadre = hijos && pendientes ? hijos.reduce((n, h) => n + (pendientes.porPath[h.path] || 0), 0) : 0
+                const cuentaPadre = hijos && pendientes ? hijos.reduce((n, h) => n + (pendientes.porPath[h.path] || 0), 0) : (pendientes?.porPath[path] || 0)
                 /* DOS VERDES NO PUEDEN DECIR «ESTÁS AQUÍ» A LA VEZ. Estando dentro, el padre deja
                    de ser un destino y pasa a ser el nombre del sitio: se vuelve rótulo y le cede
                    el verde al hijo, que es donde uno está de verdad. */
@@ -695,7 +744,7 @@ export default function ModuleNav({ enPanel = false, ruta } = {}) {
                 <Fragment key={path}>
                 <NavLink
                   to={path}
-                  end={end}
+                  end={end || enConfiguracion}
                   /* El título va SIEMPRE y no solo con el menú plegado: "Estructura
                      organizacional" no entra en el ancho de la barra y se recorta. */
                   title={label}

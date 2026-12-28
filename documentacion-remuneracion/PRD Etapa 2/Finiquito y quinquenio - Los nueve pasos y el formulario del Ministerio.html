@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Finiquito y quinquenio · Los nueve pasos y el formulario del Ministerio</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Finiquito y quinquenio · Los nueve pasos y el formulario del Ministerio</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración › Indemnización y retiro (Retiros y finiquitos, Quinquenio, Reportes) y la app › Mis remuneraciones › Mi quinquenio · Construido en el prototipo el 08/12/2026 (aviso 25) · Diseño aprobado: HTML «Finiquito y quinquenio · Flujos mejorados · Ejemplo de mejora» (maqueta en <code>maquetas/Propuesta - Finiquito y quinquenio flujos mejorados.html</code>). Completa «Retiros - El protocolo y el finiquito» y «Quinquenio - La carta, el periodo y el monto»: lo que estas dicen del cálculo sigue valiendo.</p>
+
+<h2>Qué es</h2>
+<p>El retiro y el quinquenio ya calculaban bien. Lo que faltaba era lo de después del cálculo, que en el Salar y en las empresas se hace a mano: el <b>formulario del Ministerio</b> lleno, la <b>carpeta</b> para visar, el <b>pago</b>, el <b>visado</b> y el <b>plazo</b>. Y faltaba que la persona pudiera pedir su quinquenio desde el celular.</p>
+<div class="nota">Souly avisa y no frena (Israel, 23/11): ninguna revisión ni plazo bloquea un botón, salvo los datos que el paso necesita para existir (la forma de pago para «Pago preparado», el finiquito visado para cerrar, el monto para aprobar un quinquenio).</div>
+
+<h2>Las decisiones que se aplicaron</h2>
+<p>La maqueta traía una pantalla «Para decidir». Israel pidió aplicarla con lo recomendado, más dos respuestas suyas.</p>
+<table>
+  <tr><th>#</th><th>Decisión</th><th>Lo que hace el prototipo</th></tr>
+  <tr><td>1</td><td>Primero el formulario del Ministerio</td><td>Excel con la plantilla real llena y PDF de 3 copias, en el finiquito y en el quinquenio.</td></tr>
+  <tr><td>2</td><td>El último mes va en la planilla del mes</td><td>Como hasta hoy. La alternativa (dentro del finiquito) queda en el HTML «El último mes · Dos escenarios», para confirmar con Fabiola.</td></tr>
+  <tr><td>3</td><td>El préstamo se descuenta solo con autorización firmada</td><td>En el finiquito, cada préstamo con saldo trae «Firmó la autorización: descontar». Sin eso, aviso y queda «Por resolver» en Descuentos.</td></tr>
+  <tr><td>4</td><td>Aprobar con la cadena de Parámetros › Aprobación</td><td>La misma de la planilla, en el finiquito y en el quinquenio. La solicitud se lleva su cadena al enviarse.</td></tr>
+  <tr><td>5</td><td>El plazo: 15 días el finiquito, 1 mes el quinquenio</td><td>Cuenta regresiva en la lista y en la página; ámbar a 7 días, rojo vencido. No frena.</td></tr>
+  <tr><td>6</td><td>El pago se prepara antes y queda pagado con el visado</td><td>«Pago preparado» (forma, banco, N.º, copia) y después «Pagado y cerrado» al subir el finiquito visado.</td></tr>
+  <tr><td>7</td><td>Quinquenio desde el celular, siempre de 5 años</td><td>«Mi quinquenio» en la app: lo que tiene o cuándo cumple, revisar y enviar. El adelanto lo registra RRHH.</td></tr>
+  <tr><td>8</td><td>Promedio: los 3 meses antes del pedido</td><td>Por concepto (A haber básico, B lo demás), como pide el formulario.</td></tr>
+  <tr><td>9</td><td>Con quinquenio cobrado, método A de fábrica, con versiones</td><td>«Calcular otra versión» rehace el finiquito y guarda el anterior con su monto.</td></tr>
+  <tr><td>10</td><td>Fuera de alcance</td><td>Retiros por lote, fallecimiento (herederos), asientos contables y firma digital.</td></tr>
+  <tr><td>Israel</td><td>«Déjalo así»</td><td>El título grande del formulario dice «FINIQUITO» también en el quinquenio y el adelanto; lo que cambia es el subtítulo de «I.- DATOS GENERALES».</td></tr>
+  <tr><td>Israel</td><td>«El adelanto de indemnización se puede de menos de 5 años»</td><td>El adelanto cubre desde el ingreso (o el último cobrado) hasta la fecha que se elija, también menos de 5 años.</td></tr>
+</table>
+
+<h2>Retiros y finiquitos: los nueve pasos</h2>
+<table>
+  <tr><th>Paso</th><th>Qué pasa</th><th>Estado guardado</th></tr>
+  <tr><td class="et">1 · Aviso</td><td>«Registrar un retiro» es una <b>página entera</b> (<code>/remuneracion/retiros/nuevo</code>): la persona, la fecha del aviso, el último día, el motivo del catálogo del Ministerio y la carta de renuncia (opcional). A la derecha, <b>«Así quedaría»</b>: el finiquito estimado mientras se llena, y cuánto más sería si fuera forzoso. Si no hay planillas aprobadas para el promedio, lo dice en vez de mostrar Bs 0.</td><td><code>avisado</code></td></tr>
+  <tr><td class="et">2 · Revisar</td><td>Lo que Souly revisa (abajo). Solo avisa.</td><td></td></tr>
+  <tr><td class="et">3 · Último mes</td><td>Cobra en la planilla de su mes hasta su día; su fila dice «Se retira».</td><td></td></tr>
+  <tr><td class="et">4 · El finiquito</td><td>Ordenado como el formulario: <b>II</b> el promedio por concepto, <b>III</b> el promedio, <b>C</b> desahucio, <b>D</b> indemnización (con años, meses y días por separado), aguinaldo y vacación, <b>IV</b> total, <b>E</b> lo que se descuenta (RC-IVA con el saldo a favor como dato, préstamos con autorización, deducciones), los quinquenios cobrados como texto, <b>V</b> el líquido con su literal. Cada cambio que mueve la plata pide confirmar con el antes y el después.</td><td><code>borrador</code></td></tr>
+  <tr><td class="et">5 · Aprobar</td><td>«Enviar a aprobar» congela los números y sigue la cadena. Quien no está en el paso ve por qué. «Devolver al borrador» con comentario.</td><td><code>revision</code></td></tr>
+  <tr><td class="et">6 · Formulario y carpeta</td><td>Descargar el Excel, el PDF de 3 copias, marcar las copias firmadas, y la carpeta (abajo).</td><td><code>aprobado</code></td></tr>
+  <tr><td class="et">7 · Pago</td><td>Forma (cheque, transferencia, efectivo), banco, N.º y la copia. «Pago preparado».</td><td><code>pagoListo</code></td></tr>
+  <tr><td class="et">8 · Visado</td><td>Fecha, Jefatura, N.º de trámite (opcional) y el finiquito visado. «Pagado y cerrado». Si el Ministerio observa: «Calcular otra versión».</td><td><code>pagado</code></td></tr>
+  <tr><td class="et">9 · Cierre</td><td>Lo que ya pasó solo: la planilla del mes, la OVT con fecha y motivo de retiro, la Gestora con la novedad «R», el saldo de vacación en cero. La baja en la ficha llega con desarrollo.</td><td></td></tr>
+</table>
+
+<h3>Lo que Souly revisa (nuevo del 08/12)</h3>
+<ul>
+  <li><b>Vacación programada después del último día:</b> se avisa y, al registrar, se anula (con evento en su historial); esos días se pagan en el finiquito.</li>
+  <li><b>La planilla de aguinaldo del año:</b> si está en borrador o en aprobación, la persona sale de ella y cobra en el finiquito; si ya se aprobó, marcar «Ya se pagó».</li>
+  <li><b>Un quinquenio pedido sin pagar:</b> páguelo o anúlelo antes. El finiquito solo toma en cuenta los quinquenios <b>pagados</b>.</li>
+  <li><b>El plazo de pago</b>, con su fecha.</li>
+  <li>Siguen: los 90 días, el art. 16, el retiro forzoso, la inamovilidad, el préstamo con saldo y la vacación que va al finiquito.</li>
+</ul>
+
+<h3>La lista</h3>
+<p>Cuatro indicadores: en curso, por pagar (finiquitos enviados a aprobar y aprobados), pasó el plazo, vencen en 7 días. Filtros: en curso, pagados, sin finiquito, anulados, todos. Cada fila dice en qué paso va («6 de 9 · Formulario y carpeta») y su plazo.</p>
+
+<h3>La carpeta para el Ministerio</h3>
+<p>Lo que pide la Jefatura de Trabajo para visar (RM 840/21 y RM 1104/22), con el número del requisito. Souly marca lo que ya tiene:</p>
+<table>
+  <tr><th>Requisito</th><th>De dónde</th></tr>
+  <tr><td>3 finiquitos firmados (5)</td><td>Souly lo arma; se marcan firmados</td></tr>
+  <tr><td>Últimas 3 boletas (11)</td><td>De las planillas aprobadas del promedio</td></tr>
+  <tr><td>Última planilla OVT (15)</td><td>Souly</td></tr>
+  <tr><td>Carta de renuncia (8), solo si es voluntario</td><td>La del aviso, o se sube aquí</td></tr>
+  <tr><td>Carnet (7)</td><td>Ficha</td></tr>
+  <tr><td>ROE, poder y carnet del representante (2, 3, 4)</td><td>Parámetros › Empresa</td></tr>
+  <tr><td>Respaldo del pago (6)</td><td>Paso «Pago»</td></tr>
+  <tr><td>Depósito de Bs 39 (1) y extracto de la Gestora (13)</td><td>Se suben</td></tr>
+  <tr><td>Folder amarillo (14)</td><td>Se marca «Listo»</td></tr>
+</table>
+<p>No aplican salvo en su caso: herencia (9), contrato refrendado (10) y finiquitos anteriores (12).</p>
+
+<h2>El formulario del Ministerio</h2>
+<p>La plantilla es la del Ministerio, limpia (sin datos de nadie), guardada en <code>public/plantillas/formulario-mteps.xlsx</code>. Tiene dos hojas: <b>«FINIQUITO»</b> (el papel, con 129 fórmulas) y <b>«Datos»</b> (B2 a B133, lo que se llena). Souly escribe la hoja «Datos», calcula las fórmulas para que el archivo se vea lleno al abrirlo (y Excel vuelve a calcular al abrir) y lo descarga.</p>
+<ul>
+  <li>Nombre del archivo: <code>Finiquito_Apellido-Apellido-Nombre_aaaa-mm-dd.xlsx</code> (o <code>Quinquenio_…</code>, <code>Adelanto-indemnizacion_…</code>).</li>
+  <li>Subtítulo (Datos B113): «FINIQUITO», «QUINQUENIO» o «ADELANTO DE INDEMNIZACIÓN». El título grande sigue diciendo «FINIQUITO».</li>
+  <li>El quinquenio lleva «Sigue trabajando» y lo cobrado antes como texto en las deducciones, sin restar (así viene en el caso real).</li>
+  <li>El último mes, si algún día va dentro del finiquito, usa la fila «GESTIÓN … DE N DÍAS» (Datos B66 a B68) con el líquido.</li>
+  <li>El PDF es el mismo papel en tamaño Folio, 3 copias, por la impresión del navegador.</li>
+</ul>
+
+<h2>Quinquenio</h2>
+<table>
+  <tr><th>Paso</th><th>Qué pasa</th><th>Estado</th></tr>
+  <tr><td class="et">Pedido</td><td>RRHH lo registra en página entera (<code>/remuneracion/quinquenio/nuevo</code>) o la persona lo pide desde el celular. El tipo: quinquenio (5 años), adelanto de indemnización (hasta la fecha que se elija, también menos de 5 años) o cobrado antes de Souly. La historia en una línea, el promedio por concepto y «Así quedaría».</td><td><code>solicitado</code></td></tr>
+  <tr><td class="et">Revisar y aprobar</td><td>La cadena de Parámetros › Aprobación. «Corregir el período» (tipo, carta, hasta) con el monto antes y después. «Rechazar» pide motivo, que la persona ve en el celular. Si faltan meses del promedio, RRHH los escribe en la tabla; sin monto no se aprueba.</td><td><code>aprobado</code> · <code>rechazado</code></td></tr>
+  <tr><td class="et">Formulario y carpeta</td><td>Excel y PDF; carpeta con la carta de solicitud en vez de la de renuncia y sin extracto de la Gestora.</td><td></td></tr>
+  <tr><td class="et">Pago</td><td>Igual que en el finiquito.</td><td><code>pagoListo</code></td></tr>
+  <tr><td class="et">Visado</td><td>Fecha y formulario visado: queda pagado. Desde ahí el finiquito lo toma en cuenta.</td><td><code>pagado</code></td></tr>
+</table>
+<p>La lista: pedidos por revisar, por pagar, plazo, y quién cumple 5 años en los próximos 60 días. Filtros: en curso, pagados, cobrados antes de Souly, rechazados y anulados.</p>
+
+<h3>Mi quinquenio (la app)</h3>
+<ul>
+  <li>Si tiene un pedido en camino: el monto, el estado y hasta cuándo debe pagar la empresa.</li>
+  <li>Si ya cumplió 5 años: el período, lo que le correspondería (si están las 3 planillas) y «Pedir mi quinquenio».</li>
+  <li>Si no: cuándo cumple.</li>
+  <li>Al pedir: el período, los 3 meses (o «RRHH lo completa»), el monto, y una casilla «Este pedido vale como mi carta de solicitud».</li>
+</ul>
+
+<h2>Reportes de indemnización</h2>
+<p><code>/remuneracion/indemnizacion/reportes</code>, en el menú bajo Indemnización y retiro.</p>
+<ul>
+  <li><b>Provisión de indemnización a hoy, por sucursal</b> (se abre cada una para ver las personas): promedio de las 3 últimas planillas aprobadas o, si falta alguna, el haber del contrato (marcado); desde el ingreso o el último quinquenio pagado; menos de 90 días en cero. Solo indemnización. Excel (por persona y por sucursal) y PDF.</li>
+  <li><b>Quinquenios de los próximos 12 meses:</b> quién ya puede pedirlo, quién cumple, por mes, con el monto estimado (promedio de hoy × 5) y si ya lo pidió. Excel y PDF.</li>
+</ul>
+
+<h2>La OVT y la Gestora</h2>
+<ul>
+  <li><b>OVT:</b> «FECHA DE RETIRO» y «MOTIVO RETIRO» salen del retiro del mes (antes iban vacías).</li>
+  <li><b>Gestora (SIP):</b> la novedad «R» con su fecha. Si entró y se fue el mismo mes, va la «R».</li>
+</ul>
+
+<h2>Lo que se guarda (nuevo)</h2>
+<div class="formula">retiro: { …, estado: avisado | borrador | revision | aprobado | pagoListo | pagado | sinFiniquito | anulado,
+  carta, aprobacion: { cadena, pasoActual, aprobaciones[], envioId },
+  finiquito (congelado al enviar), versiones: [{ n, finiquito, cuando, por, estado }],
+  prestamosFiniquito: [{ id, concepto, saldo }], firmado (fecha),
+  carpeta: { deposito, gestora, folder, … }, pago: { forma, banco, cheque, respaldo, preparado, fecha },
+  visado: { fecha, jefatura, tramite, archivo } }
+
+quinquenio: { …, estado: solicitado | aprobado | pagoListo | pagado | rechazado | anulado,
+  origen: pantalla | celular, tiempo: { a, m, d }, meses: [{ per, monto, de, conceptos }],
+  aprobacion, motivoRechazo, firmado, carpeta, pago, visado }
+
+vacación anulada al registrar el retiro: { estado: 'anulada', anuladaPorRetiro: id del retiro }</div>
+
+<h2>Aviso 28 · La revisión de Israel y la Configuración protegida (09 al 15/12/2026)</h2>
+<p>Israel probó este flujo en Brave el 09/12 y lo revisó en cinco rondas. Lo que cambió:</p>
+<table>
+  <tr><th>Qué</th><th>Cómo queda</th></tr>
+  <tr><td>Tiempo trabajado</td><td>Cuenta el último día, igual que el quinquenio. Del 01/08/2019 al 30/11/2026 son 7 años y 4 meses justos.</td></tr>
+  <tr><td>Los 90 días mínimos</td><td>De fábrica, días de calendario. La empresa puede elegir meses de 30 (Configuración › A). Del 12/11 al 09/02: 90 días en el calendario, 88 en meses de 30.</td></tr>
+  <tr><td>La lista de retiros</td><td>«A pagar» muestra el líquido «estimado» en gris mientras no se envía a aprobar, o «faltan sueldos».</td></tr>
+  <tr><td>Desahucio</td><td>Casilla «Se paga» en todos los retiros con 90 días o más, salvo los motivos 4 a 9 (art. 16). De fábrica, solo en el forzoso. RR.HH. decide.</td></tr>
+  <tr><td>Fechas al revés</td><td>Aviso amarillo si el último día es antes de la fecha del aviso. No frena ni cambia cálculos.</td></tr>
+  <tr><td>Días de vacación</td><td>De fábrica, redondeados a 2 decimales antes de multiplicar, para rehacer la cuenta con calculadora. «Exactos»: 5 decimales. El formulario lleva los mismos días que la pantalla.</td></tr>
+  <tr><td>Bono de antigüedad en el mes del retiro</td><td>De fábrica, prorrateado por los días trabajados (Israel, 15/12). La empresa puede elegir «va entero».</td></tr>
+  <tr><td>Reportes</td><td>La provisión usa las 3 últimas planillas aprobadas (o las que haya, y lo dice). Los quinquenios en 12 meses cuentan los pedidos en camino.</td></tr>
+  <tr><td>Vacación acumulada</td><td>El aviso sale desde 1 gestión sin tomar (Vacaciones › Configuración › D). En el finiquito se pagan todos los días, sin tope.</td></tr>
+</table>
+<h3>La Configuración de retiros y quinquenios</h3>
+<p>Una pantalla del menú (Indemnización y retiro › Configuración, <code>/remuneracion/retiros/configuracion</code>), ya no una ventana. Abre <b>solo para leer</b>; cada sección tiene «Cambiar» y las demás quedan bloqueadas.</p>
+<table>
+  <tr><th>Sección</th><th>Reglas</th><th>De fábrica</th></tr>
+  <tr><td>A · El cálculo del finiquito</td><td>Año para los días (no es el de Parámetros) · con quinquenio cobrado, desde cuándo · los 90 días · los días de vacación</td><td>360 · desde el último quinquenio · calendario · redondeados</td></tr>
+  <tr><td>B · Impuesto y bonos</td><td>RC-IVA de la vacación (4 opciones, pendiente de probar con Fabiola) · bono de antigüedad del último mes</td><td>en el finiquito · prorrateado</td></tr>
+  <tr><td>C · Plazos (fijos)</td><td>Finiquito: 15 días desde el último día · quinquenio: 30 días desde la carta. Un ayuda memoria para RR.HH.: Souly avisa, no frena.</td><td>—</td></tr>
+</table>
+<p>«Revisar y guardar» muestra lo que cambia (antes → después) y, en A, los retiros sin aprobar cuyo líquido cambia, con la diferencia. Pide el motivo (al menos 10 letras) y, en A, confirmar que cambia el cálculo de los finiquitos sin aprobar. El historial guarda la sección, lo que cambió y el motivo. Los finiquitos enviados a aprobar o aprobados no cambian.</p>
+<div class="formula">configRetiros: { anio, metodo, rcVacacion, bonoProrrateo: true | false, dias90: 'cal' | 'com',
+  redondeoVac: '2' | 'ex', historial: [{ cuando, quien, seccion, motivo, cambios }] }
+configVacaciones: { …, avisoGestiones: 1 }</div>
+
+<h2>Para confirmar con Fabiola</h2>
+<p>Israel la ve el sábado 19/12/2026.</p>
+<ol>
+  <li>El RC-IVA de la vacación en el finiquito: probar el flujo. ¿La vacación se suma al sueldo del mes en la planilla tributaria? Si se suma, ¿se descuenta en el finiquito o en el sueldo del mes? Con eso se define la opción de fábrica.</li>
+  <li>Los 90 días: ¿días de calendario o meses de 30?</li>
+  <li>El desahucio si la empresa avisó el despido con 3 meses de anticipación.</li>
+  <li>El plazo del finiquito: ¿15 días (lo que usa Salar) desde el último día? ¿Cuál es la norma?</li>
+  <li>El último mes: ¿en la planilla del mes (como hoy) o dentro del finiquito? Ver el HTML «El último mes · Dos escenarios».</li>
+  <li>¿La carpeta pide algo más en otros departamentos?</li>
+</ol>
+<p><i>Resuelto el 15/12/2026:</i> el bono de antigüedad en el mes del retiro va prorrateado de fábrica. El plazo del quinquenio es de 30 días.</p>
+</body>
+</html>

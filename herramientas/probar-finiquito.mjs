@@ -12,10 +12,11 @@ const per = (ing) => ({ id: 1, name: 'X', ficha: { '3.25': ing } })
 const prom = fr => R.mesesDelPromedio(fr).map(p => ({ per: p, monto: 6000, de: 'planilla' }))
 const fin = (ing, fr, motivo = 1, ajustes = {}) => R.calcularFiniquito({ persona: per(ing), retiro: { fechaRetiro: fr, motivo, ajustes }, promedioMeses: prom(fr), diasVacacion: 0 })
 const L = (f, k) => f.lineas.find(l => l.k === k)
+// Desde el 09/12/2026 se cuenta el último día trabajado (Israel): del 15/11/2021 al 14/11/2026 son 5 años justos.
 // 1. Fórmula sin términos en cero: 5 años exactos
-let f = fin('2021-11-15', '2026-11-15'); eq('5 años exactos: fórmula', L(f, 'indem').formula, '5 años, 0 días: 6.000,00 × 5 = 30.000,00'); eq('5 años: monto', L(f, 'indem').monto, 30000)
+let f = fin('2021-11-15', '2026-11-14'); eq('5 años exactos: fórmula', L(f, 'indem').formula, '5 años, 0 días: 6.000,00 × 5 = 30.000,00'); eq('5 años: monto', L(f, 'indem').monto, 30000)
 // 2. Solo meses y días
-f = fin('2026-03-01', '2026-11-16'); eq('8 meses 15 días: fórmula', L(f, 'indem').formula, '8 meses, 15 días: 6.000,00 ÷ 12 × 8 + 6.000,00 ÷ 360 × 15 = 4.250,00')
+f = fin('2026-03-01', '2026-11-15'); eq('8 meses 15 días: fórmula', L(f, 'indem').formula, '8 meses, 15 días: 6.000,00 ÷ 12 × 8 + 6.000,00 ÷ 360 × 15 = 4.250,00')
 // 3. Aguinaldo fuera de diciembre: va, sin aviso
 f = fin('2020-01-01', '2026-11-30'); eq('nov: aguinaldo va', L(f, 'aguinaldo').monto > 0, true); eq('nov: sin aviso de diciembre', f.avisos.some(a => a.includes('diciembre')), false)
 // 4. Diciembre: aviso; marcado «ya se pagó» → 0, texto correcto, sin aviso
@@ -44,4 +45,11 @@ eq('retiro anulado: sigue activo', cr[1].status, 'activo')
 const M = await server.ssrLoadModule('/src/data/remuneracion/mes.js')
 const bf = M.conBajasDeFicha([{ id: 5, status: 'desvinculado', fechaRetiro: '2027-01-20' }, { id: 6, status: 'desvinculado' }, { id: 7, status: 'activo' }], [])
 eq('baja con fecha: se calcula activa con su retiro', [bf.gente.map(c => c.status), bf.retiros.map(r => [r.personaId, r.fechaRetiro])], [['activo', 'desvinculado', 'activo'], [[5, '2027-01-20']]])
+// 12. Configuración de retiros (14-15/12/2026): los 90 días, el redondeo de la vacación y el bono prorrateado de fábrica
+const fc = (ing, fr, cfg, dias = 0) => R.calcularFiniquito({ persona: per(ing), retiro: { fechaRetiro: fr, motivo: 1 }, promedioMeses: prom(fr), diasVacacion: dias, cfg: { ...R.CONFIG_RETIROS_INICIAL, ...cfg } })
+eq('90 días en el calendario: del 12/11 al 09/02 corresponde', fc('2026-11-12', '2027-02-09', {}).corresponde, true)
+eq('90 días en meses de 30: del 12/11 al 09/02 son 88, no corresponde', fc('2026-11-12', '2027-02-09', { dias90: 'com' }).corresponde, false)
+eq('vacación redondeada (de fábrica): 25,78 × 6.000 ÷ 30', L(fc('2020-01-01', '2026-11-30', {}, 25.77778), 'vacacion').monto, 5156)
+eq('vacación exacta: 25,77778 × 6.000 ÷ 30', L(fc('2020-01-01', '2026-11-30', { redondeoVac: 'ex' }, 25.77778), 'vacacion').monto, 5155.56)
+eq('bono: de fábrica se prorratea; lo guardado sin elegir también', [R.CONFIG_RETIROS_INICIAL.bonoProrrateo, R.normalizarConfigRetiros({ bonoProrrateo: null }).bonoProrrateo, R.normalizarConfigRetiros({ bonoProrrateo: false }).bonoProrrateo], [true, true, false])
 console.log(`${ok} bien, ${mal} mal`); await server.close()

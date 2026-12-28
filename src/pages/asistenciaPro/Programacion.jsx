@@ -3,15 +3,17 @@ import { ChevronLeft, ChevronRight, CalendarClock } from 'lucide-react'
 import Desplegable from '../../components/layout/Desplegable'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { fmtFecha, fmtDia, hoyPro } from '../../data/asistenciaPro/util'
-import { sumarDias, diaSemana, jornadasDelDia, horaDeTs } from '../../data/asistenciaPro/motor'
-import { Cabecera, Buscador, Filtro, Modal, Campo, PersonaCelda, ConfirmarAccionModal, Paginacion } from './comunes'
+import { horariosPara, esDeNoche } from '../../data/asistenciaPro/horarios'
+import { sumarDias, diaSemana } from '../../data/asistenciaPro/motor'
+import { Cabecera, Buscador, Filtro, Modal, Campo, PersonaCelda, ConfirmarAccionModal, TablaPaginada, Vacio } from './comunes'
 
 /* ── ASISTENCIA PRO › PROGRAMACIÓN ─────────────────────────────────────────────────────────────
    Lo que cada colaborador tiene que trabajar cada día: la programación que sale de su grupo o de
    su horario individual, a la vista por semana. Un día se puede reprogramar (otro horario o día
-   libre) con su motivo; eso manda sobre todo lo demás y se ve en violeta. */
+   libre) con su motivo; eso manda sobre todo lo demás y se ve en violeta. Se dibuja como Horarios (24 dic
+   2026): el código en su columna, las horas exactas en cada día y el color según el turno. */
 
-const POR_PAGINA = 20
+const esAparte = prog => prog.origen === 'reprogramado' || prog.origen === 'cambio'
 const lunesDe = iso => sumarDias(iso, 1 - diaSemana(iso))
 
 export default function Programacion() {
@@ -21,22 +23,21 @@ export default function Programacion() {
   const [busca, setBusca] = useState('')
   const [regional, setRegional] = useState('')
   const [grupo, setGrupo] = useState('')
-  const [pagina, setPagina] = useState(1)
   const [celda, setCelda] = useState(null)
   const dias = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i))
 
   const personas = useMemo(() => ap.personas.filter(p => (!regional || p.regionalId === regional) && (!grupo || ap.grupoDe.get(p.id)?.id === grupo) && `${p.name} ${p.codigo}`.toLowerCase().includes(busca.toLowerCase())), [ap, regional, grupo, busca])
-  const visibles = personas.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA)
 
   return (
     <div className="content-scroll">
       <div className="ap-pagina">
         <Cabecera titulo="Programación" sub="Qué tiene que trabajar cada colaborador, día por día." />
 
+        <section className="at-q-card ap-lista">
         <div className="ap-barra">
-          <Buscador valor={busca} onCambio={v => { setBusca(v); setPagina(1) }} />
-          <Filtro valor={regional} onCambio={v => { setRegional(v); setGrupo(''); setPagina(1) }} ph="Regional" opciones={[{ valor: '', etiqueta: 'Todas las regionales' }, ...ap.regionales.map(r => ({ valor: r.id, etiqueta: r.nombre }))]} />
-          <Filtro valor={grupo} onCambio={v => { setGrupo(v); setPagina(1) }} ph="Grupo" ancho={230} opciones={[{ valor: '', etiqueta: 'Todos los grupos' }, ...ap.grupos.filter(g => !regional || g.regionalId === regional).map(g => ({ valor: g.id, etiqueta: g.nombre }))]} />
+          <Buscador valor={busca} onCambio={v => { setBusca(v) }} />
+          <Filtro valor={regional} onCambio={v => { setRegional(v); setGrupo('') }} ph="Regional" opciones={[{ valor: '', etiqueta: 'Todas las regionales' }, ...ap.regionales.map(r => ({ valor: r.id, etiqueta: r.nombre }))]} />
+          <Filtro valor={grupo} onCambio={v => { setGrupo(v) }} ph="Grupo" ancho={230} opciones={[{ valor: '', etiqueta: 'Todos los grupos' }, ...ap.grupos.filter(g => !regional || g.regionalId === regional).map(g => ({ valor: g.id, etiqueta: g.nombre }))]} />
           <div className="ap-barra-der">
             <button type="button" className="dc-btn dc-btn-sm" onClick={() => setLunes(sumarDias(lunes, -7))} aria-label="Semana anterior"><ChevronLeft size={14} /></button>
             <span style={{ fontSize: 12.5, fontWeight: 600, minWidth: 170, textAlign: 'center' }}>{fmtFecha(dias[0])} – {fmtFecha(dias[6])}</span>
@@ -45,47 +46,54 @@ export default function Programacion() {
           </div>
         </div>
 
-        <div className="ap-leyenda">
-          <span><i style={{ background: 'var(--bg-canal)' }} /> Su horario</span>
-          <span><i style={{ background: 'var(--dc-violeta-bg)' }} /> Reprogramado</span>
-          <span><i style={{ background: 'var(--dc-ambar-bg)' }} /> Feriado</span>
-          <span><i style={{ border: '1px solid var(--border-soft)' }} /> Libre</span>
+        <div className="ap-leyenda ap-horarios-ley">
+          <span><i className="dia" /> Diurno</span>
+          <span><i className="noche" /> Nocturno</span>
+          <span><i className="reprog" /> Reprogramado</span>
+          <span><i className="feriado" /> Feriado</span>
         </div>
 
-        <div className="as-table-wrap ap-tabla-scroll">
-          <table className="as-table ap-tabla ap-prog">
+        <TablaPaginada lista={personas} clave={`${busca}|${regional}|${grupo}`} nombre="colaboradores" nombreUno="colaborador" vacio={<Vacio Icono={CalendarClock} titulo="Nadie con ese filtro" />}>
+          {visibles => <table className="as-table ap-tabla ap-prog ap-programa">
             <thead>
               <tr>
-                <th>Colaborador</th>
+                <th className="ap-programa-col">Colaborador</th>
+                <th className="ap-programa-hor">Horario</th>
                 {dias.map(d => <th key={d} className={`ap-dia${diaSemana(d) >= 6 ? ' finde' : ''}`}>{fmtDia(d)}{d === hoy ? ' · hoy' : ''}</th>)}
               </tr>
             </thead>
             <tbody>
-              {visibles.map(p => (
+              {visibles.map(p => {
+                // El suyo de esa semana; si cambia a mitad de semana, los dos. Lo reprogramado se dice en su día.
+                const progs = dias.map(d => ap.programacionDe(p.id, d))
+                const suyos = [...new Map(progs.filter(x => x.horario && !esAparte(x)).map(x => [x.horario.id, x.horario])).values()]
+                return (
                 <tr key={p.id}>
-                  <td style={{ minWidth: 230 }}><PersonaCelda persona={p} sub={ap.grupoDe.get(p.id)?.nombre || 'Sin grupo'} size={28} /></td>
-                  {dias.map(d => {
-                    const prog = ap.programacionDe(p.id, d)
+                  <td className="ap-programa-col"><PersonaCelda persona={p} sub={ap.grupoDe.get(p.id)?.nombre || 'Sin grupo'} size={28} /></td>
+                  <td className="ap-programa-hor">{suyos.length ? suyos.map(h => <span key={h.id} title={h.nombre}>{h.codigo}</span>) : '—'}</td>
+                  {dias.map((d, i) => {
+                    const prog = progs[i]
                     const fer = ap.feriadoDe(d, p.regionalId)
-                    const js = jornadasDelDia(prog.horario, d)
+                    const js = prog.horario?.dias?.[diaSemana(d)] || []
                     const libre = !js.length || (fer && !prog.horario?.programarFeriados)
-                    const clase = prog.origen === 'reprogramado' || prog.origen === 'cambio' ? ' reprog' : fer ? ' feriado' : libre ? ' libre' : ''
+                    const aparte = esAparte(prog)
+                    const clase = aparte ? 'reprog' : fer ? 'feriado' : libre ? 'libre' : esDeNoche(js, ap.parametros.rn) ? 'noche' : 'dia'
                     const cerrada = ap.fechaCerrada(d, p.regionalId)
                     return (
                       <td key={d} className="ap-dia">
-                        <button type="button" className={`ap-turno${clase}`} disabled={cerrada} title={cerrada ? 'Período cerrado' : fer ? fer.nombre : prog.horario?.nombre || 'Libre'} onClick={() => setCelda({ p, d, prog })}>
-                          {libre ? (fer ? 'Feriado' : 'Libre') : prog.horario.codigo}
-                          {!libre && <small>{horaDeTs(js[0].ini, false)}–{horaDeTs(js[js.length - 1].fin, false)}</small>}
+                        <button type="button" className={`ap-turno ${clase}`} disabled={cerrada} title={cerrada ? 'Período cerrado' : fer ? fer.nombre : prog.horario?.nombre || 'Libre'} onClick={() => setCelda({ p, d, prog })}>
+                          {libre ? (fer ? 'Feriado' : 'Libre') : <>{aparte && <b>{prog.horario.codigo}</b>}{js.map((j, n) => <span key={n}>{j.inicio}–{j.fin}</span>)}</>}
                         </button>
                       </td>
                     )
                   })}
                 </tr>
-              ))}
+                )
+              })}
             </tbody>
-          </table>
-        </div>
-        <Paginacion page={pagina} setPage={setPagina} total={personas.length} perPage={POR_PAGINA} nombre="colaboradores" nombreUno="colaborador" />
+          </table>}
+        </TablaPaginada>
+        </section>
       </div>
       {celda && <Reprogramar {...celda} onCerrar={() => setCelda(null)} />}
     </div>
@@ -98,7 +106,7 @@ function Reprogramar({ p, d, prog, onCerrar }) {
   const [horarioId, setHorarioId] = useState(actual?.horarioId || '')
   const [motivo, setMotivo] = useState(actual?.motivo || '')
   const [confirmar, setConfirmar] = useState(null)
-  const opciones = [{ valor: 'libre', etiqueta: 'Día libre' }, ...ap.horarios.filter(h => h.estado === 'activo').map(h => ({ valor: h.id, etiqueta: `${h.codigo} · ${h.nombre}` }))]
+  const opciones = [{ valor: 'libre', etiqueta: 'Día libre' }, ...horariosPara(ap.horarios, p.regionalId).map(h => ({ valor: h.id, etiqueta: `${h.codigo} · ${h.nombre}` }))]
   const nombreDe = id => (id === 'libre' ? 'día libre' : ap.horarioPorId.get(id)?.nombre)
 
   const aplicar = () => {

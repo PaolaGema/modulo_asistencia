@@ -5,6 +5,7 @@ import { useUnsavedChanges } from '../../context/UnsavedChangesContext'
 import { useLocalStorage } from '../../hooks/useLocalStorage'
 import { ahora, fechaHora, nombreMes } from '../../data/remuneracion/periodos'
 import CabeceraParametros from './CabeceraParametros'
+import { GrupoAjustes, Ajuste, Interruptor } from '../asistenciaPro/comunes'
 import { useAviso } from './parametrosComunes'
 import { useCadena, usePeriodos } from './useRemuneracion'
 import './remuneracion.css'
@@ -71,16 +72,8 @@ export default function Aprobacion() {
   return (
     <div className="content-scroll">
       <CabeceraParametros>
-        Quién aprueba la planilla de sueldos antes de cerrarla, en orden.
-      </CabeceraParametros>
-
+        <GrupoAjustes titulo={b ? 'Editar la aprobación' : 'Aprobación de la planilla'} desc={b ? 'Agregue los pasos en el orden en que se aprueba.' : 'Quién aprueba la planilla de sueldos antes de cerrarla, en orden.'} contar={false}>
       <div className="ap5">
-        <div className="ap5-cab">
-          <h2>{b ? 'Editar la aprobación' : 'Aprobación de la planilla'}</h2>
-          {!b && <button type="button" className="pl-btn-cancel ap5-editar" onClick={() => setB(JSON.parse(JSON.stringify(cadena)))}><Pencil size={14} /> Editar</button>}
-        </div>
-        {b && <p className="ap5-sub">Agregue los pasos en el orden en que se aprueba.</p>}
-
         <div className="ap5-caja">
           <div className="ap5-paso">
             <span className="ap5-n gris"><FileText size={14} /></span>
@@ -131,10 +124,7 @@ export default function Aprobacion() {
 
         {b ? (
           <>
-            <label className="ap5-regla">
-              <input type="checkbox" checked={b.separar} onChange={e => setB(x => ({ ...x, separar: e.target.checked }))} />
-              Quien envía la planilla no puede aprobarla
-            </label>
+            <Ajuste titulo="Quien envía la planilla no puede aprobarla"><Interruptor on={!!b.separar} onCambio={v => setB(x => ({ ...x, separar: v }))} label="Quien envía la planilla no puede aprobarla" /></Ajuste>
             <div className="ap5-acc">
               {falta && <span className="ap5-falta">{falta}</span>}
               <button type="button" className="pl-btn-cancel" onClick={() => { setB(null); setDirty(false) }}>Cancelar</button>
@@ -146,6 +136,7 @@ export default function Aprobacion() {
             {trampaVigente.length > 0 && (
               <p className="ap5-ojo"><AlertTriangle size={14} /> Si {trampaVigente.map(x => corto(x.p.personas[0])).join(', ').replace(/, ([^,]*)$/, ' o $1')} envía la planilla, nadie puede aprobar {trampaVigente.length === 1 ? `el paso ${trampaVigente[0].i + 1}` : 'sus pasos'}. Un suplente lo resuelve.</p>
             )}
+            <div className="pg-pie"><button type="button" className="pl-btn-cancel ap5-editar" onClick={() => setB(JSON.parse(JSON.stringify(cadena)))}><Pencil size={14} /> Editar la aprobación</button></div>
             <p className="ap5-pie">
               {cadena.separar ? 'Quien envía la planilla no puede aprobarla.' : 'Quien envía la planilla también puede aprobarla.'}
               {enAprobacion.length > 0 && ` ${enAprobacion.map(([per]) => nombreMes(per)).join(', ')} ya está en aprobación y sigue como estaba.`}
@@ -154,6 +145,8 @@ export default function Aprobacion() {
           </>
         )}
       </div>
+        </GrupoAjustes>
+      </CabeceraParametros>
 
       {confirmando && <Confirmar b={b} corto={corto} cuenta={cuenta} enAprobacion={enAprobacion} onVolver={() => setConfirmando(false)} onGuardar={guardar} />}
       {aviso}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { AlertTriangle, Check, ChevronLeft, Clock, Info, Lock, MinusCircle, Plus, Power } from 'lucide-react'
+import { AlertTriangle, Banknote, Building2, CalendarCheck, CalendarDays, CalendarRange, ChartLine, Check, ChevronLeft, ClipboardPen, Clock, FileSpreadsheet, Infinity as SinFin, Info, Lock, MinusCircle, Network, Percent, Plus, Power, UserCheck, Users } from 'lucide-react'
+import AyudaCampo from '../../components/personas/AyudaCampo'
 import { useUser } from '../../context/UserContext'
 import { useUnsavedChanges } from '../../context/UnsavedChangesContext'
 import {
@@ -18,6 +19,8 @@ import {
 import { useConcepto } from './concepto'
 import { CriteriosOrg, NotaSugerencia, TablaPersonas, VentanaPersonas, sugerenciaOrg } from './asignacion'
 import { VentanaConfirmar } from './confirmar'
+import { BloqueExcel, SubirLista, useListaExcel } from './subirLista'
+import { CrearPorPasos, FilaRevisar, Opciones, faltasPorPaso, useEnPasos } from './pasos'
 import './remuneracion.css'
 
 /* BONOS › UN BONO, PARA CREARLO O EDITARLO (20/10/2026).
@@ -51,6 +54,7 @@ export default function EditorBono() {
   const existente = id && id !== 'nuevo' ? bonos.find(x => x.id === id) : null
   const [b, setB] = useState(() => (existente ? JSON.parse(JSON.stringify(existente)) : { ...bonoNuevo(), vigencia: { tipo: 'siempre', desde: piso, hasta: '' } }))
   const [tocado, setTocado] = useState(false)
+  const [paso, setPaso] = useState('que') // al crear, se va por pasos (24/12/2026)
   const [confirmarEstado, setConfirmarEstado] = useState(false) // desactivar o activar: pide confirmar
   /* ¿HAY CAMBIOS DE VERDAD? (11/11/2026): tocó algo y no lo dejó igual que lo guardado. Solo
      mirando no hay nada que guardar: el botón dice «Sin cambios», apagado, y guardar no anota un
@@ -67,22 +71,23 @@ export default function EditorBono() {
 
 
   const cambiar = cambio => { setTocado(true); setB(prev => normalizarBono({ ...prev, ...cambio })) }
+  const lista = useListaExcel(b, cambiar, currentUser.name)
   const p = parametrosDelPeriodo(ref, guardados)
   const tasas = tasasDe(p)
   const gente = personasDelBono(b, items, porId)
   const falta = faltaEnBono(b, gente.length)
-  const lista = gente.map(it => {
+  const montos = gente.map(it => {
     const d = datosDeFicha(it.persona)
     return { aporta: d.aportaGestora, monto: montoDelBono({ ...b, estado: 'activo' }, { personaId: it.persona.id, haber: d.haber || 0, dias: p.diasMes, diasMes: p.diasMes }, MES_VACIO).monto }
   })
-  const total = lista.reduce((a, x) => a + x.monto, 0)
-  const costo = costoParaLaEmpresa(total, tasas, lista.reduce((a, x) => a + (x.aporta ? x.monto : 0), 0))
+  const total = montos.reduce((a, x) => a + x.monto, 0)
+  const costo = costoParaLaEmpresa(total, tasas, montos.reduce((a, x) => a + (x.aporta ? x.monto : 0), 0))
   const ctxRegla = { items, porId, organigrama, criterios: ctx.criterios }
 
   // `salir` en falso: guarda desde el aviso de «Cambios sin guardar», que se encarga de salir.
   function guardar(salir = true) {
     if (existente && !conCambios) return
-    const evento = { cuando: ahora(), quien: currentUser.name, que: existente ? 'Editó el bono' : 'Creó el bono' }
+    const evento = { cuando: ahora(), quien: currentUser.name, que: existente ? 'Editó el bono' : 'Creó el bono', detalle: lista.detalle(existente) }
     const limpio = { ...b, nombre: b.nombre.trim(), descripcion: (b.descripcion || '').trim(), historial: [evento, ...(b.historial || [])] }
     setBonos(prev => (existente ? prev.map(x => (x.id === b.id ? limpio : x)) : [...prev, limpio]))
     setDirty(false)
@@ -112,6 +117,69 @@ export default function EditorBono() {
   if (id && id !== 'nuevo' && !existente) {
     return <div className="content-scroll"><p>Ese bono no existe. <button className="bc-link" onClick={() => navigate('/remuneracion/bonos/catalogo')}>Volver al catálogo</button></p></div>
   }
+  // «Desde un Excel» (08/12/2026): en pantalla entera, sin perder lo que se está editando.
+  if (lista.subiendo) return <SubirLista {...lista.props(b.nombre, ctx, gente)} />
+
+  if (!existente) {
+    const f = faltasPorPaso(b, gente.length, faltaEnBono, piso)
+    const variable = b.calculo === 'mes'
+    const nombre = b.nombre.trim() || 'Este bono'
+    const salir = () => guardNavigate(() => navigate('/remuneracion/bonos/catalogo'))
+    const ejemplo = montoDelBono({ ...b, estado: 'activo' }, { personaId: 0, haber: p.smn, dias: p.diasMes, diasMes: p.diasMes }, MES_VACIO).monto || 0
+    const responsables = variable ? responsablesDe(repartoDeCarga(b, gente, organigrama)).length : 0
+    const verTotal = !variable && gente.length > 0 && !f.quien
+    const pasos = [
+      { id: 'que', titulo: 'El bono', falta: f.que, contenido: <BloqueQue b={b} cambiar={cambiar} /> },
+      { id: 'cuando', titulo: 'Cuándo se paga', falta: f.cuando, contenido: <BloqueCuando b={b} cambiar={cambiar} piso={piso} ultimoAprobado={ultimoAprobado} /> },
+      { id: 'quien', titulo: 'Quiénes lo reciben', falta: f.quien, contenido: <BloqueQuien b={b} cambiar={cambiar} ctx={ctx} gente={gente} lista={lista} /> },
+      ...(variable ? [{ id: 'carga', titulo: 'Quién carga los montos', falta: f.carga, contenido: <BloqueCarga b={b} cambiar={cambiar} ctx={ctx} gente={gente} per={ref} /> }] : []),
+      { id: 'revisar', titulo: 'Revisar', falta: f.todo, contenido: (
+        <Bloque titulo="Revise antes de crear">
+          <div>
+            <FilaRevisar icono={Banknote} titulo="El bono" onCambiar={() => setPaso('que')}>
+              <b>{b.nombre.trim()} · {b.calculo === 'fijo' ? `Bs ${bs(Number(b.monto) || 0)} fijo, se prorratea` : b.calculo === 'pct' ? `${String(b.pct || 0).replace('.', ',')} % del haber básico, se prorratea` : 'variable, sin prorrateo'}</b>
+              {b.descripcion?.trim() && <small>{b.descripcion.trim()}</small>}
+            </FilaRevisar>
+            <FilaRevisar icono={CalendarDays} tono="a" titulo="Cuándo se paga" onCambiar={() => setPaso('cuando')}><b>{textoVigencia(b.vigencia, { largo: true })}</b></FilaRevisar>
+            <FilaRevisar icono={Users} tono="m" titulo="Quiénes lo reciben" onCambiar={() => setPaso('quien')}><b>{num(gente.length)} {gente.length === 1 ? 'persona' : 'personas'}</b><small>{b.asignacion.modo === 'nombre' ? textoRegla(b, ctxRegla, { corto: true }).replace(/ o (?=[^,]*$)/, ' y ') : textoRegla(b, ctxRegla, { corto: true })}</small></FilaRevisar>
+            {variable && (
+              <FilaRevisar icono={ClipboardPen} tono="n" titulo="Quién carga los montos" onCambiar={() => setPaso('carga')}>
+                <b>{b.carga.modo === 'rrhh' ? `Solo ${area.por}` : `${responsables} ${responsables === 1 ? 'responsable' : 'responsables'}`}, hasta el día {b.carga.diaLimite}</b>
+                {b.carga.modo === 'responsables' && <small>Al enviar: {[b.carga.pideRespaldo && 'con respaldo firmado', b.carga.aprobacion.activa && `aprueba ${items.find(it => it.persona.id === b.carga.aprobacion.personaId)?.persona.name || 'un superior'}`].filter(Boolean).join(' y ') || 'sin controles extra'}</small>}
+              </FilaRevisar>
+            )}
+          </div>
+        </Bloque>
+      ) },
+    ]
+    return (
+      <div className="content-scroll">
+        <button type="button" className="bc-volver" onClick={salir}><ChevronLeft size={15} /> Catálogo de bonos</button>
+        <div className="pl-header" style={{ marginTop: 4 }}>
+          <div>
+            <h1 className="pl-title">Nuevo bono</h1>
+            <p className="pl-subtitle">Se crea una vez y sale solo en cada planilla mientras esté vigente.</p>
+          </div>
+        </div>
+        <CrearPorPasos pasos={pasos} actual={paso} onIr={setPaso} onCancelar={salir} onCrear={() => guardar()} textoCrear="Crear bono" lado={<>
+          <h2>Así se verá en la boleta</h2>
+          <p>Ejemplo con el salario mínimo</p>
+          <div className="ps-boleta">
+            <b>Ingresos del mes</b>
+            <div><span>Haber básico</span><span>{bs(p.smn)}</span></div>
+            <div className="on"><span>{nombre}</span><span>{variable ? 'según el mes' : bs(ejemplo)}</span></div>
+            {!variable && <div className="tot"><span>Total ganado</span><span>{bs(p.smn + ejemplo)}</span></div>}
+          </div>
+          <div className="ps-costo">
+            <span>{variable ? 'Costo por cada Bs 100' : verTotal ? `Costo al mes por ${num(gente.length)} ${gente.length === 1 ? 'persona' : 'personas'}` : 'Costo por persona al mes'}
+              <AyudaCampo>Caja de Salud {String(tasas.pctCaja).replace('.', ',')} % + Gestora patronal {String(Math.round(tasas.pctPatronal * 100) / 100).replace('.', ',')} % de quienes aportan, en un mes completo. Sin provisiones de aguinaldo ni indemnización.</AyudaCampo></span>
+            <b><em>Bs</em> {bs(variable ? costoParaLaEmpresa(100, tasas).total : verTotal ? costo.total : costoParaLaEmpresa(ejemplo, tasas).total)}</b>
+            <small>incluye los aportes de la empresa</small>
+          </div>
+        </>} />
+      </div>
+    )
+  }
 
   return (
     <div className="content-scroll">
@@ -128,7 +196,7 @@ export default function EditorBono() {
         <div className="bc-form-col">
           <BloqueQue b={b} cambiar={cambiar} />
           <BloqueCuando b={b} cambiar={cambiar} piso={piso} ultimoAprobado={ultimoAprobado} />
-          <BloqueQuien b={b} cambiar={cambiar} ctx={ctx} gente={gente} />
+          <BloqueQuien b={b} cambiar={cambiar} ctx={ctx} gente={gente} lista={lista} />
           {b.calculo === 'mes' && <BloqueCarga b={b} cambiar={cambiar} ctx={ctx} gente={gente} per={ref} />}
         </div>
 
@@ -181,7 +249,14 @@ export default function EditorBono() {
 }
 
 // `tono` 'ambar' cuando la cuenta dice que falta algo (11/11/2026): el verde es «todo bien».
-export function Bloque({ n, titulo, cuenta, tono, children }) {
+export function Bloque({ n, titulo, pregunta, cuenta, tono, children }) {
+  const enPasos = useEnPasos()
+  if (enPasos) return (
+    <div className="ps-bloque">
+      {pregunta !== false && <h2>{pregunta || titulo}{cuenta && <span className={`bc-h2-cuenta${tono ? ` ${tono}` : ''}`}>{cuenta}</span>}</h2>}
+      {children}
+    </div>
+  )
   return (
     <section className="bc-bloque">
       <h2><span className="bc-num">{n}</span>{titulo}{cuenta && <span className={`bc-h2-cuenta${tono ? ` ${tono}` : ''}`}>{cuenta}</span>}</h2>
@@ -193,10 +268,14 @@ export function Bloque({ n, titulo, cuenta, tono, children }) {
 /* ── 1 · QUÉ BONO ES ─────────────────────────────────────────────────────────────────────────── */
 function BloqueQue({ b, cambiar }) {
   const area = useArea()
+  const enPasos = useEnPasos()
+  const ayudas = { fijo: 'El mismo monto cada mes', pct: 'Del haber básico de cada uno', mes: 'Como una comisión de ventas' }
+  const titulos = { fijo: 'Monto fijo', pct: 'Un porcentaje', mes: 'Cambia cada mes' }
+  const iconos = { fijo: [Banknote, 'v'], pct: [Percent, 'a'], mes: [ChartLine, 'm'] }
   return (
-    <Bloque n={1} titulo="Qué bono es">
+    <Bloque n={1} titulo="Qué bono es" pregunta={false}>
       <label className="bc-campo">
-        <span>Nombre</span>
+        <span>{enPasos ? '¿Cómo se llama el bono?' : 'Nombre'}</span>
         <input value={b.nombre} onChange={e => cambiar({ nombre: e.target.value })} placeholder="Por ejemplo: Responsabilidad, Comisión de ventas, Producción" autoFocus={!b.nombre} />
         <small>En la planilla del Ministerio va a «Otros bonos y pagos»; en la de sueldos se ve con este nombre.</small>
       </label>
@@ -206,15 +285,15 @@ function BloqueQue({ b, cambiar }) {
         <small>La ven {area.por}, quien aprueba la planilla y los responsables que cargan los montos.</small>
       </label>
       <div className="bc-campo">
-        <span>Cómo se calcula</span>
-        <Segmentado opciones={Object.entries(CALCULOS).map(([k, c]) => ({ id: k, label: c.label }))} valor={b.calculo} onCambio={k => cambiar({ calculo: k })} />
+        <span>{enPasos ? '¿Cómo se paga?' : 'Cómo se calcula'}</span>
+        <Opciones aria="Cómo se paga" opciones={Object.entries(CALCULOS).map(([k, c]) => ({ id: k, label: c.label, titulo: titulos[k], ayuda: ayudas[k], icono: iconos[k][0], tono: iconos[k][1] }))} valor={b.calculo} onCambio={k => cambiar({ calculo: k })} />
         <small>{CALCULOS[b.calculo].ayuda}</small>
       </div>
       {b.calculo === 'fijo' && (
-        <label className="bc-campo corto"><span>Monto al mes (Bs)</span><input type="number" min="0" step="0.01" value={b.monto} onChange={e => cambiar({ monto: e.target.value })} placeholder="500" /></label>
+        <label className="bc-campo corto"><span>{enPasos ? '¿Cuánto al mes? (Bs)' : 'Monto al mes (Bs)'}</span><input type="number" min="0" step="0.01" value={b.monto} onChange={e => cambiar({ monto: e.target.value })} placeholder="500" /></label>
       )}
       {b.calculo === 'pct' && (
-        <label className="bc-campo corto"><span>Porcentaje del haber básico (%)</span><input type="number" min="0" step="0.01" value={b.pct} onChange={e => cambiar({ pct: e.target.value })} placeholder="5" /></label>
+        <label className="bc-campo corto"><span>{enPasos ? '¿Qué porcentaje? (%)' : 'Porcentaje del haber básico (%)'}</span><input type="number" min="0" step="0.01" value={b.pct} onChange={e => cambiar({ pct: e.target.value })} placeholder="5" /></label>
       )}
     </Bloque>
   )
@@ -225,6 +304,8 @@ function BloqueQue({ b, cambiar }) {
    que ya corrió antes del piso conserva su inicio (no se le puede mover para atrás). */
 export function BloqueCuando({ b, cambiar, piso, ultimoAprobado }) {
   const k = useConcepto()
+  const enPasos = useEnPasos()
+  const paga = k.tipo === 'bono' ? 'se paga' : 'se descuenta'
   const v = b.vigencia
   const primero = v.desde && v.desde < piso ? v.desde : piso
   const meses = Array.from({ length: 25 }, (_, i) => sumarMeses(primero, i))
@@ -232,17 +313,21 @@ export function BloqueCuando({ b, cambiar, piso, ultimoAprobado }) {
   const setV = cambio => cambiar({ vigencia: { ...v, ...cambio } })
   const n = v.tipo === 'rango' && v.hasta ? mesesEntre(v.desde, v.hasta) : ''
   return (
-    <Bloque n={2} titulo="Cuándo corre">
+    <Bloque n={2} titulo="Cuándo corre" pregunta={false}>
       <label className="bc-campo corto">
-        <span>Desde el mes</span>
+        <span>{enPasos ? `¿Desde qué mes ${paga}?` : 'Desde el mes'}</span>
         <select value={v.desde} onChange={e => setV({ desde: e.target.value, hasta: v.hasta && v.hasta < e.target.value ? e.target.value : v.hasta })}>
           {meses.map(m => <option key={m} value={m} disabled={m < piso && m !== v.desde}>{nombreMes(m)}</option>)}
         </select>
         {ultimoAprobado && <small className="bc-piso"><Lock size={12} /> {nombreMes(ultimoAprobado)} ya está aprobada: el {k.uno} puede correr desde {nombreMes(piso)}.</small>}
       </label>
       <div className="bc-campo">
-        <span>¿Termina?</span>
-        <Segmentado opciones={Object.entries(TERMINA).map(([k, t]) => ({ id: k, label: t }))} valor={v.tipo}
+        <span>{enPasos ? '¿Hasta cuándo?' : '¿Termina?'}</span>
+        <Opciones aria="Hasta cuándo" opciones={Object.entries(TERMINA).map(([k, t]) => ({ id: k, label: t, ...{
+          siempre: { titulo: 'No tiene fin', ayuda: 'Hasta que lo desactive', icono: SinFin, tono: 'v' },
+          rango: { titulo: 'Hasta un mes', ayuda: 'Termina solo en ese mes', icono: CalendarRange, tono: 'a' },
+          unaVez: { titulo: 'Una sola vez', ayuda: v.desde ? `Solo en ${nombreMes(v.desde)}` : 'Solo ese mes', icono: CalendarCheck, tono: 'm' },
+        }[k] }))} valor={v.tipo}
           onCambio={k => setV({ tipo: k, hasta: k === 'rango' ? (v.hasta || sumarMeses(v.desde, 5)) : '' })} />
       </div>
       {v.tipo === 'rango' && (
@@ -264,8 +349,9 @@ export function BloqueCuando({ b, cambiar, piso, ultimoAprobado }) {
 }
 
 /* ── 3 · A QUIÉN LE TOCA ──────────────────────────────────────────────────────────────────────── */
-export function BloqueQuien({ b, cambiar, ctx, gente }) {
+export function BloqueQuien({ b, cambiar, ctx, gente, lista }) {
   const k = useConcepto()
+  const enPasos = useEnPasos()
   const { items, porId } = ctx
   const a = b.asignacion
   const setA = cambio => cambiar({ asignacion: { ...a, ...cambio } })
@@ -307,31 +393,44 @@ export function BloqueQuien({ b, cambiar, ctx, gente }) {
     excl: { titulo: `Excluir del ${k.uno}`, sub: `Para sacar a quien le toca. Solo aparecen quienes ${a.modo === 'todos' ? 'son de la empresa' : 'cumplen la regla'}.`, cand: cumplen, ya: new Set(a.excluidas), etq: 'Ya excluida', verbo: 'Excluir' },
   }[ventana]
 
+  // Por pasos, las listas aparecen cuando ya se eligió algo: tres listas en 0 no dicen nada.
+  const sinElegir = enPasos && a.modo === 'org' && !Object.values(a.criterios).some(l => l.length) && !a.personas.length && !a.excluidas.length
+  const lesTocaTxt = a.modo === 'todos' || enPasos ? 'Les toca' : 'Cumplen la regla'
+
   return (
-    <Bloque n={3} titulo="A quién le toca" cuenta={`${num(gente.length)} ${gente.length === 1 ? 'persona' : 'personas'}`}>
-      <Segmentado opciones={[{ id: 'todos', label: 'Toda la empresa' }, { id: 'org', label: 'Según Organización' }, { id: 'nombre', label: 'Solo con nombre' }]} valor={a.modo} onCambio={m => setA({ modo: m })} />
+    <Bloque n={3} titulo="A quién le toca" pregunta={k.tipo === 'bono' ? '¿Quiénes lo reciben?' : '¿A quiénes se les descuenta?'} cuenta={`${num(gente.length)} ${gente.length === 1 ? 'persona' : 'personas'}`}>
+      <Opciones aria="A quién le toca" opciones={[
+        { id: 'todos', label: 'Toda la empresa', ayuda: `Las ${num(internos.length)} personas`, icono: Building2, tono: 'a' },
+        { id: 'org', label: 'Según Organización', titulo: 'Un área o un cargo', ayuda: 'Sigue solo a quien entra o sale', icono: Network, tono: 'm' },
+        { id: 'nombre', label: 'Solo con nombre', titulo: 'Personas que yo elija', ayuda: 'Se buscan por nombre o CI', icono: UserCheck, tono: 'v' },
+        ...(lista ? [{ id: 'excel', label: 'Desde un Excel', titulo: 'Una lista en Excel', ayuda: 'Se sube el archivo con los CI', icono: FileSpreadsheet, tono: 'n' }] : []),
+      ]} valor={a.modo} onCambio={m => setA({ modo: m })} />
       {/* Con criterios, la frase va DEBAJO (06/11/2026): arriba crecía al marcar valores, empujaba la
           lista abierta y el clic siguiente caía en otra opción. */}
-      {a.modo !== 'org' && <p className="bc-oracion"><Oracion b={b} ctx={ctx} /></p>}
+      {a.modo !== 'org' && !(enPasos && !gente.length) && <p className="bc-oracion"><Oracion b={b} ctx={ctx} /></p>}
       {a.modo === 'org' && <CriteriosOrg criterios={a.criterios} ctx={ctxC} onCambio={criterios => setA({ criterios })} />}
-      {a.modo === 'org' && <p className="bc-oracion"><Oracion b={b} ctx={ctx} /></p>}
+      {a.modo === 'org' && !sinElegir && <p className="bc-oracion"><Oracion b={b} ctx={ctx} /></p>}
 
-      {a.modo === 'nombre' ? (<>
+      {a.modo === 'excel' && lista ? (
+        <BloqueExcel a={a} gente={gente} ctx={ctx} aviso={lista.aviso} onSubir={lista.abrir} onDeshacer={lista.deshacer} onCerrarAviso={lista.cerrarAviso}
+          onQuitar={id => setA({ excel: { ...a.excel, personas: a.excel.personas.filter(x => x !== id) } })}
+          onQuitarTodas={() => setA({ excel: { ...a.excel, personas: [] } })} />
+      ) : a.modo === 'nombre' ? (<>
         <TablaPersonas titulo="Personas con nombre" gente={conNombre} ctx={ctx}
           accion={{ label: 'Quitar', onClick: id => setA({ personas: a.personas.filter(x => x !== id) }) }}
           boton={{ label: 'Agregar personas', icono: <Plus size={14} />, onClick: () => setVentana('nombre') }}
           vacio={`Todavía no le toca a nadie`} ayuda="Se pueden buscar por nombre, CI o cargo, o pegar una lista de CI."
           todo={conNombre.length > 1 ? { label: 'Quitar a todas', onClick: () => setA({ personas: [] }) } : null} />
         <NotaSugerencia sug={sug} onUsar={() => setA({ modo: 'org', criterios: { ...a.criterios, ...sug.criterios }, personas: [] })} />
-      </>) : (<>
+      </>) : sinElegir ? null : (<>
         <div className="qp-tabs-x">
           <Segmentado className="corto mini" valor={tab} onCambio={setPestana} opciones={[
-            { id: 'cumplen', label: `${a.modo === 'todos' ? 'Les toca' : 'Cumplen la regla'} · ${num(lesToca.length)}` },
+            { id: 'cumplen', label: `${lesTocaTxt} · ${num(lesToca.length)}` },
             ...(a.modo === 'org' ? [{ id: 'extra', label: `Agregadas con nombre · ${num(a.personas.length)}` }] : []),
             { id: 'excl', label: `Excluidas · ${num(a.excluidas.length)}` },
           ]} />
         </div>
-        {tab === 'cumplen' && <TablaPersonas titulo={a.modo === 'todos' ? 'Les toca' : 'Cumplen la regla'} gente={lesToca} ctx={ctx}
+        {tab === 'cumplen' && <TablaPersonas titulo={lesTocaTxt} gente={lesToca} ctx={ctx}
           accion={{ label: 'Excluir', onClick: id => setA({ excluidas: [...a.excluidas, id] }) }}
           boton={{ label: 'Excluir personas', icono: <MinusCircle size={14} />, onClick: () => setVentana('excl') }}
           vacio={a.modo === 'todos' ? 'Nadie: todas están excluidas' : 'Nadie cumple la regla'} ayuda={a.modo === 'todos' ? '' : 'Agregue un criterio o revise los que hay: entre criterios es «y».'} />}
@@ -347,7 +446,7 @@ export function BloqueQuien({ b, cambiar, ctx, gente }) {
           todo={excluidas.length > 1 ? { label: 'Incluir a todas', onClick: () => setA({ excluidas: [] }) } : null} />}
       </>)}
 
-      <p className="bc-nota-ext"><Info size={14} /><span>Los cargos de tipo <b>Externo</b> no entran nunca: no generan planilla{externos ? ` (hoy ${externos})` : ''}. Quien se cambia de sucursal o de unidad en Organización entra o sale del {k.uno} solo.</span></p>
+      {a.modo !== 'excel' && <p className="bc-nota-ext"><Info size={14} /><span>Los cargos de tipo <b>Externo</b> no entran nunca: no generan planilla{externos ? ` (hoy ${externos})` : ''}. Quien se cambia de sucursal o de unidad en Organización entra o sale del {k.uno} solo.</span></p>}
 
       {gente.length > 0 && (
         <div className="bc-reparto">
@@ -377,6 +476,11 @@ function Oracion({ b, ctx }) {
   const cola = []
   if (a.modo !== 'nombre' && a.personas.length) cola.push(`más ${a.personas.length} con nombre`)
   if (a.excluidas.length) cola.push(`menos ${a.excluidas.length} ${a.excluidas.length === 1 ? 'excluida' : 'excluidas'}`)
+  if (a.modo === 'excel') {
+    const x = a.excel, n = x?.personas?.length || 0
+    if (!n) return <>Todavía no le toca a nadie: arme la plantilla o suba su Excel.</>
+    return <>Le toca a {n === 1 ? 'la persona' : <>las <b>{num(n)} personas</b></>} de la lista <b>{x.archivo}</b>, subida el {fechaHora(x.fecha).slice(0, 10)}.</>
+  }
   if (a.modo === 'todos') return <>Le toca a <b>toda la empresa</b>{cola.length ? `, ${cola.join(', ')}` : ''}.</>
   if (a.modo === 'nombre') {
     const nombres = a.personas.map(id => ctx.items.find(it => it.persona.id === id)?.persona.name || `#${id}`)
@@ -407,6 +511,7 @@ function Oracion({ b, ctx }) {
 export function BloqueCarga({ b, cambiar, ctx, gente, per }) {
   const k = useConcepto()
   const area = useArea()
+  const enPasos = useEnPasos()
   const { items, organigrama } = ctx
   const c = b.carga
   const setC = cambio => cambiar({ carga: { ...c, ...cambio } })
@@ -437,9 +542,9 @@ export function BloqueCarga({ b, cambiar, ctx, gente, per }) {
   ].filter(Boolean)
 
   return (
-    <Bloque n={4} titulo="Quién carga los montos" cuenta={resp ? `${responsables.length} ${responsables.length === 1 ? 'responsable' : 'responsables'}` : area.firma}>
-      <small className="bc-tenue" style={{ marginTop: -6 }}>{k.tipo === 'bono' ? 'Solo en los bonos variables: los fijos y los de porcentaje salen solos.' : 'Solo en los descuentos variables: los fijos salen solos.'}</small>
-      <Segmentado opciones={[{ id: 'rrhh', label: `Solo ${area.por}` }, { id: 'responsables', label: 'Responsables' }]} valor={c.modo} onCambio={m => setC({ modo: m })} />
+    <Bloque n={4} titulo="Quién carga los montos" pregunta="¿Quién carga los montos?" cuenta={resp ? `${responsables.length} ${responsables.length === 1 ? 'responsable' : 'responsables'}` : area.firma}>
+      <small className="bc-tenue" style={{ marginTop: -6 }}>{enPasos ? 'El monto cambia cada mes: alguien lo tiene que cargar.' : k.tipo === 'bono' ? 'Solo en los bonos variables: los fijos y los de porcentaje salen solos.' : 'Solo en los descuentos variables: los fijos salen solos.'}</small>
+      <Opciones aria="Quién carga los montos" opciones={[{ id: 'rrhh', label: `Solo ${area.por}`, ayuda: 'Se carga todo desde un solo lugar', icono: UserCheck, tono: 'v' }, { id: 'responsables', label: 'Responsables', ayuda: 'Cada jefe carga los de su equipo', icono: Users, tono: 'a' }]} valor={c.modo} onCambio={m => setC({ modo: m })} />
 
       {resp && (<>
         <div className="bc-linea">

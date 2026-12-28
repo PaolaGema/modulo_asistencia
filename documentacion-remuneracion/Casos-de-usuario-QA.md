@@ -6,7 +6,7 @@
 
 **Estado de cada caso.** **Construido** quiere decir que ya se puede probar en el prototipo, en la versión que se indica. **Pendiente** quiere decir que el caso está definido pero la pantalla todavía no existe: queda escrito para no perderlo.
 
-Autor de todos los casos: Israel (producto), redactados con Claude. Actualizado: 20/10/2026 (Etapa 2: bonos rediseñados, descuentos de la empresa —catálogo, tope del 20 %, préstamos, a una persona y anticipos— y la boleta de pago); 21/10/2026: a quién le toca un bono o descuento, con los niveles de Organización, tablas y la ventana para 1.000 personas; 22/10/2026: el RC-IVA con el Formulario 110, el saldo a favor y la UFV de cada planilla (FL-REM-9); 30/10/2026: el guardado de préstamos y descuentos (CU-REM-129 y 130); 03/11/2026: los anticipos —líquido pagable y a pagar, la quincena pagada y lo adelantado de más— (CU-REM-131 a 136); préstamos con interés y con aprobación (CU-REM-137 a 140); el espacio del navegador (CU-REM-141); 04/11/2026: la configuración de los descuentos de la empresa pasa de Parámetros a Descuentos › Configuración (CU-REM-142); 05/11/2026: la quincena, un dato en la ficha con dos puertas —«Sin quincena», «Aplicar a un grupo», «Subir Excel»— y el respaldo del préstamo después (CU-REM-143 a 146); 09/11/2026: el aguinaldo de Navidad —generar, los meses de antes de Souly, quién entra, el promedio, la configuración, aprobar y publicar, las salidas y Mis boletas— (CU-REM-157 a 166 y 168) y los filtros con varios valores en las salidas (CU-REM-167); 10/11/2026: la prima anual —generar, la bolsa y el mismo porcentaje, los retirados por motivo de retiro, quién entra, el promedio, el cálculo y su RC-IVA, la prima en el RC-IVA del mes de pago, aprobar, las salidas, reabrir, la segunda prima, la boleta, la configuración y la gestión sin utilidades— y la planilla interna con columnas a elegir, también en el aguinaldo (CU-REM-169 a 183); 11/11/2026: los pendientes de Descuentos —el número en el menú, la franja «Por resolver», adjuntar la autorización y «Resolver →» desde la planilla— (CU-REM-184 a 187) y el respaldo firmado protegido del error de dedo (CU-REM-189); desactivar o activar un bono o un descuento pide confirmar (CU-REM-190); salir del editor sin perder los cambios (CU-REM-191); solo mirando, «Sin cambios» (CU-REM-192); 13/11/2026: el retroactivo —los meses que se deben, quién recibe el incremento, cargar el decreto, los meses de antes de Souly, quién entra, el cálculo mes por mes, la Gestora y el Solidario, el RC-IVA, recalcular, aprobar, las salidas, la boleta, el haber nuevo a las fichas, presentado y reabrir, y el archivo de la OVT pendiente— (CU-REM-193 a 206 y 209), «Presentada en la OVT» de la prima con confirmación (CU-REM-207) y la planilla interna que dice si sale todo o lo filtrado (CU-REM-208); 15/11/2026: las correcciones de la revisión de los 35 casos con Fabiola (S14) —el mes en que no trabajaba, quien no figura en una planilla aprobada, el monto a repartir, el cierre en cualquier mes, los motivos 4 a 9, no retener el 13 % con el Formulario 110, el mes del retiro en el retroactivo, quien ya recibió un incremento mayor y el aviso del mes de pago— (CU-REM-210 a 218) y la licencia sin goce, pendiente (CU-REM-219); 16/11/2026: los subsidios —bajas médicas, planilla de incapacidad, saldo con la Caja, subsidios de maternidad y la marca en sueldos— (CU-REM-220 a 230). 24 y 25/11/2026: ajustes de la revisión antes del envío a TI (CU-REM-258 a 266: el desglose de Subsidios, confirmar lo que mueve plata con un clic, el aguinaldo «Ya se pagó», el mes futuro, la alerta del mínimo, la vacación programada y los retiros y bajas en todos los cálculos). 26/11/2026: el saldo a favor del RC-IVA en el encabezado de la boleta, a elección de la empresa (CU-REM-267); la app del celular, Zona HR › Mis remuneraciones (CU-REM-268 a 273), con Mis vacaciones y Mis préstamos y anticipos (CU-REM-274 y 275).
+Autor de todos los casos: Israel (producto), redactados con Claude. Actualizado: 20/10/2026 (Etapa 2: bonos rediseñados, descuentos de la empresa —catálogo, tope del 20 %, préstamos, a una persona y anticipos— y la boleta de pago); 21/10/2026: a quién le toca un bono o descuento, con los niveles de Organización, tablas y la ventana para 1.000 personas; 22/10/2026: el RC-IVA con el Formulario 110, el saldo a favor y la UFV de cada planilla (FL-REM-9); 30/10/2026: el guardado de préstamos y descuentos (CU-REM-129 y 130); 03/11/2026: los anticipos —líquido pagable y a pagar, la quincena pagada y lo adelantado de más— (CU-REM-131 a 136); préstamos con interés y con aprobación (CU-REM-137 a 140); el espacio del navegador (CU-REM-141); 04/11/2026: la configuración de los descuentos de la empresa pasa de Parámetros a Descuentos › Configuración (CU-REM-142); 05/11/2026: la quincena, un dato en la ficha con dos puertas —«Sin quincena», «Aplicar a un grupo», «Subir Excel»— y el respaldo del préstamo después (CU-REM-143 a 146); 09/11/2026: el aguinaldo de Navidad —generar, los meses de antes de Souly, quién entra, el promedio, la configuración, aprobar y publicar, las salidas y Mis boletas— (CU-REM-157 a 166 y 168) y los filtros con varios valores en las salidas (CU-REM-167); 10/11/2026: la prima anual —generar, la bolsa y el mismo porcentaje, los retirados por motivo de retiro, quién entra, el promedio, el cálculo y su RC-IVA, la prima en el RC-IVA del mes de pago, aprobar, las salidas, reabrir, la segunda prima, la boleta, la configuración y la gestión sin utilidades— y la planilla interna con columnas a elegir, también en el aguinaldo (CU-REM-169 a 183); 11/11/2026: los pendientes de Descuentos —el número en el menú, la franja «Por resolver», adjuntar la autorización y «Resolver →» desde la planilla— (CU-REM-184 a 187) y el respaldo firmado protegido del error de dedo (CU-REM-189); desactivar o activar un bono o un descuento pide confirmar (CU-REM-190); salir del editor sin perder los cambios (CU-REM-191); solo mirando, «Sin cambios» (CU-REM-192); 13/11/2026: el retroactivo —los meses que se deben, quién recibe el incremento, cargar el decreto, los meses de antes de Souly, quién entra, el cálculo mes por mes, la Gestora y el Solidario, el RC-IVA, recalcular, aprobar, las salidas, la boleta, el haber nuevo a las fichas, presentado y reabrir, y el archivo de la OVT pendiente— (CU-REM-193 a 206 y 209), «Presentada en la OVT» de la prima con confirmación (CU-REM-207) y la planilla interna que dice si sale todo o lo filtrado (CU-REM-208); 15/11/2026: las correcciones de la revisión de los 35 casos con Fabiola (S14) —el mes en que no trabajaba, quien no figura en una planilla aprobada, el monto a repartir, el cierre en cualquier mes, los motivos 4 a 9, no retener el 13 % con el Formulario 110, el mes del retiro en el retroactivo, quien ya recibió un incremento mayor y el aviso del mes de pago— (CU-REM-210 a 218) y la licencia sin goce, pendiente (CU-REM-219); 16/11/2026: los subsidios —bajas médicas, planilla de incapacidad, saldo con la Caja, subsidios de maternidad y la marca en sueldos— (CU-REM-220 a 230). 24 y 25/11/2026: ajustes de la revisión antes del envío a TI (CU-REM-258 a 266: el desglose de Subsidios, confirmar lo que mueve plata con un clic, el aguinaldo «Ya se pagó», el mes futuro, la alerta del mínimo, la vacación programada y los retiros y bajas en todos los cálculos). 26/11/2026: el saldo a favor del RC-IVA en el encabezado de la boleta, a elección de la empresa (CU-REM-267); la app del celular, Zona HR › Mis remuneraciones (CU-REM-268 a 273), con Mis vacaciones y Mis préstamos y anticipos (CU-REM-274 y 275). 05/12/2026: Vacaciones reestructuradas (aviso 23) —el submenú de pantallas completas, solicitudes desde el celular con la papeleta y la cadena de aprobación, programación y por lote, todas las vacaciones, siete reportes con descarga, la configuración A a E, pedir, cancelar y confirmar desde la app y el vencimiento— (CU-REM-276 a 287). 08/12/2026: a quién le toca desde un Excel (aviso 24) —armar la plantilla con listas desplegables, subir un Excel propio y decir qué es cada columna, revisar y corregir contra Organización, el CI de otra persona, reemplazar o sumar con deshacer, la lista fija en el bono y en el descuento— (CU-REM-288 a 294). 08/12/2026: finiquito y quinquenio con flujos mejorados (aviso 25) —registrar en página entera con «Así quedaría», las revisiones nuevas, el finiquito ordenado como el formulario, el préstamo con autorización, la cadena de aprobación, el formulario del Ministerio en Excel y PDF, la carpeta, el pago, el visado, el plazo y las versiones, la OVT y la Gestora con el retiro, el quinquenio en página entera con el adelanto de menos de 5 años, Mi quinquenio en la app y los reportes de indemnización— (CU-REM-295 a 306). 11/12/2026: vacaciones, ajustes de la revisión (aviso 26) —la escala configurable, el calendario de feriados y quién los marca, los feriados al revisar una solicitud, «Mis días disponibles» y los feriados en el celular, el número de papeleta en todas las vacaciones y quiénes faltan en el plan— (CU-REM-307 a 312). 15/12/2026: finiquito y quinquenio, la revisión de Israel (aviso 28) —el último día cuenta y los 90 días como diga la empresa, el líquido «estimado» en la lista, el desahucio a elección de RRHH, las fechas al revés, la Configuración de retiros y quinquenios protegida, la vacación redondeada o exacta, el bono de antigüedad prorrateado de fábrica, la provisión y los quinquenios en camino, y el aviso de vacación acumulada desde 1 gestión— (CU-REM-319 a 327). 16/12/2026: el aporte a la Gestora con cada componente redondeado por separado, como lo construyó TI (aviso 29, CU-REM-328). 17/12/2026: los préstamos que vienen de antes de Souly, por lo que falta y numerados desde las cuotas ya pagadas (aviso 30, CU-REM-329).
 
 ---
 
@@ -38,27 +38,27 @@ Parámetros con los que se calculan los resultados de este documento: salario m�
 
 | Flujo | Qué cubre | Casos |
 |---|---|---|
-| **FL-REM-1** · Configurar los parámetros | Lo que la empresa configura una vez | CU-REM-01 a 05, 28, 31, 35 y 58 a 62 |
+| **FL-REM-1** · Configurar los parámetros | Lo que la empresa configura una vez | CU-REM-01 a 05, 28, 31, 35, 58 a 62 y 330 a 334 |
 | **FL-REM-2** · Mantener la ficha para la planilla | Los datos de cada persona que la planilla lee | CU-REM-06 a 08 |
 | **FL-REM-3** · Generar y aprobar la planilla del mes | Los meses, sus pasos y sus estados; recalcular, anular, la bitácora y la aprobación por pasos; las presentaciones y reabrir una planilla aprobada | CU-REM-09 a 13, 29, 32 a 34, 36 y 150 a 153 · ajustes del 24-25/11: CU-REM-262 y 266 |
-| **FL-REM-4** · El cálculo | Lo que la planilla calcula para cada persona | CU-REM-14 a 19 |
+| **FL-REM-4** · El cálculo | Lo que la planilla calcula para cada persona | CU-REM-14 a 19 y 328 |
 | **FL-REM-5** · Revisar y sacar la planilla | La planilla desglosada, los filtros y las salidas | CU-REM-20 a 22, 30, 37 a 40, 78, 79 y 167 · ajustes del 24-25/11: CU-REM-263 |
-| **FL-REM-6** · Bonos de la empresa (Etapa 2) | El catálogo, crear y asignar bonos, la carga mensual de los variables, quién los carga y aprueba, y cómo llegan a la planilla | CU-REM-41 a 52, 63 a 67 y 91 a 97 |
-| **FL-REM-7** · Descuentos de la empresa y anticipos (Etapa 2) | El catálogo y sus categorías, el tope y su orden, la carga mensual de los variables, los préstamos, los descuentos a una persona, la quincena y los anticipos puntuales, y cómo llegan a la planilla y a las descargas | CU-REM-68 a 77, 91 a 97 (a quién le toca), 129 y 130 (el guardado), 131 a 140 y 142 (la configuración en su menú), 143 a 146 (la quincena en lote y el respaldo del préstamo), 184 a 187 (lo que falta resolver), 189 a 192 (el respaldo, desactivar, salir y «Sin cambios», protegidos del error de dedo) |
+| **FL-REM-6** · Bonos de la empresa (Etapa 2) | El catálogo, crear y asignar bonos, la carga mensual de los variables, quién los carga y aprueba, y cómo llegan a la planilla | CU-REM-41 a 52, 63 a 67, 91 a 97 y 288 a 294 (desde un Excel) |
+| **FL-REM-7** · Descuentos de la empresa y anticipos (Etapa 2) | El catálogo y sus categorías, el tope y su orden, la carga mensual de los variables, los préstamos, los descuentos a una persona, la quincena y los anticipos puntuales, y cómo llegan a la planilla y a las descargas | CU-REM-68 a 77, 91 a 97 (a quién le toca), 129 y 130 (el guardado), 131 a 140 y 142 (la configuración en su menú), 143 a 146 (la quincena en lote y el respaldo del préstamo), 184 a 187 (lo que falta resolver), 189 a 192 (el respaldo, desactivar, salir y «Sin cambios», protegidos del error de dedo), 288 a 294 (a quién le toca desde un Excel), 329 (los préstamos que vienen de antes de Souly) |
 | **FL-REM-8** · Boletas de pago (Etapa 2) | Las boletas del mes, publicar y avisar, cuándo se publican, una boleta, por persona, la configuración, Mis boletas e imprimir; las boletas al reabrir la planilla; el QR para verificarlas | CU-REM-80 a 87, 153 a 156 · 26/11: CU-REM-267 |
 | **FL-REM-9** · RC-IVA y Formulario 110 (Etapa 2) | El registro del formulario por mes (lo sube el trabajador o lo carga RRHH, se verifica), pedirlo, subir la casilla 693 desde Excel, el saldo a favor con la UFV inicial y final, los saldos iniciales, la configuración, Mi RC-IVA, la tributaria y la boleta | CU-REM-98 a 108, 147 y 148 |
 | **FL-REM-10** · Aguinaldo de Navidad (Pagos anuales) | Generar con noviembre aprobada, los meses de antes de Souly, quién entra, el promedio y el mes en que no trabajaba, la configuración, recalcular, aprobar y cuándo se publican las boletas, las salidas y la boleta en Mis boletas | CU-REM-157 a 166, 210 y 211 · ajustes del 24-25/11: CU-REM-265 |
 | **FL-REM-11** · Prima anual (Pagos anuales) | Generar con el cierre aprobado, la utilidad, el mes de pago y los retirados por motivo; quién entra, el promedio, el cálculo y el RC-IVA; la prima en el RC-IVA del mes de pago; aprobar, las salidas y la OVT fija, la planilla interna a elegir (también el aguinaldo), reabrir, la segunda prima, la boleta, la configuración y sin utilidades | CU-REM-169 a 183, 211 a 215 · ajustes del 24-25/11: CU-REM-265 |
 | **FL-REM-12** · Retroactivo (Pagos anuales) | Los meses que se deben, la Configuración (quién recibe el incremento), cargar el decreto, los meses de antes de Souly, quién entra, el cálculo mes por mes, la Gestora y el Solidario, el RC-IVA, recalcular, aprobar, las salidas, la boleta, el haber nuevo a las fichas, presentado en la OVT y reabrir | CU-REM-193 a 206, 209, 211 y 215 a 218 · ajustes del 24-25/11: CU-REM-265 |
 | **FL-REM-13** · Subsidios *(reemplazado por FL-REM-19 el 23/11; queda como historia)* | Las bajas médicas (registrar, el cálculo de lo que devuelve la Caja, el seguimiento, la planilla de incapacidad y el saldo con la Caja), los subsidios de maternidad (embarazo, nacimiento, natalidad, lactancia, entregas del mes y sepelio), la configuración, «Por resolver» y la marca en la planilla de sueldos | CU-REM-220 a 230 |
-| **FL-REM-14** · Aportes especiales | Jubilados y mayores de 65: quién paga qué parte de la Gestora, los avisos, editar y quitar, y cómo llega a la planilla | CU-REM-231 a 235 |
+| **FL-REM-14** · Aportes especiales | Jubilados y mayores de 65: quién paga qué parte de la Gestora, los avisos, editar y quitar, y cómo llega a la planilla | CU-REM-231 a 235 · aviso 27: CU-REM-314 a 318 |
 | **FL-REM-15** · Novedades del mes | Horas, faltas, licencia sin goce y atrasos: la carga, el cálculo, Parámetros › Horas y faltas, la OVT y la boleta | CU-REM-236 a 239 |
-| **FL-REM-16** · Vacaciones | El saldo de cada persona, el kárdex por gestión, registrar y ajustar, el saldo inicial y la configuración | CU-REM-240 a 243 · ajustes del 24-25/11: CU-REM-264 |
-| **FL-REM-17** · Retiros y finiquito | El aviso y lo que Souly revisa, la planilla del mes del retiro, el finiquito cuenta por cuenta, aprobar y pagar, la configuración | CU-REM-244 a 248 · ajustes del 24-25/11: CU-REM-260, 261 y 265 |
-| **FL-REM-18** · Quinquenio | Registrar la carta, adelantos y cobrados antes de Souly, quién ya puede pedirlo, aprobar y pagar | CU-REM-249 a 251 |
+| **FL-REM-16** · Vacaciones | El saldo de cada persona, el kárdex por gestión, registrar y ajustar, el saldo inicial y la configuración; desde el 05/12 (aviso 23), un submenú de pantallas completas: solicitudes, papeleta, programación y por lote, todas las vacaciones, reportes y la configuración A a E | CU-REM-240 a 243 · ajustes del 24-25/11: CU-REM-264 · aviso 23: CU-REM-276 a 285 y 287 · aviso 26: CU-REM-307 a 309 y 311 a 313 · aviso 28: CU-REM-327 |
+| **FL-REM-17** · Retiros y finiquito | El aviso y lo que Souly revisa, la planilla del mes del retiro, el finiquito cuenta por cuenta, aprobar y pagar, la configuración; desde el 08/12 (aviso 25), los nueve pasos: registrar en página entera, el finiquito como el formulario, la cadena, el formulario del Ministerio, la carpeta, el pago, el visado, el plazo y las versiones | CU-REM-244 a 248 · ajustes del 24-25/11: CU-REM-260, 261 y 265 · aviso 25: CU-REM-295 a 304 · aviso 28: CU-REM-319 a 325 |
+| **FL-REM-18** · Quinquenio | Registrar la carta, adelantos y cobrados antes de Souly, quién ya puede pedirlo, aprobar y pagar; desde el 08/12 (aviso 25), página entera, la cadena, el formulario, el adelanto de menos de 5 años, Mi quinquenio en la app y los reportes | CU-REM-249 a 251 · aviso 25: CU-REM-305 y 306 · aviso 28: CU-REM-326 |
 | **FL-REM-19** · Subsidios de maternidad (rehecho) y bajas médicas | Un caso por embarazo con su línea de tiempo, el control prenatal, los Bs 2.000, el retiro, la pérdida y el sepelio; las bajas como registro simple | CU-REM-252 a 255 (reemplazan a CU-REM-220 a 229) · ajustes del 24-25/11: CU-REM-258 y 259 |
 | **FL-REM-20** · Archivo de novedades | Configurar el formato del Excel del biométrico y subirlo en Novedades | CU-REM-256 y 257 |
-| **FL-REM-21** · La app del celular: Mis remuneraciones | Zona HR › Mis remuneraciones: la entrada con la última boleta, Mis boletas, la boleta con compartir y descargar, Mi RC-IVA y subir el Formulario 110 desde el teléfono, Mis vacaciones y Mis préstamos y anticipos | CU-REM-268 a 275 |
+| **FL-REM-21** · La app del celular: Mis remuneraciones | Zona HR › Mis remuneraciones: la entrada con la última boleta, Mis boletas, la boleta con compartir y descargar, Mi RC-IVA y subir el Formulario 110 desde el teléfono, Mis vacaciones y Mis préstamos y anticipos; desde el 05/12, pedir, cancelar y confirmar vacaciones | CU-REM-268 a 275 y 286 · aviso 26: CU-REM-310 |
 | **Pendientes** | Casos definidos que todavía no tienen pantalla | CU-REM-23 a 27 y 168 |
 
 ---
@@ -71,9 +71,9 @@ Parámetros con los que se calculan los resultados de este documento: salario m�
 
 | Código | Flujo | Pantalla | Estado | Origen |
 |---|---|---|---|---|
-| CU-REM-01 | FL-REM-1 | Remuneración › Parámetros (Generales, Bonos, Descuentos, Aportes patronales, RC-IVA, Entidades, Aprobación) | Construido · versión `f98d63d` | Propuesta D del menú, 05/10/2026 |
+| CU-REM-01 | FL-REM-1 | Remuneración › Parámetros (las nueve carpetas) | Construido · versión `f98d63d` | Propuesta D del menú, 05/10/2026 |
 
-**Descripción general.** Parámetros es una sola entrada del menú, con siete pestañas (Aportes patronales y Aprobación se sumaron el 06/10/2026). Cada valor de ley —salario mínimo, escala del bono, tasas de la Gestora, tramos del Solidario, tope, aportes patronales, alícuota del RC-IVA, UFV— se carga con su **fecha de vigencia**: un valor nuevo no pisa al anterior, que queda vigente hasta el día antes.
+**Descripción general.** Parámetros es una sola entrada del menú, con nueve carpetas desde el 24/12/2026: Generales, Bonos, Descuentos, Aportes, Horas y faltas, Novedades, RC-IVA, Entidades y Aprobación (CU-REM-330). Cada valor de ley —salario mínimo, escala del bono, tasas de la Gestora, tramos del Solidario, tope, aportes patronales, alícuota del RC-IVA, UFV— se carga con su **fecha de vigencia**: un valor nuevo no pisa al anterior, que queda vigente hasta el día antes.
 
 **2 · Escenarios ágiles de ejecución**
 
@@ -456,7 +456,7 @@ PRD: «Parámetros generales · Cómo se cambia un parámetro» · Relacionado: 
 
 | Código | Flujo | Pantalla | Estado | Origen |
 |---|---|---|---|---|
-| CU-REM-59 | FL-REM-1 | Parámetros › Bonos de ley (base y escala del bono de antigüedad) | Construido · versión `38287c1` | Pedido de Israel, 17/10/2026: «cambiemos otra sección, vamos de a poco» |
+| CU-REM-59 | FL-REM-1 | Parámetros › Bonos (base y escala del bono de antigüedad) | Construido · versión `38287c1` | Pedido de Israel, 17/10/2026: «cambiemos otra sección, vamos de a poco» |
 
 **Descripción general.** La base del bono (cuántos salarios mínimos) y la escala son dos filas con lo que rige; la escala se lee entera debajo de la suya. Se cambian en el panel lateral, con los mismos cuidados que los parámetros generales (CU-REM-58): revisión antes de guardar, confirmación aparte ante un salto grande, fecha fuera de los meses aprobados, aviso al cerrar con algo cargado y «Deshacer».
 
@@ -496,7 +496,7 @@ PRD: «Parámetros generales · Cómo se cambia un parámetro» · Relacionado: 
 
 **Escenario 7 · Camino feliz · Un mínimo programado se ve en la base** *(desde el 13/11/2026, prueba por capas)*
 - **Dado que** la base es 3 salarios mínimos y en Parámetros › Generales hay un mínimo nuevo de Bs 3.500 desde el 01/05/2027
-- **Cuando** el usuario abre Parámetros › Bonos de ley
+- **Cuando** el usuario abre Parámetros › Bonos
 - **Entonces** la fila de la base muestra el aviso «Desde el 01/05/2027: Bs 10.500,00, por el mínimo de Bs 3.500,00», aunque la base en salarios mínimos no cambie
 
 **4 · Trazabilidad**
@@ -1475,9 +1475,9 @@ Libro: RN-20 · Pendiente: CU-REM-24 (con Formulario 110).
 **Escenario 1 · Camino feliz · Los siete casos**
 - **Dado que** están cargados los siete casos de prueba
 - **Cuando** se calcula la planilla de octubre de 2026
-- **Entonces** los líquidos son: Ximena Bs 3.538,15 · Hernán Bs 31.739,09 · Mario Bs 9.866,00 · Lucía Bs 12.283,63 · Rubén Bs 4.005,74 · Daniela Bs 5.494,91 · Andrés Bs 160.812,37
-- **Y** el total es: total ganado **Bs 331.961,33** · descuentos **Bs 104.221,44** · líquido **Bs 227.739,89**
-- **Y** como ninguno de los siete tiene anticipo, «A pagar» es igual al líquido en cada fila (recalculado con el motor el 10/11/2026)
+- **Entonces** los líquidos son: Ximena Bs 3.538,15 · Hernán Bs 31.739,09 · Mario Bs 9.866,00 · Lucía Bs 12.283,63 · Rubén Bs 4.005,73 · Daniela Bs 5.494,90 · Andrés Bs 160.812,37
+- **Y** el total es: total ganado **Bs 331.961,33** · descuentos **Bs 104.221,46** · líquido **Bs 227.739,87**
+- **Y** como ninguno de los siete tiene anticipo, «A pagar» es igual al líquido en cada fila (recalculado con el motor el 10/11/2026; el 16/12/2026, Rubén y Daniela un centavo menos por el redondeo de la Gestora por componente)
 
 ---
 
@@ -1909,26 +1909,27 @@ Para probarlos: **Datos de la demo › «Bonos de la empresa de ejemplo»**, que
 |---|---|---|---|---|
 | CU-REM-41 | FL-REM-6 | Bonos › Catálogo de bonos › Nuevo bono (pantalla propia) | Construido · versiones `5254c91`, `1d6ce38` y `d8a5c70` | HTML «Bonos de la empresa · Análisis y propuesta» (16 y 17/10/2026) · HTML «Bonos · Ejemplo de mejora», v2 a v10 (19 y 20/10/2026) |
 
-**Descripción general.** Un bono se crea una vez y sale solo en cada planilla. Se crea en **una pantalla propia** con cuatro bloques numerados —**1 · Qué bono es** (nombre, descripción opcional y cómo se calcula), **2 · Cuándo corre**, **3 · A quién le toca** y **4 · Quién carga los montos** (solo en los variables)— y, a la derecha, **«Así queda»**: lo elegido en palabras, lo que cuesta, **Guardar** y lo que falta para poder guardar. Las formas de calcular son **Monto fijo**, **% del haber básico** y **Variable** (antes «Monto del mes»: repetía el nombre de la sección). Todo bono va al total ganado: cotiza a la Gestora y a la Caja y entra al RC-IVA (Ley 065). En la planilla del Ministerio todos van a «Otros bonos y pagos».
+**Descripción general.** Un bono se crea una vez y sale solo en cada planilla. Desde el 24/12/2026 **se crea por pasos** (sin subir): **1 · El bono**, **2 · Cuándo se paga**, **3 · Quiénes lo reciben**, **Quién carga los montos** (solo si cambia cada mes) y **Revisar**, con la boleta de ejemplo y el costo siempre al lado. «Seguir» se activa cuando el paso está completo y, si no, dice qué falta. **Editar** sigue siendo una sola página con cuatro bloques numerados —**1 · Qué bono es** (nombre, descripción opcional y cómo se calcula), **2 · Cuándo corre**, **3 · A quién le toca** y **4 · Quién carga los montos** (solo en los variables)— y, a la derecha, **«Así queda»**: lo elegido en palabras, lo que cuesta, **Guardar** y lo que falta para poder guardar. Las formas de calcular son **Monto fijo**, **% del haber básico** y **Variable** (antes «Monto del mes»: repetía el nombre de la sección). Todo bono va al total ganado: cotiza a la Gestora y a la Caja y entra al RC-IVA (Ley 065). En la planilla del Ministerio todos van a «Otros bonos y pagos».
 
 **2 · Escenarios ágiles de ejecución**
 
 **Escenario 1 · Camino feliz · Un monto fijo**
 - **Dado que** el usuario está en el catálogo
-- **Cuando** toca «Nuevo bono», escribe «Responsabilidad», elige «Monto fijo» Bs 500, deja «No, es indefinido» desde octubre de 2026, elige «Solo con nombre» y suma a Hernán, Lucía y Andrés
-- **Entonces** «Así queda» dice «Bs 500,00 fijo, se prorratea · Desde octubre de 2026 · indefinido · 3 · Andrés…, Hernán… y Lucía…» y «Le cuesta a la empresa al mes … Bs 1.758,15»
-- **Y** al tocar «Guardar bono» vuelve al catálogo, el bono aparece en «Corren en octubre 2026» y su historial anota «Creó el bono»
+- **Cuando** toca «Nuevo bono», escribe «Responsabilidad», elige «Monto fijo» Bs 500 y toca «Seguir»; deja «No tiene fin» y toca «Seguir»; elige «Personas que yo elija», suma a Hernán, Lucía y Andrés y toca «Seguir»
+- **Entonces** al lado la boleta de ejemplo dice «Responsabilidad 500,00», el costo pasa de «por persona Bs 586,05» a «por 3 personas Bs 1.758,15», y «Revisar» muestra el bono, desde cuándo y las tres personas, cada uno con «Cambiar»
+- **Y** al tocar «Crear bono» vuelve al catálogo, el bono aparece en «Corren en octubre 2026» y su historial anota «Creó el bono»
 
 **Escenario 2 · Camino feliz · La descripción**
 - **Dado que** el usuario escribe en «Descripción» «Para quien tiene gente a cargo»
-- **Cuando** mira el contador y «Así queda»
-- **Entonces** el contador dice cuántos caracteres de 300 lleva, y la descripción aparece debajo del nombre en «Así queda»
+- **Cuando** mira el contador y llega a «Revisar»
+- **Entonces** el contador dice cuántos caracteres de 300 lleva, y la descripción aparece debajo del nombre en «Revisar» (al editar, en «Así queda»)
 - **Y** en el catálogo el bono lleva el ícono ⓘ: al tocarlo, un globo muestra la descripción sin abrir el bono
 
 **Escenario 3 · Excepción · Falta un dato**
 - **Dado que** el formulario está a medio llenar
 - **Cuando** falta el nombre, el monto o el porcentaje, el mes de inicio, la regla de «Según Organización» o la persona en «Solo con nombre»
-- **Entonces** «Guardar bono» está apagado y debajo dice qué falta, por ejemplo «Ponle un nombre al bono» o «Agrega al menos un criterio de Organización, o una persona con nombre»
+- **Entonces** «Seguir» está apagado y al lado dice qué falta, por ejemplo «Agregue un nombre al bono» o «Escriba el monto del bono», y no se puede tocar un paso más adelante
+- **Y** a un paso ya completo se puede volver tocando su círculo
 
 **Escenario 4 · Excepción · Salir sin guardar**
 - **Dado que** el usuario cambió algo
@@ -1948,7 +1949,7 @@ HTML de análisis, versiones 4 a 7 · HTML «Bonos · Ejemplo de mejora», v2 (p
 |---|---|---|---|---|
 | CU-REM-42 | FL-REM-6 | Un bono › 3 · A quién le toca | Construido · versiones `5254c91`, `d8a5c70` y `4047f7f` (rediseño) | HTML «Bonos · Ejemplo de mejora», v3 y v9 (20/10/2026) · HTML «Bonos · Elegir personas», v1 a v5 (21/10/2026) |
 
-**Descripción general.** Tres modos: **Toda la empresa**, **Según Organización** o **Solo con nombre**. En «Según Organización» la regla son **criterios**: los **niveles que la empresa encendió en Organización**, con su nombre y en su orden, agrupados como allá (**Estructura física** y **Estructura organizacional**), más **Del cargo** (cargo, nivel de mando, tipo de cargo). **Entre criterios es «y»; dentro de uno, «o».** La unidad organizacional se elige en un árbol e incluye lo de adentro. Arriba, una **oración** dice la regla en palabras. Las personas se ven en **tablas** (no en pastillas) con buscador, filtros y páginas: «Cumplen la regla» o «Les toca», «Agregadas con nombre» y «Excluidas». **Los cargos de tipo Externo nunca entran**: no generan planilla. Quien se cambia de lugar en Organización entra o sale del bono solo. Detalle de cada parte en **CU-REM-91 a 97** (21/10/2026).
+**Descripción general.** Tres modos: **Toda la empresa**, **Según Organización** o **Solo con nombre** (al crear por pasos se llaman «Toda la empresa», «Un área o un cargo» y «Personas que yo elija»; el Excel, «Una lista en Excel»). En «Según Organización» la regla son **criterios**: los **niveles que la empresa encendió en Organización**, con su nombre y en su orden, agrupados como allá (**Estructura física** y **Estructura organizacional**), más **Del cargo** (cargo, nivel de mando, tipo de cargo). **Entre criterios es «y»; dentro de uno, «o».** La unidad organizacional se elige en un árbol e incluye lo de adentro. Arriba, una **oración** dice la regla en palabras. Las personas se ven en **tablas** (no en pastillas) con buscador, filtros y páginas: «Cumplen la regla» o «Les toca», «Agregadas con nombre» y «Excluidas». **Los cargos de tipo Externo nunca entran**: no generan planilla. Quien se cambia de lugar en Organización entra o sale del bono solo. Detalle de cada parte en **CU-REM-91 a 97** (21/10/2026).
 
 **2 · Escenarios ágiles de ejecución**
 
@@ -2650,24 +2651,24 @@ Cadena de aprobación (CU-REM-36) · La aprobación propia por bono (opción B) 
 |---|---|---|---|---|
 | CU-REM-63 | FL-REM-6 | Bonos › Catálogo de bonos | Construido · versión `d8a5c70` | HTML «Bonos · Ejemplo de mejora», v1 a v5 (19 y 20/10/2026): «todo grande», «todo junto» y empresas de hasta 2.500 personas |
 
-**Descripción general.** El catálogo es una tabla de **un dato por columna** —Bono (con ⓘ si tiene descripción), Cálculo (etiqueta de color y valor), Vigencia, Personas (el número; la regla al pasar el mouse), el mes y el Costo—, **agrupada** en «Corren en {mes}» y «No corren en {mes}», con una **fila de total**. Arriba, una franja con los bonos activos, las personas con bono y lo que cuestan, y un **aviso de lo que falta cargar** en los variables. Filtros: Activos, Variables, Con montos pendientes, Desactivados, y por sucursal; buscador por nombre o descripción; orden por nombre o por monto. Cada grupo muestra los primeros 8 y «Ver N más».
+**Descripción general.** *(rediseñado el 24/12/2026, sin subir)* Arriba, en recuadros: **cuánto le cuestan a la empresa** los bonos del mes, en verde, y cuántas personas tienen bono. Debajo, buscador (nombre o descripción) y tres filtros desplegables: estado (Activos, Con montos pendientes, Desactivados), tipo y sucursal. Una sola tabla: Bono (con ⓘ si tiene descripción), Cuánto se paga, Vigencia, Personas (la regla al pasar el mouse), el mes y Costo empresa (con «?»), y la fila «Total». Los que no corren van al final, en gris, con «No corre». Lo que falta cargar o aceptar se dice en la fila del bono. Se ordena por nombre o por monto y va de a 10 por página.
 
 **2 · Escenarios ágiles de ejecución**
 
 **Escenario 1 · Camino feliz · Lo que se ve**
 - **Dado que** están los bonos de ejemplo en octubre
 - **Cuando** el usuario abre el catálogo
-- **Entonces** ve 4 bonos en «Corren en octubre 2026» y «Proyecto ERP» en «No corren», el total «Bs 4.200,00 · Bs 4.922,82», y la comisión con «0,00» y «0/2»
+- **Entonces** ve 5 bonos: los 4 que corren primero y «Proyecto ERP» al final con «No corre»; el total «4.200,00 · 4.922,82», y la comisión con «0,00»
 
 **Escenario 2 · Camino feliz · Lo que falta**
 - **Dado que** la comisión no tiene montos aceptados
-- **Cuando** el usuario mira arriba de la tabla
-- **Entonces** dice «Faltan 2 montos por cargar en un bono variable: Comisión de ventas (2)», con «Ir a la carga mensual →»
+- **Cuando** el usuario mira la fila de «Comisión de ventas»
+- **Entonces** dice «2 montos pendientes», y al tocarlo se abre la carga del mes de ese bono
 
 **Escenario 3 · Camino feliz · Filtrar y buscar**
 - **Dado que** el usuario elige «Sucursal Sopocachi» en el filtro de sucursal
 - **Cuando** mira la tabla
-- **Entonces** quedan solo los bonos que le tocan a alguien de esa sucursal; con «Variables» quedan solo los variables
+- **Entonces** quedan solo los bonos que le tocan a alguien de esa sucursal; con el tipo «Variable» quedan solo los variables
 
 **Escenario 4 · Camino feliz · Abrir**
 - **Dado que** el usuario toca una fila
@@ -2815,7 +2816,7 @@ HTML «Bonos · Ejemplo de mejora», v3 · Referencia de Refero: la barra de acc
 |---|---|---|---|---|
 | CU-REM-68 | FL-REM-7 | Descuentos › Catálogo de descuentos | Construido · versión `abff376` | HTML «Descuentos · Ejemplo de diseño», v1 a v7 |
 
-**Descripción general.** Los descuentos que hace la empresa, como el catálogo de bonos: un resumen (descuentos activos y cuántos «a una persona», personas con descuento en el mes, lo que se descuenta y **cuántas personas pasan el tope**), un aviso cuando alguien pasa el tope o faltan montos, filtros (Activos, Variables, Con montos pendientes, Desactivados y **Categoría**, con buscador y varias a la vez) y la tabla: descuento con su ⓘ, **categoría con un punto de color**, cálculo, vigencia, personas y el monto del mes. **Los préstamos y los descuentos a una persona son una fila cada uno** que lleva a su pantalla. «Nuevo descuento» pregunta **«Para un grupo»** (el editor) o **«A una persona»** (la ventana corta). Sin «costo para la empresa»: un descuento no cuesta.
+**Descripción general.** *(rediseñado el 24/12/2026, sin subir)* Los descuentos que hace la empresa, igual que el catálogo de bonos (CU-REM-63): arriba, en recuadros, lo que se descuenta en el mes, las personas con descuento y **cuántas pasan el tope**; un aviso cuando alguien pasa el tope; buscador y filtros desplegables (estado, tipo y **categoría**, con buscador y varias a la vez); y la tabla: descuento con su ⓘ, **categoría con un punto de color**, cuánto se descuenta, vigencia, personas y el monto del mes. **Los préstamos y los descuentos a una persona son una fila cada uno** que lleva a su pantalla. «Nuevo descuento» pregunta **«Para un grupo»** (el editor) o **«A una persona»** (la ventana corta). Sin «costo para la empresa»: un descuento no cuesta.
 
 **Datos de prueba.** Datos de la demo › **«Descuentos de la empresa de ejemplo»** (carga los siete casos si faltan): Seguro de salud privado (Seguros, Bs 150 a 70, 71, 73 y 76, pide autorización y a Andrés le falta), Cooperativa de ahorro (categoría propia, Bs 100 a 72 y 74), Uniformes (Bs 120 por tres meses a Ventas), Pérdida de ítems y Atrasos (variables), un préstamo de Bs 6.000 en 12 cuotas a Rubén (74) y un descuento a una persona de Bs 900 en 3 cuotas a Mario (72). Pérdida de ítems ya trae Bs 600 a Rubén y Bs 140 a Daniela; Atrasos, Bs 35 a Daniela.
 
@@ -2824,7 +2825,7 @@ HTML «Bonos · Ejemplo de mejora», v3 · Referencia de Refero: la barra de acc
 **Escenario 1 · Camino feliz · El resumen y el aviso del tope**
 - **Dado que** se cargaron los descuentos de ejemplo
 - **Cuando** el usuario entra al catálogo
-- **Entonces** ve «1 persona topada por el 20 %» y el aviso «Una persona pasa el tope del 20 % en octubre: … quedan Bs 282,20 para el mes siguiente»
+- **Entonces** ve «Persona que pasa el tope del 20 %: 1» y el aviso «Una persona pasa el tope del 20 % en octubre: … quedan Bs 282,20 para el mes siguiente»
 - **Y** la fila del seguro suma Bs 450,00 (a Andrés no se le descuenta: le falta la autorización)
 
 **Escenario 2 · Camino feliz · Filtrar por categoría**
@@ -2850,7 +2851,7 @@ HTML «Descuentos · Ejemplo de diseño», v1 (catálogo), v3 (el menú de «Nue
 |---|---|---|---|---|
 | CU-REM-69 | FL-REM-7 | Descuentos › Catálogo › un descuento | Construido · versión `abff376` | HTML «Descuentos · Ejemplo de diseño», v1 a v5 |
 
-**Descripción general.** La pantalla del bono, con lo propio del descuento: **1 Qué descuento es** (nombre, descripción, **categoría** en un selector con buscador —«De base» y «De la empresa», en dos columnas, con cuántos descuentos usa cada una— y, si no existe, **«+ Crear la categoría»** ahí mismo; **Monto fijo** o **Variable**, sin prorrateo), **2 Cuándo corre** y **3 A quién le toca** (igual que los bonos, con Organización), **4 Quién carga** si es variable (igual que los bonos) o **Respaldo** si es fijo: la autorización firmada de cada persona (PDF, imagen o Word); mientras falte, a esa persona no se le descuenta. «Así queda» dice en qué lugar del orden del tope entra.
+**Descripción general.** Desde el 24/12/2026 (sin subir) **se crea por pasos**, como el bono (CU-REM-41): El descuento, Cuándo se descuenta, A quiénes, **Autorización** (si es fijo) o **Quién carga los montos** (si cambia cada mes) y Revisar. Al lado se ve cómo sale en la boleta, cuánto se descuenta y el lugar en el tope. Al **editar**, la pantalla del bono, con lo propio del descuento: **1 Qué descuento es** (nombre, descripción, **categoría** en un selector con buscador —«De base» y «De la empresa», en dos columnas, con cuántos descuentos usa cada una— y, si no existe, **«+ Crear la categoría»** ahí mismo; **Monto fijo** o **Variable**, sin prorrateo), **2 Cuándo corre** y **3 A quién le toca** (igual que los bonos, con Organización), **4 Quién carga** si es variable (igual que los bonos) o **Respaldo** si es fijo: la autorización firmada de cada persona (PDF, imagen o Word); mientras falte, a esa persona no se le descuenta. «Así queda» dice en qué lugar del orden del tope entra.
 
 **2 · Escenarios ágiles de ejecución**
 
@@ -2867,8 +2868,8 @@ HTML «Descuentos · Ejemplo de diseño», v1 (catálogo), v3 (el menú de «Nue
 
 **Escenario 3 · Excepción · Sin datos**
 - **Dado que** falta el nombre, el monto o a quién le toca
-- **Cuando** el usuario mira «Guardar»
-- **Entonces** el botón está apagado y abajo dice qué falta
+- **Cuando** el usuario mira «Seguir» (al crear) o «Guardar cambios» (al editar)
+- **Entonces** el botón está apagado y dice qué falta
 
 **4 · Trazabilidad**
 HTML «Descuentos · Ejemplo de diseño», v2 (A quién le toca con Organización), v4 y v5 (categorías a escala) · Refero: el selector con buscador de Mercury.
@@ -3342,7 +3343,7 @@ Análisis v2 (punto 2) · libro, parámetro `envio_automatico_boleta_al_aprobar`
 - **Dado que** la planilla de octubre se aprobó con los descuentos de ejemplo
 - **Cuando** el usuario abre la boleta de Rubén Condori (74)
 - **Entonces** ve Haber básico 3.500,00 · Bono de antigüedad 1.089,00 (7 años) · Total ganado 4.589,00
-- **Y** en descuentos, Gestora 583,26 · RC-IVA 0,00 · «Préstamo de la empresa · cuota 1 de 12 · saldo Bs 5.500,00» 500,00 · los demás descuentos, y «quedan Bs … para noviembre» en el que llegó topado
+- **Y** en descuentos, Gestora 583,27 · RC-IVA 0,00 · «Préstamo de la empresa · cuota 1 de 12 · saldo Bs 5.500,00» 500,00 · los demás descuentos, y «quedan Bs … para noviembre» en el que llegó topado
 - **Y** el total de descuentos y el líquido son los mismos de la planilla
 
 **Escenario 2 · Camino feliz · De dónde sale cada monto**
@@ -3415,7 +3416,7 @@ Análisis v1 (HU-BOL-024 de la propuesta) · Fabiola, 05/10.
 - **Dado que** la Gestora sale en una línea
 - **Cuando** el usuario elige «Desglosado»
 - **Entonces** la vista previa muestra cada componente (renta de vejez 10 %, riesgo común 1,71 %, comisión 0,5 %, aporte solidario 0,5 %) y la columna de descuentos titila en verde
-- **Y** la suma de los componentes es igual a la línea única (el último absorbe el centavo del redondeo)
+- **Y** la suma de los componentes es igual a la línea única (cada componente se redondea al centavo por separado y la línea única es su suma, 16/12/2026)
 
 **Escenario 3 · Camino feliz · Subir la firma**
 - **Dado que** no hay firma cargada
@@ -4718,7 +4719,7 @@ Decisiones C1, C2, C3, P1a y P1b del HTML «Propuestas tras tus comentarios» (3
 **Escenario 2 · Camino feliz · La boleta**
 - **Dado que** la planilla de diciembre está aprobada
 - **Cuando** se abre la boleta de Rubén
-- **Entonces** dice «Líquido pagable Bs 3.405,74», debajo «Quincena · pagada el 15/12/2026 · 1.750,00» y «Anticipo · pagado el 22/12/2026 · 2.000,00», y al final «A pagar»
+- **Entonces** dice «Líquido pagable Bs 3.405,73», debajo «Quincena · pagada el 15/12/2026 · 1.750,00» y «Anticipo · pagado el 22/12/2026 · 2.000,00», y al final «A pagar»
 
 **Escenario 3 · Borde · Una planilla aprobada antes**
 - **Dado que** la planilla de octubre se aprobó antes del 03/11/2026
@@ -4840,15 +4841,15 @@ CU-REM-74 · CU-REM-131.
 **2 · Escenarios ágiles de ejecución**
 
 **Escenario 1 · Camino feliz · De fábrica**
-- **Dado que** Rubén tiene un líquido de Bs 3.405,74 y cobró Bs 1.750 de quincena y Bs 2.000 de anticipo puntual
+- **Dado que** Rubén tiene un líquido de Bs 3.405,73 y cobró Bs 1.750 de quincena y Bs 2.000 de anticipo puntual
 - **Cuando** se calcula la planilla de diciembre
-- **Entonces** su «A pagar» es 0,00 y quedan Bs 344,26 por recuperar en una cuota desde enero
+- **Entonces** su «A pagar» es 0,00 y quedan Bs 344,27 por recuperar en una cuota desde enero
 - **Y** aparece la observación «Anticipos mayores que el líquido»
 
 **Escenario 2 · Camino feliz · Un acuerdo con la persona**
 - **Dado que** la planilla está en borrador
 - **Cuando** en «Decidir» se escribe «Pagar igual este mes» 500 y «Recuperar en» 3 cuotas, y se guarda
-- **Entonces** su «A pagar» es 500,00 y quedan Bs 844,26 por recuperar, Bs 281,42 por mes
+- **Entonces** su «A pagar» es 500,00 y quedan Bs 844,27 por recuperar, Bs 281,42 por mes
 - **Y** la bitácora dice «Rubén Condori Mamani: se le paga Bs 500,00 este mes y el resto en 3 cuotas»
 
 **Escenario 3 · Camino feliz · Cambiar lo de fábrica**
@@ -4881,7 +4882,7 @@ CU-REM-131 · CU-REM-136 · consulta a Fabiola «Anticipo mayor que el sueldo» 
 **2 · Escenarios ágiles de ejecución**
 
 **Escenario 1 · Camino feliz**
-- **Dado que** diciembre se aprobó con Bs 844,26 de Rubén por recuperar en 3 cuotas
+- **Dado que** diciembre se aprobó con Bs 844,27 de Rubén por recuperar en 3 cuotas
 - **Cuando** se genera la planilla de enero
 - **Entonces** su «Anticipo por recuperar» dice 281,42 («De 12/2026: cuota 1 de 3») y su «A pagar» es el líquido menos 281,42
 - **Y** la boleta de enero lo muestra en «Ya pagado en el mes» como «Anticipo de diciembre por recuperar · cuota 1 de 3»
@@ -5183,7 +5184,7 @@ CU-REM-129 (el guardado en el momento del clic).
 
 | Código | Flujo | Pantalla | Estado | Origen |
 |---|---|---|---|---|
-| CU-REM-142 | FL-REM-1 · FL-REM-7 | Descuentos › Configuración · Parámetros › Descuentos de ley | Construido · versión `6fad05d` | Pedido de Israel, 04/11/2026: «eso lo podemos colocar en la sección de descuentos, ya que va relacionado» |
+| CU-REM-142 | FL-REM-1 · FL-REM-7 | Descuentos › Configuración · Parámetros › Descuentos | Construido · versión `6fad05d` | Pedido de Israel, 04/11/2026: «eso lo podemos colocar en la sección de descuentos, ya que va relacionado» |
 
 **Historia de usuario.** **Como** quien configura la planilla, **quiero** encontrar lo que mi empresa decide de sus descuentos, préstamos y anticipos dentro del menú Descuentos, **para** no tener que saber que está en Parámetros, debajo de los de ley.
 
@@ -5198,7 +5199,7 @@ CU-REM-129 (el guardado en el momento del clic).
 
 **Escenario 2 · Positivo · Parámetros queda con lo de ley**
 - **Dado que** se abre Parámetros
-- **Cuando** se elige la pestaña «Descuentos de ley»
+- **Cuando** se elige la pestaña «Descuentos»
 - **Entonces** se ven la Gestora, el tope de la base de aportes, el Aporte Nacional Solidario y los tipos de asegurado, y un enlace a Descuentos › Configuración; no aparecen el tope del 20 %, las categorías, el interés ni la aprobación
 
 **Escenario 3 · Positivo · Los cambios siguen igual**
@@ -5209,7 +5210,7 @@ CU-REM-129 (el guardado en el momento del clic).
 **Escenario 4 · Positivo · Los textos apuntan al lugar nuevo**
 - **Dado que** se registra un préstamo, se edita un descuento o se abre «Decidir» en la planilla
 - **Cuando** se lee de dónde salen el interés, la aprobación, el orden o las cuotas
-- **Entonces** dice «Descuentos › Configuración»
+- **Entonces** dice «Configuración › Descuentos», como está en el menú desde el 24/12/2026
 
 **Escenario agregado (05/11/2026) · Positivo · Nueva categoría en su lugar**
 - **Dado que** se está en Descuentos › Configuración
@@ -8201,7 +8202,7 @@ CU-REM-219, CU-REM-221.
 
 # FL-REM-14 · Aportes especiales: jubilados y mayores de 65
 
-Para probarlos: Planilla de sueldos › Aportes especiales. En la demo, Mario Quiroga Arce (67 años, jubilado desde 09/2024, su ficha dice que no aporta) aparece en «Para revisar». Los montos de las pruebas automáticas usan un total ganado de 8.000.
+Para probarlos: Planilla de sueldos › Aportes especiales. En la demo, Mario Quiroga Arce (67 años, jubilado desde 09/2024, su ficha dice que no aporta) aparece en «Para revisar». **Desde el 14/12 (aviso 27)** Mario aparece en «Para revisar › Faltan datos»: su ficha está guardada a la antigua (no afiliado y jubilado). La pantalla cambió: ver CU-REM-314 a 318; los casos 231, 233 y 234 quedan reemplazados en lo que digan de la ventana y de «Otro caso». Para tener un caso de cada tipo: Datos de la demo › «Jubilados y mayores de 65 de ejemplo» (siete personas, 660–666). Los montos de las pruebas automáticas usan un total ganado de 8.000.
 
 ---
 
@@ -8375,6 +8376,174 @@ CU-REM-232.
 
 ---
 
+
+---
+
+## CU-REM-314 · Las preguntas de jubilado y las tasas, en la ficha
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-314 | FL-REM-14 | Personas › Colaborador › Editar › 2.3 › Datos de Gestora Pública | Construido · probado en Chrome el 14/12 con Mario Quiroga Arce · **falta la revisión de Israel** | Israel, 14/12/2026: respuestas P1 a P7 del HTML «Ficha y Aportes especiales conectados · Flujos y pantallas»; «que sea un botón de alerta» (maqueta con el diseño del prototipo) |
+
+**Historia de usuario.** **Como** RRHH, **quiero** registrar en la ficha si la persona está afiliada, si es jubilada y si sigue aportando, y ver ahí mismo las tasas que va a pagar, **para** no tener que ir a otra pantalla a terminar el trabajo.
+
+**Descripción general.** La pregunta 3.43 ahora dice «¿Está afiliado a la Gestora?». Con Sí aparecen «¿Está jubilado?»; con Sí, «Fecha de jubilación», «Aporte al SIP como jubilado» (Sigue aportando / Decidió no aportar) y «Resolución de jubilación» (opcional); con «Decidió no aportar», «Desde (fecha del trámite)» y «Resolución de la Gestora» (opcional). Al pie de la tarjeta está el bloque «Tasas de la Gestora», el mismo de Aportes especiales: las siete casillas, desde qué mes, «Sugerido por Souly», «Ajustado por RRHH» o —desde el 15/12— «Por revisar» (lo guardado no es lo que sugiere Souly y nadie lo ha decidido), y lo guardado hoy → lo que queda al guardar. Se guarda con «Guardar cambios» de la ficha.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Registrar a un jubilado que decidió no aportar**
+- **Dado que** Mario (67 años) está guardado como no afiliado
+- **Cuando** en su ficha se marca afiliado Sí, jubilado Sí y «Decidió no aportar»
+- **Entonces** las casillas siguen la sugerencia: persona 1 % (sin renta de vejez ni riesgo común), empresa 5,5 % (sin riesgo profesional), y debajo dice «Hoy guardado: Sin afiliación: no aporta · 0 %» → «Al guardar: Jubilado, decidió no aportar · 1 % · 5,5 %»
+
+**Escenario 2 · Alternativo · Afiliado No**
+- **Cuando** se marca afiliado No
+- **Entonces** desaparecen las preguntas de jubilado y el bloque de tasas; si estaba en Aportes especiales, al guardar sale de la lista desde ese mes
+
+**Escenario 3 · Alternativo · Editar otra cosa**
+- **Cuando** se cambia solo el teléfono de la persona y se guarda
+- **Entonces** la lista de Aportes especiales no cambia
+
+**3 · Relación con otros casos**
+
+CU-REM-315, CU-REM-316, CU-REM-232.
+
+---
+
+## CU-REM-315 · Distinto de lo sugerido: el motivo es obligatorio
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-315 | FL-REM-14 | La ficha (2.3) y Aportes especiales › la persona | Construido · probado en Chrome el 14/12 con Mario Quiroga Arce · **falta la revisión de Israel** | Israel, 14/12/2026: respuestas P1 a P7 del HTML «Ficha y Aportes especiales conectados · Flujos y pantallas»; «que sea un botón de alerta» (maqueta con el diseño del prototipo) |
+
+**Historia de usuario.** **Como** RRHH, **quiero** poder cambiar cualquier casilla, **para** cubrir casos que la regla no prevé, dejando escrito por qué.
+
+**Descripción general.** Ya no hay «Otro caso». Si las casillas quedan distintas de lo que sugiere Souly, el chip dice «Ajustado por RRHH» y aparece «Motivo», obligatorio. Sin motivo no se guarda: el aviso en rojo dice «Escriba el motivo…» y, desde la ficha, lleva al paso de la Gestora. Con motivo, Souly no vuelve a avisar por esa persona.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Excepción · Sin motivo**
+- **Dado que** Mario está en «Decidió no aportar» con la sugerencia puesta
+- **Cuando** se desmarca «Provivienda» y se elige «Guardar cambios»
+- **Entonces** no se guarda, aparece «Motivo» y el aviso rojo
+
+**Escenario 2 · Camino feliz · Con motivo**
+- **Cuando** se escribe el motivo y se guarda
+- **Entonces** en Aportes especiales sale Mario con persona 1 %, empresa 3,5 % y «motivo: «…»», y el historial dice «Tasas guardadas (desde la ficha)» con el nombre de quien guardó
+
+**3 · Relación con otros casos**
+
+CU-REM-314, CU-REM-317.
+
+---
+
+## CU-REM-316 · El botón de alerta y «Para revisar»
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-316 | FL-REM-14 | Planilla de sueldos › Aportes especiales › Para revisar | Construido · probado en Chrome el 14/12 con Mario Quiroga Arce · **falta la revisión de Israel** | Israel, 14/12/2026: respuestas P1 a P7 del HTML «Ficha y Aportes especiales conectados · Flujos y pantallas»; «que sea un botón de alerta» (maqueta con el diseño del prototipo) |
+
+**Historia de usuario.** **Como** RRHH de una empresa grande, **quiero** ver los avisos en una pantalla aparte, con filtros, **para** que 30 avisos no tapen la lista.
+
+**Descripción general.** Arriba de la lista hay una sola línea: «N personas para revisar · 2 cumplieron 65 · 1 decidieron no aportar… · Ver y resolver ›». Lleva a «Para revisar», que tiene filtros (Todos, Cumplieron 65, Decidieron no aportar, Tasas distintas, Faltan datos) con su número, búsqueda por nombre y la tabla con qué pasa, lo de hoy y lo sugerido. Cada fila: «Ahora no» (lo esconde solo ese mes) y «Revisar y guardar» (la página de la persona, con lo sugerido ya puesto: basta tocar Guardar, y en la lista sale «Deshacer»; desde el 15/12); las de «Faltan datos»: «Completar en la ficha», que abre la ficha con «Datos de Gestora Pública» desplegada y el campo resaltado (desde el 15/12). El aviso de 65 sale todos los meses mientras no se resuelva, también para quien ya está en la lista.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Entrar desde la alerta**
+- **Dado que** hay avisos en el mes
+- **Cuando** se elige «Ver y resolver ›»
+- **Entonces** se abre «Para revisar · Diciembre 2026» con los filtros y su número
+
+**Escenario 2 · Alternativo · Ahora no**
+- **Cuando** se elige «Ahora no» en una fila
+- **Entonces** esa fila desaparece en este mes; al elegir el mes siguiente vuelve
+
+**Escenario 3 · Alternativo · Sin avisos**
+- **Cuando** no hay nada que revisar
+- **Entonces** no se ve la alerta en la lista; «Para revisar» dice «Nada para revisar»
+
+**Escenario 4 · Camino feliz · Revisar y guardar (QA 15/12)**
+- **Dado que** Gloria (664, 68 años, decidió no aportar) sale en «Para revisar» y todavía aporta como todos
+- **Cuando** se toca «Revisar y guardar» y en su página se toca Guardar, sin cambiar nada
+- **Entonces** el chip dice «Sugerido por Souly», «Al guardar» dice Persona 1 % · Empresa 5,5 %, y al guardar entra a la lista y sale de «Para revisar»
+- **Y** «Deshacer» en el aviso la saca de nuevo
+- **Y** si en cambio se abre su página directamente (no desde «Para revisar»), el chip dice «Por revisar», la caja amarilla ofrece «Usar lo sugerido» y Guardar sin tocarla no cambia nada
+
+**3 · Relación con otros casos**
+
+CU-REM-317, CU-REM-318.
+
+---
+
+## CU-REM-317 · Aplicar lo sugerido a varias personas
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-317 | FL-REM-14 | Planilla de sueldos › Aportes especiales › Para revisar | Construido · probado en Chrome el 14/12 con Mario Quiroga Arce · **falta la revisión de Israel** | Israel, 14/12/2026: respuestas P1 a P7 del HTML «Ficha y Aportes especiales conectados · Flujos y pantallas»; «que sea un botón de alerta» (maqueta con el diseño del prototipo) |
+
+**Historia de usuario.** **Como** RRHH, **quiero** aplicar lo que sugiere Souly a varias personas de una vez, **para** no entrar a 30 páginas a tocar Guardar.
+
+**Descripción general.** Las filas de tasas (no las de «Faltan datos») tienen casilla. «Seleccionar todas las de tasas (N)» marca las que se ven con el filtro. «Aplicar lo sugerido desde Diciembre 2026» guarda, para cada una, las tasas sugeridas desde ese mes, con el nombre de quien lo hizo y «(desde Para revisar)» en el historial. El aviso trae «Deshacer». Es lo mismo que entrar una por una y guardar.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz**
+- **Dado que** hay dos personas que cumplieron 65
+- **Cuando** se filtran, se seleccionan todas y se elige «Aplicar lo sugerido…»
+- **Entonces** las dos pasan a la lista con 11 % / 5,5 % desde ese mes, salen de «Para revisar» y el aviso dice «2 personas actualizadas…» con «Deshacer»
+
+**Escenario 2 · Alternativo · Nada marcado**
+- **Cuando** no hay ninguna casilla marcada
+- **Entonces** el botón queda apagado
+
+**3 · Relación con otros casos**
+
+CU-REM-316, CU-REM-232.
+
+---
+
+## CU-REM-318 · La página de la persona: Agregar y Ver · Cambiar
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-318 | FL-REM-14 | Planilla de sueldos › Aportes especiales › Agregar persona · la persona | Construido · probado en Chrome el 14/12 con Mario Quiroga Arce · página rehecha en dos columnas el 14/12 (probada con Víctor y Rosa) · **falta la revisión de Israel** | Israel, 14/12/2026: respuestas P1 a P7 del HTML «Ficha y Aportes especiales conectados · Flujos y pantallas»; «que sea un botón de alerta» (maqueta con el diseño del prototipo) |
+
+**Historia de usuario.** **Como** RRHH, **quiero** agregar o cambiar a alguien desde Remuneración con las mismas preguntas que la ficha, **para** que los dos lados digan siempre lo mismo.
+
+**Descripción general.** Ya no hay ventana. «Agregar persona» es una página con buscador y los activos que no están en la lista, los de más edad arriba; quien no está afiliado dice «No afiliado: primero la ficha». Si en la ficha es jubilado pero falta «Aporte al SIP», la situación dice «Jubilado, falta si sigue aportando» (antes decía «sigue aportando»; corregido el 15/12). «Elegir» o «Ver · Cambiar» abre la página de la persona, en dos columnas: a la izquierda las preguntas de jubilado de su ficha, los respaldos (opcionales, en una línea cada uno), las tasas y el historial; a la derecha, fijo al bajar, «Al guardar»: desde qué mes, hoy → al guardar, «Guardar» y «Cancelar». Lo que se guarda ahí cambia también su ficha. «Quitar» sigue pidiendo confirmar y desde qué mes. El mes que se mira viaja en la dirección (`?mes=2027-04`).
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Ver · Cambiar**
+- **Dado que** Mario está en la lista
+- **Cuando** se elige «Ver · Cambiar», se cambia algo y se guarda
+- **Entonces** vuelve a la lista con el aviso «guardado. Se ve igual en su ficha», y al abrir su ficha está igual
+
+**Escenario 2 · Alternativo · No afiliado**
+- **Cuando** se abre la página de alguien no afiliado
+- **Entonces** dice que primero se corrija la afiliación en su ficha, y el botón es «Ir a la ficha»
+
+**Escenario 3 · Diseño · La página proporcionada (rehecha el 14/12, Israel: «está todo desproporcional»)**
+- **Dado que** Víctor (663, datos de ejemplo) está en la lista y tiene historial
+- **Cuando** se abre «Ver · Cambiar» en una pantalla de computadora
+- **Entonces** arriba se ven su foto, nombre, cargo, edad y la etiqueta «En Aportes especiales»; a la izquierda «Situación en la Gestora» (preguntas en dos columnas, cada respaldo en una sola línea), «Tasas de la Gestora» y el historial como línea de tiempo; a la derecha «Al guardar» con persona y empresa en números grandes y los botones Guardar y Cancelar, que siguen a la vista al bajar
+- **Y** si se desmarca «Provivienda» y se guarda sin motivo, la etiqueta pasa a «Ajustado por RRHH», «Al guardar» muestra Empresa 3,5 % resaltado y el aviso «Escriba el motivo…» sale junto al botón Guardar
+- **Y** en una pantalla angosta (menos de 1.100 px) las dos columnas se apilan
+
+**3 · Relación con otros casos**
+
+CU-REM-231, CU-REM-234, CU-REM-314.
+
 # FL-REM-15 · Novedades del mes: horas, faltas, licencia sin goce y atrasos
 
 Para probarlos: un mes en borrador › 2 · Novedades. Los montos de los escenarios salen de las pruebas automáticas del motor (casos del HTML «Novedades del mes», 06/11).
@@ -8529,6 +8698,8 @@ CU-REM-236, CU-REM-237.
 # FL-REM-16 · Vacaciones: el saldo y el kárdex
 
 Para probarlos: Remuneración › Vacaciones. Los números de la escala salen de las pruebas automáticas del motor.
+
+> **05/12/2026 (aviso 23):** las pantallas de CU-REM-240 a 243 cambiaron: Vacaciones es un submenú de pantallas completas y lo que se hacía en ventanas (registrar, ajustar, saldo inicial, configuración) tiene ahora su pantalla o un recuadro en la misma pantalla. Las reglas y los números de esos casos siguen valiendo. Los casos de las pantallas nuevas son CU-REM-276 a 287, al final del documento.
 
 ---
 
@@ -8718,7 +8889,7 @@ CU-REM-245.
 
 **Historia de usuario.** **Como** quien arma la planilla, **quiero** que quien se va cobre hasta su día y después ya no aparezca, **para** no pagar de más.
 
-**Descripción general.** En el mes del retiro: días pagados hasta la fecha de retiro (si entró ese mes, del ingreso al retiro), con el aviso «Se retira el …: cobra N días (Retiros)». Los bonos por días se prorratean; el bono de antigüedad solo si la empresa lo eligió. Desde el mes siguiente queda fuera: «Se retiró el … (Retiros): ya no entra a las planillas». Una planilla abierta pide recalcular.
+**Descripción general.** En el mes del retiro: días pagados hasta la fecha de retiro (si entró ese mes, del ingreso al retiro), con el aviso «Se retira el …: cobra N días (Retiros)». Los bonos por días se prorratean; el bono de antigüedad también, de fábrica desde el 15/12/2026 (aviso 28, CU-REM-325), salvo que la empresa elija «va entero». Desde el mes siguiente queda fuera: «Se retiró el … (Retiros): ya no entra a las planillas». Una planilla abierta pide recalcular.
 
 **2 · Escenarios ágiles de ejecución**
 
@@ -8828,7 +8999,7 @@ CU-REM-246.
 
 **Historia de usuario.** **Como** empresa, **quiero** elegir cómo se calcula el finiquito, **para** que siga mi política.
 
-**Descripción general.** Año de 360 (de fábrica) o 365; con quinquenio cobrado, método A (de fábrica) o B; el RC-IVA de la vacación entre las cuatro opciones (de fábrica, planilla tributaria con descuento en el finiquito, a validar con Fabiola); el bono de antigüedad en el mes del retiro: se prorratea o va entero (sin opción de fábrica).
+**Descripción general.** Año de 360 (de fábrica) o 365; con quinquenio cobrado, método A (de fábrica) o B; el RC-IVA de la vacación entre las cuatro opciones (de fábrica, planilla tributaria con descuento en el finiquito, a validar con Fabiola); el bono de antigüedad en el mes del retiro: se prorratea o va entero (sin opción de fábrica). **Desde el 14-15/12/2026 (aviso 28)** es una pantalla protegida con dos reglas nuevas y el bono prorrateado de fábrica: ver CU-REM-323 a 325.
 
 **2 · Escenarios ágiles de ejecución**
 
@@ -9082,7 +9253,7 @@ CU-REM-230.
 
 # FL-REM-20 · Archivo de novedades (Planillas sin Asistencia)
 
-Para probarlos: Parámetros › Archivo de novedades, y un mes en borrador › 2 · Novedades › «Subir Excel».
+Para probarlos: Parámetros › Novedades, y un mes en borrador › 2 · Novedades › «Subir Excel».
 
 ---
 
@@ -9092,7 +9263,7 @@ Para probarlos: Parámetros › Archivo de novedades, y un mes en borrador › 2
 
 | Código | Flujo | Pantalla | Estado | Origen |
 |---|---|---|---|---|
-| CU-REM-256 | FL-REM-20 | Parámetros › Archivo de novedades | Construido · versión `b1f672b` · probado en Brave el 23/11 | Decisión D4 de Israel (23/11): «debe haber una sección donde puedan parametrizar los datos que van a subir a planillas y de su biométricos» |
+| CU-REM-256 | FL-REM-20 | Parámetros › Novedades | Construido · versión `b1f672b` · probado en Brave el 23/11 | Decisión D4 de Israel (23/11): «debe haber una sección donde puedan parametrizar los datos que van a subir a planillas y de su biométricos» |
 
 **Historia de usuario.** **Como** empresa sin Asistencia, **quiero** decirle a Souly cómo viene el Excel de mi reloj, **para** subirlo cada mes sin rehacerlo.
 
@@ -9806,3 +9977,1824 @@ FL-REM-16 (Vacaciones), CU-REM-264 (la vacación programada).
 **3 · Relación con otros casos**
 
 FL-REM-7 (descuentos, préstamos y anticipos), CU-REM-131 a 140.
+
+---
+
+# FL-REM-16 (aviso 23) · Vacaciones reestructuradas
+
+Para probarlos: «Datos de la demo › Vacaciones de ejemplo» (abajo a la izquierda), que lleva a Remuneración › Vacaciones › Solicitudes. Las fechas de los ejemplos salen del día en que se cargan. La app: «Ver la demo como» Lucía en el celular › Zona HR › Mis remuneraciones › Mis vacaciones.
+
+---
+
+## CU-REM-276 · Saldos: la lista, «Ver en» y la descarga
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-276 | FL-REM-16 | Vacaciones › Saldos | Construido · probado en Brave aislado el 05/12 con «Vacaciones de ejemplo» | Maqueta «Vacaciones reestructuradas» v2 aprobada por Israel el 05/12: «Queda aprobada la maqueta. Puedes implementarlo en el prototipo.» |
+
+**Historia de usuario.** **Como** quien lleva las planillas, **quiero** ver el saldo de todos con lo tomado, lo por tomar y lo pedido, **para** saber lo que se debe y lo que viene.
+
+**Descripción general.** Una fila por persona: ganados, tomados, por tomar, saldo, pedidos y vale hoy. Filtros de ubicación, un filtro de avisos (antes del año, sin saldo inicial, acumula más de 2 gestiones, falta el ingreso), páginas de 50. «Ver en» duodécimas (5 decimales) o días enteros. Descargar Excel (números exactos) o PDF. La fila abre el kárdex; «Registrar una vacación» y «Programar» arriba.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Días enteros**
+- **Dado que** una persona en su gestión en curso tiene un saldo con fracción
+- **Cuando** elige «Ver en: Días enteros»
+- **Entonces** el saldo pierde solo la fracción de la gestión en curso, cortando, y el valor en Bs no cambia
+
+**Escenario 2 · Alternativo · Quien acumula**
+- **Dado que** Rubén no tiene saldo al empezar en Souly e ingresó en 2019
+- **Cuando** se filtra «Acumula más de 2 gestiones»
+- **Entonces** aparece Rubén con su aviso
+
+**Escenario 3 · Camino feliz · Excel**
+- **Cuando** se elige Descargar › Excel
+- **Entonces** baja un .xlsx con una fila por persona y los días como números exactos
+
+**3 · Relación con otros casos**
+
+CU-REM-240, CU-REM-277.
+
+---
+
+## CU-REM-277 · El kárdex de una persona y el kárdex descargado
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-277 | FL-REM-16 | Vacaciones › Saldos › una persona · Kárdex descargado | Construido · probado en Brave aislado el 05/12 con «Vacaciones de ejemplo» | Maqueta «Vacaciones reestructuradas» v2 aprobada por Israel el 05/12: «Queda aprobada la maqueta. Puedes implementarlo en el prototipo.» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** el kárdex de cada persona en pantalla y para firmar, **para** respaldar el saldo.
+
+**Descripción general.** Encabezado con foto, cargo, unidad, ingreso y Anterior/Siguiente. Resumen (saldo, tomados, por tomar, pedidos, vale hoy, próxima vacación), la tabla por gestión como el Salar (rango de fechas, días ganados, utilizados y disponibles, total; las gestiones viejas ya usadas se juntan en una fila con «Ver una por una»), sus vacaciones y los ajustes. «Ajustar el saldo» (motivo de 6 letras o más) y «Saldo al empezar en Souly» en un recuadro de la misma pantalla. Descargar kárdex: hoja A4 para imprimir y firmar, o Excel.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Con saldo inicial**
+- **Dado que** Mario tiene saldo al empezar en Souly al 01/01 del año pasado
+- **Cuando** se abre su kárdex
+- **Entonces** lo usado antes de Souly se reparte desde la gestión más antigua y se marca «antes de Souly»
+
+**Escenario 2 · Camino feliz · La hoja para firmar**
+- **Cuando** se elige Descargar kárdex › PDF
+- **Entonces** se ve la hoja A4 con empresa, foto, antigüedad, resumen, tabla por gestión, sus vacaciones, ajustes y líneas de firma; «Imprimir o guardar como PDF»
+
+**Escenario 3 · Excepción · Ajuste sin motivo**
+- **Cuando** se escribe un ajuste con un motivo de menos de 6 letras
+- **Entonces** no deja guardar
+
+**3 · Relación con otros casos**
+
+CU-REM-241, CU-REM-242, CU-REM-276.
+
+---
+
+## CU-REM-278 · Registrar una vacación en su pantalla
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-278 | FL-REM-16 | Vacaciones › Registrar una vacación | Construido · probado en Brave aislado el 05/12 con «Vacaciones de ejemplo» | Maqueta «Vacaciones reestructuradas» v2 aprobada por Israel el 05/12: «Queda aprobada la maqueta. Puedes implementarlo en el prototipo.» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** cargar una vacación ya decidida viendo cómo se cuentan los días, **para** no equivocarme con feriados ni sábados.
+
+**Descripción general.** Persona, días completos o medio día (mañana o tarde; no aparece si la Configuración no permite medio día), desde, hasta, retorno sugerido y días (se pueden corregir y volver a lo calculado), comentario. A la derecha, «Así se cuentan los días»: una fila por fecha, con «es feriado» en los hábiles; el total y el saldo antes → después. Nace «Cargada por RRHH», aprobada, con su evento en el historial.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Una semana**
+- **Dado que** se elige de lunes a viernes
+- **Entonces** cuenta 5 días y el retorno es el lunes siguiente
+
+**Escenario 2 · Alternativo · Un feriado**
+- **Cuando** se marca el miércoles como feriado
+- **Entonces** cuenta 4 días
+
+**Escenario 3 · Excepción · Se cruza**
+- **Dado que** la persona ya tiene una vacación aprobada o pedida esos días
+- **Entonces** avisa «Se cruza con otra vacación suya» con sus fechas y estado; RRHH decide si guarda
+
+**3 · Relación con otros casos**
+
+CU-REM-242, CU-REM-264.
+
+---
+
+## CU-REM-279 · Revisar, aprobar y rechazar una solicitud
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-279 | FL-REM-16 | Vacaciones › Solicitudes · una solicitud | Construido · probado en Brave aislado el 05/12 con «Vacaciones de ejemplo» | Maqueta «Vacaciones reestructuradas» v2 aprobada por Israel el 05/12: «Queda aprobada la maqueta. Puedes implementarlo en el prototipo.» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** revisar lo pedido desde el celular con todo lo que necesito para decidir, **para** responder sin ir de pantalla en pantalla.
+
+**Descripción general.** La lista muestra «Por aprobar» de entrada, con lo que pide, el retorno y «A tener en cuenta» (antes del año, cómo queda el saldo, quién más de su unidad sale). La solicitud: papeleta, «Para decidir», quién aprueba y en qué paso va, nota para la persona, la línea de tiempo de su unidad y Anterior/Siguiente («Por aprobar: 1 de 3»). Aprobar y Rechazar se confirman en la franja de abajo. Aprobar el último paso la deja aprobada y pasa a la siguiente.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Aprobar**
+- **Dado que** Mario pide 5 días y RRHH es el único paso
+- **Cuando** se elige Aprobar… › Sí, aprobar
+- **Entonces** dice «Su saldo baja de A a A − 5», queda aprobada y se abre la siguiente por aprobar
+
+**Escenario 2 · Alternativo · Rechazar**
+- **Cuando** se elige Rechazar… con una nota de 6 letras o más
+- **Entonces** queda rechazada y la persona lee la nota en Mis solicitudes
+
+**Escenario 3 · Alternativo · Cadena de dos pasos**
+- **Dado que** la Configuración pide jefe inmediato y después RRHH
+- **Cuando** se aprueba el primer paso
+- **Entonces** sigue por aprobar y le toca a RRHH; un paso sin nadie en el cargo se salta
+
+**Escenario 4 · Excepción · Pide más de lo que tiene**
+- **Dado que** la Configuración no deja pedir más de lo que se tiene
+- **Entonces** no deja aprobar; si lo deja, queda como excepción
+
+**3 · Relación con otros casos**
+
+CU-REM-280, CU-REM-285, CU-REM-286.
+
+---
+
+## CU-REM-280 · La papeleta de vacación
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-280 | FL-REM-16 | Solicitudes o Todas › una vacación › Papeleta | Construido · probado en Brave aislado el 05/12 con «Vacaciones de ejemplo» | Maqueta «Vacaciones reestructuradas» v2 aprobada por Israel el 05/12: «Queda aprobada la maqueta. Puedes implementarlo en el prototipo.» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** imprimir la papeleta para que la firmen, **para** tener el respaldo en papel.
+
+**Descripción general.** El formulario «Solicitud de vacación» con los datos de Souly: empresa, N° y fecha, foto y datos de la persona, fechas, retorno, días, comentario, saldo antes − esta vacación = después (calculado sin esta vacación) y, si se elige, de qué gestión se descuenta (desde la más antigua). Sello según el estado (por aprobar, aprobada con fecha y quién, rechazada con motivo, anulada). Por duplicado con línea para cortar. Las casillas de arriba cambian lo que lleva para todas (Configuración › B, con deshacer).
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Por duplicado**
+- **Cuando** se abre la papeleta
+- **Entonces** salen el original para RRHH y la copia para la persona en la misma hoja
+
+**Escenario 2 · Alternativo · Sin duodécimas**
+- **Cuando** se quita «Las duodécimas»
+- **Entonces** los saldos de la papeleta salen en días enteros y el cambio queda en el historial de la Configuración
+
+**3 · Relación con otros casos**
+
+CU-REM-279, CU-REM-285.
+
+---
+
+## CU-REM-281 · Programación: el plan del año
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-281 | FL-REM-16 | Vacaciones › Programación · Programar | Construido · probado en Brave aislado el 05/12 con «Vacaciones de ejemplo» | Maqueta «Vacaciones reestructuradas» v2 aprobada por Israel el 05/12: «Queda aprobada la maqueta. Puedes implementarlo en el prototipo.» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** programar las vacaciones del año y ver quién falta, **para** planificar coberturas.
+
+**Descripción general.** Franja del plan (el año que viene desde octubre): cuántos de los que ya cumplieron el año tienen algo programado y quién falta. Lista o Calendario (persona × mes). Programar: varias filas por persona con el saldo encadenado y errores por fila (fecha pasada, se cruza, fechas al revés); «Enviar a aprobación» o «Aprobar ahora». La programada aprobada lleva la fecha límite para confirmar.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Dos filas**
+- **Dado que** se programan dos semanas para una persona
+- **Entonces** la segunda fila parte del saldo que dejó la primera
+
+**Escenario 2 · Excepción · Fecha pasada**
+- **Cuando** una fila empieza hoy o antes
+- **Entonces** dice «Solo se programa a futuro» y esa fila no se guarda
+
+**3 · Relación con otros casos**
+
+CU-REM-282, CU-REM-287.
+
+---
+
+## CU-REM-282 · Programar por lote con Excel
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-282 | FL-REM-16 | Vacaciones › Programación › Programar por lote | Construido · probado en Brave aislado el 05/12 con «Vacaciones de ejemplo» | Maqueta «Vacaciones reestructuradas» v2 aprobada por Israel el 05/12: «Queda aprobada la maqueta. Puedes implementarlo en el prototipo.» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** cargar el plan de toda la empresa desde un Excel, **para** no programar uno por uno.
+
+**Descripción general.** Cuatro pasos. (1) La plantilla trae a las personas con su código (C-001), nombre, unidad y saldo, y una hoja de instrucciones. (2) Subir el .xlsx o .csv, o usar el archivo de ejemplo. (3) Revisión fila por fila sin guardar nada: lista, con aviso (pide más que su saldo, antes del año) o con error (código sin persona, faltan fechas, al revés, fecha pasada, sin días hábiles, se cruza con otra vacación o con otra fila); descargar las filas con error con «Qué corregir». (4) Resumen. Cada vacación lleva «Por lote: archivo, fila N» en su historial.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · El archivo de ejemplo**
+- **Cuando** se elige «Usar el archivo de ejemplo»
+- **Entonces** la revisión muestra las filas listas, con aviso y con error, y deja importar solo las válidas
+
+**Escenario 2 · Excepción · Se cruza en el mismo archivo**
+- **Dado que** dos filas de la misma persona se pisan
+- **Entonces** la segunda queda con error «Se cruza con la fila N de este mismo archivo»
+
+**3 · Relación con otros casos**
+
+CU-REM-281.
+
+---
+
+## CU-REM-283 · Todas las vacaciones y anular
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-283 | FL-REM-16 | Vacaciones › Todas las vacaciones · una vacación | Construido · probado en Brave aislado el 05/12 con «Vacaciones de ejemplo» | Maqueta «Vacaciones reestructuradas» v2 aprobada por Israel el 05/12: «Queda aprobada la maqueta. Puedes implementarlo en el prototipo.» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** ver todas las vacaciones con su origen y su historia, **para** corregir y responder dudas.
+
+**Descripción general.** Filtros por estado, origen y persona; Exportar a Excel. Se pueden marcar varias y «Anular seleccionadas» con un motivo. El detalle: datos, historial (fecha y hora, qué pasó, quién, comentario), papeleta, kárdex, Anular con motivo y «Revisar» si está por aprobar.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Anular**
+- **Cuando** se anula una vacación aprobada con un motivo
+- **Entonces** los días vuelven al saldo y queda «Anulación» en el historial
+
+**Escenario 2 · Alternativo · Filtrar por origen**
+- **Cuando** se elige «Pedida desde el celular»
+- **Entonces** solo quedan esas
+
+**3 · Relación con otros casos**
+
+CU-REM-279.
+
+---
+
+## CU-REM-284 · Los reportes de vacaciones
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-284 | FL-REM-16 | Reportes › Vacaciones | Construido · probado en Brave aislado el 05/12 con «Vacaciones de ejemplo» | Maqueta «Vacaciones reestructuradas» v2 aprobada por Israel el 05/12: «Queda aprobada la maqueta. Puedes implementarlo en el prototipo.» |
+
+**Historia de usuario.** **Como** RRHH o contabilidad, **quiero** sacar los reportes de vacaciones en Excel o PDF, **para** presentarlos y provisionar.
+
+**Descripción general.** Siete reportes, cada uno en su pantalla con filtros, vista previa y «El archivo trae»: saldos a una fecha (con o sin detalle por gestión), kárdex por persona (una o todas; el Excel con una hoja por persona), vacaciones en un período, cronograma, cumplimiento del plan con semáforo, valor de los saldos (siempre exacto) y papeletas. Los días respetan «Ver en» y los decimales de la Configuración; el dinero, siempre exacto.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Saldos a una fecha**
+- **Cuando** se elige una fecha de corte anterior a hoy
+- **Entonces** cuenta solo lo tomado hasta esa fecha y se descarga en Excel o PDF
+
+**Escenario 2 · Camino feliz · Kárdex de todos**
+- **Cuando** se elige «Todas las personas» y Descargar Excel
+- **Entonces** baja un archivo con una hoja por persona
+
+**Escenario 3 · Alternativo · Sin programación**
+- **Dado que** nadie programó en el año elegido
+- **Entonces** el cumplimiento del plan dice que no hay programadas y lleva a Programación
+
+**3 · Relación con otros casos**
+
+CU-REM-276, CU-REM-277.
+
+---
+
+## CU-REM-285 · La configuración de vacaciones: A a E
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-285 | FL-REM-16 | Vacaciones › Configuración | Construido · probado en Brave aislado el 05/12 con «Vacaciones de ejemplo» | Maqueta «Vacaciones reestructuradas» v2 aprobada por Israel el 05/12: «Queda aprobada la maqueta. Puedes implementarlo en el prototipo.» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** decidir cómo funcionan las vacaciones en mi empresa, **para** que el sistema siga nuestras reglas.
+
+**Descripción general.** A · reglas de la empresa (escala de la ley, sábado, antes del año). B · cómo se ven los días (RRHH, celular, decimales de los reportes, qué lleva la papeleta). C · solicitudes desde el celular (sí/no, medio día: todos / solo RRHH / no, quién aprueba: RRHH / jefe y RRHH / cadena de 1 a 5 pasos con jefe, jefe del jefe, RRHH, un cargo o una persona; días para responder y qué pasa si no responde; pedir más de lo que tiene). D · programación (confirmar, recordar, se anula sola, semáforo). E · quién las maneja (Asistencia Pro, próximamente, apagado). Se edita un borrador; «Guardar (N)» deja en el historial lo que cambió y el aviso trae Deshacer.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Cadena**
+- **Cuando** se elige «Una cadena personalizada» y se agrega un paso «Un cargo»
+- **Entonces** pide elegir el cargo antes de guardar y «Así queda» muestra la ruta
+
+**Escenario 2 · Alternativo · Medio día solo RRHH**
+- **Cuando** se elige «Solo RRHH, al registrar»
+- **Entonces** el celular solo deja pedir días completos y Registrar sigue ofreciendo medio día
+
+**Escenario 3 · Excepción · Días que no cierran**
+- **Cuando** «se anula sola» es mayor que «recordarle»
+- **Entonces** no deja guardar y dice por qué
+
+**3 · Relación con otros casos**
+
+CU-REM-243, CU-REM-279, CU-REM-286.
+
+---
+
+## CU-REM-286 · Pedir, cancelar y confirmar vacaciones desde la app
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-286 | FL-REM-21 | App del celular › Mis remuneraciones › Mis vacaciones | Construido · probado en Brave aislado el 05/12 con «Vacaciones de ejemplo» | Maqueta «Vacaciones reestructuradas» v2 aprobada por Israel el 05/12: «Queda aprobada la maqueta. Puedes implementarlo en el prototipo.» |
+
+**Historia de usuario.** **Como** colaborador, **quiero** pedir mis vacaciones y responder lo que RRHH programó desde el celular, **para** no tener que ir al área.
+
+**Descripción general.** Mis vacaciones muestra lo que le queda como diga la Configuración › B (de fábrica, días enteros; «y 0,56 de día que sigue sumando»), lo aprobado por tomar y lo pedido, y los días por gestión. «Por confirmar»: lo programado, con Confirmar o «No puedo» con motivo. «+ Solicitar vacaciones» (si la empresa lo permite): calendario de rango, medio día solo si se permite, días y retorno, cómo queda el saldo, comentario. «Mis solicitudes»: estado de cada una, cancelar mientras está por aprobar y el motivo del rechazo. Lo que pide llega a Vacaciones › Solicitudes con su N° de papeleta.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Pedir**
+- **Dado que** Lucía toca el lunes 11 y el viernes 15 de enero
+- **Entonces** ve «5 días · vuelve el lun 18/01» y «Enviar solicitud · 5 días»
+- **Y** al enviar, aparece en Mis solicitudes «Por aprobar» y en Vacaciones › Solicitudes
+
+**Escenario 2 · Alternativo · Antes del año**
+- **Dado que** Lucía todavía no cumple el año
+- **Entonces** «Le quedan 0» y avisa «Pide más de lo que tiene: RRHH decide»
+
+**Escenario 3 · Alternativo · Cancelar**
+- **Cuando** cancela una solicitud por aprobar y confirma
+- **Entonces** queda «Cancelada · La canceló la persona»
+
+**Escenario 4 · Camino feliz · Confirmar lo programado**
+- **Dado que** RRHH le programó una vacación aprobada
+- **Cuando** toca Confirmar
+- **Entonces** queda confirmada; con «No puedo» y un motivo, queda anulada y los días vuelven
+
+**Escenario 5 · Excepción · La empresa no deja**
+- **Dado que** la Configuración no deja pedir más de lo que tiene
+- **Entonces** con más días que su saldo el botón no deja enviar
+
+**3 · Relación con otros casos**
+
+CU-REM-274, CU-REM-279, CU-REM-285.
+
+---
+
+## CU-REM-287 · El vencimiento de una programada sin confirmar
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-287 | FL-REM-16 | Vacaciones (todas las pantallas) | Construido · probado en Brave aislado el 05/12 con «Vacaciones de ejemplo» | Maqueta «Vacaciones reestructuradas» v2 aprobada por Israel el 05/12: «Queda aprobada la maqueta. Puedes implementarlo en el prototipo.» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** que lo programado que nadie confirmó se anule solo, **para** que el saldo no quede comprometido de más.
+
+**Descripción general.** Una programada aprobada que la persona no confirmó se anula sola al pasar su fecha límite (N días antes del inicio, Configuración › D) y los días vuelven al saldo. Queda «Anulada · venció sin confirmar» con el evento «Vencimiento» (quien: Souly). En el sistema real, un proceso diario; en el prototipo, al abrir Vacaciones.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Vence**
+- **Dado que** una programada aprobada tiene fecha límite ayer y no se confirmó
+- **Cuando** se abre Vacaciones
+- **Entonces** queda anulada y su historial dice «Vencimiento»
+
+**Escenario 2 · Alternativo · Sin confirmar en la Configuración**
+- **Dado que** la Configuración dice «No: aprobada ya vale»
+- **Entonces** no vence nada
+
+**3 · Relación con otros casos**
+
+CU-REM-281, CU-REM-285.
+
+---
+
+# FL-REM-6 · FL-REM-7 (aviso 24) · A quién le toca desde un Excel
+
+Para probarlos: «Datos de la demo › Empresa grande de ejemplo» (100 personas, FarmaVida), y después Bonos › Catálogo › «+ Nuevo bono» (o Descuentos › Catálogo › «+ Nuevo descuento») › 3 · A quién le toca › «Desde un Excel». Para un Excel propio con errores, escriba en uno cualquiera CI, nombre, «Agencia», «Depto» y «Cargo» con abreviaturas («Vtas», «Suc. 16 de Julio»), un CI que no existe y una persona repetida.
+
+---
+
+## CU-REM-288 · Armar la plantilla
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-288 | FL-REM-6 · FL-REM-7 | Un bono o descuento › 3 · A quién le toca › Desde un Excel › Armar la plantilla | Construido · probado con Playwright el 08/12 con «Empresa grande de ejemplo» | Maqueta «Bonos y descuentos · Subir la lista de a quién le toca» v3 aprobada por Israel el 08/12: «listo lo puedo subir al prototipo» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** bajar una plantilla con las columnas que necesito y los nombres de Organización en listas, **para** llenarla sin escribir mal la sucursal o el área.
+
+**Descripción general.** Pantalla entera. Columnas: CI (fija), Código, Nombre completo, los niveles de Organización encendidos (con su nombre) y Cargo; se recuerdan para la próxima vez. «Quién entra»: todo el personal (agrega «¿Aplica?», con «Sí» a quien hoy le toca) o vacía. A la derecha, el Excel como va a salir. El archivo trae tres hojas: «Lista», «Cómo llenarla» y «Listas de Souly»; las columnas de Organización y Cargo con lista desplegable (avisa, pero deja escribir otra cosa) y «¿Aplica?» con «Sí, No». Después de bajarla: «Ya la llené: subirla».
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Con todo el personal**
+- **Cuando** se baja la plantilla con «Todo el personal»
+- **Entonces** trae a las 100 personas menos los cargos externos, ordenadas por lugar y nombre, con la columna «¿Aplica?» y las tres hojas
+
+**Escenario 2 · Vacía**
+- **Cuando** se elige «Vacía»
+- **Entonces** desaparece «¿Aplica?» y el archivo trae solo los títulos: todas las filas que se escriban entran
+
+**Escenario 3 · Las columnas se recuerdan**
+- **Dado que** se quitó «Cargo» y se bajó la plantilla
+- **Cuando** se vuelve a armar otra
+- **Entonces** «Cargo» sigue sin marcar; el CI no se puede quitar nunca
+
+**3 · Relación con otros casos**
+
+CU-REM-91 y 92 (los niveles de Organización), CU-REM-289.
+
+---
+
+## CU-REM-289 · Subir el archivo y decir qué es cada columna
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-289 | FL-REM-6 · FL-REM-7 | Desde un Excel › Subir · Columnas | Construido · probado con Playwright el 08/12 con «Empresa grande de ejemplo» | Maqueta «Bonos y descuentos · Subir la lista de a quién le toca» v3 aprobada por Israel el 08/12: «listo lo puedo subir al prototipo» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** subir el Excel que ya tengo, aunque no sea la plantilla de Souly, **para** no tener que copiar los datos a otro archivo.
+
+**Descripción general.** Se arrastra o se elige un .xlsx o .csv. Si es la plantilla de Souly (todos los títulos son de Souly y está el CI), pasa directo a revisar. Si es un Excel propio, aparece «Columnas»: Souly adivina cada una por el título y por lo que trae (una columna con Sí/No es «¿Aplica?»), muestra ejemplos, marca en rojo los valores que no están en Organización y dice «Reconocida», «Elegida» o «No se usa». No deja seguir sin CI ni Código, ni con dos columnas para el mismo dato.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · La plantilla de Souly**
+- **Cuando** se sube la plantilla llenada
+- **Entonces** no aparece «Columnas»: la barra de pasos dice «El archivo · Revisar y corregir»
+
+**Escenario 2 · Un Excel propio**
+- **Dado que** el archivo tiene «Cód.», «Apellidos y nombres», «Agencia» y «Depto»
+- **Cuando** se sube
+- **Entonces** se reconocen como Código, Nombre completo, Sucursal y Unidad, y la barra de pasos suma «Columnas»
+
+**Escenario 3 · Excepción · Sin CI ni Código**
+- **Dado que** ninguna columna es CI ni Código
+- **Entonces** no deja seguir y dice por qué
+
+**3 · Relación con otros casos**
+
+CU-REM-288, CU-REM-290.
+
+---
+
+## CU-REM-290 · Revisar y corregir lo que no coincide con Organización
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-290 | FL-REM-6 · FL-REM-7 | Desde un Excel › Revisar y corregir | Construido · probado con Playwright el 08/12 con «Empresa grande de ejemplo» | Maqueta «Bonos y descuentos · Subir la lista de a quién le toca» v3 aprobada por Israel el 08/12: «listo lo puedo subir al prototipo» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** ver lo que Souly leyó y corregir ahí mismo lo mal escrito, **para** no volver a Excel por cada error.
+
+**Descripción general.** Arriba: con «Sí», listas, por corregir y no entran. Filtros por estado, 20 por página. El CI decide; sucursal, área y cargo solo controlan. Mayúsculas, tildes y espacios no son error. En rojo, lo que no está como en Organización: una lista con el más parecido primero (★), que reconoce abreviaturas, siglas y errores de dedo; lo corregido queda tachado con ✕ para deshacer. «Corregir de una vez» arregla todas las filas con el mismo valor. Corregir cambia lo leído, nunca Organización.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Corregir de una vez**
+- **Dado que** «Vtas» está en varias filas
+- **Cuando** se usa «Corregir de una vez» con la propuesta «Ventas»
+- **Entonces** todas esas filas pasan a «Corregida» y el número de listas sube
+
+**Escenario 2 · Sin tildes**
+- **Dado que** una fila dice «logistica»
+- **Entonces** se toma como «Logística» sin marcarla en rojo
+
+**Escenario 3 · Abreviatura**
+- **Dado que** una fila dice «Suc. 16 de Julio»
+- **Entonces** la lista propone primero «★ Sucursal 16 de Julio»
+
+**3 · Relación con otros casos**
+
+CU-REM-291, CU-REM-292.
+
+---
+
+## CU-REM-291 · El CI de otra persona, el CI que no existe y las filas que no entran
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-291 | FL-REM-6 · FL-REM-7 | Desde un Excel › Revisar y corregir | Construido · probado con Playwright el 08/12 con «Empresa grande de ejemplo» | Maqueta «Bonos y descuentos · Subir la lista de a quién le toca» v3 aprobada por Israel el 08/12: «listo lo puedo subir al prototipo» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** que Souly me avise si un CI no es de quien creo, **para** no darle el bono a la persona equivocada.
+
+**Descripción general.** En ámbar, si el valor existe en Organización pero la ficha de esa persona dice otro («En Souly: Casa Matriz Equipetrol»); en el área cuenta también la de arriba. Se pregunta «¿Es ella?»: «Sí, le aplica igual» o «No, sacarla de la lista». Un CI que no existe: «CI no encontrado», se corrige ahí («Buscar») o se saca. No entran: la misma persona en otra fila (entra la primera), los cargos Externos y las filas sacadas; «Volver a ponerla» las devuelve. Con «¿Aplica?», solo cuentan las que dicen Sí, S, X, 1 u OK.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · El CI es de otra sucursal**
+- **Dado que** la fila dice «Sucursal El Prado» y la ficha dice Casa Matriz Equipetrol
+- **Cuando** se elige «Sí, le aplica igual»
+- **Entonces** la fila pasa a «Corregida» y entra
+
+**Escenario 2 · Corregir el CI**
+- **Dado que** el CI no existe
+- **Cuando** se escribe el bueno y «Buscar»
+- **Entonces** la fila encuentra a la persona; si ya estaba en otra fila, queda «No entra: Repetida»
+
+**Escenario 3 · Repetida**
+- **Dado que** la misma persona está en las filas 4 y 19
+- **Entonces** la 19 dice «No entra: Repetida: ya está en la fila 4»
+
+**3 · Relación con otros casos**
+
+CU-REM-290, CU-REM-292.
+
+---
+
+## CU-REM-292 · Usar la lista: reemplazar, sumar y deshacer
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-292 | FL-REM-6 · FL-REM-7 | Desde un Excel › Revisar y corregir · el bloque 3 | Construido · probado con Playwright el 08/12 con «Empresa grande de ejemplo» | Maqueta «Bonos y descuentos · Subir la lista de a quién le toca» v3 aprobada por Israel el 08/12: «listo lo puedo subir al prototipo» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** seguir aunque queden filas por corregir y poder deshacer, **para** que una fila mala no frene a las otras 190.
+
+**Descripción general.** El botón dice «Usar estas N personas»: las por corregir y las que no entran quedan afuera. «Descargar el archivo revisado» devuelve el archivo con «Estado en Souly». Si el bono ya tenía una lista: «Reemplazarla» (marcado) o «Sumar a la lista». Al volver al bono: «Se cargaron N personas desde {archivo}, con M celdas corregidas. Todavía falta guardar», con «Deshacer». Nada queda guardado hasta guardar el bono.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz**
+- **Cuando** se usa la lista con 20 listas y 2 por corregir
+- **Entonces** el bono vuelve con 20 personas, el aviso y «Así queda» con «Le toca a las 20 personas de la lista…»
+
+**Escenario 2 · Sumar**
+- **Dado que** el bono ya tiene 20 personas
+- **Cuando** se sube otro archivo con «Sumar a la lista»
+- **Entonces** quedan las 20 más las nuevas, sin repetir
+
+**Escenario 3 · Deshacer**
+- **Cuando** se usa «Deshacer» en el aviso
+- **Entonces** el bloque vuelve a lo que había antes de subir
+
+**3 · Relación con otros casos**
+
+CU-REM-293.
+
+---
+
+## CU-REM-293 · La lista en el bono: fija, guardada y en el historial
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-293 | FL-REM-6 · FL-REM-7 | Un bono o descuento › 3 · A quién le toca › Desde un Excel | Construido · probado con Playwright el 08/12 con «Empresa grande de ejemplo» | Maqueta «Bonos y descuentos · Subir la lista de a quién le toca» v3 aprobada por Israel el 08/12: «listo lo puedo subir al prototipo» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** ver qué archivo se subió, quién y cuándo, **para** saber de dónde sale la lista.
+
+**Descripción general.** La tarjeta del archivo (nombre, quién, cuándo, filas, personas, celdas corregidas) con «Subir otra vez» y «Descargar la lista». La tabla «En la lista», con «Quitar» y «Quitar a todas». La lista es fija: quien cambia de sucursal o de área sigue; quien se va de la empresa sale solo; los Externos nunca. No se mezcla con «Solo con nombre» al cambiar de modo. Sin lista no se puede guardar («Suba la lista desde un Excel»). Al guardar, el historial dice «Subió la lista {archivo}: N personas, M celdas corregidas». En Carga mensual, aceptar la propuesta de sumar a alguien lo agrega a esta lista.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Guardar**
+- **Cuando** se guarda el bono con la lista
+- **Entonces** vuelve al catálogo, la regla dice «N personas de una lista de Excel» y el historial anota la subida
+
+**Escenario 2 · Cambiar de modo y volver**
+- **Dado que** el bono tiene una lista de 20
+- **Cuando** se pasa a «Solo con nombre» y se vuelve a «Desde un Excel»
+- **Entonces** siguen las mismas 20, sin mezclarse con las de «Solo con nombre»
+
+**Escenario 3 · Excepción · Sin lista**
+- **Dado que** se eligió «Desde un Excel» y no se subió nada
+- **Entonces** «Así queda» dice «Suba la lista desde un Excel» y no deja guardar
+
+**3 · Relación con otros casos**
+
+CU-REM-42, CU-REM-97, CU-REM-294.
+
+---
+
+## CU-REM-294 · Lo mismo en un descuento
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-294 | FL-REM-7 | Un descuento › 3 · A quién le toca › Desde un Excel | Construido · probado con Playwright el 08/12 con «Empresa grande de ejemplo» | Maqueta «Bonos y descuentos · Subir la lista de a quién le toca» v3 aprobada por Israel el 08/12: «listo lo puedo subir al prototipo» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** subir la lista de un descuento igual que la de un bono, **para** no aprender dos formas.
+
+**Descripción general.** Los pasos CU-REM-288 a 293, con «descuento» en vez de «bono» en todos los textos, también en «Cómo llenarla». El historial del descuento junta la subida de la lista con lo del respaldo firmado.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz**
+- **Cuando** se sube una lista en un descuento nuevo
+- **Entonces** los textos dicen «descuento» y el resultado es el mismo que en un bono
+
+**3 · Relación con otros casos**
+
+CU-REM-97, CU-REM-288 a 293.
+
+---
+
+## CU-REM-295 · Registrar el retiro en página entera, con «Así quedaría»
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-295 | FL-REM-17 | Retiros y finiquitos › Registrar un retiro (página entera) | Construido · probado con Playwright el 08/12 con «Casos de finiquito» | Maqueta «Finiquito y quinquenio · Flujos mejorados» aprobada por Israel el 08/12: «aplica finiquito y quinquenio al prototipo» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** registrar el retiro viendo cuánto le tocaría, **para** no tener que calcularlo aparte antes de decidir.
+
+**Descripción general.** «Registrar un retiro» abre una página (`/remuneracion/retiros/nuevo`), no una ventana. A la derecha, el finiquito estimado se actualiza al elegir persona, último día y motivo; con un motivo no forzoso, dice cuánto más sería si fuera forzoso. Si no hay planillas aprobadas de los 3 meses del promedio, lo dice en vez de mostrar Bs 0.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz**
+- **Cuando** se elige a Rodrigo Vargas, un último día y el motivo 1
+- **Entonces** «Así quedaría» muestra el total y sus renglones, y «Registrar el retiro» se habilita; al registrar abre la página del retiro
+
+**Escenario 2 · Sin planillas del promedio**
+- **Cuando** se elige a alguien sin planillas aprobadas de esos 3 meses
+- **Entonces** el panel dice que todavía no se puede estimar y que los sueldos se escriben en el paso «El finiquito»
+
+**Escenario 3 · Ya tiene un retiro**
+- **Cuando** se elige a alguien con un retiro no anulado
+- **Entonces** el botón queda apagado con «Ya tiene un retiro registrado»
+
+**3 · Relación con otros casos**
+
+CU-REM-244, CU-REM-296.
+
+---
+
+## CU-REM-296 · Las revisiones nuevas: vacación programada, aguinaldo y quinquenio pedido
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-296 | FL-REM-17 | Retiros y finiquitos › Registrar · Lo que Souly revisó | Construido · probado con Playwright el 08/12 con «Casos de finiquito» | Maqueta «Finiquito y quinquenio · Flujos mejorados» aprobada por Israel el 08/12: «aplica finiquito y quinquenio al prototipo» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** que Souly me avise lo que el retiro cruza con otros módulos, **para** no pagar dos veces ni olvidar algo.
+
+**Descripción general.** Además de las de antes (90 días, art. 16, inamovilidad, préstamo, vacación), Souly revisa: una vacación aprobada o pendiente que empieza después del último día (al registrar se anula, con evento, y los días se pagan en el finiquito); la planilla de aguinaldo del año (en camino o aprobada); un quinquenio pedido sin pagar; y muestra el plazo de pago. Todo solo avisa.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Vacación programada**
+- **Cuando** la persona tiene una vacación aprobada que empieza después del último día
+- **Entonces** aparece en ámbar; al registrar, la vacación queda «anulada» con el motivo del retiro y el historial del retiro lo anota
+
+**Escenario 2 · Quinquenio pedido**
+- **Cuando** la persona tiene un quinquenio «Pedido · por revisar» o aprobado sin pagar
+- **Entonces** aparece el aviso; el finiquito no lo toma en cuenta hasta que esté pagado
+
+**Escenario 3 · Nada frena**
+- **Cuando** hay avisos en ámbar o rojo
+- **Entonces** se puede registrar igual
+
+**3 · Relación con otros casos**
+
+CU-REM-244, CU-REM-295.
+
+---
+
+## CU-REM-297 · El finiquito ordenado como el formulario del Ministerio
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-297 | FL-REM-17 | Un retiro › El finiquito | Construido · probado con Playwright el 08/12 con «Casos de finiquito» | Maqueta «Finiquito y quinquenio · Flujos mejorados» aprobada por Israel el 08/12: «aplica finiquito y quinquenio al prototipo» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** ver el finiquito en el mismo orden que el papel, **para** revisarlo contra el formulario sin buscar.
+
+**Descripción general.** El bloque trae las marcas del formulario: II el promedio por concepto (A haber básico, B cada bono o ingreso, de las planillas aprobadas; lo que falta se escribe), III el promedio, C desahucio, D indemnización con años, meses y días por separado, aguinaldo, vacación, IV total, E descuentos (RC-IVA con el saldo a favor de su última planilla como dato, préstamos con autorización, deducciones), los quinquenios cobrados como texto y V el líquido con su literal en mayúsculas.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz**
+- **Cuando** se abre el retiro de Carla Mendoza
+- **Entonces** el orden es II, III, C, D, aguinaldo, vacación, IV, E, V; el literal coincide con el líquido
+
+**Escenario 2 · Meses escritos**
+- **Cuando** un mes del promedio no tiene planilla
+- **Entonces** la fila «Total escrito a mano» deja escribirlo mientras el finiquito esté en borrador, y la fila «A · Haber básico» no aparece si ningún mes vino de planilla
+
+**Escenario 3 · Cambio que mueve la plata**
+- **Cuando** se cambia el RC-IVA de la vacación o se quita una deducción
+- **Entonces** pide confirmar con el líquido antes y después
+
+**3 · Relación con otros casos**
+
+CU-REM-246.
+
+---
+
+## CU-REM-298 · El préstamo se descuenta solo con la autorización firmada
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-298 | FL-REM-17 | Un retiro › El finiquito › E | Construido · probado con Playwright el 08/12 con «Casos de finiquito» | Maqueta «Finiquito y quinquenio · Flujos mejorados» aprobada por Israel el 08/12: «aplica finiquito y quinquenio al prototipo» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** descontar un préstamo del finiquito solo si la persona lo autorizó, **para** no descontar algo que no se puede.
+
+**Descripción general.** Cada préstamo con saldo aparece debajo de E con «Firmó la autorización: descontar». Al usarlo, pide confirmar y el saldo pasa a ser un renglón de E; se puede quitar.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Con autorización**
+- **Cuando** se pulsa «Firmó la autorización: descontar» y se confirma
+- **Entonces** aparece «Saldo del préstamo» en E y el líquido baja en ese monto
+
+**Escenario 2 · Sin autorización**
+- **Cuando** no se pulsa
+- **Entonces** no se descuenta; la revisión ya avisó que queda «Por resolver» en Descuentos
+
+**3 · Relación con otros casos**
+
+CU-REM-246, CU-REM-297.
+
+---
+
+## CU-REM-299 · Aprobar el finiquito con la cadena de Parámetros › Aprobación
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-299 | FL-REM-17 | Un retiro › Aprobar | Construido · probado con Playwright el 08/12 con «Casos de finiquito» | Maqueta «Finiquito y quinquenio · Flujos mejorados» aprobada por Israel el 08/12: «aplica finiquito y quinquenio al prototipo» |
+
+**Historia de usuario.** **Como** Quien aprueba, **quiero** aprobar el finiquito como apruebo la planilla, **para** que no lo apruebe cualquiera.
+
+**Descripción general.** «Enviar a aprobar» congela el finiquito y lo pone «Para aprobar» con la cadena vigente. Cada paso muestra quién lo aprueba; quien no está ve el motivo. En la demo hay «Aprobar como … (demo)». «Devolver al borrador» pide un comentario opcional. Al aprobar el último paso pasa a «Formulario y carpeta».
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz**
+- **Cuando** Marco Flores está «Para aprobar» y aprueba quien está en el paso
+- **Entonces** queda «Formulario y carpeta» con la aprobación y la fecha
+
+**Escenario 2 · No le toca**
+- **Cuando** entra una cuenta que no está en el paso
+- **Entonces** no ve «Aprobar»: ve a quién le toca
+
+**Escenario 3 · Devolver**
+- **Cuando** se devuelve con un comentario
+- **Entonces** vuelve a borrador, se puede corregir y el historial guarda el comentario
+
+**3 · Relación con otros casos**
+
+CU-REM-247.
+
+---
+
+## CU-REM-300 · El formulario del Ministerio en Excel y PDF
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-300 | FL-REM-17 | Un retiro › Formulario del Ministerio y carpeta | Construido · probado con Playwright el 08/12 con «Casos de finiquito» | Maqueta «Finiquito y quinquenio · Flujos mejorados» aprobada por Israel el 08/12: «aplica finiquito y quinquenio al prototipo» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** bajar el formulario del Ministerio ya lleno, **para** no copiarlo a mano.
+
+**Descripción general.** Aprobado, «Descargar el Excel» baja la plantilla del Ministerio llena (hojas «FINIQUITO» y «Datos»), con el nombre `Finiquito_Apellido-Apellido-Nombre_fecha.xlsx`. «PDF · 3 copias» abre la impresión del mismo papel en Folio. La descarga queda en el historial.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz**
+- **Cuando** se descarga el Excel de Carla Mendoza
+- **Entonces** al abrirlo, la hoja «FINIQUITO» trae su nombre, el motivo, C, D, el total y el literal iguales a la pantalla
+
+**Escenario 2 · PDF**
+- **Cuando** se pulsa «PDF · 3 copias»
+- **Entonces** se abre la impresión con tres copias del formulario
+
+**Escenario 3 · Sin datos ajenos**
+- **Cuando** se revisan las propiedades del archivo y sus nombres definidos
+- **Entonces** no traen el nombre de ninguna empresa ni persona real
+
+**3 · Relación con otros casos**
+
+CU-REM-297, CU-REM-301.
+
+---
+
+## CU-REM-301 · La carpeta para visar
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-301 | FL-REM-17 | Un retiro › Formulario del Ministerio y carpeta | Construido · probado con Playwright el 08/12 con «Casos de finiquito» | Maqueta «Finiquito y quinquenio · Flujos mejorados» aprobada por Israel el 08/12: «aplica finiquito y quinquenio al prototipo» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** saber qué falta llevar al Ministerio, **para** no volver dos veces.
+
+**Descripción general.** La lista de requisitos de la Jefatura de Trabajo con su número (RM 840/21 y RM 1104/22) y «N de M». Souly marca lo que ya tiene (boletas, OVT, carnet, empresa, pago); lo demás se sube o se marca. La carta de renuncia solo aparece si el motivo es voluntario.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz**
+- **Cuando** se marcan las copias firmadas y se suben el depósito y el extracto
+- **Entonces** cada uno pasa a verde y la cuenta sube
+
+**Escenario 2 · Motivo no voluntario**
+- **Cuando** el motivo es retiro forzoso
+- **Entonces** no aparece la carta de renuncia
+
+**Escenario 3 · Pagado**
+- **Cuando** el retiro ya está pagado
+- **Entonces** la carpeta se ve pero no se cambia
+
+**3 · Relación con otros casos**
+
+CU-REM-300, CU-REM-302.
+
+---
+
+## CU-REM-302 · Preparar el pago, el visado y cerrar
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-302 | FL-REM-17 | Un retiro › Pago · Visado · Cierre | Construido · probado con Playwright el 08/12 con «Casos de finiquito» | Maqueta «Finiquito y quinquenio · Flujos mejorados» aprobada por Israel el 08/12: «aplica finiquito y quinquenio al prototipo» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** preparar el pago antes y cerrar al volver del Ministerio, **para** que el pago quede con su respaldo.
+
+**Descripción general.** En «Pago»: forma, banco, N.º y copia; «Pago preparado» necesita la forma. En «Visado»: fecha, Jefatura, N.º de trámite (opcional) y el finiquito visado; «Pagado y cerrado» necesita fecha y archivo. «Cierre» resume la planilla, la OVT, la Gestora y la vacación.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz**
+- **Cuando** se prepara el pago y después se sube el visado con su fecha
+- **Entonces** queda «Pagado y cerrado» y la lista lo muestra en «Pagados» con la fecha del visado
+
+**Escenario 2 · Falta algo**
+- **Cuando** se intenta cerrar sin el finiquito visado
+- **Entonces** el botón está apagado y dice qué falta
+
+**3 · Relación con otros casos**
+
+CU-REM-247, CU-REM-301.
+
+---
+
+## CU-REM-303 · El plazo de pago y las versiones
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-303 | FL-REM-17 | Retiros y finiquitos (lista) · Un retiro | Construido · probado con Playwright el 08/12 con «Casos de finiquito» | Maqueta «Finiquito y quinquenio · Flujos mejorados» aprobada por Israel el 08/12: «aplica finiquito y quinquenio al prototipo» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** ver qué finiquitos se están venciendo y rehacer uno observado, **para** cumplir el plazo y no perder lo anterior.
+
+**Descripción general.** El plazo cuenta 15 días desde el último día: en la lista, chip con la fecha, ámbar a 7 días o menos, rojo vencido; arriba, los indicadores «Pasó el plazo» y «Vencen en 7 días o menos». Aprobado o preparado, «Calcular otra versión» vuelve a borrador con los datos de hoy y guarda la anterior con su monto en «Versiones».
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Plazo**
+- **Cuando** un retiro en curso tiene el último día hace 10 días
+- **Entonces** su chip está en ámbar y cuenta en «Vencen en 7 días o menos»
+
+**Escenario 2 · Versión**
+- **Cuando** se pulsa «Calcular otra versión» en un finiquito aprobado
+- **Entonces** queda en borrador y «Versiones» muestra la v1 con su monto
+
+**3 · Relación con otros casos**
+
+CU-REM-247.
+
+---
+
+## CU-REM-304 · La fecha y el motivo de retiro en la OVT y la novedad «R»
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-304 | FL-REM-17 | Planilla del Ministerio (OVT) · Gestora (SIP) | Construido · probado con Playwright el 08/12 con «Casos de finiquito» | Maqueta «Finiquito y quinquenio · Flujos mejorados» aprobada por Israel el 08/12: «aplica finiquito y quinquenio al prototipo» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** que las planillas del mes digan que la persona se retiró, **para** presentarlas bien.
+
+**Descripción general.** En el mes del retiro, la OVT llena «FECHA DE RETIRO» y «MOTIVO RETIRO» (código del catálogo). El archivo de la Gestora lleva la novedad «R» con la fecha; si entró y se fue el mismo mes, va la «R».
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz**
+- **Cuando** se descarga la OVT del mes de un retiro
+- **Entonces** su fila trae la fecha y el código del motivo
+
+**Escenario 2 · Gestora**
+- **Cuando** se descarga el archivo de la Gestora de ese mes
+- **Entonces** su fila trae «R» y la fecha
+
+**3 · Relación con otros casos**
+
+CU-REM-245.
+
+---
+
+## CU-REM-305 · Registrar, revisar, corregir, rechazar y el adelanto de menos de 5 años
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-305 | FL-REM-18 | Quinquenio › Registrar quinquenio (página entera) · un quinquenio | Construido · probado con Playwright el 08/12 con «Casos de finiquito» | Maqueta «Finiquito y quinquenio · Flujos mejorados» aprobada por Israel el 08/12: «aplica finiquito y quinquenio al prototipo» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** registrar y revisar el quinquenio en una página con su historia, **para** decidir con todo a la vista.
+
+**Descripción general.** Registrar es una página (`/remuneracion/quinquenio/nuevo`): tipo, carta, desde (fijo), hasta (5 años o, en el adelanto, la fecha que se elija, también menos de 5 años), la historia en una línea, el promedio por concepto y «Así quedaría». La página de un quinquenio tiene los pasos Pedido, Revisar y aprobar (cadena), Formulario y carpeta (Excel con el título «QUINQUENIO» o «ADELANTO DE INDEMNIZACIÓN»), Pago y Visado. «Corregir el período» y «Rechazar» (con motivo).
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Adelanto corto**
+- **Cuando** se registra un adelanto hasta una fecha a 3 años del ingreso
+- **Entonces** se acepta y el monto sale de años, meses y días sobre el promedio
+
+**Escenario 2 · Quinquenio antes de tiempo**
+- **Cuando** se elige quinquenio con menos de 5 años a la fecha de la carta
+- **Entonces** dice cuándo cumple y sugiere «Adelanto»
+
+**Escenario 3 · Excel del adelanto**
+- **Cuando** se descarga el Excel de Andrés Rojas
+- **Entonces** el subtítulo dice «ADELANTO DE INDEMNIZACIÓN», el título grande «FINIQUITO» y dice «Sigue trabajando»
+
+**Escenario 4 · Rechazar**
+- **Cuando** se rechaza sin motivo
+- **Entonces** no deja: el motivo es obligatorio
+
+**3 · Relación con otros casos**
+
+CU-REM-249 a 251, CU-REM-306.
+
+---
+
+## CU-REM-306 · Pedir el quinquenio desde el celular y los reportes
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-306 | FL-REM-18 | App › Mis remuneraciones › Mi quinquenio · Reportes de indemnización | Construido · probado con Playwright el 08/12 con «Casos de finiquito» | Maqueta «Finiquito y quinquenio · Flujos mejorados» aprobada por Israel el 08/12: «aplica finiquito y quinquenio al prototipo» |
+
+**Historia de usuario.** **Como** Colaborador · Gerencia, **quiero** pedir mi quinquenio sin papel · ver cuánto hay que prever, **para** no depender de una carta · planificar la caja.
+
+**Descripción general.** En la app, «Mi quinquenio» muestra el pedido en camino, «Pedir mi quinquenio» si ya cumplió 5 años, o cuándo cumple. Al pedir, revisa el período y los 3 meses y marca que el pedido vale como carta; llega a Quinquenio «Pedido · por revisar» desde el celular. Si faltan meses, RRHH los escribe; sin monto no se aprueba. En Indemnización y retiro › Reportes: la provisión de indemnización por sucursal y los quinquenios de los próximos 12 meses, con Excel y PDF.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Pedir**
+- **Cuando** una persona con 5 años cumplidos marca la casilla y envía
+- **Entonces** ve «Pedido · por revisar» y RRHH lo ve en Quinquenio con «desde el celular»
+
+**Escenario 2 · Todavía no**
+- **Cuando** la persona no cumple 5 años
+- **Entonces** ve la fecha en que cumple y no puede pedir
+
+**Escenario 3 · Provisión**
+- **Cuando** se abre Reportes
+- **Entonces** la tabla por sucursal suma el total y cada sucursal se abre con sus personas; quien no tiene las 3 planillas aprobadas sale con el haber del contrato marcado
+
+**3 · Relación con otros casos**
+
+CU-REM-305.
+
+---
+
+## CU-REM-307 · La escala de vacaciones se configura
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-307 | FL-REM-16 | Vacaciones › Configuración › A · Días por año (la escala) | Construido · probado en Brave el 11/12 con «Vacaciones de ejemplo» | Revisión de Israel del 11/12: «en configuración debe estar la escala de vacaciones y que sea parametrizable»; la forma, de la tabla del D.S. 17288 que dejó en la bandeja («puede ser algo como eso») |
+
+**Historia de usuario.** **Como** RRHH, **quiero** ver la escala de la ley y poner la de mi empresa al lado, **para** que el saldo, el kárdex y el finiquito usen nuestra regla sin depender de una consulta legal.
+
+**Descripción general.** Se ve como el decreto (D.S. 17288 del 18/03/1980, art. 1.º), sin mostrar la norma en la pantalla. Una fila por año cumplido de trabajo, de «De 1 a 2 años cumplidos» a «De 10 años cumplidos adelante», con la columna «La ley» (15, 20 y 30, en negrita donde cambia) y la columna «Su empresa», editable. Cada fila es una gestión: la de «5 a 6 años cumplidos» es la 5.ª. La empresa puede dar más días (se marca «+N sobre la ley»), nunca menos (en rojo, y no deja guardar). «+ Agregar un año» extiende la tabla para dar más desde cierta antigüedad; también hay «Quitar el último año» y «Volver a la de la ley». Debajo dice «Así queda» en una frase y, antes de guardar, cuántas personas cambian de saldo y cuánto suman los saldos antes y después. Al guardar queda en el historial y se puede deshacer. La gestión en curso sigue ganándose por día sobre 360.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Dar más que la ley**
+- **Dado que** la escala es la de la ley
+- **Cuando** en «De 8 a 9 años cumplidos» se escribe 25
+- **Entonces** la fila dice «+5 sobre la ley», «Así queda» dice «15 días hábiles con 1 a 4 años cumplidos, 20 con 5 a 7, 25 con 8, 20 con 9 y 30 con 10 o más» y el aviso dice cuántas personas cambian de saldo, con el total antes y después
+
+**Escenario 2 · Alternativo · Guardar y ver el efecto**
+- **Cuando** se guarda
+- **Entonces** el historial dice «Escala: … → …»; el saldo, el kárdex (y su nota al pie), la app y el finiquito usan la escala nueva; lo usado no cambia
+
+**Escenario 3 · Excepción · Menos que la ley**
+- **Cuando** en «De 4 a 5 años cumplidos» se escribe 10
+- **Entonces** la fila se pone en rojo («menos que la ley»), dice «No puede dar menos días que la ley: revise 4 años» y Guardar queda apagado; una fila vacía tampoco deja guardar
+
+**Escenario 4 · Alternativo · Agregar un año y volver a la de la ley**
+- **Cuando** se elige «+ Agregar un año»
+- **Entonces** la última fila pasa a «De 10 a 11 años cumplidos» y aparece «De 11 años cumplidos adelante»; «Volver a la de la ley» repone 15, 20 y 30
+
+**3 · Relación con otros casos**
+
+CU-REM-240, CU-REM-285, CU-REM-308.
+
+---
+
+## CU-REM-308 · El calendario de feriados y quién los marca
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-308 | FL-REM-16 | Vacaciones › Configuración › A · Feriados · Registrar · Programar · Por lote | Construido · probado en Brave el 11/12 con «Vacaciones de ejemplo» (agregar un feriado nuevo, sin probar en el navegador) | Revisión de Israel del 11/12 al probar el aviso 23 en Brave: feriados «que sea parametrizable para rrhh o el usuario» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** tener el calendario de feriados de la empresa, **para** que Souly no cuente un feriado como día de vacación y el retorno lo salte.
+
+**Descripción general.** La Configuración trae los feriados nacionales de Bolivia de 2026 y 2027, por año, con fecha, nombre y alcance (Nacional, Departamental o De la empresa). Se agrega un feriado con fecha y nombre (una fecha repetida no se puede) y se quita cualquiera. Al elegir fechas en Registrar, Programar, Programar por lote, el celular y los ejemplos, Souly marca solos los feriados que caen («Feriado · Año Nuevo · no se cuenta»), no los cuenta y el retorno los salta. Cada vacación guarda sus feriados: cambiar el calendario después no toca lo ya cargado. «¿Quién puede marcar o desmarcar un feriado en una vacación?»: RRHH, al registrar, programar y revisar (de fábrica); RRHH y también el colaborador al pedir; o nadie (vale solo el calendario).
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Registrar sobre un feriado**
+- **Dado que** el 25/12/2026 está en el calendario
+- **Cuando** se registra del lun 21/12 al vie 25/12
+- **Entonces** el 25/12 dice «Feriado · Navidad · no se cuenta», descuenta 4 días y vuelve el lun 28/12
+
+**Escenario 2 · Alternativo · Marcar otro día**
+- **Dado que** la Configuración deja marcar a RRHH
+- **Cuando** en «Así se cuentan los días» se elige «es feriado» en un día hábil
+- **Entonces** ese día no se cuenta y el retorno se corre; «no es feriado» lo deshace, también para uno del calendario
+
+**Escenario 3 · Alternativo · Nadie marca**
+- **Dado que** la Configuración dice «Nadie: vale solo el calendario»
+- **Entonces** no aparecen «es feriado» ni «no es feriado» en ninguna pantalla
+
+**Escenario 4 · Alternativo · Agregar un feriado**
+- **Cuando** se agrega el 16/07/2027 «Aniversario de La Paz», Departamental, y se guarda
+- **Entonces** el historial dice «Feriados: agregó 16/07/2027 (Aniversario de La Paz)» y una vacación nueva sobre esa fecha no lo cuenta
+
+**Escenario 5 · Excepción · Programar por lote**
+- **Cuando** una fila del Excel cae sobre un feriado y «Días tomados» está vacío
+- **Entonces** Souly cuenta los días sin el feriado
+
+**3 · Relación con otros casos**
+
+CU-REM-278, CU-REM-282, CU-REM-285, CU-REM-309, CU-REM-310.
+
+---
+
+## CU-REM-309 · Los feriados al revisar una solicitud
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-309 | FL-REM-16 | Vacaciones › Solicitudes · una solicitud | Construido · probado en Brave el 11/12 con «Vacaciones de ejemplo» | Revisión de Israel del 11/12 al probar el aviso 23 en Brave: feriados «que sea parametrizable para rrhh o el usuario» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** ver cómo se cuentan los días de lo que pide la persona y corregir un feriado, **para** aprobar los días justos.
+
+**Descripción general.** Debajo de la papeleta, «Así se cuentan los días», día por día, con los feriados del calendario ya marcados. Mientras está por aprobar, y si la Configuración deja marcar a RRHH, se marca o desmarca un día: los días, el retorno y «Para decidir» se corrigen solos, el aviso trae «Deshacer» y el historial guarda «Corrección de días: 4 → 3 días». Medio día no tiene desglose.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · El feriado ya viene**
+- **Dado que** Mario pide del lun 28/12 al vie 01/01
+- **Entonces** el 01/01 dice «Feriado · Año Nuevo · no se cuenta», pide 4 días y vuelve el lun 04/01
+
+**Escenario 2 · Alternativo · Marcar un día**
+- **Cuando** se elige «es feriado» el jue 31/12
+- **Entonces** pide 3 días, el aviso dice «jue 31/12 marcado como feriado: pide 3 días y vuelve el lun 04/01» y el historial lo guarda
+
+**Escenario 3 · Alternativo · Ya respondida**
+- **Dado que** la solicitud ya se aprobó o rechazó
+- **Entonces** se ve el desglose pero no se puede cambiar
+
+**3 · Relación con otros casos**
+
+CU-REM-279, CU-REM-308.
+
+---
+
+## CU-REM-310 · Pedir desde el celular: días disponibles y feriados
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-310 | FL-REM-21 | App › Mis remuneraciones › Mis vacaciones · Solicitar vacaciones | Construido · probado en Brave el 11/12 con «Vacaciones de ejemplo» (Lucía) | Revisión de Israel del 11/12 al probar el aviso 23 en Brave: feriados «que sea parametrizable para rrhh o el usuario»; «Mis días disponibles», recomendación de la misma revisión |
+
+**Historia de usuario.** **Como** Colaborador, **quiero** ver claro cuántos días puedo usar y que el calendario me muestre los feriados, **para** pedir sin confundirme.
+
+**Descripción general.** Arriba dice siempre «Mis días disponibles». Antes de cumplir el año: 0, y aparte «Va ganando N días: podrá usarlos desde el dd/mm/aaaa». Al pedir: «Días disponibles: 0 · va ganando N, desde el dd/mm/aaaa». En el calendario, los feriados tienen un punto y la leyenda del mes («25 Navidad»). Con las fechas elegidas: «4 días · vuelve el lun 28/12 … Tampoco el feriado vie 25/12 (Navidad)» y «Ver día por día». Si la Configuración deja marcar al colaborador, ahí marca o desmarca un feriado; si no, solo lo ve. La lista por gestión dice «disponibles» o, antes del año, «va ganando».
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Antes del año**
+- **Dado que** Lucía entró el 01/02/2026
+- **Entonces** ve «Mis días disponibles 0» y «Va ganando 12 días: podrá usarlos desde el 01/02/2027»; al pedir, «Días disponibles: 0 · va ganando 12, desde el 01/02/2027»
+
+**Escenario 2 · Alternativo · Pide sobre un feriado**
+- **Cuando** elige del lun 21/12 al vie 25/12
+- **Entonces** ve 4 días, vuelve el lun 28/12 y la nota del feriado de Navidad; RRHH recibe 4 días
+
+**Escenario 3 · Alternativo · El colaborador marca**
+- **Dado que** la Configuración dice «RRHH y también el colaborador al pedir»
+- **Cuando** en «Ver día por día» marca un día como feriado
+- **Entonces** los días y el retorno se corrigen antes de enviar
+
+**3 · Relación con otros casos**
+
+CU-REM-274, CU-REM-286, CU-REM-308.
+
+---
+
+## CU-REM-311 · El número de papeleta en todas las vacaciones
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-311 | FL-REM-16 | Vacaciones › Todas las vacaciones · Papeleta · Kárdex | Construido · probado en Brave el 11/12 con «Vacaciones de ejemplo» | Revisión del 11/12: Israel pidió una recomendación; esta es la de Claude, pendiente de su visto bueno |
+
+**Historia de usuario.** **Como** RRHH, **quiero** que toda papeleta tenga su número, **para** archivarla y encontrarla igual venga de donde venga.
+
+**Descripción general.** Toda vacación lleva un número único por empresa y año («2026-0012»), se cree desde el celular, Registrar, Programar o Programar por lote. Se pone al crearla, con el año de ese día. Una anulada o rechazada conserva el suyo: no se reusa. Las guardadas antes sin número lo reciben una sola vez, por orden de creación. Todas las vacaciones tiene la columna N°; la papeleta, el kárdex y su Excel lo muestran. Ya no aparece «R-…».
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Registrar**
+- **Cuando** RRHH registra una vacación
+- **Entonces** su papeleta dice «N° 2026-00NN», el siguiente al último del año
+
+**Escenario 2 · Alternativo · Varias de una vez**
+- **Cuando** se programan 3 filas o se importa un Excel
+- **Entonces** reciben números seguidos
+
+**Escenario 3 · Alternativo · Las de antes**
+- **Dado que** hay vacaciones guardadas sin número
+- **Cuando** se abre Vacaciones
+- **Entonces** reciben número una vez y no cambia al volver a entrar
+
+**3 · Relación con otros casos**
+
+CU-REM-280, CU-REM-283.
+
+---
+
+## CU-REM-312 · Programación: quiénes faltan y el cumplimiento del año del plan
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-312 | FL-REM-16 | Vacaciones › Programación · Todas las vacaciones · Reportes › Cumplimiento del plan | Construido · probado en Brave el 11/12 con «Vacaciones de ejemplo» | Revisión del 11/12 (Israel pidió una recomendación; estas son las de Claude, pendientes de su visto bueno) y la columna «Ver ›» que se cortaba en Todas las vacaciones |
+
+**Historia de usuario.** **Como** RRHH, **quiero** ver quiénes no tienen vacaciones programadas y el cumplimiento del año que estoy planificando, **para** completar el plan sin buscar.
+
+**Descripción general.** La franja del plan dice «N personas sin programar · Ver quiénes ›» (antes listaba nombres sueltos, que se repetían: «Adriana, Adriana»), con plurales correctos («1 confirmada»). «Ver quiénes» abre el filtro «Sin programar (N)»: la lista con unidad, saldo hoy y «Programar ›». «Cumplimiento del plan» abre el reporte en el año del plan (desde octubre, el siguiente); si ese año no tiene nada, ofrece el año que sí tiene. En Todas las vacaciones, la columna Tipo pasa a Días («medio día» debajo) y nada se corta a la derecha.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Ver quiénes faltan**
+- **Cuando** se elige «Ver quiénes ›»
+- **Entonces** la lista muestra las 95 personas sin programar, cada una con «Programar ›», que abre Programar con la persona elegida
+
+**Escenario 2 · Alternativo · El reporte en el año del plan**
+- **Dado que** es diciembre de 2026 y el plan es 2027
+- **Cuando** se abre Reportes › Cumplimiento del plan
+- **Entonces** abre en 2027 con lo programado
+
+**Escenario 3 · Alternativo · Un año sin nada**
+- **Cuando** se elige un año sin programadas
+- **Entonces** dice «No hay vacaciones programadas en 2026. Hay en 2027: ver 2027 ›»
+
+**3 · Relación con otros casos**
+
+CU-REM-281, CU-REM-283, CU-REM-284.
+
+---
+
+## CU-REM-313 · La configuración de vacaciones: solo para leer, cambiar con motivo
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-313 | FL-REM-16 | Vacaciones › Configuración (A a E) | Construido · probado en Brave el 11/12 | Israel, 11/12: «que las cosas no sean tan fáciles de cambiar, recuerda es configuración» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** que la configuración no se cambie por un clic, **para** que una regla que mueve saldos y finiquitos cambie solo a propósito y quede claro por qué.
+
+**Descripción general.** La pantalla abre solo para leer: los valores se ven, pero no se pueden tocar, y no se ven los botones de editar (las pestañas de los años de feriados sí andan). Cada sección tiene «Cambiar». Mientras se cambia una, las demás quedan grises y sin «Cambiar». Abajo de la sección, fijo: «N cambios sin guardar», «Cancelar» y «Revisar y guardar». Revisar es un paso aparte: lo que cambia (antes → después), cuántas personas cambian de saldo si es la escala, el motivo obligatorio (al menos 10 letras) y, en A, la casilla «Entiendo que esto cambia cómo se cuentan las vacaciones de toda la empresa…». Al guardar, el historial muestra la sección, lo que cambió y el motivo, y el aviso trae «Deshacer».
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Cambiar la escala con motivo**
+- **Dado que** la pantalla está solo para leer
+- **Cuando** se elige «Cambiar» en A, se pone 25 en «De 8 a 9 años cumplidos», se elige «Revisar y guardar», se escribe el motivo, se marca «Entiendo…» y se elige «Guardar el cambio»
+- **Entonces** vuelve a solo para leer con 25 días en esa fila, y el historial muestra «A · Escala: … → …» con el motivo en «Por qué»
+
+**Escenario 2 · Excepción · Sin motivo**
+- **Dado que** se está revisando un cambio
+- **Cuando** el motivo tiene menos de 10 letras, o en A no se marcó «Entiendo…»
+- **Entonces** «Guardar el cambio» queda apagado
+
+**Escenario 3 · Alternativo · Una sección a la vez**
+- **Cuando** se elige «Cambiar» en C
+- **Entonces** A, B, D y E quedan grises, sin «Cambiar» y sin poder tocarse; en C no se pide «Entiendo…», solo el motivo
+
+**Escenario 4 · Alternativo · Cancelar**
+- **Cuando** se elige «Cancelar» (o «Cancelar todo» al revisar)
+- **Entonces** se descarta lo cambiado y la pantalla vuelve a solo para leer
+
+**3 · Relación con otros casos**
+
+CU-REM-285, CU-REM-307, CU-REM-308.
+
+---
+
+# FL-REM-17 · FL-REM-18 · FL-REM-16 (aviso 28) · La revisión de Israel del finiquito y el quinquenio
+
+Lo que cambió entre el 09 y el 15/12/2026, después de que Israel probó el aviso 25 en Brave (HTML «Prueba del prototipo», «Respuesta a su revisión» y las respuestas segunda a quinta). Para probarlos: Datos de la demo › «Casos de finiquito». Los montos de ejemplo son los de esos casos, con el salario mínimo de Bs 3.300.
+
+## CU-REM-319 · El tiempo trabajado cuenta el último día, y los 90 días se cuentan como diga la empresa
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-319 | FL-REM-17 | Retiros y finiquitos › Registrar un retiro, el finiquito y Configuración › A | Construido · probado en Brave el 09/12 y el 14/12 | Israel, 09/12/2026: «sí se cuente el último día»; 14/12: aprobó la Configuración con la regla de los 90 días |
+
+**Historia de usuario.** **Como** RRHH, **quiero** que el tiempo trabajado cuente el último día y que los 90 días se cuenten con la regla de mi empresa, **para** que el finiquito dé lo mismo que la cuenta a mano.
+
+**Descripción general.** El tiempo va del ingreso al último día de trabajo, **contando ese día**, igual que el quinquenio: del 01/08/2019 al 30/11/2026 son 7 años y 4 meses justos. Los 90 días mínimos se cuentan, de fábrica, en **días de calendario** (corridos, con el primero y el último). En Configuración › A la empresa puede elegir **meses de 30 días**, como se resta a mano. La misma regla la usan «Lo que Souly revisa», el finiquito y el reporte de provisión.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Días de calendario (de fábrica)**
+- **Dado que** alguien ingresó el 12/11/2026
+- **Cuando** se registra su retiro con último día el 09/02/2027
+- **Entonces** «Lo que Souly revisa» dice que trabajó 90 días en el calendario y que corresponde finiquito
+
+**Escenario 2 · Alternativo · Meses de 30 días**
+- **Dado que** en Configuración › A se eligió «Meses de 30 días»
+- **Cuando** se registra el mismo retiro
+- **Entonces** dice «Trabajó 88 días (en meses de 30): con menos de 90 no corresponde finiquito», y la indemnización y el desahucio quedan en 0 con «Menos de 90 días: no corresponde»
+
+**Escenario 3 · El último día cuenta**
+- **Cuando** el ingreso es el 15/11/2021 y el último día el 14/11/2026
+- **Entonces** la indemnización dice «5 años, 0 días» (y no 4 años, 11 meses y 29 días)
+
+**3 · Relación con otros casos**
+
+CU-REM-244, CU-REM-295, CU-REM-323.
+
+---
+
+## CU-REM-320 · La lista de retiros muestra el líquido «estimado», o «faltan sueldos»
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-320 | FL-REM-17 | Retiros y finiquitos (la lista) | Construido · probado en Brave el 11/12 | Israel, 11/12/2026: «creo que esto es más UX/UI… entonces podemos aplicarlo» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** ver en la lista cuánto va a costar cada retiro antes de calcular el borrador, **para** saber cuánto voy a necesitar.
+
+**Descripción general.** Mientras el retiro está «Avisado» o «Finiquito en borrador», la columna «A pagar» muestra en gris el mismo líquido que el detalle, con la palabra **estimado**. No se guarda: se recalcula. Si faltan los sueldos de los meses del promedio, dice **«faltan sueldos»** en vez de «0,00 estimado». Desde «Para aprobar», el monto queda fijo y en negro.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz**
+- **Cuando** se abre la lista con los casos de ejemplo
+- **Entonces** Rodrigo y Silvia muestran su líquido con «estimado», igual al del detalle de cada uno
+
+**Escenario 2 · Excepción · Sin sueldos del promedio**
+- **Dado que** un retiro no tiene los sueldos de los 3 meses (ni planilla aprobada ni escritos)
+- **Entonces** la lista dice «faltan sueldos»
+
+**Escenario 3 · Menos de 90 días**
+- **Cuando** el retiro es de Valeria (menos de 90 días)
+- **Entonces** dice «0,00 estimado»: no le corresponde finiquito
+
+**3 · Relación con otros casos**
+
+CU-REM-303, CU-REM-319.
+
+---
+
+## CU-REM-321 · El desahucio lo decide RR.HH. con «Se paga»
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-321 | FL-REM-17 | Retiro › El finiquito › C · Desahucio | Construido · probado en Brave el 11/12 · **a validar con Fabiola** (preaviso) | Israel, 11/12/2026: «el usuario o RR.HH. debe saber qué pagar; ahí podrán seleccionar si pagarlo o no» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** elegir si se paga el desahucio, **para** pagarlo cuando la empresa lo decide o no pagarlo si avisó el despido con tiempo.
+
+**Descripción general.** De fábrica, el desahucio (3 × promedio) se paga solo en el retiro forzoso (motivo 10). La casilla **«Se paga»** aparece en todos los retiros con 90 días o más, **salvo los motivos 4 a 9 (art. 16)**, donde la ley lo quita. Cambiarla abre «Cambiar el finiquito», con el líquido antes y después, y queda en el historial del retiro.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Pagarlo en una renuncia**
+- **Dado que** el finiquito de Rodrigo (renuncia) está en borrador y el desahucio está en 0,00
+- **Cuando** se marca «Se paga» y se confirma
+- **Entonces** el desahucio pasa a 3 × su promedio, el renglón dice «(RR.HH. marcó que se paga)» y el líquido sube en ese monto
+
+**Escenario 2 · Alternativo · No pagarlo en un retiro forzoso**
+- **Cuando** en un retiro forzoso se desmarca «Se paga»
+- **Entonces** el desahucio queda en 0,00 con «RR.HH. marcó que no se paga (por ejemplo, avisó el despido con 3 meses de anticipación)»
+
+**Escenario 3 · Excepción · Art. 16 o menos de 90 días**
+- **Cuando** el motivo es del 4 al 9, o trabajó menos de 90 días
+- **Entonces** no aparece la casilla
+
+**3 · Relación con otros casos**
+
+CU-REM-246, CU-REM-297.
+
+---
+
+## CU-REM-322 · Aviso amarillo si el último día es antes de la fecha del aviso
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-322 | FL-REM-17 | Retiros y finiquitos › Registrar un retiro › El aviso | Construido · probado en Brave el 14/12 | Israel, 14/12/2026: «si no afecta los cálculos y es tema de mejora de UX, está bien» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** que Souly me avise si escribí las fechas al revés, **para** corregir un error de tipeo antes de registrar.
+
+**Descripción general.** Si el último día de trabajo es anterior a la fecha del aviso, aparece debajo de las fechas un aviso amarillo. **No frena el registro** y no cambia ningún cálculo: la fecha del aviso no entra en ninguna cuenta. Puede ser correcto en un abandono o cuando el retiro se registra tarde.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Fechas al revés**
+- **Cuando** la fecha del aviso es el 14/12/2026 y el último día el 10/12/2026
+- **Entonces** dice «El último día (10/12/2026) es antes de la fecha del aviso (14/12/2026). ¿Es correcto? Puede pasar en un abandono o si el retiro se registra tarde. Si es un error de tipeo, corrija la fecha.»
+- **Y** «Registrar el retiro» sigue habilitado si lo demás está completo
+
+**Escenario 2 · Fechas en orden**
+- **Cuando** el último día es igual o posterior a la fecha del aviso
+- **Entonces** no hay aviso
+
+**3 · Relación con otros casos**
+
+CU-REM-295.
+
+---
+
+## CU-REM-323 · La Configuración de retiros y quinquenios: solo para leer, cambiar con motivo
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-323 | FL-REM-17 | Indemnización y retiro › Configuración (`/remuneracion/retiros/configuracion`) | Construido · probado en Brave el 14/12 con «Casos de finiquito» | Israel aprobó la maqueta de la «Cuarta respuesta» el 14/12/2026 («va así»); el mismo patrón de Vacaciones › Configuración (CU-REM-313) |
+
+**Historia de usuario.** **Como** RRHH, **quiero** que las reglas del finiquito no se cambien por un clic, **para** que un cambio que mueve finiquitos se haga a propósito y quede claro por qué.
+
+**Descripción general.** Antes era una ventana que se guardaba en un clic. Ahora es una pantalla del menú (también desde el botón «Configuración» de la lista de retiros) que abre **solo para leer**. **A · El cálculo del finiquito:** año para los días (360 o 365; no es el de Parámetros), el quinquenio cobrado (método A o B), los 90 días (CU-REM-319) y los días de vacación (CU-REM-324). **B · Impuesto y bonos:** el RC-IVA de la vacación (las 4 opciones, pendiente de probar con Fabiola) y el bono de antigüedad (CU-REM-325). **C · Plazos**, fijos: finiquito 15 días desde el último día y quinquenio 30 días desde la carta, como ayuda memoria. Cada sección A y B tiene «Cambiar»; las demás quedan grises. «Revisar y guardar» es un paso aparte: lo que cambia (antes → después), en A **los retiros sin aprobar cuyo líquido cambia** (persona, último día, líquido hoy, con el cambio y diferencia), el motivo obligatorio (al menos 10 letras) y, en A, la casilla «Entiendo que esto cambia el cálculo de los finiquitos sin aprobar de toda la empresa». Los retiros enviados a aprobar o aprobados no cambian. El historial muestra la sección, lo que cambió y el motivo; el aviso trae «Deshacer».
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Cambiar A con motivo**
+- **Dado que** están cargados los «Casos de finiquito» y la pantalla está solo para leer
+- **Cuando** se elige «Cambiar» en A, se pasa «Días de vacación» a «Exactos» y se elige «Revisar y guardar»
+- **Entonces** la revisión dice «Cambia el líquido de 1 retiro sin aprobar»: Rodrigo Vargas Paz, de 45.448,02 a 45.448,34 (+0,32)
+- **Y** al escribir el motivo, marcar «Entiendo…» y «Guardar el cambio», el historial muestra «A · Días de vacación en el finiquito: Redondeados a 2 decimales → Exactos…» con el motivo
+
+**Escenario 2 · Excepción · Sin motivo**
+- **Cuando** el motivo tiene menos de 10 letras, o en A no se marcó «Entiendo…»
+- **Entonces** «Guardar el cambio» queda apagado
+
+**Escenario 3 · Alternativo · Nada cambia**
+- **Cuando** el cambio no mueve ningún retiro sin aprobar
+- **Entonces** la revisión dice «No cambia el líquido de ningún retiro sin aprobar»
+
+**Escenario 4 · Los plazos no se cambian**
+- **Entonces** la sección C dice «Fijos» y no tiene «Cambiar»
+
+**3 · Relación con otros casos**
+
+CU-REM-248 (la reemplaza en lo que diga de la ventana), CU-REM-313, CU-REM-319, CU-REM-324, CU-REM-325.
+
+---
+
+## CU-REM-324 · Los días de vacación del finiquito: redondeados a 2 decimales o exactos
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-324 | FL-REM-17 | Retiro › El finiquito › Vacación, el formulario del Ministerio y Configuración › A | Construido · probado en Brave el 14/12 | Error 5 de la prueba del 09/12; Israel: «hagámoslo parametrizable para el usuario»; aprobó la Configuración el 14/12 |
+
+**Historia de usuario.** **Como** RRHH, **quiero** que la cuenta de la vacación se pueda rehacer con una calculadora, **para** que el funcionario del Ministerio llegue al mismo número.
+
+**Descripción general.** Antes la pantalla mostraba los días con 2 decimales, pero multiplicaba con todos (no cuadraba por centavos). Ahora, de fábrica, los días se **redondean a 2 decimales antes de multiplicar**. Con «Exactos», se multiplica con los 5 decimales y la pantalla los muestra. El formulario del Ministerio lleva los mismos días que la pantalla. El cierre dice cuántos días van en el finiquito, o «no tenía días por pagar» si son 0.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Redondeados (de fábrica)**
+- **Cuando** se abre el finiquito de Rodrigo
+- **Entonces** la vacación dice «17,61 días × 8.591,67 ÷ 30» y el monto se rehace con una calculadora
+
+**Escenario 2 · Alternativo · Exactos**
+- **Dado que** en Configuración › A se eligió «Exactos»
+- **Entonces** dice «17,61111 días × 8.591,67 ÷ 30» y el líquido de Rodrigo sube 0,32
+- **Y** «Lo que Souly revisó» y el cierre dicen también 17,61111 días
+
+**Escenario 3 · El cierre**
+- **Cuando** se cierra un retiro sin días de vacación
+- **Entonces** dice «Vacaciones: no tenía días por pagar; el saldo queda en 0»; con días, «el saldo queda en 0; sus N días van en el finiquito»
+
+**3 · Relación con otros casos**
+
+CU-REM-297, CU-REM-300, CU-REM-323.
+
+---
+
+## CU-REM-325 · El bono de antigüedad en el mes del retiro se prorratea, de fábrica
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-325 | FL-REM-17 · FL-REM-4 | Planilla del mes del retiro y Configuración › B | Construido · 15/12/2026 · pruebas automáticas `probar-finiquito` | Israel, 15/12/2026: «pongámoslo en prorrateado por defecto»; Fabiola, 12/09: «solo el bono de antigüedad lo podés disminuir siempre y cuando sean retiros» |
+
+**Historia de usuario.** **Como** empresa, **quiero** que el bono de antigüedad del último mes se pague por los días trabajados, **para** no pagar un mes entero a quien trabajó solo unos días.
+
+**Descripción general.** Antes no tenía opción de fábrica y, sin elegir, iba entero. Ahora, de fábrica, **se prorratea**: bono ÷ días del mes × días trabajados. La empresa puede elegir «Va entero» en Configuración › B. Lo guardado antes sin elegir se lee como prorrateado. Solo en el mes del retiro: el bono no se prorratea por faltas.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Prorrateado (de fábrica)**
+- **Dado que** una persona con bono de 495,00 (3 × 3.300 × 5 %) se retira el día 12 de un mes de 30 días
+- **Cuando** se genera la planilla de ese mes
+- **Entonces** su bono de antigüedad es 198,00 (495,00 ÷ 30 × 12)
+
+**Escenario 2 · Alternativo · Va entero**
+- **Dado que** en Configuración › B se eligió «Va entero»
+- **Entonces** el bono es 495,00
+
+**Escenario 3 · El paso «Último mes» del retiro**
+- **Entonces** dice «El bono de antigüedad se prorratea por sus días» (o «va entero (Configuración)»)
+
+**3 · Relación con otros casos**
+
+CU-REM-15, CU-REM-246, CU-REM-323.
+
+---
+
+## CU-REM-326 · Reportes: la provisión con las últimas planillas aprobadas y los quinquenios en camino
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-326 | FL-REM-18 | Reportes › Indemnización | Construido · probado en Brave el 11/12 | Errores 3 y 4 de la prueba del 09/12; Israel aprobó las correcciones el 11/12 |
+
+**Historia de usuario.** **Como** RRHH, **quiero** que la provisión use los sueldos reales y que el reporte de quinquenios cuente lo ya pedido, **para** saber cuánta plata necesito.
+
+**Descripción general.** **La provisión** toma las **3 últimas planillas aprobadas**, sean del mes que sean (antes tomaba los 3 meses antes de hoy y, si no estaban aprobados, todos salían con el haber del contrato). Si hay menos de 3, usa las que hay y lo dice: «solo hay N planillas aprobadas»; cada persona dice «prom. de N meses» en ámbar. Quien no está en ninguna usa el haber del contrato. **Los quinquenios en 12 meses:** quien ya pidió su quinquenio o un adelanto (por revisar, aprobado o con el pago preparado) sale como **«Ya lo pidió»** o **«Pidió un adelanto»**, con el monto de su pedido, y no en «Ya pueden pedirlo». El indicador dice «Ya lo pidieron: N · Bs X en camino». En un adelanto, en vez de «cumple 5 años» dice «Adelanto hasta el dd/mm».
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Provisión con 2 planillas aprobadas**
+- **Dado que** solo están aprobadas 2 planillas
+- **Entonces** dice «Promedio de [los 2 meses] · solo hay 2 planillas aprobadas» y cada persona, «prom. de 2 meses»
+
+**Escenario 2 · Quinquenios en camino**
+- **Dado que** están cargados los «Casos de finiquito»
+- **Entonces** «Ya lo pidieron: 2 · Bs 68.279,17 en camino»: Gabriela «Ya lo pidió» y Andrés «Pidió un adelanto»
+
+**3 · Relación con otros casos**
+
+CU-REM-306.
+
+---
+
+## CU-REM-327 · El aviso de vacación acumulada, desde 1 gestión sin tomar
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-327 | FL-REM-16 | Vacaciones › Configuración › D, Saldos y Programación | Construido · probado en Brave el 14/12 | Israel, 14/12/2026: «se busca no arrastrar vacaciones a otra gestión; se deben ocupar por gestión sus días ganados, por eso se debe alertar» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** enterarme apenas alguien termina una gestión sin tomar sus días, **para** programarle la vacación a tiempo.
+
+**Descripción general.** Antes Souly avisaba recién con más de 2 gestiones acumuladas. Ahora el número se configura en Vacaciones › Configuración › D · «Avisar la vacación acumulada: cuando alguien acumula más de N gestiones sin tomar», con **1 de fábrica** (entero, desde 1), con la protección de siempre. El aviso sale cuando el saldo pasa de N veces los días de la gestión en curso. Se ve en Saldos (recuadro «Acumulan más de 1 gestión» con «Conviene programarles la vacación», etiqueta en la persona y filtro de avisos) y en Programación. En el finiquito se pagan todos los días, sin tope.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · 1 gestión (de fábrica)**
+- **Dado que** una persona cumplió su gestión sin tomar sus 15 días
+- **Entonces** en Saldos aparece «acumula más de 1 gestión» y cuenta en el recuadro
+
+**Escenario 2 · Alternativo · La empresa elige 2**
+- **Cuando** en Configuración › D se cambia a 2, con motivo
+- **Entonces** el recuadro, el filtro y la etiqueta dicen «más de 2 gestiones» y cuentan solo a quienes pasan ese número
+
+**Escenario 3 · Excepción · Número inválido**
+- **Cuando** se escribe 0 o un número con decimales
+- **Entonces** dice «Escriba un número entero, desde 1» y no deja revisar ni guardar
+
+**3 · Relación con otros casos**
+
+CU-REM-240, CU-REM-313.
+
+---
+
+## CU-REM-328 · El aporte a la Gestora: cada componente redondeado por separado
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-328 | FL-REM-4 | Planilla del mes › Revisar (columnas de la Gestora), la boleta y la planilla del Ministerio | Construido · 16/12/2026 · pruebas automáticas `probar-12-casos` | TI, 16/12/2026: su módulo redondea cada componente y el prototipo el total, un centavo de diferencia (Carla, 16.495). Israel, 16/12: «dejémoslo así, pero que sea algo pendiente a revisar con Fabiola» |
+
+**Historia de usuario.** **Como** RRHH, **quiero** que cada componente del aporte a la Gestora se pueda comprobar con una calculadora, **para** explicarle a cada persona su boleta línea por línea.
+
+**Descripción general.** Cada componente del aporte (renta de vejez 10 %, riesgo común 1,71 %, comisión 0,5 %, aporte solidario del asegurado 0,5 %) se calcula sobre su base y **se redondea al centavo por separado**; el aporte es **la suma** de los cuatro. Lo mismo el aporte patronal (riesgo profesional 1,71 %, provivienda 2 %, solidario patronal 3,5 %). Puede dar **1 o 2 centavos distintos** del total ganado × 12,71 %. Antes el total se redondeaba una sola vez y el último componente absorbía la diferencia. El retroactivo ya calculaba así. Las planillas aprobadas no cambian: guardan lo que se aprobó.
+
+**⚠️ Pendiente:** confirmar con Fabiola cómo redondea la Gestora. **A futuro**, si una empresa pide otro método, puede ser una opción en Parámetros › Descuentos («Redondeo del aporte a la Gestora»): hoy no existe.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · El medio centavo**
+- **Dado que** una persona tiene un total ganado de 16.495,00, debajo del tope
+- **Cuando** se calcula la planilla
+- **Entonces** los componentes son 1.649,50 + 282,06 + 82,48 + 82,48 (la comisión y el aporte solidario, 82,475 cada uno, suben los dos)
+- **Y** el aporte a la Gestora es **2.096,52** (no 2.096,51, que sería 16.495 × 12,71 % redondeado una vez)
+
+**Escenario 2 · Los 12 casos de octubre**
+- **Dado que** están cargados los 12 casos de prueba
+- **Entonces** Rubén paga 583,27 (líquido 4.005,73), Daniela 800,10 (líquido 5.494,90), Jorge 1.737,09 (líquido 11.659,35 y patronal 985,40) y Mónica 825,52 (líquido 5.669,48, a pagar 3.869,48)
+
+**Escenario 3 · Donde no cambia**
+- **Dado que** el total ganado no deja medios centavos (por ejemplo 2.133,33 en el aporte laboral)
+- **Entonces** la suma de los componentes da lo mismo que el total × 12,71 % (en la prueba de punta a punta, 8 de 14 cálculos)
+
+**3 · Relación con otros casos**
+
+CU-REM-02, CU-REM-31, CU-REM-199 (la Gestora del retroactivo).
+
+---
+
+## CU-REM-329 · Un préstamo que viene de antes de Souly
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-329 | FL-REM-7 | Descuentos › Préstamos › Nuevo préstamo (interruptor «Viene de antes de Souly»), el préstamo, la planilla, la boleta y Mis préstamos en el celular | Construido · 17/12/2026 · pruebas automáticas `probar-prestamos-de-antes` | TI, 16/12/2026: ¿se registra solo el saldo o el préstamo completo? Israel, 17/12: el flujo C («la opción más rápida»), con su idea de cargar el total y lo ya pagado |
+
+**Historia de usuario.** **Como** RRHH de una empresa que empieza a usar Souly, **quiero** registrar el préstamo que una persona ya está pagando, **para** que Souly descuente solo lo que falta y la boleta siga la numeración de su autorización.
+
+**Descripción general.** Con el interruptor «Viene de antes de Souly», RRHH escribe el total del préstamo (con el interés, si tiene) y lo ya pagado; Souly calcula lo que falta (o RRHH lo escribe directo). Elige cuántas cuotas faltan y el mes de la próxima, y si sabe cuántas se pagaron, las escribe para que la numeración siga («cuota 3 de 4»). Lo que falta se reparte en cuotas iguales; la última ajusta los centavos. No suma interés (ya va dentro de lo que falta) y no pasa por la cadena de aprobación. El cálculo de cada mes, el tope del 20 %, los pagos adelantados, la cancelación y el finiquito son los de siempre.
+
+**Para más adelante:** cuotas distintas escritas a mano (que sumen lo que falta); la forma «El contrato» (capital original y tasa, Souly calcula el capital que falta y cada cuota se ve como capital + interés); el préstamo completo con cada cuota vieja (flujo B).
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · El total y lo ya pagado**
+- **Dado que** Rubén tiene un préstamo de Bs 845 (con su interés), pagó Bs 245 y 2 cuotas antes de Souly
+- **Cuando** RRHH registra un nuevo préstamo con «Viene de antes de Souly», total 845, ya pagado 245, 2 cuotas que faltan desde octubre y 2 cuotas ya pagadas
+- **Entonces** «Lo que falta» dice 600 y la leyenda «2 cuotas de Bs 300,00, de octubre a noviembre (cuotas 3 a 4 de 4)»
+- **Y** al guardar queda «Al día», sin pasar por la aprobación, con el historial «Registró un préstamo que viene de antes de Souly (total Bs 845,00, ya pagado Bs 245,00): faltan Bs 600,00 en 2 cuotas (cuotas 3 a 4 de 4), sin interés nuevo y sin aprobación»
+
+**Escenario 2 · La planilla, la boleta y el celular**
+- **Dado que** el préstamo del escenario 1 está activo
+- **Cuando** se calcula la planilla de octubre
+- **Entonces** el descuento es «Préstamo (cuota 3 de 4)», Bs 300, saldo Bs 600
+- **Y** la boleta dice «cuota 3 de 4 · saldo Bs 300,00» después de descontarla, y el celular «Bs 845,00 en 4 cuotas · viene de antes de Souly», «Pagó Bs 245,00», «Le falta Bs 600,00»
+
+**Escenario 3 · Nunca cobra lo pagado antes**
+- **Dado que** el préstamo original empezó en agosto
+- **Cuando** se calcula octubre
+- **Entonces** la cuota es Bs 300, no las cuotas de agosto y septiembre juntas
+
+**Escenario 4 · Excepción · Solo sabe lo que falta**
+- **Dado que** RRHH no tiene el total
+- **Cuando** escribe 600 en «Lo que falta» y deja vacías las cuotas ya pagadas
+- **Entonces** se guarda igual y numera «cuota 1 de 2»
+
+**Escenario 5 · Excepción · Lo pagado no puede pasar el total**
+- **Cuando** RRHH escribe total 845 y ya pagado 900
+- **Entonces** no deja guardar: «Lo ya pagado tiene que ser menor que el total»
+
+**Escenario 6 · Los centavos**
+- **Dado que** faltan Bs 1.000 en 3 cuotas, con 2 ya pagadas
+- **Entonces** las cuotas son 333,33 + 333,33 + 333,34 (cuotas 3 a 5 de 5)
+
+**Escenario 7 · Topada y pago adelantado, como siempre**
+- **Dado que** la cuota de octubre no entró por el tope del 20 %
+- **Entonces** en noviembre se cobran Bs 600 («incluye lo que faltó de la anterior»), nunca más que el saldo
+- **Y** un pago adelantado de Bs 100 que baja la cuota deja la de noviembre en Bs 200
+
+**3 · Relación con otros casos**
+
+CU-REM-72 (los préstamos), CU-REM-129 (un préstamo nuevo se guarda), CU-REM-138 y 139 (el interés y la cadena de aprobación, que acá no se usan), CU-REM-146 (el respaldo después), CU-REM-275 (Mis préstamos y anticipos).
+
+---
+
+## CU-REM-330 · Las secciones se ven como carpetas en todo Remuneración
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-330 | FL-REM-1 | Parámetros, Planillas, Novedades del mes, Anticipos, Reportes de indemnización, Boletas › Configuración y las configuraciones de Vacaciones, Descuentos, Aguinaldo, Prima, Retroactivo y Subsidios | Construido · 24/12/2026, sin subir | Pedido de la usuaria, 24/12/2026: «así tipo archivo todas las ventanas que correspondan» |
+
+**Descripción general.** Las secciones de una pantalla son lengüetas de carpeta unidas a una hoja blanca, como en Asistencia Pro. Solo cambia la presentación: ningún cálculo, valor guardado ni dirección cambió. Los pasos numerados de una planilla y los filtros siguen igual.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Las nueve de Parámetros, a la vista**
+- **Dado que** la ventana mide 1.440 px de ancho
+- **Cuando** RRHH entra a Remuneración › Parámetros
+- **Entonces** ve las nueve carpetas sin desplazar: Generales, Bonos, Descuentos, Aportes, Horas y faltas, Novedades, RC-IVA, Entidades y Aprobación
+- **Y** al tocar una, la dirección cambia y esa queda blanca, unida a la hoja
+
+**Escenario 2 · Camino feliz · En el celular**
+- **Dado que** la ventana mide 390 px
+- **Cuando** abre Parámetros › Aprobación
+- **Entonces** la fila de carpetas se desplaza sola y «Aprobación» queda a la vista
+- **Y** la página no se mueve de lado
+
+**Escenario 3 · Camino feliz · Horas y faltas se cambia con − y +**
+- **Dado que** el valor del día es 30
+- **Cuando** toca «+» una vez
+- **Entonces** dice 31 días y aparece «Tienes 1 cambio sin guardar»
+- **Y** «Guardar cambios» muestra «haber ÷ 30 → ÷ 31» y pide confirmar; después queda en el Historial
+
+**Escenario 4 · Excepción · Un número vacío**
+- **Cuando** borra el valor de la hora
+- **Entonces** el aviso dice «Hay un número vacío, en cero o mal escrito.» y «Guardar cambios» queda apagado
+
+**Escenario 5 · El salario mínimo sigue pidiendo revisión**
+- **Cuando** toca «Cambiar», escribe 3500 y pone la fecha 01/05/2027
+- **Entonces** «Revisar el cambio» muestra Bs 3.300,00 → Bs 3.500,00, qué toca y qué planillas, antes de confirmar
+
+**Escenario 6 · Vacaciones: una sección por vez**
+- **Dado que** está en Vacaciones › Configuración › Solicitudes
+- **Cuando** toca «Cambiar»
+- **Entonces** las otras cinco carpetas quedan apagadas hasta que guarde o cancele
+- **Y** el cambio guardado aparece en la carpeta Historial con su motivo
+
+**Escenario 7 · Lo que no se guardó no se pierde al cambiar de carpeta**
+- **Dado que** en Retroactivo › Configuración le quitó el incremento a una persona, sin guardar
+- **Cuando** pasa a «Qué sube»
+- **Entonces** sigue a la vista «1 cambio sin guardar», con Descartar y Guardar
+
+**Escenario 8 · Novedades del mes**
+- **Dado que** hay una planilla en borrador
+- **Cuando** en el paso Novedades toca «Horas», «Faltas y atrasos» o «Bonos y descuentos»
+- **Entonces** la tabla cambia sus columnas y conserva los filtros y lo ya cargado
+
+**3 · Relación con otros casos**
+
+CU-REM-01 (Parámetros), CU-REM-58 y 59 (Generales y Bonos), CU-REM-142 (Descuentos › Configuración), CU-REM-256 (el archivo de novedades).
+
+---
+
+## CU-REM-331 · «Cargar datos de ejemplo» llena Planillas y salarios
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-331 | FL-REM-1 | Datos de la demo › Cargar datos de ejemplo, y todas las de Remuneración | Construido · 24/12/2026, sin subir | Pedido de la usuaria, 24/12/2026: «al hacer clic ahí deberían estar llenas todas las vistas» |
+
+**Descripción general.** Solo en la demo. Un clic deja un año de planillas calculadas con las mismas reglas del módulo, y ejemplos en varios estados en cada sección. Las personas y las UFV son inventadas: no sirven para declarar.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Todo lleno**
+- **Dado que** hoy es 24/12/2026
+- **Cuando** toca Datos de la demo › «Cargar datos de ejemplo» y confirma
+- **Entonces** Planillas muestra diciembre en borrador y doce meses aprobados, de diciembre de 2025 a noviembre de 2026
+- **Y** hay aguinaldo 2026, prima 2025 y retroactivo 2026 aprobados, y boletas publicadas de cada mes cerrado
+- **Y** ninguna sección del menú que ya funciona abre vacía
+
+**Escenario 2 · Camino feliz · El mes abierto se puede terminar**
+- **Dado que** se cargaron los datos
+- **Cuando** en diciembre toca «Enviar a aprobación», «Aprobar planilla» y «Aprobar y congelar»
+- **Entonces** queda aprobada, y Boletas del mes muestra diciembre
+
+**Escenario 3 · Cargar otra vez**
+- **Cuando** vuelve a cargar los datos de ejemplo
+- **Entonces** quedan como la primera vez, sin personas ni registros repetidos
+
+**Escenario 4 · Borrar**
+- **Cuando** toca «Resetear demo» y confirma
+- **Entonces** no queda nada de Remuneración
+
+**Escenario 5 · Excepción · El navegador no tiene espacio**
+- **Dado que** ya no entran los datos
+- **Entonces** avisa que no entró todo y lo de Remuneración queda como estaba antes
+
+**3 · Relación con otros casos**
+
+CU-REM-01 (Parámetros), CU-REM-330 (las carpetas).
+
+---
+
+## CU-REM-332 · El menú, en el orden del trabajo
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-332 | FL-REM-1 | El menú de Remuneración | Construido · 24/12/2026, sin subir | Pedido de la usuaria, 24/12/2026: «ordenarlo mejor», sin quitar nada |
+
+**Descripción general.** Solo cambia el orden del menú. Están las mismas 38 opciones, con las mismas direcciones, y se suman las configuraciones de Aguinaldo, Prima y Retroactivo, que solo se abrían desde su pantalla. Ninguna pantalla cambió.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · El orden**
+- **Cuando** RRHH entra a Remuneración
+- **Entonces** ve «Inicio» arriba (CU-REM-333) y cinco subtítulos: Datos del mes (Bonos, Descuentos, Anticipos, Préstamos, Bajas médicas, RC-IVA), Planilla del mes (Planilla de sueldos, Boletas de pago, Declaraciones, Reportes), Pagos anuales (Aguinaldo, Prima anual, Retroactivo), Vacaciones y retiros (Vacaciones, Subsidios, Quinquenio, Retiros y finiquitos) y Ajustes (Parámetros, Configuración)
+- **Y** Anticipos y Subsidios muestran su número de pendientes, como antes
+
+**Escenario 2 · Camino feliz · Los reportes, juntos**
+- **Cuando** abre Reportes
+- **Entonces** están «Vacaciones» e «Indemnización», que antes estaban dentro de cada tema, y siguen apagados «Totales por mes» y «Por sucursal y regional»
+
+**Escenario 3 · Todo sigue estando**
+- **Cuando** abre Ajustes › Configuración y recorre sus nueve temas
+- **Entonces** cada uno abre su pantalla de siempre, y en el menú solo se marca ese
+
+**3 · Relación con otros casos**
+
+CU-REM-01 (Parámetros), CU-REM-284 (reportes de vacaciones), CU-REM-326 (reportes de indemnización).
+
+---
+
+## CU-REM-333 · El Inicio de Planillas y salarios
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-333 | FL-REM-1 | Remuneración › Inicio | Construido · 24/12/2026, sin subir | Pedido de la usuaria, 24/12/2026: un inicio como el de Asistencia Pro |
+
+**Descripción general.** Al entrar a Remuneración se abre Inicio (antes, Planillas). El banner dice en qué punto va la planilla del mes, con cinco pasos: Datos del mes, Novedades, Aprobar, Declarar y Boletas. Debajo, la cuenta del mes en tres recuadros (total ganado − descuentos = líquido pagable) y las últimas seis planillas. A la derecha, «Por resolver», con cuántos hay de cada cosa, y «Plazos de pago», con los finiquitos y quinquenios en curso, el más cercano primero. Solo lee: no guarda nada.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · Qué toca hacer**
+- **Dado** los datos de ejemplo, con diciembre en borrador
+- **Cuando** RRHH entra a Remuneración
+- **Entonces** el paso «Datos del mes» está resaltado con «7 por resolver», y «Completar los datos» abre la carga mensual de bonos
+
+**Escenario 2 · La planilla en aprobación, y aprobada**
+- **Cuando** se envía a aprobación
+- **Entonces** el paso resaltado es «Aprobar»; al aprobarla pasa a «Declarar», y después a «Boletas»
+
+**Escenario 3 · Cada fila lleva a su pantalla**
+- **Cuando** toca una fila de «Por resolver», un plazo, un paso o una planilla
+- **Entonces** se abre esa pantalla o esa persona
+
+**Escenario 4 · Sin planillas**
+- **Dado** una empresa sin planillas generadas
+- **Entonces** dice cuál es la primera y ofrece «Ir a Planillas»
+
+**3 · Relación con otros casos**
+
+CU-REM-332 (el menú), CU-REM-09 (generar la planilla).
+
+---
+
+## CU-REM-334 · Las tablas de Remuneración, como las de Asistencia Pro
+
+**1 · Información básica**
+
+| Código | Flujo | Pantalla | Estado | Origen |
+|---|---|---|---|---|
+| CU-REM-334 | FL-REM-1 | Todas las que tienen una tabla | Construido · 24/12/2026, sin subir | Pedido de la usuaria, 24/12/2026 |
+
+**Descripción general.** Todas las tablas tienen el mismo dibujo: tarjeta blanca redondeada, cabecera gris en mayúsculas, filas con línea fina y total en verde suave. Las listas van de a 10. Siguen con más filas las que se trabajan en bloque: Quincena (25), carga de montos, Formulario 110 y los pasos de la planilla (50). No cambian la hoja del Ministerio, los formularios para imprimir ni las vistas de Excel. La columna de la gente se llama «Colaborador». Los números de arriba van en recuadros en todo el módulo: verde, el resultado; ámbar, lo que espera a alguien; rojo, lo vencido. «Por resolver» es una tarjeta blanca. En Carga mensual, los botones de filtro pasan a un desplegable con la cantidad de cada estado.
+
+**2 · Escenarios ágiles de ejecución**
+
+**Escenario 1 · Camino feliz · El mismo dibujo**
+- **Cuando** RRHH recorre Catálogo de bonos, Préstamos, Bajas médicas, Boletas del mes, Retiros y Vacaciones
+- **Entonces** todas las tablas se ven iguales a las de Asistencia Pro
+
+**Escenario 2 · De a 10**
+- **Dado** más de 10 vacaciones registradas
+- **Cuando** abre Vacaciones › Todas
+- **Entonces** ve 10 y las páginas debajo; «Elegir todas» sigue marcando todas las del filtro, no solo las de la página
+
+**3 · Relación con otros casos**
+
+CU-REM-63 y CU-REM-68 (los catálogos).

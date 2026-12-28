@@ -73,7 +73,11 @@ export function hastaDe(v = {}) {
 
 /* ── A QUIÉN LE TOCA (20/10/2026, sobre el HTML «Bonos · Ejemplo de mejora», v9) ──────────────
 
-   Tres modos: TODA LA EMPRESA, SEGÚN ORGANIZACIÓN o SOLO CON NOMBRE. En «según Organización» la
+   Tres modos: TODA LA EMPRESA, SEGÚN ORGANIZACIÓN o SOLO CON NOMBRE. Y un cuarto desde el
+   08/12/2026, DESDE UN EXCEL: una lista fija que se sube en un archivo. Va aparte, en
+   `asignacion.excel` = { personas, archivo, fecha, quien, conSi, corregidas } (ver `subirLista.jsx`),
+   para que pasar de un modo a otro no mezcle la lista del Excel con la de «solo con nombre».
+   Las excepciones (con nombre, excluidas) no se aplican a esa lista: se cambia la lista misma. En «según Organización» la
    regla son CRITERIOS con los niveles de Organización, en sus dos ejes:
      dónde trabaja      regional · sucursal · centro de trabajo
      en la estructura   unidad de negocio · unidad organizacional · cargo · nivel de mando · tipo de cargo
@@ -218,6 +222,7 @@ export function leToca(bono, it, porId) {
   if (esExterno(it)) return false
   const a = normalizarBono(bono).asignacion
   const id = it.persona.id
+  if (a.modo === 'excel') return (a.excel?.personas || []).includes(id)
   if (a.excluidas.includes(id)) return false
   if (a.modo === 'todos') return true
   if (a.personas.includes(id)) return true
@@ -372,7 +377,7 @@ export function bonosDeLaPersona(it, bonos, periodo, montosMes, porId, repartos)
 /* EL MES DE REFERENCIA de las pantallas de Bonos: la planilla abierta más reciente; si todas
    están aprobadas, el mes que sigue; sin planillas, el mes en curso. */
 export function mesDeReferencia(periodos, hoy = new Date()) {
-  const lista = Object.keys(periodos || {}).sort().reverse()
+  const lista = Object.keys(periodos || {}).filter(k => /^\d{4}-\d{2}$/.test(k)).sort().reverse() // sin las piezas de `guardarPeriodos`
   if (!lista.length) return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`
   const abierta = lista.find(per => periodos[per].estado !== 'aprobada')
   if (abierta) return abierta
@@ -388,6 +393,7 @@ export function faltaEnBono(b, cuantos) {
   if (!b.vigencia.desde) return 'Elija desde qué mes corre'
   if (b.vigencia.tipo === 'rango' && (!b.vigencia.hasta || b.vigencia.hasta < b.vigencia.desde)) return 'Elija hasta qué mes corre (igual o después del primero)'
   if (b.asignacion.modo === 'org' && !hayCriterios(b.asignacion) && !b.asignacion.personas.length) return 'Agregue al menos un criterio de Organización o una persona con nombre'
+  if (b.asignacion.modo === 'excel' && !b.asignacion.excel?.personas?.length) return 'Suba la lista desde un Excel'
   if (!cuantos) return 'Elija a quién le toca: hoy no le toca a nadie'
   if (b.calculo === 'mes' && b.carga.modo === 'responsables') {
     if (!(Number(b.carga.diaLimite) >= 1 && Number(b.carga.diaLimite) <= 31)) return 'Escriba el día límite del mes (1 a 31)'

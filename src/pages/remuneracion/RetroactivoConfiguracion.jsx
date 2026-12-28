@@ -12,6 +12,7 @@ import { VentanaConfirmar } from './confirmar'
 import FiltrosPlanilla from './FiltrosPlanilla'
 import { Paginacion } from './bonosComunes'
 import { PersonaPr, POR_PAGINA } from './PrimaPlanilla'
+import { Carpeta, GrupoAjustes } from '../asistenciaPro/comunes'
 import './remuneracion.css'
 
 /* PAGOS ANUALES › RETROACTIVO › CONFIGURACIÓN (13/11/2026).
@@ -32,6 +33,7 @@ import './remuneracion.css'
    la empresa quedan para después: la configuración ya guarda la lista de componentes. */
 
 export default function RetroactivoConfiguracion() {
+  const [tab, setTab] = useState('quien')
   const { colaboradores, nodos } = useOnboardingData()
   const { currentUser } = useUser()
   const [cfg, setCfg] = useConfigRetro()
@@ -89,18 +91,16 @@ export default function RetroactivoConfiguracion() {
           <p className="pl-subtitle">Lo que no cambia de un año a otro. Lo del decreto —el mínimo nuevo, el porcentaje y los meses— se carga en cada retroactivo.</p>
         </div>
       </div>
-      <div className="pg-grupos">
-        <section className="pg-grupo">
-          <h2 className="pg-grupo-tit">Qué sube con el decreto</h2>
+      <Carpeta className="pm-carpeta" valor={tab} onCambio={setTab} aria="Configuración del retroactivo" items={[['quien', 'Quién lo recibe'], ['sube', 'Qué sube'], ['historial', 'Historial']]}>
+        {tab === 'sube' && <GrupoAjustes titulo="Qué sube con el decreto" desc="Lo que obliga la ley." contar={false}>
           <div className="re-comp">
             {COMPONENTES_RETRO.map(c => <span key={c.k} className="re-comp-it"><Check size={13} /> {c.t}</span>)}
           </div>
           <p className="ag-nota">Es lo que obliga la ley. Las horas extra, el recargo nocturno y los bonos de la empresa se podrán sumar más adelante, si la empresa decide pagarles también la diferencia.</p>
-        </section>
+        </GrupoAjustes>}
 
-        <section className="pg-grupo">
-          <h2 className="pg-grupo-tit">Quién recibe el incremento del haber</h2>
-          <p className="ag-nota" style={{ marginTop: 0 }}>Todos lo reciben de fábrica. El decreto no obliga a subírselo a presidentes, directores, gerentes y subgerentes: desmárquelos aquí. Igual cobran la diferencia del bono de antigüedad, porque sale del salario mínimo. Souly lo recuerda para los próximos años.</p>
+        {tab === 'quien' && <GrupoAjustes titulo="Quién recibe el incremento del haber" desc="Todos lo reciben de fábrica. Desmarque a quien la empresa no se lo sube." contar={false}>
+          <p className="ag-nota" style={{ marginTop: 0 }}>El decreto no obliga a subírselo a presidentes, directores, gerentes y subgerentes: desmárquelos aquí. Igual cobran la diferencia del bono de antigüedad, porque sale del salario mínimo. Souly lo recuerda para los próximos años.</p>
           <FiltrosPlanilla items={items} nodos={nodos} porId={porId} filtros={filtros} setFiltros={f => { setFiltros(f); setPag(1) }} busqueda={busqueda} setBusqueda={b => { setBusqueda(b); setPag(1) }} sinArchivos
             derecha={<span className="pll-tenue" style={{ fontSize: 13 }}>{noReciben ? `${noReciben} de ${items.length} sin el incremento` : `Las ${items.length} personas lo reciben`}</span>}>
             <div className="fp-rapidos">
@@ -138,6 +138,17 @@ export default function RetroactivoConfiguracion() {
           {vistos.length > POR_PAGINA && (
             <div className="mc-pie"><span>{(n - 1) * POR_PAGINA + 1}–{Math.min(n * POR_PAGINA, vistos.length)} de {vistos.length} personas</span><Paginacion pagina={n} paginas={paginas} onPagina={setPag} /></div>
           )}
+        </GrupoAjustes>}
+
+        {tab === 'historial' && <GrupoAjustes titulo="Historial" desc="Quién cambió algo, cuándo y qué." contar={false}>
+          {cfg.historial.length ? (
+            <table className="rm-bita">
+              <thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Cambio</th></tr></thead>
+              <tbody>{cfg.historial.map((h, i) => <tr key={i}><td className="cuando">{fechaHora(h.cuando)}</td><td className="quien">{h.quien}</td><td>{h.que}{h.det && <span className="det">{h.det}</span>}</td></tr>)}</tbody>
+            </table>
+          ) : <p className="pll-tenue" style={{ fontSize: 13 }}>Sin cambios: todos reciben el incremento.</p>}
+        </GrupoAjustes>}
+      </Carpeta>
           {cambios.length > 0 && (
             <div className="re-barra">
               <span><b>{cambios.length === 1 ? '1 cambio sin guardar' : `${cambios.length} cambios sin guardar`}</b></span>
@@ -145,18 +156,6 @@ export default function RetroactivoConfiguracion() {
               <button type="button" className="pl-btn-save" onClick={() => setConfirmar(true)}><Check size={14} /> Guardar</button>
             </div>
           )}
-        </section>
-
-        <section className="pg-grupo">
-          <h2 className="pg-grupo-tit">Historial</h2>
-          {cfg.historial.length ? (
-            <table className="rm-bita">
-              <thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Cambio</th></tr></thead>
-              <tbody>{cfg.historial.map((h, i) => <tr key={i}><td className="cuando">{fechaHora(h.cuando)}</td><td className="quien">{h.quien}</td><td>{h.que}{h.det && <span className="det">{h.det}</span>}</td></tr>)}</tbody>
-            </table>
-          ) : <p className="pll-tenue" style={{ fontSize: 13 }}>Sin cambios: todos reciben el incremento.</p>}
-        </section>
-      </div>
 
       {confirmar && (
         <VentanaConfirmar titulo="Guardar quién recibe el incremento" no="Seguir revisando" si="Guardar" peligro={false} onNo={() => setConfirmar(false)} onSi={guardar}>

@@ -173,7 +173,7 @@ export const EN_BLANCO = {
      se llevan la pregunta con ellos detrás de un plegado, esta línea se va. */
   '1.60': 'no',   // ¿Tiene discapacidad?
   '2.29': 'no',   // ¿Presenta discapacidad? (el primer hijo; los demás lo traen de `arranque` en «Agregar otro hijo»)
-  '3.43': 'no',   // ¿Aporta a la Gestora? (con «Sí» se abren estado, NUA/CUA, sucursal y tipo de asegurado)
+  '3.43': 'no',   // ¿Está afiliado a la Gestora? (con «Sí» se abren estado, NUA/CUA, sucursal, tipo de asegurado y jubilación)
   '3.48': 'no',   // ¿Está jubilado?
 
   /* Y la del seguro privado, que es la misma forma sin ninguna de las asperezas de la anterior:
@@ -605,6 +605,17 @@ const CONDICIONES = {
   '3.46': form => form['3.43'] === 'si',
   '3.47': form => form['3.43'] === 'si',
 
+  /* «¿ESTÁ JUBILADO?» AHORA SÍ VA DETRÁS DE LA AFILIACIÓN (14/12/2026, Israel: «si no está
+     afiliado no puede estar jubilado»). Lo de arriba se escribió cuando 3.43 preguntaba
+     «¿Aporta?» y un jubilado que no aportaba contestaba que no; hoy 3.43 pregunta si está
+     afiliado, y el que no aporta se dice con «Decidió no aportar» (3.48c). Lo guardado a la
+     antigua (3.43 = no y 3.48 = sí) no se borra: Aportes especiales lo avisa para corregirlo. */
+  '3.48': form => form['3.43'] === 'si',
+  '3.48c': form => form['3.43'] === 'si' && form['3.48'] === 'si',
+  '3.48e': form => form['3.43'] === 'si' && form['3.48'] === 'si',
+  '3.48d': form => form['3.43'] === 'si' && form['3.48'] === 'si' && form['3.48c'] === 'Decidió no aportar',
+  '3.48f': form => form['3.43'] === 'si' && form['3.48'] === 'si' && form['3.48c'] === 'Decidió no aportar',
+
   /* ── EL ANTICIPO DE QUINCENA ─────────────────────────────────────────────
      Tipo y valor solo existen si hay anticipo. Son DOS campos y no uno: el número solo tiene
      sentido leído junto a su tipo, y en una sola casilla cambiar de «porcentaje» a «monto fijo»
@@ -620,7 +631,7 @@ const CONDICIONES = {
   '3.69c': form => form['3.69a'] === 'si',
 
   /* La fecha de jubilación, sólo si hay jubilación. */
-  '3.48b': form => form['3.48'] === 'si',
+  '3.48b': form => form['3.43'] === 'si' && form['3.48'] === 'si',
 
   /* ── LA CAJA DE SALUD, ENTERA, DETRÁS DE SU PREGUNTA ──────────────────────────────
      Los cuatro datos de la Caja —cuál, número de asegurado, sucursal y fecha de expedición—

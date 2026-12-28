@@ -1,21 +1,31 @@
-import { createContext, useCallback, useContext, useMemo } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo } from 'react'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { useOnboardingData } from './OnboardingDataContext'
 import { useDocumentacion } from './DocumentacionContext'
 import { useUser } from './UserContext'
-import { LLAVES, PARAMETROS_FABRICA, HORARIOS_FABRICA, PERIODOS_FABRICA, FERIADOS_FABRICA, marcadoresDe, gruposDemo, REGIONALES_RESPALDO, regionalDeCiudad } from '../data/asistenciaPro/semilla'
-import { DEMO_DESDE, hoyPro, nuevoId } from '../data/asistenciaPro/util'
-import { MOTIVOS_FABRICA, PARAMETROS_SOLICITUDES, solicitudesDemo, gestionesDe, cubre, minutosEntre } from '../data/asistenciaPro/solicitudes'
+import { useConfig } from './ConfigContext'
+import { useVacaciones, useConfigVacaciones } from '../pages/remuneracion/useRemuneracion'
+import { siguientePapeleta } from '../data/remuneracion/vacaciones'
+import { aMovimiento, aSolicitud, sembrarEnRegistro, saldoDe } from '../data/asistenciaPro/registroVacaciones'
+import { LLAVES, PARAMETROS_FABRICA, HORARIOS_FABRICA, HORARIOS_DEMO, PERIODOS_FABRICA, FERIADOS_FABRICA, procesosDemo, marcadoresDe, gruposDemo, REGIONALES_RESPALDO, regionalDeCiudad } from '../data/asistenciaPro/semilla'
+import { DEMO_DESDE, hoyPro, nuevoId, fijoVale } from '../data/asistenciaPro/util'
+import { MOTIVOS_FABRICA, PARAMETROS_SOLICITUDES, solicitudesDemo, solicitudesHistoricas, cubre, diasHabiles, minutosEntre } from '../data/asistenciaPro/solicitudes'
+import { queCambio } from '../data/asistenciaPro/horarios'
 import { diaNum, fechasEntre, sumarDias, tsDe, fechaDeTs, procesarDia, marcasDemo, totales, hmsASeg, jornadasDelDia } from '../data/asistenciaPro/motor'
 
 /* ── ASISTENCIA PRO: LOS DATOS DEL MÓDULO (15 dic 2026) ────────────────────────────────────────
    Configurar → planificar → capturar → liquidar, con su propia memoria (`ap_*`). De afuera solo lee
    lo que es de toda la empresa: el directorio (vía Documentación, como el resto de módulos) y la
-   estructura física de Organización (regionales y sucursales). No lee ni escribe nada del módulo
+   estructura física de Organización (regionales y sucursales). LAS VACACIONES (24 dic 2026) son la
+   excepción: viven en el registro de Remuneración, uno solo por persona, para que el saldo de aquí
+   sea el mismo que paga el finiquito (ver data/asistenciaPro/registroVacaciones.js). No lee ni escribe nada del módulo
    Asistencia de siempre: puede estar prendido el uno o el otro, y cambiar no borra ninguno. */
 
 const Ctx = createContext(null)
 
+
+/* La hora de este momento en la hora local (sin «Z»): con toISOString(), de noche la fecha salía del día siguiente. */
+const ahoraLocal = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19) }
 
 export function AsistenciaProProvider({ children }) {
   const { nodos, sucursales: sucursalesBase } = useOnboardingData()
@@ -52,17 +62,40 @@ export function AsistenciaProProvider({ children }) {
   /* ── CONFIGURAR ── */
   const [parametrosGuardados, setParametros] = useLocalStorage(LLAVES.parametros, PARAMETROS_FABRICA)
   /* Lo guardado antes de la Parte 2 no trae la pestaña «Solicitudes»: se completa con la de fábrica. */
-  const parametros = useMemo(() => ({ ...PARAMETROS_FABRICA, ...parametrosGuardados, solicitudes: { ...PARAMETROS_SOLICITUDES, ...parametrosGuardados.solicitudes } }), [parametrosGuardados])
-  const [periodos, setPeriodos] = useLocalStorage(LLAVES.periodos, PERIODOS_FABRICA)
-  const [feriados, setFeriados] = useLocalStorage(LLAVES.feriados, FERIADOS_FABRICA)
+  /* Los generales se completan con los de fábrica (un ajuste nuevo no queda vacío). El viejo `sinMarcacion`
+     pasa a `marcaIncompleta`: «atraso» era no descontar; lo demás, falta. */
+  /* Lo guardado antes del 17 dic tenía una sola regla de aprobación: pasa a ser la de cada tipo. */
+  const solicitudesConReglas = sg => {
+    const g = sg || {}
+    const base = g.aprobacion || PARAMETROS_SOLICITUDES.aprobacion
+    const porTipo = Object.fromEntries(Object.keys(PARAMETROS_SOLICITUDES.aprobacionPor).map(k => [k, g.aprobacionPor?.[k] || base]))
+    return { ...PARAMETROS_SOLICITUDES, ...g, aprobacionPor: porTipo }
+  }
+  const parametros = useMemo(() => {
+    const g = parametrosGuardados.generales || {}
+    const deAntes = g.marcaIncompleta === 'nada' ? { marcaIncompleta: 'horario' }
+      : g.sinMarcacion && !g.marcaIncompleta ? { marcaIncompleta: g.sinMarcacion === 'atraso' ? 'horario' : g.sinMarcacion } : {}
+    return { ...PARAMETROS_FABRICA, ...parametrosGuardados, generales: { ...PARAMETROS_FABRICA.generales, ...g, ...deAntes }, solicitudes: solicitudesConReglas(parametrosGuardados.solicitudes) }
+  }, [parametrosGuardados])
+  /* La historia de la demo (desde enero de 2025) se suma a lo guardado: un navegador que ya abrió
+     períodos o cargó feriados también ve los meses y feriados viejos. */
+  const [periodosGuardados, setPeriodos] = useLocalStorage(LLAVES.periodos, PERIODOS_FABRICA)
+  const periodos = useMemo(() => {
+    const desde = periodosGuardados.reduce((m, p) => (p.inicio < m ? p.inicio : m), '9999')
+    return [...PERIODOS_FABRICA.filter(f => f.inicio < desde && !periodosGuardados.some(p => p.id === f.id)), ...periodosGuardados]
+  }, [periodosGuardados])
+  const [feriadosGuardados, setFeriados] = useLocalStorage(LLAVES.feriados, FERIADOS_FABRICA)
+  const feriados = useMemo(() => ({ ...feriadosGuardados, ocasionales: [...FERIADOS_FABRICA.ocasionales.filter(f => f.fecha < '2026-01-01' && !feriadosGuardados.ocasionales.some(x => x.id === f.id)), ...feriadosGuardados.ocasionales] }), [feriadosGuardados])
   const feriadoDe = useCallback((iso, regionalId) => {
-    const fijo = feriados.fijos.find(f => f.dia === iso.slice(5))
+    const fijo = feriados.fijos.find(f => f.dia === iso.slice(5) && fijoVale(f, iso.slice(0, 4)))
     if (fijo) return { nombre: fijo.nombre, naturaleza: 'nacional' }
     return feriados.ocasionales.find(f => f.fecha === iso && (!f.regionales?.length || f.regionales.includes(regionalId))) || null
   }, [feriados])
 
   /* ── PLANIFICAR ── */
-  const [horarios, setHorarios] = useLocalStorage(LLAVES.horarios, HORARIOS_FABRICA)
+  /* Los horarios extra de la demo se suman a lo guardado; el que se edita pasa a lo guardado y manda ese. */
+  const [horariosGuardados, setHorarios] = useLocalStorage(LLAVES.horarios, HORARIOS_FABRICA)
+  const horarios = useMemo(() => [...horariosGuardados, ...HORARIOS_DEMO.filter(d => !horariosGuardados.some(h => h.id === d.id))], [horariosGuardados])
   const horarioPorId = useMemo(() => new Map(horarios.map(h => [h.id, h])), [horarios])
   const [gruposGuardados, setGrupos] = useLocalStorage(LLAVES.grupos, null)
   /* Hasta que RR.HH. toque algo, los grupos salen del directorio de hoy: así un colaborador nuevo
@@ -74,8 +107,18 @@ export function AsistenciaProProvider({ children }) {
   /* ── JUSTIFICAR (Parte 2): un solo modelo de solicitud para todos los tipos ── */
   const [motivos, setMotivos] = useLocalStorage('ap_motivos', MOTIVOS_FABRICA)
   const motivoPorId = useMemo(() => new Map(motivos.map(m => [m.id, m])), [motivos])
-  const [solicitudesGuardadas, setSolicitudes] = useLocalStorage('ap_solicitudes', null)
-  const solicitudes = useMemo(() => solicitudesGuardadas || solicitudesDemo(personas, hoyPro(), yo), [solicitudesGuardadas, personas, yo])
+  const [solicitudesGuardadas, setSolicitudesGuardadas] = useLocalStorage('ap_solicitudes', null)
+  /* Quien cambia la lista recibe también la historia, así se puede anular o mirar una solicitud vieja. */
+  const setSolicitudes = useCallback(v => setSolicitudesGuardadas(prev => (typeof v === 'function' ? v(prev ? [...solicitudesHistoricas(personas, yo).filter(h => !prev.some(x => x.id === h.id)), ...prev] : null) : v)), [setSolicitudesGuardadas, personas, yo])
+  const historicas = useMemo(() => solicitudesHistoricas(personas, yo), [personas, yo])
+  const conHistoria = useCallback(lista => [...historicas.filter(h => !lista.some(x => x.id === h.id)), ...lista], [historicas])
+  const deAntes = useMemo(() => conHistoria(solicitudesGuardadas || solicitudesDemo(personas, hoyPro(), yo)), [solicitudesGuardadas, personas, yo, conHistoria])
+  /* `otras`: todo menos vacaciones, lo que guarda Pro. Las vacaciones se leen del registro único. */
+  const otras = useMemo(() => deAntes.filter(x => x.tipo !== 'vacacion'), [deAntes])
+  const [libro, setLibro] = useVacaciones()
+  const [cfgVacaciones] = useConfigVacaciones()
+  const { moduloAsistencia } = useConfig()
+  const solicitudes = useMemo(() => [...otras, ...libro.filter(m => m.tipo === 'tomada').map(aSolicitud)], [otras, libro])
   /* Las aprobadas de cada colaborador, por tipo: es lo que lee el motor. */
   const aprobadasDe = useMemo(() => {
     const m = new Map()
@@ -149,7 +192,11 @@ export function AsistenciaProProvider({ children }) {
   }, [personaPorId, programacionDe, manuales, anuladas, aprobadaEn, solicitudes])
 
   /* ── LIQUIDAR ── */
-  const [procesos, setProcesos] = useLocalStorage(LLAVES.procesos, {})
+  /* Los cierres de la demo (la historia desde 2025) van debajo de lo guardado: lo que haga RR.HH. manda. */
+  const [procesosGuardados, setProcesosGuardados] = useLocalStorage(LLAVES.procesos, {})
+  const procesosBase = useMemo(() => procesosDemo(periodos, regionales), [periodos, regionales])
+  const procesos = useMemo(() => ({ ...procesosBase, ...procesosGuardados }), [procesosBase, procesosGuardados])
+  const setProcesos = useCallback(v => setProcesosGuardados(prev => (typeof v === 'function' ? v({ ...procesosBase, ...prev }) : v)), [procesosBase, setProcesosGuardados])
   const [ediciones, setEdiciones] = useLocalStorage(LLAVES.resultados, {})
   const procesoDe = useCallback((periodoId, regionalId) => procesos[`${periodoId}|${regionalId}`] || { estado: 'no_iniciado', historial: [] }, [procesos])
 
@@ -205,15 +252,15 @@ export function AsistenciaProProvider({ children }) {
   }, [personaPorId, parametros, marcacionesDe, programacionDe, feriadoDe, ediciones, aprobadaEn, motivoPorId])
 
   /* ── LAS ACCIONES ── */
-  const accion = (texto, extra = {}) => ({ texto, por: yo, cuando: new Date().toISOString(), ...extra })
+  const accion = (texto, extra = {}) => ({ texto, por: yo, cuando: ahoraLocal(), ...extra })
 
   const procesar = useCallback((periodoId, regionalId) => setProcesos(prev => {
     const k = `${periodoId}|${regionalId}`, antes = prev[k]
-    return { ...prev, [k]: { ...antes, estado: 'revision', procesadoEl: new Date().toISOString(), procesadoPor: yo, historial: [...(antes?.historial || []), accion(antes ? 'Volvió a procesar' : 'Procesó')] } }
+    return { ...prev, [k]: { ...antes, estado: 'revision', procesadoEl: ahoraLocal(), procesadoPor: yo, historial: [...(antes?.historial || []), accion(antes ? 'Volvió a procesar' : 'Procesó')] } }
   }), [setProcesos, yo]) // eslint-disable-line react-hooks/exhaustive-deps
   const cerrar = useCallback((periodoId, regionalId, resumen) => setProcesos(prev => {
     const k = `${periodoId}|${regionalId}`
-    return { ...prev, [k]: { ...prev[k], estado: 'cerrado', cerradoEl: new Date().toISOString(), cerradoPor: yo, resumen, historial: [...(prev[k]?.historial || []), accion('Cerró')] } }
+    return { ...prev, [k]: { ...prev[k], estado: 'cerrado', cerradoEl: ahoraLocal(), cerradoPor: yo, resumen, historial: [...(prev[k]?.historial || []), accion('Cerró')] } }
   }), [setProcesos, yo]) // eslint-disable-line react-hooks/exhaustive-deps
   const reabrir = useCallback((periodoId, regionalId, motivo) => setProcesos(prev => {
     const k = `${periodoId}|${regionalId}`
@@ -229,26 +276,72 @@ export function AsistenciaProProvider({ children }) {
     for (const c of Object.keys(nuevos)) if (cal && nuevos[c] === cal[c]) delete nuevos[c]
     const traza = [...(antes?.traza || []), accion('Ajustó EFE', { valores, motivo })]
     if (!Object.keys(nuevos).length) return { ...prev, [k]: { valores: {}, traza, motivo } }
-    return { ...prev, [k]: { valores: nuevos, motivo, traza, por: yo, cuando: new Date().toISOString() } }
+    return { ...prev, [k]: { valores: nuevos, motivo, traza, por: yo, cuando: ahoraLocal() } }
   }), [setEdiciones, yo]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const registrarMarcacion = useCallback((m) => setManuales(prev => [...prev, { id: nuevoId('mm'), origen: 'manual', tipo: 'sin_definir', por: yo, cuando: new Date().toISOString(), ...m }]), [setManuales, yo])
-  const importarMarcaciones = useCallback((lista, archivo) => setManuales(prev => [...prev, ...lista.map(m => ({ id: nuevoId('mx'), origen: 'excel', tipo: 'sin_definir', archivo, por: yo, cuando: new Date().toISOString(), ...m }))]), [setManuales, yo])
-  const anularMarcacion = useCallback((key, motivo) => setAnuladas(prev => ({ ...prev, [key]: { motivo, por: yo, cuando: new Date().toISOString() } })), [setAnuladas, yo])
+  const registrarMarcacion = useCallback((m) => setManuales(prev => [...prev, { id: nuevoId('mm'), origen: 'manual', tipo: 'sin_definir', por: yo, cuando: ahoraLocal(), ...m }]), [setManuales, yo])
+  const importarMarcaciones = useCallback((lista, archivo) => setManuales(prev => [...prev, ...lista.map(m => ({ id: nuevoId('mx'), origen: 'excel', tipo: 'sin_definir', archivo, por: yo, cuando: ahoraLocal(), ...m }))]), [setManuales, yo])
+  const anularMarcacion = useCallback((key, motivo) => setAnuladas(prev => ({ ...prev, [key]: { motivo, por: yo, cuando: ahoraLocal() } })), [setAnuladas, yo])
   const restaurarMarcacion = useCallback(key => setAnuladas(prev => { const n = { ...prev }; delete n[key]; return n }), [setAnuladas])
 
-  const guardarHorario = useCallback(h => setHorarios(prev => (prev.some(x => x.id === h.id) ? prev.map(x => (x.id === h.id ? h : x)) : [...prev, { ...h, id: h.id || nuevoId('h') }])), [setHorarios])
+  /* Cada guardado deja en el horario quién lo hizo, cuándo y qué cambió (una copia empieza su propio historial). */
+  const guardarHorario = useCallback(h => {
+    const antes = horarioPorId.get(h.id), texto = queCambio(antes, h)
+    if (!texto) return
+    const nuevo = { ...h, id: h.id || nuevoId('h'), historial: [...(antes?.historial || []), { texto, por: yo, cuando: ahoraLocal() }] }
+    setHorarios(prev => (prev.some(x => x.id === nuevo.id) ? prev.map(x => (x.id === nuevo.id ? nuevo : x)) : [...prev, nuevo]))
+  }, [setHorarios, horarioPorId, yo])
   const guardarGrupos = useCallback(fn => setGrupos(prev => fn(prev || grupos)), [setGrupos, grupos])
+
+  /* El día que vuelve a trabajar: el primero hábil para su horario, saltando los feriados de su regional. */
+  const retornoDeVacacion = useCallback((colabId, fin) => {
+    const p = personaPorId.get(colabId)
+    for (let d = sumarDias(fin, 1), i = 0; i < 30; d = sumarDias(d, 1), i++) {
+      const trabajaSabado = !!programacionDe(colabId, d).horario?.dias?.[6]?.length
+      if (diasHabiles(d, d, { feriadoDe: x => feriadoDe(x, p?.regionalId), trabajaSabado })) return d
+    }
+    return sumarDias(fin, 1)
+  }, [personaPorId, programacionDe, feriadoDe])
+
+  /* Las vacaciones que Pro guardaba por su lado (y las de la demo) pasan al registro una sola vez, y
+     solo si la empresa usa Pro: con «Asistencia», Remuneración queda como estaba. */
+  useEffect(() => {
+    if (moduloAsistencia !== 'pro') return
+    setLibro(prev => sembrarEnRegistro(prev, deAntes, { hayDirectorio: personas.length >= 10, propias: solicitudesGuardadas, retornoDe: retornoDeVacacion }))
+  }, [moduloAsistencia, deAntes, personas.length, solicitudesGuardadas, libro, setLibro, retornoDeVacacion])
 
   /* ── LAS SOLICITUDES: pedir, decidir, anular ── */
   const crearSolicitud = useCallback((datos, auto) => {
-    const ahora = new Date().toISOString()
-    const h = [accion(auto ? 'Registró y aprobó' : datos.estado === 'programada' ? 'Programó' : 'Pidió')]
-    setSolicitudes(prev => [...(prev || solicitudes), { id: nuevoId('s'), creada: ahora, solicitante: yo, estado: auto ? 'aprobado' : 'pendiente', ...datos, historial: h }])
-  }, [setSolicitudes, solicitudes, yo]) // eslint-disable-line react-hooks/exhaustive-deps
-  const cambiarSolicitud = useCallback((id, estado, texto, motivo, extra = {}) => setSolicitudes(prev => (prev || solicitudes).map(x => (x.id === id ? { ...x, ...extra, estado, historial: [...(x.historial || []), accion(texto, motivo ? { motivo } : {})] } : x))), [setSolicitudes, solicitudes, yo]) // eslint-disable-line react-hooks/exhaustive-deps
-  const aprobar = useCallback((id, motivo) => cambiarSolicitud(id, 'aprobado', 'Aprobó', motivo), [cambiarSolicitud])
+    const ahora = ahoraLocal()
+    const h = [accion(datos.origen === 'revision' ? (auto ? 'Registró y aprobó desde la revisión' : 'Envió desde la revisión') : auto ? 'Registró y aprobó' : datos.estado === 'programada' ? 'Programó' : datos.estado === 'propuesta' ? 'Propuso' : datos.despues ? 'Pidió (ya las trabajó)' : 'Pidió')]
+    const nueva = { id: nuevoId('s'), creada: ahora, solicitante: yo, estado: auto ? 'aprobado' : 'pendiente', ...datos, historial: h }
+    if (datos.tipo !== 'vacacion') { setSolicitudes(prev => [...(prev || otras), nueva]); return }
+    const fin = datos.hasta || datos.desde, p = personaPorId.get(datos.colabId)
+    const feriadosDe = fechasEntre(datos.desde, fin).filter(d => feriadoDe(d, p?.regionalId))
+    setLibro(prev => [...prev, { ...aMovimiento(nueva), feriados: feriadosDe, retorno: retornoDeVacacion(datos.colabId, fin), pap: siguientePapeleta(prev, ahora.slice(0, 4)) }])
+  }, [setSolicitudes, setLibro, otras, yo, personaPorId, feriadoDe, retornoDeVacacion]) // eslint-disable-line react-hooks/exhaustive-deps
+  const cambiarSolicitud = useCallback((id, estado, texto, motivo, extra = {}) => {
+    const cambia = x => ({ ...x, ...extra, estado, historial: [...(x.historial || []), accion(texto, motivo ? { motivo } : {})] })
+    if (libro.some(m => m.id === id)) setLibro(prev => prev.map(m => (m.id === id ? { ...m, ...aMovimiento(cambia(aSolicitud(m)), m) } : m)))
+    else setSolicitudes(prev => (prev || otras).map(x => (x.id === id ? cambia(x) : x)))
+  }, [setSolicitudes, setLibro, libro, otras, yo]) // eslint-disable-line react-hooks/exhaustive-deps
+  /* Con «su jefe y después RR.HH.», la primera aprobación es la del jefe: la solicitud sigue pendiente
+     (con `aprobJefe`) hasta que aprueba RR.HH. */
+  const aprobar = useCallback((id, motivo) => {
+    const s = solicitudes.find(x => x.id === id)
+    const regla = s && (parametros.solicitudes.aprobacionPor?.[s.tipo] || parametros.solicitudes.aprobacion)
+    if (regla === 'ambos' && !s.aprobJefe) return cambiarSolicitud(id, 'pendiente', 'Aprobó su jefe · falta RR.HH.', motivo, { aprobJefe: { cuando: ahoraLocal() } })
+    return cambiarSolicitud(id, 'aprobado', 'Aprobó', motivo)
+  }, [cambiarSolicitud, solicitudes, parametros])
   const rechazar = useCallback((id, motivo) => cambiarSolicitud(id, 'rechazado', 'Rechazó', motivo), [cambiarSolicitud])
+  /* Horas extra que propuso el jefe: el colaborador acepta o no. Aceptar vale como el acuerdo de las dos
+     partes (quien propuso ya estaba de acuerdo); con «su jefe y después RR.HH.» falta todavía RR.HH. */
+  const responderPropuesta = useCallback((id, acepta) => {
+    if (!acepta) return cambiarSolicitud(id, 'rechazado', 'No aceptó el colaborador')
+    const regla = parametros.solicitudes.aprobacionPor?.he || parametros.solicitudes.aprobacion
+    if (regla === 'ambos') return cambiarSolicitud(id, 'pendiente', 'Aceptó el colaborador · falta RR.HH.', null, { aprobJefe: { cuando: ahoraLocal() } })
+    return cambiarSolicitud(id, 'aprobado', 'Aceptó el colaborador')
+  }, [cambiarSolicitud, parametros])
   const anularSolicitud = useCallback((id, motivo) => cambiarSolicitud(id, 'anulado', 'Anuló', motivo), [cambiarSolicitud])
   /* Una vacación programada (el plan) se confirma y pasa a pedirse; si no, vence. */
   const confirmarProgramada = useCallback(id => cambiarSolicitud(id, 'pendiente', 'Confirmó la programación'), [cambiarSolicitud])
@@ -256,18 +349,12 @@ export function AsistenciaProProvider({ children }) {
   /* ¿Hay otra solicitud de ausencia (permiso o vacación) viva que se cruce con estas fechas? */
   const seCruza = useCallback((colabId, desde, hasta, excepto) => solicitudes.find(x => x.id !== excepto && x.colabId === colabId && ['permiso', 'vacacion'].includes(x.tipo) && ['pendiente', 'aprobado', 'programada'].includes(x.estado) && x.desde <= hasta && (x.hasta || x.desde) >= desde) || null, [solicitudes])
 
-  /* EL SALDO DE VACACIONES por gestión: lo ganado por antigüedad menos lo tomado, gastando primero
-     la gestión más vieja. Lo pendiente se muestra aparte (todavía no descuenta). */
-  const saldoVacaciones = useCallback(colabId => {
-    const per = personaPorId.get(colabId)
-    const gest = gestionesDe(per?.ingreso, hoyPro()).map(g => ({ ...g, tomados: 0 }))
-    const delColab = solicitudes.filter(x => x.colabId === colabId && x.tipo === 'vacacion')
-    let tomados = delColab.filter(x => x.estado === 'aprobado').reduce((t, x) => t + (x.dias || 0), 0)
-    for (const g of gest) { const usa = Math.min(g.dias, tomados); g.tomados = usa; tomados -= usa }
-    const ganados = gest.reduce((t, g) => t + g.dias, 0)
-    const usados = gest.reduce((t, g) => t + g.tomados, 0)
-    return { gestiones: gest, ganados, tomados: usados + tomados, saldo: ganados - usados - tomados, pendientes: delColab.filter(x => x.estado === 'pendiente').reduce((t, x) => t + (x.dias || 0), 0), movimientos: delColab }
-  }, [personaPorId, solicitudes])
+  /* EL SALDO DE VACACIONES: el kárdex del registro único, el mismo que lee el finiquito. */
+  const saldoVacaciones = useCallback(colabId => saldoDe(personaPorId.get(colabId), libro, hoyPro(), cfgVacaciones), [personaPorId, libro, cfgVacaciones])
+  /* Un ajuste o el saldo con que empezó en Souly: movimientos del registro que no son vacaciones. */
+  const ajustarVacaciones = useCallback((colabId, tipo, { fecha, dias, nota }) => setLibro(prev => [...prev, { id: nuevoId('va'), personaId: colabId, tipo, desde: fecha, dias, nota, creado: ahoraLocal(), por: yo }]), [setLibro, yo])
+  const anularAjuste = useCallback(id => setLibro(prev => prev.map(m => (m.id === id ? { ...m, anulado: { cuando: ahoraLocal(), por: yo } } : m))), [setLibro, yo])
+  const papeletaSiguiente = useMemo(() => siguientePapeleta(libro, hoyPro().slice(0, 4)), [libro])
 
   /* EL SALDO DE HORAS POR COMPENSAR: lo aprobado menos lo usado con el motivo «Compensación de horas». */
   const saldoCompensacion = useCallback(colabId => {
@@ -297,8 +384,8 @@ export function AsistenciaProProvider({ children }) {
   /* Volver todo a como vino de fábrica (Datos de la demo). */
   const reiniciar = useCallback(() => {
     setParametros(PARAMETROS_FABRICA); setPeriodos(PERIODOS_FABRICA); setFeriados(FERIADOS_FABRICA); setHorarios(HORARIOS_FABRICA)
-    setGrupos(null); setIndividuales({}); setReprog({}); setManuales([]); setAnuladas({}); setProcesos({}); setEdiciones({}); setSolicitudes(null); setMotivos(MOTIVOS_FABRICA)
-  }, [setSolicitudes, setMotivos, setParametros, setPeriodos, setFeriados, setHorarios, setGrupos, setIndividuales, setReprog, setManuales, setAnuladas, setProcesos, setEdiciones])
+    setGrupos(null); setIndividuales({}); setReprog({}); setManuales([]); setAnuladas({}); setProcesos({}); setEdiciones({}); setSolicitudes(null); setLibro(prev => prev.filter(m => m.origen !== 'asistencia_pro')); setMotivos(MOTIVOS_FABRICA)
+  }, [setSolicitudes, setLibro, setMotivos, setParametros, setPeriodos, setFeriados, setHorarios, setGrupos, setIndividuales, setReprog, setManuales, setAnuladas, setProcesos, setEdiciones])
 
   const valor = {
     regionales, sucursales, regionalPorId, sucursalPorId, personas, personaPorId,
@@ -306,8 +393,8 @@ export function AsistenciaProProvider({ children }) {
     horarios, horarioPorId, guardarHorario, setHorarios, grupos, guardarGrupos, grupoDe, individuales, setIndividuales, reprog, setReprog, programacionDe,
     marcadores, marcacionesDe, registrarMarcacion, importarMarcaciones, anularMarcacion, restaurarMarcacion, manuales,
     procesos, procesoDe, procesar, cerrar, reabrir, ediciones, editarEfe, resultadoDe, fechaCerrada,
-    motivos, setMotivos, motivoPorId, solicitudes, crearSolicitud, aprobar, rechazar, anularSolicitud, confirmarProgramada, seCruza, saldoVacaciones, saldoCompensacion, hePendientes, aprobadaEn,
-    yoPersona, marcarApp,
+    motivos, setMotivos, motivoPorId, solicitudes, crearSolicitud, aprobar, rechazar, responderPropuesta, anularSolicitud, confirmarProgramada, seCruza, saldoVacaciones, ajustarVacaciones, anularAjuste, retornoDeVacacion, papeletaSiguiente, cfgVacaciones, saldoCompensacion, hePendientes, aprobadaEn,
+    yo, yoPersona, marcarApp,
     reiniciar,
   }
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>

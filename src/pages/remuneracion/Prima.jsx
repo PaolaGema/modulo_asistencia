@@ -56,7 +56,7 @@ export default function Prima() {
         </div>
         <Link className="pl-btn-cancel" to="/remuneracion/prima/configuracion"><Settings size={14} /> Configuración</Link>
       </div>
-      <PestanasPlanilla en="Prima" />
+      <PestanasPlanilla>
 
       {(!info || info.estado === 'borrador') && (
         <section className="ag-gen">
@@ -120,6 +120,7 @@ export default function Prima() {
           <EmptyState icon={Coins} title="Todavía no hay primas" description="Se genera cuando la planilla de sueldos del mes de cierre esté aprobada." />
         </div>
       )}
+      </PestanasPlanilla>
     </div>
   )
 }

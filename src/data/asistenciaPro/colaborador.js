@@ -2,6 +2,7 @@
    qué marca sigue. Separado de las pantallas para que las dos lo compartan. */
 import { Hourglass } from 'lucide-react'
 import { jornadasDelDia, horaDeTs, fechaDeTs } from './motor'
+import { nombresTramos } from './util'
 
 export const DIAS_CORTOS = ['', 'lu', 'ma', 'mi', 'ju', 'vi', 'sá', 'do']
 export const DIAS_LARGOS = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
@@ -13,14 +14,8 @@ export const hm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(
 export const duracion = min => { const h = Math.floor(min / 60), m = Math.round(min % 60); return h ? `${h} h${m ? ` ${m} min` : ''}` : `${m} min` }
 export function minDeHoy(d) { return d.getHours() * 60 + d.getMinutes() }
 
-/* El nombre de cada jornada: con una sola, ninguno; con dos, «de la mañana» y «de la tarde» (o
-   primera y segunda, si las dos caen del mismo lado del mediodía). */
-export function nombres(js) {
-  if (js.length < 2) return js.map(() => ({ de: '', titulo: 'Jornada' }))
-  const m1 = minDe(js[0].ini) < 720, t2 = minDe(js[1].ini) >= 720
-  return js.map((j, i) => (i === 0 ? (m1 && t2 ? { de: 'de la mañana', titulo: 'Mañana' } : { de: 'de la primera jornada', titulo: 'Primera jornada' })
-    : (m1 && t2 ? { de: 'de la tarde', titulo: 'Tarde' } : { de: 'de la segunda jornada', titulo: 'Segunda jornada' })))
-}
+/* El nombre de cada tramo del día: la misma regla que el editor de horarios (util.nombresTramos). */
+export const nombres = js => nombresTramos(js.map(j => minDe(j.ini)))
 
 /* Lo de un día para la persona: sus jornadas, sus marcas y qué toca ahora. */
 export function diaDe(ap, yo, iso) {
@@ -34,7 +29,11 @@ export function diaDe(ap, yo, iso) {
   const total = js.length * 2
   const k = Math.min(marcas.length, total)
   let trabajado = 0
-  for (let i = 0; i + 1 < marcas.length; i += 2) trabajado += (marcas[i + 1] - marcas[i]) / 60
+  for (let i = 0; i + 1 < marcas.length; i += 2) {
+    // Sin el descanso intermedio, igual que el motor.
+    const x = js[i / 2]?.desc
+    trabajado += (marcas[i + 1] - marcas[i] - (x ? Math.min(x.seg, Math.max(0, Math.min(marcas[i + 1], x.fin) - Math.max(marcas[i], x.ini))) : 0)) / 60
+  }
   return { prog, js, marcas, n, total, k, trabajado: Math.round(trabajado), libreJust, feriado: ap.feriadoDe(iso, yo.regionalId) }
 }
 
@@ -57,7 +56,7 @@ export function estadoDia(ap, yo, iso, hoy) {
   if (iso > hoy || (iso === hoy && d.k < d.total)) return { d, tono: 'gris' }
   if (!d.marcas.length) return { d, tono: 'rojo', etiqueta: 'Faltó' }
   if (d.marcas.length < d.total) return { d, tono: 'ambar', etiqueta: 'Falta una marca' }
-  const tarde = d.js.reduce((t, j, i) => t + Math.max(0, minDe(d.marcas[i * 2]) - minDe(j.ini)), 0)
+  const tarde = d.js.reduce((t, j, i) => t + (j.flexible ? 0 : Math.max(0, minDe(d.marcas[i * 2]) - minDe(j.ini))), 0)
   return { d, tono: tarde > 0 ? 'ambar' : 'verde', etiqueta: tarde > 0 ? `Tarde ${duracion(tarde)}` : 'A tiempo', tarde }
 }
 

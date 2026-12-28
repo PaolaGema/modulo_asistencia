@@ -89,7 +89,7 @@ export default function Aguinaldo() {
         <Link className="pl-btn-cancel" to="/remuneracion/aguinaldo/configuracion"><Settings size={14} /> Configuración</Link>
       </div>
       {/* Las mismas pestañas que «Planillas» de sueldos: se pasa de una a otra sin perder el marco. */}
-      <PestanasPlanilla en="Aguinaldo" />
+      <PestanasPlanilla>
 
       {verMeses && (
         <section className="ag-gen">
@@ -155,6 +155,7 @@ export default function Aguinaldo() {
             description={`Se genera cuando la planilla de sueldos de noviembre de ${gestion} esté aprobada.`} />
         </div>
       )}
+      </PestanasPlanilla>
     </div>
   )
 }

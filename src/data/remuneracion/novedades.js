@@ -13,9 +13,10 @@
      · La hora extra de noche: el doble más el recargo del rubro (2 + 25 % = 2,25; con 30 %, 2,30),
        como la planilla real de Pío Rico (13,75 × 2,25). La empresa puede fijar otro número.
      · La falta y la licencia sin goce NO bajan los días pagados (P1, P10: «es ilegal»): van a
-       «Otros descuentos» por el valor del día. Dos columnas (D8). El doble —descontar también el
-       descanso de esa semana— es política de la empresa (P2, D7: sin opción de fábrica) y nunca
-       se aplica a la licencia sin goce.
+       «Otros descuentos» por el valor del día. Dos columnas (D8). Cuántos días descuenta cada
+       falta lo pone la empresa (05/12/2026, Israel: «que lo parametrice el usuario», como el
+       valor de la hora y del día): viene en 1; 2 = la falta y el descanso de esa semana (P2, D7:
+       es política de la empresa). Nunca se aplica a la licencia sin goce.
      · Los atrasos llegan en MINUTOS YA DECIDIDOS (D6): Souly no aplica tolerancia; solo los valora
        por el valor del minuto.
      · Más de 16 horas extra en el mes: solo aviso; se pagan todas (P12). */
@@ -37,14 +38,18 @@ export const CONFIG_NOVEDADES_INICIAL = {
   rubro: 'comercio',
   recargos: { comercio: 25, industria: 30, mineria: 50 },
   mujeres: { activo: true, pct: 40 },
-  faltaDoble: null,       // null = la empresa todavía no eligió (se trata como «no»)
+  diasPorFalta: 1,        // días de sueldo que descuenta cada falta (2 = con el descanso de la semana)
   topeHoras: 16,
   historial: [],
 }
 
 export function normalizarConfigNovedades(c) {
   const b = CONFIG_NOVEDADES_INICIAL
-  return { ...b, ...(c || {}), recargos: { ...b.recargos, ...(c?.recargos || {}) }, mujeres: { ...b.mujeres, ...(c?.mujeres || {}) } }
+  // Las configuraciones guardadas antes del 05/12/2026 tenían «faltaDoble» (sí / no / sin elegir).
+  const viejo = c && c.diasPorFalta == null && c.faltaDoble === true ? { diasPorFalta: 2 } : {}
+  const resto = { ...(c || {}) }
+  delete resto.faltaDoble
+  return { ...b, ...resto, ...viejo, recargos: { ...b.recargos, ...(c?.recargos || {}) }, mujeres: { ...b.mujeres, ...(c?.mujeres || {}) } }
 }
 
 /* El recargo nocturno de una persona: el del rubro de la empresa, o el de las mujeres si es mayor. */
@@ -86,8 +91,8 @@ export function calcularNovedades(haber, ajuste, cfgIn, ficha) {
   if (q.rn) ingresos.push({ k: 'rn', concepto: 'Recargo nocturno', horas: q.rn, monto: r2(q.rn * vh * rec.pct / 100), formula: `${t2(q.rn)} h × ${vhT} × ${rec.pct} %${rec.porMujer ? ' (mujeres)' : ''}` })
   if (q.hen) ingresos.push({ k: 'hen', concepto: 'Hora extra con recargo nocturno', horas: q.hen, monto: r2(q.hen * vh * fHEN), formula: `${t2(q.hen)} h × ${vhT} × ${t2(fHEN)}` })
   if (q.dom) ingresos.push({ k: 'dom', concepto: 'Domingo trabajado', horas: q.dom, monto: r2(q.dom * vh * cfg.factorDom), formula: `${t2(q.dom)} h × ${vhT} × ${t2(cfg.factorDom)}` })
-  const doble = cfg.faltaDoble === true
-  if (q.faltas) descuentos.push({ k: 'faltas', concepto: 'Faltas', dias: q.faltas, monto: r2(q.faltas * vd * (doble ? 2 : 1)), formula: `${t2(q.faltas)} ${q.faltas === 1 ? 'día' : 'días'} × ${t2(vd)}${doble ? ' × 2 (con el descanso de la semana)' : ''}` })
+  const xFalta = Number(cfg.diasPorFalta) > 0 ? Number(cfg.diasPorFalta) : 1
+  if (q.faltas) descuentos.push({ k: 'faltas', concepto: 'Faltas', dias: q.faltas, monto: r2(q.faltas * vd * xFalta), formula: `${t2(q.faltas)} ${q.faltas === 1 ? 'falta' : 'faltas'} × ${t2(vd)} × ${t2(xFalta)}` })
   if (q.lsg) descuentos.push({ k: 'lsg', concepto: 'Licencia sin goce', dias: q.lsg, monto: r2(q.lsg * vd), formula: `${t2(q.lsg)} ${q.lsg === 1 ? 'día' : 'días'} × ${t2(vd)}` })
   if (q.atraso) descuentos.push({ k: 'atraso', concepto: 'Atrasos', minutos: q.atraso, monto: r2(q.atraso * vh / 60), formula: `${t2(q.atraso)} min × ${vhT} ÷ 60` })
   const avisos = []

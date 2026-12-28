@@ -1,10 +1,26 @@
 /* Constantes y utilidades de Asistencia Pro que comparten el contexto y las pantallas. */
 
 /* La demo marca desde septiembre hasta ayer. */
-export const DEMO_DESDE = '2026-09-01'
+export const DEMO_DESDE = '2024-12-01' // la demo simula que el sistema funciona desde «Enero 2025»
 /* La fecha de HOY en la hora del navegador (no en UTC: en Bolivia, después de las 20:00 UTC ya es mañana). */
 const dos = n => String(n).padStart(2, '0')
 export const hoyPro = () => { const d = new Date(); return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}` }
+/* ¿Un feriado de «todos los años» vale en tal año? desde/hasta ('AAAA', opcionales) acotan los años
+   y excepto (['AAAA']) saca años sueltos. Así eliminar uno en 2026 no borra la historia. */
+export const fijoVale = (f, anio) => (!f.desde || anio >= f.desde) && (!f.hasta || anio <= f.hasta) && !(f.excepto || []).includes(anio)
+export const claveFijo = f => `${f.dia}|${f.desde || ''}`
+/* LA JORNADA ES EL DÍA; SUS PARTES SON TRAMOS. Con un tramo no lleva nombre de parte (es «la jornada»);
+   con dos, «mañana» y «tarde», o primer y segundo tramo si los dos caen del mismo lado del mediodía.
+   `inicios`: minutos desde la medianoche de cada tramo, en orden. */
+export function nombresTramos(inicios) {
+  if (inicios.length < 2) return inicios.map(() => ({ titulo: 'Jornada', de: '' }))
+  const mt = inicios[0] < 720 && inicios[1] >= 720
+  return inicios.map((_, i) => (mt
+    ? (i === 0 ? { titulo: 'Mañana', de: 'de la mañana' } : { titulo: 'Tarde', de: 'de la tarde' })
+    : (i === 0 ? { titulo: 'Primer tramo', de: 'del primer tramo' } : { titulo: 'Segundo tramo', de: 'del segundo tramo' })))
+}
+/* Para una fila de resultados (que no sabe cuántos tramos tuvo el día): solo se nombra el segundo. */
+export const etiquetaTramo = (n, progEntTs) => (n > 1 ? (((progEntTs % 86400) + 86400) % 86400 >= 43200 ? 'Tarde' : 'Segundo tramo') : '')
 export const nuevoId = p => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`
 
 export const ESTADOS_PROCESO = {

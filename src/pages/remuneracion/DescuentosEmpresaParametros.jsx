@@ -3,6 +3,7 @@ import { Check, Info, Plus, Search, Trash2, X } from 'lucide-react'
 import { useUser } from '../../context/UserContext'
 import { FORMAS_INTERES, agregarCategoria, aprobacionDeFabrica, cronograma, interesDeFabrica, interesTotal } from '../../data/remuneracion/descuentosEmpresa'
 import { TIPOS_PASO } from '../../data/remuneracion/aprobacion'
+import { Carpeta, GrupoAjustes } from '../asistenciaPro/comunes'
 import { FilaParametro } from './PanelParametro'
 import { useDescuentosEmpresa, useIndividuales, usePrestamos } from './useRemuneracion'
 import { Interruptor } from './EditorBono'
@@ -23,6 +24,7 @@ import { colorCat, useCategorias, usosDeCategorias } from './descuentosComunes'
    deshacer. */
 
 export default function DescuentosEmpresaParametros({ mostrarAviso }) {
+  const [tab, setTab] = useState('tope')
   const { config, setConfig, cats } = useCategorias()
   const [descuentos] = useDescuentosEmpresa()
   const [individuales] = useIndividuales()
@@ -77,10 +79,8 @@ export default function DescuentosEmpresaParametros({ mostrarAviso }) {
     .filter(c => !busca || sinTildes(c.nombre).includes(sinTildes(busca)))
 
   return (
-    <>
-    <section className="pg-grupo">
-      <h2 className="pg-grupo-tit">El tope del mes</h2>
-      <div className="pg-lista">
+    <Carpeta className="pm-carpeta" valor={tab} onCambio={setTab} aria="Configuración de los descuentos" items={[['tope', 'Tope y categorías'], ['prestamos', 'Préstamos y anticipos']]}>
+    {tab === 'tope' && <GrupoAjustes titulo="El tope del mes" desc="Cuánto se puede descontar por mes y en qué orden." contar={false}>
         <FilaParametro
           nombre="Tope de los descuentos de la empresa"
           desc="Lo que pasa del tope en un mes queda para el siguiente: nunca se pierde. No cuentan los descuentos de ley ni los anticipos (por confirmar). Falta la norma que fija el 20 %."
@@ -136,12 +136,9 @@ export default function DescuentosEmpresaParametros({ mostrarAviso }) {
             </>
           )}
         />
-      </div>
-    </section>
+    </GrupoAjustes>}
 
-    <section className="pg-grupo">
-      <h2 className="pg-grupo-tit">Préstamos y anticipos</h2>
-      <div className="pg-lista">
+    {tab === 'prestamos' && <GrupoAjustes titulo="Préstamos y anticipos" desc="El interés, quién aprueba y cómo se recupera lo adelantado." contar={false}>
         {/* LOS PRÉSTAMOS (03/11/2026, P3 y P4): el interés de fábrica y quién aprueba. */}
         <FilaParametro
           nombre="Interés de los préstamos"
@@ -165,14 +162,13 @@ export default function DescuentosEmpresaParametros({ mostrarAviso }) {
           detalle="desde el mes siguiente, respetando el tope"
           onCambiar={() => setEditandoCuotas(true)}
         />
-      </div>
+    </GrupoAjustes>}
       {categoria && <VentanaCategoria cats={cats} categoria={categoria} onCerrar={() => setCategoria(null)} onGuardar={guardarCategoria} />}
       {editandoInteres && <VentanaInteres interes={interes} onCerrar={() => setEditandoInteres(false)} onGuardar={i => { poner(conPrestamos({ interes: i }), i.forma === 'no' ? 'Los préstamos nuevos van sin interés' : `Interés de los préstamos: ${String(i.tasa).replace('.', ',')} % ${FORMAS_INTERES[i.forma].corto}`, 'Corre para los préstamos nuevos'); setEditandoInteres(false) }} />}
       {editandoCadena && <VentanaCadena cadena={cadena} users={users} onCerrar={() => setEditandoCadena(false)} onGuardar={c => { poner(conPrestamos({ aprobacion: c }), c.pasos.length ? `Aprobación de préstamos y anticipos: ${c.pasos.map(x => x.nombre).join(' → ')}` : 'Préstamos y anticipos sin aprobación', 'Corre para lo que se registre desde ahora'); setEditandoCadena(false) }} />}
       {editandoCuotas && <VentanaCuotas cuotas={cuotasAnt} onCerrar={() => setEditandoCuotas(false)} onGuardar={n => { poner({ ...config, anticipos: { ...(config.anticipos || {}), cuotas: n } }, `Anticipos mayores que el líquido: ${n === 1 ? 'en una cuota' : `en ${n} cuotas`}`); setEditandoCuotas(false) }} />}
       {editandoTope && <VentanaTope tope={config.tope} onCerrar={() => setEditandoTope(false)} onGuardar={t => { poner({ ...config, tope: t }, t.activo === false ? 'Tope desactivado' : `Tope: ${String(t.pct).replace('.', ',')} %`); setEditandoTope(false) }} />}
-    </section>
-    </>
+    </Carpeta>
   )
 }
 

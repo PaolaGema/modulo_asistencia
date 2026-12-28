@@ -11,6 +11,10 @@ Se abre en la dirección que muestra la terminal (normalmente `http://localhost:
 
 ## Cargar los datos de prueba
 
+**Para ver todo funcionando:** **Datos de la demo › «Cargar datos de ejemplo»**. Deja un año de planillas y boletas, el mes de hoy en borrador, y aguinaldo, prima, retroactivo, bonos, descuentos, préstamos, anticipos, RC-IVA, vacaciones, subsidios, retiros y quinquenios. Reemplaza lo que haya (CU-REM-331).
+
+**Para probar caso por caso**, con pocas personas:
+
 En el menú de la izquierda, abajo: **Datos de la demo › «Colaboradores para Remuneración»**. Carga **7 personas** con la ficha completa, cada una pensada para probar un caso distinto, y la estructura de Organización con su organigrama.
 
 | Persona | Qué prueba |
@@ -25,7 +29,7 @@ En el menú de la izquierda, abajo: **Datos de la demo › «Colaboradores para 
 
 ## El recorrido, en diez minutos
 
-1. **Remuneración › Parámetros**: siete pestañas (Generales, Bonos de ley, Descuentos, Aportes patronales, RC-IVA, Entidades, Aprobación). Cada valor de ley se carga con fecha de vigencia y guarda su historial.
+1. **Remuneración › Parámetros**: nueve carpetas (Generales, Bonos, Descuentos, Aportes, Horas y faltas, Novedades, RC-IVA, Entidades, Aprobación). Cada valor de ley se carga con fecha de vigencia y guarda su historial.
 2. **Remuneración › Planillas › Generar planilla de octubre**. Para poder aprobarla, carga antes en **Parámetros › RC-IVA** la UFV del 30/09 y la del 31/10 (en la demo pueden ser inventadas).
 3. La planilla tiene **cuatro pasos**: Personas · Novedades · **Revisar y aprobar** · Salidas.
 4. En **Revisar y aprobar**: la planilla desglosada (toca una celda y arriba se ve de dónde sale el número; la vista «Desglose» suma el RC-IVA completo). Las acciones del momento están siempre en **la cabecera de la planilla**, en cualquier paso.

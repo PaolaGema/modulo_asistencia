@@ -2,7 +2,7 @@ import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { TIPOS } from '../../data/asistenciaPro/solicitudes'
 import { Cabecera } from './comunes'
 import { ListaSolicitudes } from './solicitudesComunes'
-import { diasEsperando, quienAprueba } from '../../data/asistenciaPro/textos'
+import { diasEsperando } from '../../data/asistenciaPro/textos'
 
 /* ── ASISTENCIA PRO › POR APROBAR ──────────────────────────────────────────────────────────────
    La bandeja única: todo lo pendiente de los cinco tipos, de lo más viejo a lo más nuevo. Lo que
@@ -16,7 +16,7 @@ export default function Bandeja() {
   return (
     <div className="content-scroll">
       <div className="ap-pagina">
-        <Cabecera titulo="Por aprobar" sub={`Lo que piden los colaboradores y espera respuesta. Aprueba ${quienAprueba(ap)}; RR.HH. ve todo.`} />
+        <Cabecera titulo="Por aprobar" sub="Lo que piden los colaboradores y espera respuesta. Quién aprueba cada tipo se elige en Parámetros; RR.HH. ve todo." />
         <div className="ap-cifras" style={{ gridTemplateColumns: `repeat(${porTipo.length + 2}, minmax(0, 1fr))` }}>
           <div className="dc-tarjeta ap-cifra"><p>Pendientes</p><strong>{pend.length}</strong></div>
           <div className={`dc-tarjeta ap-cifra${tarde ? ' alerta' : ''}`}><p>Con recordatorio</p><strong>{tarde}</strong><small>más de {ap.parametros.solicitudes.recordatorioDias} días esperando</small></div>

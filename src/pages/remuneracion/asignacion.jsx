@@ -4,6 +4,7 @@ import { AlertTriangle, Check, Info, MinusCircle, Plus, Search, X } from 'lucide
 import Avatar from '../../components/personas/Avatar'
 import { tipoDeClave } from '../../data/remuneracion/bonosEmpresa'
 import { Paginacion, num, sinTildes, nombreValor, opcionesCriterio, usePaginado } from './bonosComunes'
+import { useEnPasos } from './pasos'
 
 /* A QUIÉN LE TOCA: LAS PIEZAS (21/10/2026, HTML «Bonos · Elegir personas · Ejemplo de mejora»,
    v1 a v5, aprobado por Israel). Las usan los bonos y los descuentos de la empresa.
@@ -221,7 +222,7 @@ export function TablaPersonas({ titulo, gente, ctx, accion, boton, vacio, ayuda,
       ) : (<>
         <div className="bc-tabla-x qp-t-x">
           <table className="bc-tb qp-tb">
-            <thead><tr><th>Persona</th>{columnas ? <><th>CI</th>{columnas.map(c => <th key={c.id} className={c.n ? 'n' : ''}>{c.label}</th>)}</> : <><th>Cargo</th>{lugar && <th>{lugar.label}</th>}<th>CI</th></>}{!columnas && <th><span className="bc-sr">Acción</span></th>}</tr></thead>
+            <thead><tr><th>Colaborador</th>{columnas ? <><th>CI</th>{columnas.map(c => <th key={c.id} className={c.n ? 'n' : ''}>{c.label}</th>)}</> : <><th>Cargo</th>{lugar && <th>{lugar.label}</th>}<th>CI</th></>}{!columnas && <th><span className="bc-sr">Acción</span></th>}</tr></thead>
             <tbody>
               {pag.visibles.map(it => (
                 <tr key={it.persona.id}>
@@ -361,6 +362,7 @@ export function sugerenciaOrg(gente, ctx) {
 }
 
 export function NotaSugerencia({ sug, onUsar }) {
+  const opcion = useEnPasos() ? 'Un área o un cargo' : 'Según Organización'
   if (!sug) return null
-  return <p className="qp-sug"><Info size={14} /><span>{sug.texto}</span> <button type="button" className="bc-link" onClick={onUsar}>Usar «Según Organización»</button></p>
+  return <p className="qp-sug"><Info size={14} /><span>{sug.texto.replace('Según Organización', opcion)}</span> <button type="button" className="bc-link" onClick={onUsar}>Usar «{opcion}»</button></p>
 }

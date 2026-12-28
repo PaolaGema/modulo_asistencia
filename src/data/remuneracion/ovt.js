@@ -23,9 +23,10 @@
    del análisis de descuentos). EL ANTICIPO NO VA (03/11/2026, C1 del HTML «Propuestas tras tus
    comentarios»): es un adelanto del mismo sueldo y al Ministerio se le declara como si no lo
    hubiera (Fabiola, 24/10). Las dos cosas están en el libro, por confirmar con ella (V38).
-   Lo comprobado con la planilla real: «Aporte AFP» es el 12,71 % exacto (debajo del tope) y
+   Lo comprobado con la planilla real: «Aporte AFP» es el 12,71 % (debajo del tope) y
    «Aporte caja de salud» el 10 % exacto del total ganado, que ahora sale de Parámetros › Aportes
-   patronales.
+   patronales. Desde el 16/12/2026 el aporte AFP es la suma de sus cuatro partes, cada una
+   redondeada al centavo (`descuentos.js`): puede diferir un centavo del total × 12,71 %.
 
    SI FALTA UN OBLIGATORIO, LA FILA NO SALE: el Ministerio rechaza la carga. La pantalla lista
    cada falta con la persona y el dato, y no deja descargar hasta que estén completos.
@@ -125,7 +126,9 @@ export function filaOVT(r, p, nro) {
     String(nro), tipoDoc, doc, tipoDoc === 'CI' ? (f['1.12'] || '') : '', fecha(f['1.21']),
     paraSegip(f['1.4']), paraSegip(f['1.5']), paraSegip(nombres), pais,
     sexo, bit(f['3.48']), f['3.43'] === 'si' ? '1' : '0', bit(f['1.60']), bit(f['1.62']),
-    fecha(f['3.25']), '', '', caja, afp, nua,
+    // La fecha y el motivo de retiro (08/12/2026): salen del retiro del mes (Retiros), con el código
+    // del catálogo del Ministerio. Antes iban vacías y la planilla no se podía presentar bien.
+    fecha(f['3.25']), r.retiro?.fecha ? fecha(r.retiro.fecha) : '', r.retiro?.motivo ? String(r.retiro.motivo) : '', caja, afp, nua,
     sucursal, p.clasificacion?.codigo || '', paraSegip(r.persona.cargo), modalidad, tipoC,
     String(r.dias ?? ''), String(Number(f['3.99']) || 8), numero(r.haberGanado ?? r.haber), numero(r.bono),
     // Las horas del mes (Novedades, 23/11/2026): horas extra (todas) y su monto (las de día), las de

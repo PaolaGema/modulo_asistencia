@@ -11,6 +11,7 @@ import {
 } from '../../data/remuneracion/descuentos'
 import { SMN_INICIAL, smnVigenteEn } from '../../data/remuneracion/parametrosGenerales'
 import CabeceraParametros from './CabeceraParametros'
+import { GrupoAjustes } from '../asistenciaPro/comunes'
 import { FilaParametro, PanelParametro, Revision, Historial, TablaComponentes, ListaCambios } from './PanelParametro'
 import { bs, pct, pctTasa, fecha, hoyISO, SALTO, usePlanillasCerradas, useAviso, filasDeLista, saltoEntre, cambiosDeComponentes, cambiosDeTramos } from './parametrosComunes'
 
@@ -198,18 +199,13 @@ export default function Descuentos() {
   return (
     <div className="content-scroll">
       <CabeceraParametros>
-        Los descuentos de ley que se le retienen al colaborador del total ganado. El RC-IVA, que es el tercero, tiene su propia pestaña. Los de la empresa (tope, categorías, préstamos y anticipos) se configuran en <Link to="/remuneracion/descuentos/configuracion">Descuentos › Configuración</Link>.
-      </CabeceraParametros>
-
-      <div className="pg-grupos">
-        <section className="pg-grupo">
-          <h2 className="pg-grupo-tit">Gestora</h2>
-          <div className="pg-lista">
+        <GrupoAjustes titulo="Gestora" desc={<>Lo que se le retiene al colaborador sobre su total ganado. Los de la empresa se configuran en <Link to="/remuneracion/descuentos/configuracion">Configuración › Descuentos</Link>.</>} contar={false}>
             {/* EL TOTAL NO SE GUARDA: SE SUMA. Lo que se edita son los cuatro componentes, porque
                 cuando este aporte cambia, cambia UN componente, no «el total». */}
             <FilaParametro
               nombre="Aporte del colaborador a la Gestora"
-              desc="Sobre el total ganado, no sobre el haber básico. No se prorratea: quien trabajó ocho días aporta sobre lo que ganó, con la tasa entera."
+              desc="Sobre el total ganado, sin prorratear."
+              ayuda="Va sobre el total ganado, no sobre el haber básico. No se prorratea: quien trabajó ocho días aporta sobre lo que ganó, con la tasa entera."
               valor={`${pctTasa(totalGestora(juegoGestora.componentes))} %`}
               detalle={`la suma de los cuatro componentes, para un dependiente · ${desdeTexto(juegoGestora)}`}
               proximo={gestoraProxima && `Tasas nuevas desde el ${fecha(gestoraProxima.desde)}`}
@@ -228,21 +224,20 @@ export default function Descuentos() {
                 el techo al que se aplican. */}
             <FilaParametro
               nombre="Tope de la base de aportes"
-              desc={`Quien gana más aporta sobre el tope, pero solo en los componentes con tope (${componentesConTope.length ? componentesConTope.map(n => n[0].toLowerCase() + n.slice(1)).join(' y ') : 'ninguno, hoy'}).`}
+              desc="Quien gana más aporta sobre este monto."
+              ayuda={`Quien gana más aporta sobre el tope, pero solo en los componentes con tope (${componentesConTope.length ? componentesConTope.map(n => n[0].toLowerCase() + n.slice(1)).join(' y ') : 'ninguno, hoy'}).`}
               valor={`Bs ${bs(montoTope)}`}
               detalle={`${topeVigente.salariosMinimos} salarios mínimos de Bs ${bs(minimo.valor)}`}
               proximo={topeProximo ? `Desde el ${fecha(topeProximo.desde)}: ${topeProximo.salariosMinimos} salarios mínimos` : smnProx && `Desde el ${fecha(smnProx.desde)}: Bs ${bs(topeVigente.salariosMinimos * smnProx.valor)}, por el mínimo de Bs ${bs(smnProx.valor)}`}
               onCambiar={() => abrir('tope')}
             />
-          </div>
-        </section>
+        </GrupoAjustes>
 
-        <section className="pg-grupo">
-          <h2 className="pg-grupo-tit">Aporte Nacional Solidario</h2>
-          <div className="pg-lista">
+        <GrupoAjustes titulo="Aporte Nacional Solidario" desc="Solo lo pagan los sueldos altos." contar={false}>
             <FilaParametro
               nombre="Tramos del Aporte Nacional Solidario"
-              desc="Solo lo pagan los sueldos altos, cada tramo sobre lo que excede su piso. Sobre todo el total ganado: no tiene tope."
+              desc="Cada tramo se cobra sobre lo que excede su piso."
+              ayuda="Va sobre todo el total ganado: no tiene tope."
               valor={resumenSolidario(juegoSolidario.tramos)}
               detalle={desdeTexto(juegoSolidario)}
               proximo={solidarioProximo && `Tramos nuevos desde el ${fecha(solidarioProximo.desde)}`}
@@ -254,17 +249,14 @@ export default function Descuentos() {
                 </>
               )}
             />
-          </div>
-        </section>
+        </GrupoAjustes>
 
         {/* LOS TIPOS DE ASEGURADO no son un parámetro: son un hueco a la vista. Mostrar solo el
             12,71 % daría a entender que se le aplica a todo el mundo, y no es así. */}
-        <section className="pg-grupo">
-          <h2 className="pg-grupo-tit">Tipos de asegurado</h2>
-          <div className="pg-lista">
+        <GrupoAjustes titulo="Tipos de asegurado" desc="Hoy solo se calcula al dependiente, que es el caso normal." contar={false}>
             <FilaParametro
               nombre="Tasa según el tipo de asegurado"
-              desc="La de arriba es la del dependiente, el caso normal; los otros tres tienen trato propio."
+              desc="Los otros tres tienen trato propio."
               valor="Solo dependiente"
               detalle="las otras tres, sin definir"
               debajo={(
@@ -291,11 +283,10 @@ export default function Descuentos() {
                 </>
               )}
             />
-          </div>
-        </section>
+        </GrupoAjustes>
 
         {/* Los descuentos de la empresa (Etapa 2, 20/10/2026): el tope, el orden y las categorías. */}
-      </div>
+      </CabeceraParametros>
 
       {panel && (
         <PanelParametro

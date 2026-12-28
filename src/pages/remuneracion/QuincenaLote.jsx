@@ -109,7 +109,7 @@ function TablaQuienes({ filas, per, sinValor }) {
     </div>
     <div className="bc-tabla-x">
       <table className="bc-tb">
-        <thead><tr><th>Persona</th><th>CI</th><th>Lugar</th><th className="n">Antes</th><th className="n">Después</th><th className="n">{mes}</th></tr></thead>
+        <thead><tr><th>Colaborador</th><th>CI</th><th>Lugar</th><th className="n">Antes</th><th className="n">Después</th><th className="n">{mes}</th></tr></thead>
         <tbody>
           {pag.visibles.map(f => (
             <tr key={f.it.persona.id} className={!sinValor && f.que === 'igual' ? 'ql-igual' : ''}>

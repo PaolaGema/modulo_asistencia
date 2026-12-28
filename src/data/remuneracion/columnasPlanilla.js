@@ -52,6 +52,9 @@ export function componentesGestora(r, p) {
 }
 
 /* La suma de los porcentajes que llevan tope (o los que no), para escribir la fórmula. */
+/* Las partes de la Gestora como se suman (16/12/2026): cada una redondeada al centavo y el total es
+   su suma, así que puede dar un centavo distinto de «total ganado × 12,71 %». */
+const partesTxt = r => (r.partesGestora || []).filter(x => !x.sinCobrar).map(x => bs(x.monto)).join(' + ')
 const pctTxt = (p, conTope) => String(Math.round((p.componentesGestora || []).filter(c => c.conTope === conTope).reduce((a, c) => a + c.pct, 0) * 100) / 100).replace('.', ',')
 
 const enCalculo = fn => (r, p) => (r.sinCalculo ? undefined : fn(r, p))
@@ -221,16 +224,16 @@ export const COLUMNAS = [
     f: (r, p) => (!r.datos.aportaGestora ? 'No aporta a la Gestora'
       : r.partesGestora?.[i]?.sinCobrar ? `No se cobra: ${r.aporteEspecial?.texto?.toLowerCase() || 'aporte especial'} (Planilla de sueldos › Aportes especiales)`
       : !r.partesGestora?.length ? `${bs(r.base)} × ${String(p.componentesGestora[i].pct).replace('.', ',')} % = ${bs(componentesGestora(r, p)[i])} (aprobada con el tope sobre los cuatro componentes)`
-      : `${bs(r.partesGestora[i].base)} × ${String(p.componentesGestora[i].pct).replace('.', ',')} % = ${bs(componentesGestora(r, p)[i])}${r.partesGestora[i].conTope ? (r.totalGanado > p.techo ? ` · con tope: ${p.tope} mínimos = Bs ${bs(p.techo)}` : ' · lleva tope, no lo alcanza') : ' · sin tope: sobre todo el total ganado'}${i === 3 ? ' (el último absorbe el redondeo, para que los cuatro sumen lo descontado)' : ''}`),
+      : `${bs(r.partesGestora[i].base)} × ${String(p.componentesGestora[i].pct).replace('.', ',')} % = ${bs(componentesGestora(r, p)[i])}${r.partesGestora[i].conTope ? (r.totalGanado > p.techo ? ` · con tope: ${p.tope} mínimos = Bs ${bs(p.techo)}` : ' · lleva tope, no lo alcanza') : ' · sin tope: sobre todo el total ganado'}`),
   })),
   { k: 'gestora', l: p => `Aporte a la Gestora (${String(p.tasaGestora).replace('.', ',')} %)`, g: 'des', ovt: 1, n: 1, c: 1, fuerte: 1, v: enCalculo(r => r.gestora),
-    ojo: r => !r.aporteEspecial && r.f['3.48'] === 'si' && r.f['3.43'] !== 'si' && 'Jubilado que no aporta: agréguelo en Aportes especiales',
+    ojo: r => !r.aporteEspecial && r.f['3.48'] === 'si' && r.f['3.43'] !== 'si' && 'Jubilado guardado a la antigua (no afiliado): en su ficha marque «¿Está afiliado?» Sí y «Decidió no aportar» (14/12/2026)',
     f: (r, p) => (!r.datos.aportaGestora ? 'No aporta a la Gestora (ficha)'
       : r.aporteEspecial ? `Aportes especiales · ${r.aporteEspecial.texto}: paga ${String(r.aporteEspecial.tasa).replace('.', ',')} % (${r.partesGestora.filter(x => !x.sinCobrar).map(x => bs(x.monto)).join(' + ')}) = ${bs(r.gestora)}`
       : !r.partesGestora ? `${bs(r.base)} × ${String(p.tasaGestora).replace('.', ',')} % = ${bs(r.gestora)} (aprobada con el tope sobre todo el 12,71 %)`
       : r.totalGanado > p.techo
-        ? `${bs(p.techo)} (tope de ${p.tope} mínimos) × ${pctTxt(p, true)} % + ${bs(r.totalGanado)} × ${pctTxt(p, false)} % = ${bs(r.gestora)}`
-        : `${bs(r.totalGanado)} × ${String(p.tasaGestora).replace('.', ',')} % = ${bs(r.gestora)} · no alcanza el tope de Bs ${bs(p.techo)}`) },
+        ? `${bs(p.techo)} (tope de ${p.tope} mínimos) × ${pctTxt(p, true)} % + ${bs(r.totalGanado)} × ${pctTxt(p, false)} %: ${partesTxt(r)} = ${bs(r.gestora)} (cada parte redondeada al centavo)`
+        : `${bs(r.totalGanado)} × ${String(p.tasaGestora).replace('.', ',')} %: ${partesTxt(r)} = ${bs(r.gestora)} (cada parte redondeada al centavo) · no alcanza el tope de Bs ${bs(p.techo)}`) },
   { k: 'solidario', l: 'Aporte Nacional Solidario', g: 'des', n: 1, c: 1, v: enCalculo(r => r.solidario),
     f: r => (r.solidario ? `Por tramos sobre lo que pasa de Bs 13.000, sobre todo el total ganado (${bs(r.totalGanado)}, sin tope) = ${bs(r.solidario)}` : r.datos.aportaGestora ? 'Gana menos de Bs 13.000' : 'No aporta a la Gestora') },
   { k: 'otrosIng', l: 'RC-IVA · otros ingresos', g: 'des', n: 1, c: 1, v: enCalculo(r => r.rc?.otros || 0),

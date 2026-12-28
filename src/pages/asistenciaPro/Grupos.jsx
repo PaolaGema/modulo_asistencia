@@ -2,9 +2,11 @@ import { useMemo, useState } from 'react'
 import { Plus, Pencil, Users, UserCog, X, CalendarClock, Undo2 } from 'lucide-react'
 import Desplegable from '../../components/layout/Desplegable'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
+import { horariosPara, valeEn } from '../../data/asistenciaPro/horarios'
 import { sumarDias } from '../../data/asistenciaPro/motor'
 import { fmtFecha, hoyPro, nuevoId } from '../../data/asistenciaPro/util'
-import { Cabecera, Buscador, Filtro, Pestanas, Modal, Campo, PersonaCelda, MenuAcciones, Etiqueta, Vacio, ConfirmarAccionModal } from './comunes'
+import SelectorFecha from '../../components/layout/SelectorFecha'
+import { Cabecera, Buscador, Filtro, Carpeta, Modal, Campo, PersonaCelda, MenuAcciones, Etiqueta, Vacio, TablaPaginada, ConfirmarAccionModal } from './comunes'
 
 /* ── ASISTENCIA PRO › GRUPOS Y ASIGNACIÓN ──────────────────────────────────────────────────────
    Dos formas de decir qué horario tiene cada colaborador:
@@ -15,14 +17,14 @@ import { Cabecera, Buscador, Filtro, Pestanas, Modal, Campo, PersonaCelda, MenuA
    Lo de un solo día (cambiar un turno, dar el día libre) va en Programación. */
 
 export default function Grupos() {
-  const ap = useAsistenciaPro()
   const [vista, setVista] = useState('grupos')
   return (
     <div className="content-scroll">
       <div className="ap-pagina">
         <Cabecera titulo="Grupos y asignación" sub="Quién trabaja con qué horario, desde cuándo." />
-        <Pestanas valor={vista} onCambio={setVista} items={[['grupos', `Grupos (${ap.grupos.length})`], ['individual', 'Asignación individual']]} />
-        {vista === 'grupos' ? <VistaGrupos /> : <VistaIndividual />}
+        <Carpeta valor={vista} onCambio={setVista} items={[['grupos', 'Grupos'], ['individual', 'Asignación individual']]} aria="Grupos o asignación individual">
+          {vista === 'grupos' ? <VistaGrupos /> : <VistaIndividual />}
+        </Carpeta>
       </div>
     </div>
   )
@@ -38,15 +40,16 @@ function VistaGrupos() {
 
   return (
     <>
+      <section className="at-q-card ap-lista">
       <div className="ap-barra">
         <Filtro valor={regional} onCambio={setRegional} ph="Regional" opciones={[{ valor: '', etiqueta: 'Todas las regionales' }, ...ap.regionales.map(r => ({ valor: r.id, etiqueta: r.nombre }))]} />
         <div className="ap-barra-der"><button type="button" className="pl-btn-new" onClick={() => setEditar({ nuevo: true })}><Plus size={15} /> Nuevo grupo</button></div>
       </div>
-      <div className="as-table-wrap">
-        <table className="as-table ap-tabla">
+      <TablaPaginada lista={lista} clave={regional} nombre="grupos" nombreUno="grupo" vacio={<Vacio Icono={Users} titulo="No hay grupos en esa regional" />}>
+        {visibles => <table className="as-table ap-tabla">
           <thead><tr><th>Grupo</th><th>Regional</th><th className="num">Colaboradores</th><th>Horario de hoy</th><th>Desde</th><th>Próximo cambio</th><th /></tr></thead>
           <tbody>
-            {lista.map(g => {
+            {visibles.map(g => {
               const v = vigenteDe(g), h = v && ap.horarioPorId.get(v.horarioId)
               const prox = g.asignaciones.find(a => a.desde > hoy)
               return (
@@ -62,8 +65,9 @@ function VistaGrupos() {
               )
             })}
           </tbody>
-        </table>
-      </div>
+        </table>}
+      </TablaPaginada>
+      </section>
       {editar && <EditarGrupo grupo={editar.nuevo ? null : editar} onCerrar={() => setEditar(null)} />}
     </>
   )
@@ -82,7 +86,9 @@ function EditarGrupo({ grupo, onCerrar }) {
   /* Una persona está en un solo grupo: las de otro grupo aparecen con el suyo al lado, y pasarla
      aquí la saca de allá. */
   const candidatos = ap.personas.filter(p => p.regionalId === regionalId && !miembros.includes(p.id))
-  const activos = ap.horarios.filter(h => h.estado === 'activo')
+  const activos = horariosPara(ap.horarios, regionalId)
+  // Al cambiar el grupo de regional, su horario puede no valer ahí.
+  const fuera = asignaciones.filter(a => !a.hasta || a.hasta >= hoy).map(a => ap.horarioPorId.get(a.horarioId)).find(h => h && !valeEn(h, regionalId))
   const agregarAsig = () => {
     if (!nueva.horarioId) return
     // La asignación anterior termina el día antes de la nueva.
@@ -90,7 +96,7 @@ function EditarGrupo({ grupo, onCerrar }) {
     setAsignaciones([...antes, { id: nuevoId('a'), horarioId: nueva.horarioId, desde: nueva.desde, hasta: null }])
     setNueva({ horarioId: '', desde: hoy })
   }
-  const listo = nombre.trim() && asignaciones.length
+  const listo = nombre.trim() && asignaciones.length && !fuera
 
   const guardar = () => {
     const id = grupo?.id || nuevoId('g')
@@ -107,21 +113,25 @@ function EditarGrupo({ grupo, onCerrar }) {
       pie={<><button type="button" className="pl-btn-cancel" onClick={onCerrar}>Cancelar</button><button type="button" className="pl-btn-save" disabled={!listo} onClick={() => setConfirmar(true)}>{grupo ? 'Guardar cambios' : 'Crear grupo'}</button></>}>
       <div className="ap-form">
         <Campo label="Nombre del grupo"><input className="pl-input" value={nombre} onChange={e => setNombre(e.target.value)} placeholder="Administrativos Oriente" /></Campo>
-        <Campo label="Regional" ancho={200}><Desplegable valor={regionalId} onCambio={v => { setRegionalId(v); setMiembros([]) }} opciones={ap.regionales.map(r => ({ valor: r.id, etiqueta: r.nombre }))} ariaLabel="Regional" /></Campo>
+        <Campo label="Regional" ancho={200}><Desplegable valor={regionalId} onCambio={v => { setRegionalId(v); setMiembros([]); setNueva(n => ({ ...n, horarioId: '' })) }} opciones={ap.regionales.map(r => ({ valor: r.id, etiqueta: r.nombre }))} ariaLabel="Regional" /></Campo>
       </div>
 
       <p className="ap-modal-sec" style={{ marginTop: 18 }}>Horario del grupo</p>
       {asignaciones.length ? (
-        <table className="as-table ap-tabla" style={{ marginBottom: 10 }}>
+        <TablaPaginada lista={asignaciones} nombre="horarios" nombreUno="horario">
+        {visibles => <table className="as-table ap-tabla">
           <thead><tr><th>Horario</th><th>Desde</th><th>Hasta</th></tr></thead>
-          <tbody>{asignaciones.map(a => <tr key={a.id}><td><span className="ap-codigo">{ap.horarioPorId.get(a.horarioId)?.codigo}</span> {ap.horarioPorId.get(a.horarioId)?.nombre}</td><td>{fmtFecha(a.desde)}</td><td>{a.hasta ? fmtFecha(a.hasta) : 'Sin fecha de fin'}</td></tr>)}</tbody>
-        </table>
+          <tbody>{visibles.map(a => <tr key={a.id}><td><span className="ap-codigo">{ap.horarioPorId.get(a.horarioId)?.codigo}</span> {ap.horarioPorId.get(a.horarioId)?.nombre}</td><td>{fmtFecha(a.desde)}</td><td>{a.hasta ? fmtFecha(a.hasta) : 'Sin fecha de fin'}</td></tr>)}</tbody>
+        </table>}
+        </TablaPaginada>
       ) : <p className="dc-muted" style={{ fontSize: 12.5 }}>Todavía sin horario.</p>}
       <div className="ap-form" style={{ alignItems: 'flex-end' }}>
         <Campo label={asignaciones.length ? 'Cambiar a' : 'Horario'}><Desplegable valor={nueva.horarioId} onCambio={v => setNueva(n => ({ ...n, horarioId: v }))} opciones={activos.map(h => ({ valor: h.id, etiqueta: `${h.codigo} · ${h.nombre}` }))} placeholder="Elige un horario" ariaLabel="Horario" /></Campo>
-        <Campo label="Desde" ancho={150}><input type="date" className="pl-input" value={nueva.desde} onChange={e => setNueva(n => ({ ...n, desde: e.target.value }))} /></Campo>
+        <Campo label="Desde" ancho={150}><SelectorFecha valor={nueva.desde} onCambio={v => setNueva(n => ({ ...n, desde: v }))} obligatorio /></Campo>
         <button type="button" className="dc-btn" style={{ height: 36 }} disabled={!nueva.horarioId} onClick={agregarAsig}><CalendarClock size={14} /> Asignar</button>
       </div>
+
+      {fuera && <div className="ap-aviso" style={{ marginTop: 12 }}><p>«{fuera.nombre}» no vale en {ap.regionalPorId.get(regionalId)?.nombre}. Asigna otro horario desde hoy.</p></div>}
 
       <p className="ap-modal-sec" style={{ marginTop: 18 }}>Colaboradores ({miembros.length})</p>
       <div className="ap-chips" style={{ marginBottom: 10 }}>
@@ -156,17 +166,17 @@ function VistaIndividual() {
 
   return (
     <>
+      <section className="at-q-card ap-lista">
       <div className="ap-barra">
         <Buscador valor={busca} onCambio={setBusca} />
         <Filtro valor={regional} onCambio={setRegional} ph="Regional" opciones={[{ valor: '', etiqueta: 'Todas las regionales' }, ...ap.regionales.map(r => ({ valor: r.id, etiqueta: r.nombre }))]} />
         <Filtro valor={origen} onCambio={setOrigen} ph="De dónde sale" opciones={[{ valor: '', etiqueta: 'Todos' }, { valor: 'grupo', etiqueta: 'Del grupo' }, { valor: 'individual', etiqueta: 'Individual' }, { valor: 'sin', etiqueta: 'Sin horario' }]} />
       </div>
-      <p className="ap-resultado">{filas.length} colaboradores</p>
-      <div className="as-table-wrap">
-        <table className="as-table ap-tabla">
+      <TablaPaginada lista={filas} clave={`${busca}|${regional}|${origen}`} nombre="colaboradores" nombreUno="colaborador" vacio={<Vacio Icono={Users} titulo="Nadie con ese filtro" />}>
+        {visibles => <table className="as-table ap-tabla">
           <thead><tr><th>Colaborador</th><th>Regional</th><th>Grupo</th><th>Horario de hoy</th><th>Sale de</th><th /></tr></thead>
           <tbody>
-            {filas.map(({ p, prog }) => {
+            {visibles.map(({ p, prog }) => {
               const ind = (ap.individuales[p.id] || []).find(a => a.desde <= hoy && (!a.hasta || a.hasta >= hoy))
               return (
                 <tr key={p.id}>
@@ -185,9 +195,9 @@ function VistaIndividual() {
               )
             })}
           </tbody>
-        </table>
-        {!filas.length && <Vacio Icono={Users} titulo="Nadie con ese filtro" />}
-      </div>
+        </table>}
+      </TablaPaginada>
+      </section>
       {asignar && <AsignarIndividual persona={asignar} onCerrar={() => setAsignar(null)} />}
       {quitar && (
         <ConfirmarAccionModal tono="normal" icono={Undo2}
@@ -218,11 +228,11 @@ function AsignarIndividual({ persona, onCerrar }) {
       pie={<><button type="button" className="pl-btn-cancel" onClick={onCerrar}>Cancelar</button><button type="button" className="pl-btn-save" disabled={!horarioId || cerrada || (hasta && hasta < desde)} onClick={() => setConfirmar(true)}>Asignar</button></>}>
       <PersonaCelda persona={persona} sub={`${persona.cargo} · ${ap.grupoDe.get(persona.id)?.nombre || 'Sin grupo'}`} />
       <div className="ap-form" style={{ marginTop: 16 }}>
-        <Campo label="Horario"><Desplegable valor={horarioId} onCambio={setHorarioId} placeholder="Elige un horario" ariaLabel="Horario" opciones={ap.horarios.filter(x => x.estado === 'activo').map(x => ({ valor: x.id, etiqueta: `${x.codigo} · ${x.nombre}` }))} /></Campo>
+        <Campo label="Horario"><Desplegable valor={horarioId} onCambio={setHorarioId} placeholder="Elige un horario" ariaLabel="Horario" opciones={horariosPara(ap.horarios, persona.regionalId).map(x => ({ valor: x.id, etiqueta: `${x.codigo} · ${x.nombre}` }))} /></Campo>
       </div>
       <div className="ap-form" style={{ marginTop: 12 }}>
-        <Campo label="Desde"><input type="date" className="pl-input" value={desde} onChange={e => setDesde(e.target.value)} /></Campo>
-        <Campo label="Hasta" ayuda="Vacío: sin fecha de fin"><input type="date" className="pl-input" value={hasta} onChange={e => setHasta(e.target.value)} /></Campo>
+        <Campo label="Desde"><SelectorFecha valor={desde} onCambio={setDesde} obligatorio /></Campo>
+        <Campo label="Hasta" ayuda="Vacío: sin fecha de fin"><SelectorFecha valor={hasta} onCambio={setHasta} /></Campo>
       </div>
       {cerrada && <div className="ap-aviso" style={{ marginTop: 12 }}><p>Esa fecha está en un período cerrado. Elige una fecha posterior o reabre el período.</p></div>}
       {confirmar && (

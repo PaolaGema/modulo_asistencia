@@ -16,12 +16,36 @@ export const TIPOS_QUINQUENIO = {
   adelanto: { t: 'Adelanto de indemnización', corto: 'Adelanto' },
   previo: { t: 'Cobrado antes de Souly', corto: 'Cobrado antes' },
 }
+/* LOS PASOS (08/12/2026, maqueta «Flujos mejorados»): el pedido (en pantalla o desde el celular),
+   revisarlo y aprobarlo con la cadena de Parámetros › Aprobación, el formulario del Ministerio y la
+   carpeta, el pago y el visado. Como en el finiquito, el pago se prepara antes y queda pagado al
+   subir el visado. `paso` = el paso en que va (1 a 5; 6 = cerrado). */
+export const PASOS_QUINQUENIO = ['Pedido', 'Revisar y aprobar', 'Formulario y carpeta', 'Pago', 'Visado']
 export const ESTADOS_QUINQUENIO = {
-  solicitado: { t: 'Solicitado', tono: 'borrador' },
-  aprobado: { t: 'Aprobado', tono: 'revision' },
-  pagado: { t: 'Pagado', tono: 'aprobada' },
-  anulado: { t: 'Anulado', tono: 'gris' },
+  solicitado: { t: 'Pedido · por revisar', tono: 'borrador', paso: 2 },
+  aprobado: { t: 'Aprobado · formulario y carpeta', tono: 'revision', paso: 3 },
+  pagoListo: { t: 'Pago preparado · falta el visado', tono: 'revision', paso: 5 },
+  pagado: { t: 'Pagado', tono: 'aprobada', paso: 6 },
+  rechazado: { t: 'Rechazado', tono: 'gris', paso: 0 },
+  anulado: { t: 'Anulado', tono: 'gris', paso: 0 },
 }
+/* El plazo: un mes desde la carta (Fabiola). Souly avisa a los 7 días; no frena. */
+export const DIAS_PLAZO_QUINQUENIO = 30
+export const plazoQuinquenio = q => (q?.carta ? masDias(q.carta, DIAS_PLAZO_QUINQUENIO) : null)
+export const EN_CURSO_Q = ['solicitado', 'aprobado', 'pagoListo']
+
+/* LA CARPETA DEL QUINQUENIO: lo mismo que el finiquito, sin carta de renuncia ni extracto de la
+   Gestora, y con la carta de solicitud. */
+export const REQUISITOS_CARPETA_Q = [
+  { k: 'formulario', t: '3 formularios originales firmados', d: 'Souly los arma: el Excel y el PDF de arriba', de: 'souly' },
+  { k: 'carta', t: 'Carta de solicitud de la persona', d: 'La del pedido', de: 'pedido' },
+  { k: 'boletas', t: 'Últimas 3 boletas de pago firmadas', d: 'De las planillas aprobadas del promedio', de: 'souly' },
+  { k: 'ci', t: 'Carnet de la persona', d: 'De su ficha', de: 'ficha' },
+  { k: 'empresa', t: 'ROE actualizado, poder y carnet del representante legal', d: 'De Parámetros › Empresa', de: 'empresa' },
+  { k: 'pago', t: 'Respaldo del pago', d: 'El cheque o la transferencia del paso «Pago»', de: 'pago' },
+  { k: 'deposito', t: 'Depósito de Bs 39 al Ministerio', d: 'Banco Unión, cuenta del Ministerio', de: 'subir' },
+  { k: 'folder', t: 'Folder amarillo', d: 'Se lleva en persona', de: 'persona' },
+]
 
 const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100
 const dos = n => String(n).padStart(2, '0')
@@ -36,17 +60,18 @@ export const mesesAntesDe = fecha => [3, 2, 1].map(n => mesMenos(fecha.slice(0, 
 /* Desde cuándo corre el próximo quinquenio: el ingreso, o el día siguiente al último cobrado. */
 export function desdeProximo(persona, lista = []) {
   const ingreso = persona?.ficha?.['3.25'] || null
-  const mios = (lista || []).filter(q => q.personaId === persona?.id && q.estado !== 'anulado' && q.hasta).sort((a, b) => a.hasta.localeCompare(b.hasta))
+  const mios = (lista || []).filter(q => q.personaId === persona?.id && !['anulado', 'rechazado'].includes(q.estado) && q.hasta).sort((a, b) => a.hasta.localeCompare(b.hasta))
   const ult = mios[mios.length - 1]
   return ult ? masDias(ult.hasta, 1) : ingreso
 }
 
 /* EL MONTO: promedio (redondeado) × 5 en el quinquenio; en el adelanto, como la indemnización
-   del período (años + meses ÷ 12 + días ÷ 360). */
+   del período (años + meses ÷ 12 + días ÷ 360). El adelanto PUEDE SER DE MENOS DE 5 AÑOS (Israel,
+   08/12/2026): cubre hasta la fecha que se elija, desde el ingreso o el último cobrado. */
 export function montoQuinquenio(tipo, meses, desde, hasta) {
   const vals = meses.map(x => Number(x.monto) || 0)
   const promedio = r2(vals.reduce((a, b) => a + b, 0) / 3)
-  if (tipo === 'quinquenio') return { promedio, monto: r2(promedio * 5), formula: `${promedio.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' })} × 5` }
+  if (tipo === 'quinquenio') return { promedio, monto: r2(promedio * 5), formula: `${promedio.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' })} × 5`, tiempo: { a: 5, m: 0, d: 0 } }
   if (tipo === 'adelanto' && desde && hasta) {
     const [a1, m1, d1] = desde.split('-').map(Number)
     const [a2, m2, d2] = masDias(hasta, 1).split('-').map(Number)
@@ -66,4 +91,15 @@ export function puedenPedir(colaboradores = [], lista = [], hoy) {
     const cumple = masAnios(desde, 5)
     return cumple <= hoy ? { persona: c, desde, hasta: masDias(cumple, -1) } : null
   }).filter(Boolean)
+}
+
+/* Quién cumple 5 años en los próximos `dias` (para avisar antes): lo mismo que puedenPedir, hacia adelante. */
+export function cumplenPronto(colaboradores = [], lista = [], hoy, dias = 60) {
+  const tope = masDias(hoy, dias)
+  return colaboradores.filter(c => c.status === 'activo').map(c => {
+    const desde = desdeProximo(c, lista)
+    if (!desde) return null
+    const cumple = masAnios(desde, 5)
+    return cumple > hoy && cumple <= tope ? { persona: c, desde, cumple } : null
+  }).filter(Boolean).sort((a, b) => a.cumple.localeCompare(b.cumple))
 }

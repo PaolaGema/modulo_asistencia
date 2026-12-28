@@ -2,6 +2,9 @@ import { Menu, X } from 'lucide-react'
 import { CuentaBloque } from './Sidebar'
 import MandosPrototipo from './MandosPrototipo'
 import { useOnboardingData } from '../../context/OnboardingDataContext'
+import { useLocation } from 'react-router-dom'
+import Desplegable from './Desplegable'
+import { PARTES, useParteRevision } from '../asistenciaPro/partes'
 
 /* LA PROPUESTA CON ENCABEZADO — la otra mitad de la comparación.
    No es una barra nueva con controles nuevos: son EXACTAMENTE los mismos tres bloques que hoy
@@ -14,6 +17,8 @@ import { useOnboardingData } from '../../context/OnboardingDataContext'
    ve coja, y además es donde uno espera leer de quién es el sistema que está mirando. */
 export default function EncabezadoPropuesta({ menuAbierto, onMenu }) {
   const { empresa } = useOnboardingData()
+  const enAsistenciaPro = useLocation().pathname.startsWith('/asistencia-pro')
+  const [parte, setParte] = useParteRevision()
 
   return (
     <header
@@ -68,6 +73,13 @@ export default function EncabezadoPropuesta({ menuAbierto, onMenu }) {
             El día que el equipo elija una de las propuestas, se quitan esta línea y su import, se
             borra `MandosPrototipo.jsx` y no queda rastro. */}
         <MandosPrototipo />
+        {/* REVISAR ASISTENCIA PRO POR PARTES: el menú del módulo muestra solo las pantallas de la
+            parte elegida (ver asistenciaPro/partes.js). Solo dentro de Asistencia Pro. */}
+        {enAsistenciaPro && (
+          <div style={{ width: 260 }}>
+            <Desplegable valor={parte} onCambio={setParte} ariaLabel="Parte del módulo" opciones={PARTES.map(p => ({ valor: p.valor, etiqueta: p.etiqueta }))} />
+          </div>
+        )}
         <CuentaBloque expanded barra />
       </div>
     </header>

@@ -1190,6 +1190,10 @@ button.chip-link {
   box-shadow: 0 4px 16px rgba(12,45,64,.2);
 }
 
+/* EL ÍCONO, SIEMPRE VERDE. Botón azul oscuro con el + (o el ícono que lleve) en verde: así se ve
+   «Nuevo período». Antes cada pantalla lo pintaba a mano y la mayoría quedaba con el + blanco. */
+.pl-btn-new > svg { color: #00E091; }
+
 .pl-btn-new:hover {
   transform: translateY(-1px);
   box-shadow: 0 6px 24px rgba(12,45,64,.3);
@@ -7200,6 +7204,9 @@ a.emp-valor-enlace:hover { color: var(--green); border-bottom-color: var(--green
 /* Hoy va marcado por debajo y no relleno: el relleno es de la fecha ELEGIDA, y si los dos se
    pintaran igual no habría forma de saber cuál es cuál el día que coinciden. */
 .cal-dia.hoy { box-shadow: inset 0 0 0 1.5px var(--border-dark); font-weight: 700; }
+/* Fuera de rango (min/max): se ve tachado de gris y no se puede pulsar. */
+.cal-dia:disabled, .cal-dia:disabled:hover { color: var(--text-muted); opacity: .35; background: none; cursor: not-allowed; }
+.cal-pie-btn:disabled { opacity: .4; cursor: not-allowed; }
 .cal-dia.puesta,
 .cal-dia.puesta:hover {
   background: var(--green);

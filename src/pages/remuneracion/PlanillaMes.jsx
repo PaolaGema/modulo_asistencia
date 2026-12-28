@@ -32,6 +32,7 @@ import BotonesDescarga from './BotonesDescarga'
 import { ChipEstado } from './Planillas'
 import { CAMPOS_NOVEDADES } from '../../data/remuneracion/novedades'
 import SubirNovedades from './SubirNovedades'
+import { Carpeta } from '../asistenciaPro/comunes'
 import './remuneracion.css'
 
 /* UNA PLANILLA: «Planilla de sueldos › Planillas › Octubre 2026».
@@ -841,13 +842,11 @@ export default function PlanillaMes() {
             {barraFiltros(filas, null, (
               <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
               {editable && <button type="button" className="pl-btn-cancel bc-chico" onClick={() => setSubirNov(true)}><Upload size={13} /> Subir Excel</button>}
-              <div className="dc-pest pll-nov-vista" role="tablist" aria-label="Qué novedades ver">
-                {[['horas', 'Horas'], ['desc', 'Faltas y atrasos'], ['', 'Bonos y descuentos']].map(([k, t]) => (
-                  <button key={k} type="button" role="tab" aria-selected={verAsistencia === k} className={verAsistencia === k ? 'on' : ''} onClick={() => setVerAsistencia(k)}>{t}</button>
-                ))}
-              </div>
               </div>
             ))}
+            {/* Qué novedades se ven: carpetas sobre la misma lista de colaboradores (24/12/2026). */}
+            <Carpeta className="pm-carpeta" valor={verAsistencia} onCambio={setVerAsistencia} aria="Qué novedades ver"
+              items={[['horas', 'Horas'], ['desc', 'Faltas y atrasos'], ['', 'Bonos y descuentos']]}>
             <div className="as-table-wrap" style={{ overflowX: 'auto' }}>
               <table className="as-table rm-tabla pll-tabla">
                 <thead><tr>
@@ -913,6 +912,7 @@ export default function PlanillaMes() {
               </table>
             </div>
             <Pie pg={pg} total={filasVistas.length} />
+            </Carpeta>
             {subirNov && <SubirNovedades filas={mes.filas} onAplicar={aplicarArchivo} onCerrar={() => setSubirNov(false)} />}
             <div className="rm-acciones"><button className="pl-btn-save" onClick={() => irA(3)}>Siguiente: revisar <ArrowRight size={14} /></button></div>
           </>
@@ -1233,10 +1233,10 @@ function VentanaAnticipos({ filas, periodo, cuotasDeFabrica, onCerrar, onGuardar
       <div className="pl-modal" style={{ maxWidth: 860, width: '94vw' }} role="dialog" aria-modal="true" aria-label="Anticipos mayores que el líquido" onClick={e => e.stopPropagation()}>
         <div className="pl-modal-header"><h2>Anticipos mayores que el líquido</h2><button className="pl-modal-close" onClick={onCerrar} aria-label="Cerrar"><X size={16} /></button></div>
         <div className="pl-modal-body dc-modal-body">
-          <p style={{ margin: '0 0 10px', fontSize: 13 }}>A estas personas se les adelantó más de lo que les toca este mes. De fábrica no se les paga nada el 30 y lo que falta se recupera desde {siguiente}, {cuotasDeFabrica === 1 ? 'en una cuota' : `en ${cuotasDeFabrica} cuotas`} (Descuentos › Configuración). Si lo acordó distinto con alguien, escríbalo aquí. Cada cuota respeta el tope de los descuentos: lo que no entra pasa al mes siguiente.</p>
+          <p style={{ margin: '0 0 10px', fontSize: 13 }}>A estas personas se les adelantó más de lo que les toca este mes. De fábrica no se les paga nada el 30 y lo que falta se recupera desde {siguiente}, {cuotasDeFabrica === 1 ? 'en una cuota' : `en ${cuotasDeFabrica} cuotas`} (Configuración › Descuentos). Si lo acordó distinto con alguien, escríbalo aquí. Cada cuota respeta el tope de los descuentos: lo que no entra pasa al mes siguiente.</p>
           <div className="bc-tabla-x" style={{ maxHeight: 360 }}>
             <table className="bc-tb dc-tb-chica">
-              <thead><tr><th>Persona</th><th className="n">Líquido</th><th className="n">Anticipos</th><th className="n">Falta</th><th className="n">Pagar igual este mes</th><th className="n">Recuperar en</th><th className="n">Por recuperar</th></tr></thead>
+              <thead><tr><th>Colaborador</th><th className="n">Líquido</th><th className="n">Anticipos</th><th className="n">Falta</th><th className="n">Pagar igual este mes</th><th className="n">Recuperar en</th><th className="n">Por recuperar</th></tr></thead>
               <tbody>{filas.map(r => {
                 const v = valores[r.persona.id]
                 const total = Math.round((faltaBase(r) + n(v.pagar)) * 100) / 100

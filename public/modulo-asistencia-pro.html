@@ -972,8 +972,8 @@ td.rg{color:var(--tinta-3);font-weight:700}
       </figure>
     </div>
     <dl class="ficha">
-      <div><dt>Versión</dt><dd>1.0</dd></div>
-      <div><dt>Fecha</dt><dd>15 de diciembre de 2026</dd></div>
+      <div><dt>Versión</dt><dd>1.1</dd></div>
+      <div><dt>Fecha</dt><dd>17 de diciembre de 2026</dd></div>
       <div><dt>Autoría</dt><dd>Paola Gema — Diseñadora UX</dd></div>
       <div><dt>Revisa y aprueba</dt><dd>Por definir</dd></div>
       <div><dt>Estado</dt><dd>Borrador</dd></div>
@@ -985,11 +985,11 @@ td.rg{color:var(--tinta-3);font-weight:700}
   <div class="cifras">
     <div><b>2</b><span>roles con su vista</span></div>
     <div><b>5</b><span>pasos de la cadena</span></div>
-    <div><b>30</b><span>reglas de negocio</span></div>
-    <div><b>58</b><span>requisitos funcionales</span></div>
+    <div><b>34</b><span>reglas de negocio</span></div>
+    <div><b>79</b><span>requisitos funcionales</span></div>
     <div><b>14</b><span>historias de usuario</span></div>
-    <div><b>111</b><span>pruebas para QA (documento aparte)</span></div>
-    <div><b>24</b><span>casos para desarrollo (documento aparte)</span></div>
+    <div><b>160</b><span>pruebas para QA (documento aparte)</span></div>
+    <div><b>29</b><span>casos para desarrollo (documento aparte)</span></div>
     <div><b>24</b><span>pantallas</span></div>
   </div>
 </div>
@@ -1094,7 +1094,7 @@ td.rg{color:var(--tinta-3);font-weight:700}
     <li><a href="#BR-ASP-010">010 · Atraso y abandono al segundo, con tolerancia</a></li>
     <li><a href="#BR-ASP-011">011 · La HE potencial</a></li>
     <li><a href="#BR-ASP-012">012 · Recargo nocturno</a></li>
-    <li><a href="#BR-ASP-013">013 · La jornada sin marcación es falta</a></li>
+    <li><a href="#BR-ASP-013">013 · Sin marcas es falta; con una, se corrige</a></li>
     <li><a href="#BR-ASP-014">014 · Feriados</a></li>
     <li><a href="#BR-ASP-015">015 · El motor da siempre lo mismo</a></li>
     <li class="rail-g"><a href="#g-las-solicitudes">Las solicitudes</a></li>
@@ -1112,6 +1112,11 @@ td.rg{color:var(--tinta-3);font-weight:700}
     <li><a href="#BR-ASP-026">026 · Período por regional</a></li>
     <li><a href="#BR-ASP-027">027 · Lo cerrado no se mueve</a></li>
     <li><a href="#BR-ASP-028">028 · Reabrir con motivo</a></li>
+    <li class="rail-g"><a href="#g-acuerdos-y-aprobacion">Acuerdos y aprobación</a></li>
+    <li><a href="#BR-ASP-031">031 · Una hora extra es un acuerdo de dos partes</a></li>
+    <li><a href="#BR-ASP-032">032 · Pedir horas extra después, hasta el cierre</a></li>
+    <li><a href="#BR-ASP-033">033 · Quién aprueba, por tipo</a></li>
+    <li><a href="#BR-ASP-034">034 · Avisar las horas sin pedir</a></li>
     <li class="rail-g rail-rol"><a href="#s4-rol-el-colaborador">Para El colaborador</a></li>
     <li class="rail-g"><a href="#g-marcar-y-pedir">Marcar y pedir</a></li>
     <li><a href="#BR-ASP-029">029 · El botón es la marca que sigue</a></li>
@@ -1184,6 +1189,12 @@ td.rg{color:var(--tinta-3);font-weight:700}
     <li><a href="#ax1-por-que-cal-y-efe">Por qué CAL y EFE</a></li>
     <li><a href="#ax1-por-que-un-solo-modelo-de-solicitud">Por qué un solo modelo de solicitud</a></li>
     <li><a href="#ax1-por-que-el-colaborador-ve-las-mismas-pantall">Por qué el colaborador ve las mismas pantallas</a></li>
+    <li><a href="#ax1-por-que-la-jornada-es-el-dia-y-sus-partes-tr">Por qué la jornada es el día y sus partes, tramos</a></li>
+    <li><a href="#ax1-por-que-la-marca-faltante-es-un-si-o-no-y-de">Por qué la marca faltante es un sí o no, y después cuánto</a></li>
+    <li><a href="#ax1-por-que-una-hora-extra-es-un-acuerdo">Por qué una hora extra es un acuerdo</a></li>
+    <li><a href="#ax1-por-que-quien-aprueba-se-elige-por-tipo">Por qué quién aprueba se elige por tipo</a></li>
+    <li><a href="#ax1-por-que-los-feriados-van-en-una-sola-tabla">Por qué los feriados van en una sola tabla</a></li>
+    <li><a href="#ax1-por-que-el-colaborador-ve-todo-su-historial-">Por qué el colaborador ve todo su historial y no marca días pasados</a></li>
   </ul>
 </div>
 <div class="rail-s" data-sec="ax2">
@@ -1214,9 +1225,10 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <div class="tbl"><table>
 <thead><tr><th>Palabra</th><th>Qué es</th></tr></thead>
 <tbody>
-<tr><td><strong>Horario</strong></td><td>Una plantilla de semana: para cada día, ninguna, una o dos <strong>jornadas</strong>, y en su cabecera las tolerancias, los tiempos muertos y cómo se detecta la falta. Se desactiva, no se borra</td></tr>
-<tr><td><strong>Jornada (H1 / H2)</strong></td><td>Un tramo de trabajo con su hora de inicio y de fin, su <strong>ventana de marcación</strong> y su <strong>valor de falta</strong>. Un día partido tiene dos: la mañana (H1) y la tarde (H2), con el almuerzo entre medio</td></tr>
-<tr><td><strong>Ventana de marcación</strong></td><td>Cuántos minutos antes y después de la hora programada se acepta una marcación como entrada o salida de esa jornada (de fábrica, 180)</td></tr>
+<tr><td><strong>Horario</strong></td><td>Una plantilla de semana: para cada día, la <strong>jornada</strong> de trabajo (o ninguna, si es libre), partida en uno o dos <strong>tramos</strong>, y en su cabecera las tolerancias, los tiempos muertos, si programa feriados y en qué regionales vale. Se desactiva, no se borra</td></tr>
+<tr><td><strong>Jornada</strong></td><td>El día de trabajo completo, como lo dice la gente: «mi jornada es de 09:00 a 18:00». Desde la versión 1.1 ya no se llama así a cada parte del día</td></tr>
+<tr><td><strong>Tramo (mañana / tarde)</strong></td><td>Cada parte de la jornada que se marca: su inicio y su fin, su <strong>ventana de marcación</strong> y cuánto vale faltar («Si falta, cuenta como: Medio día / Un día»). Con dos tramos se llaman <strong>Mañana</strong> y <strong>Tarde</strong> (o Primer y Segundo tramo si los dos caen del mismo lado del mediodía); con uno no lleva nombre. Antes se llamaban H1 y H2</td></tr>
+<tr><td><strong>Ventana de marcación</strong></td><td>Cuántos minutos antes y después de la hora programada se acepta una marcación como entrada o salida de ese tramo (de fábrica, 180)</td></tr>
 <tr><td><strong>Grupo</strong></td><td>Colaboradores que comparten horario (por ejemplo, «Administrativos Oriente»). Se le asigna un horario desde una fecha</td></tr>
 <tr><td><strong>Horario individual</strong></td><td>Un horario solo para una persona; manda sobre el de su grupo</td></tr>
 <tr><td><strong>Programación</strong></td><td>Lo que cada colaborador tiene que trabajar cada día. Sale del horario individual o del grupo; un <strong>día reprogramado</strong> por RR.HH. o un <strong>cambio de horario aprobado</strong> manda sobre los dos</td></tr>
@@ -1236,11 +1248,11 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <div class="tbl"><table>
 <thead><tr><th>Palabra</th><th>Qué es</th></tr></thead>
 <tbody>
-<tr><td><strong>Falta</strong></td><td>El valor de la jornada sin marcación (de fábrica 0,5 por jornada; un día de una sola jornada vale 1)</td></tr>
+<tr><td><strong>Falta</strong></td><td>Lo que vale un tramo cuando falta a él, en días: «Medio día» (0,5) o «Un día» (1). <strong>Sin ninguna marca</strong> en el tramo es falta siempre. <strong>Con una sola marca</strong> (marcó la entrada y no la salida, o al revés) el tramo queda «Falta una marca» para corregirlo antes del cierre; si nadie lo corrige, decide Parámetros (BR‑ASP‑013)</td></tr>
 <tr><td><strong>Atraso</strong></td><td>Lo que la entrada pasó de la hora de inicio, al segundo (se muestra mm:ss)</td></tr>
 <tr><td><strong>Abandono</strong></td><td>Lo que la salida se adelantó a la hora de fin, al segundo</td></tr>
 <tr><td><strong>HE potencial</strong></td><td>Los minutos completos que llegó antes y que se quedó después, menos el tiempo muerto del horario. Es solo una posibilidad: para pagarse, la HE se pide y se aprueba</td></tr>
-<tr><td><strong>HE aprobada</strong></td><td>Lo aprobado, hasta lo que respaldan las marcaciones</td></tr>
+<tr><td><strong>HE aprobada</strong></td><td>Lo acordado entre la persona y su jefe (pedido y aprobado, o propuesto y aceptado). Se paga <strong>lo menor</strong> entre lo aprobado y lo que muestran las marcaciones</td></tr>
 <tr><td><strong>Recargo nocturno</strong></td><td>Los minutos trabajados en el tramo nocturno (de fábrica, 20:00 a 06:00), en los horarios que lo llevan</td></tr>
 <tr><td><strong>TP / TEF</strong></td><td>Tiempo programado y tiempo trabajado efectivo de la jornada</td></tr>
 </tbody>
@@ -1260,7 +1272,11 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <div class="tbl"><table>
 <thead><tr><th>Palabra</th><th>Qué es</th></tr></thead>
 <tbody>
-<tr><td><strong>Solicitud</strong></td><td>Un permiso, una vacación, horas extra, un trabajo por compensar o un cambio de horario. Todas con los mismos estados: Pendiente, Aprobado, Rechazado, Anulado (y Programada o Vencida en la vacación planificada)</td></tr>
+<tr><td><strong>Solicitud</strong></td><td>Un permiso, una vacación, horas extra, un trabajo por compensar o un cambio de horario. Todas con los mismos estados: Pendiente, Aprobado, Rechazado, Anulado (y Programada o Vencida en la vacación planificada; <strong>Espera al colaborador</strong> en las horas extra que propone el jefe)</td></tr>
+<tr><td><strong>Quién aprueba</strong></td><td>Se elige <strong>por tipo</strong> en Parámetros › Solicitudes: «Su jefe inmediato», «RR.HH.» o «Su jefe y después RR.HH.» (las dos aprobaciones, en ese orden). RR.HH. puede aprobar siempre</td></tr>
+<tr><td><strong>Permiso y licencia</strong></td><td>Como en SALAR, todo se pide como <strong>permiso</strong> y se elige el motivo. <strong>Licencia</strong> es el grupo de los motivos formales (baja CNS, maternidad, duelo, sin goce)</td></tr>
+<tr><td><strong>Falta sin licencia</strong></td><td>Faltar sin ningún permiso aprobado: una falta injustificada. Es el nombre de SALAR</td></tr>
+<tr><td><strong>Falta con licencia</strong></td><td>Tenía permiso, pero <strong>sin goce de haber</strong>: está justificado y ese día no se paga. Es el nombre de SALAR</td></tr>
 <tr><td><strong>Motivo de permiso</strong></td><td>Decide si pide adjunto, si es con goce de haber y si gasta horas por compensar. Agrupados como en SALAR: Ajuste de asistencia, Beneficio, Licencia, Tolerancia y Compensación</td></tr>
 <tr><td><strong>Saldo de vacaciones</strong></td><td>Por gestión: cada año cumplido da 15, 20 o 30 días según la antigüedad; se gasta primero lo más viejo</td></tr>
 <tr><td><strong>Saldo por compensar</strong></td><td>Las horas de trabajos por compensar aprobados (× el coeficiente del día) menos las usadas con el permiso «Compensación de horas»</td></tr>
@@ -1352,15 +1368,25 @@ td.rg{color:var(--tinta-3);font-weight:700}
 </tbody>
 </table></div>
 <h3 id="p3-2">3.2 Horarios</h3>
-<p>El catálogo de horarios en una tabla (código, nombre, horas por semana, días, estado). El editor tiene la <strong>cabecera</strong> —tolerancia de atraso y de adelanto, tiempos muertos de HE de entrada y de salida, si programa feriados, si lleva recargo nocturno, si es restringido, cómo se detecta la falta (con una o con las dos marcaciones faltantes) y en qué regionales vale— y el <strong>detalle</strong> de lunes a domingo, cada día con ninguna, una o dos jornadas, su ventana de marcación y su valor de falta.</p>
+<p>El catálogo de horarios en una tabla <strong>como la de Programación</strong>: un horario por fila y un cuadro por día con sus horas exactas (la mañana y la tarde), o «Libre». El código, las horas por semana y cuántos colaboradores lo usan tienen su columna. El color dice el turno: <strong>verde el diurno, azul el nocturno</strong> (es nocturno cuando la mayor parte de sus horas cae en el tramo nocturno de Parámetros). Va de a 10 por página, se busca por código o nombre, con o sin tildes, y se filtra por regional y por estado; si un horario no vale en todas, la línea dice en cuáles («Solo Oriente y Valles»). Tocar una fila abre una ventana <strong>solo para leer</strong>, con la semana y las reglas, y el botón «Editar horario»; en «···» están Editar, Duplicar y Desactivar. El editor tiene la <strong>cabecera</strong> —tolerancia de atraso y de adelanto, tiempos muertos de HE de entrada y de salida, si programa feriados, si lleva recargo nocturno, si es restringido, en qué regionales vale y a qué horarios se puede pedir cambio— y el <strong>detalle</strong> de lunes a domingo: cada día, su jornada en uno o dos <strong>tramos</strong> («Mañana» y «Tarde», según la hora en que empiezan), con su ventana de marcación y «Si falta, cuenta como: Medio día / Un día». El botón «Agregar tramo (después del almuerzo)» parte la jornada. Desde la versión 1.1 el editor ya no tiene «Cuándo hay falta»: qué pasa con una marca faltante se decide en Parámetros, para toda la empresa.</p>
+<p>Crear o editar un horario es una página: arriba el nombre, el código y las regionales; abajo, carpetas como en Parámetros. <strong>Semana</strong>: un día por fila con su interruptor (apagado = libre), hasta dos tramos y sus horas; un horario nuevo ya viene de lunes a viernes y se elige el <strong>turno</strong> con que empieza (mañana y tarde, corrido o nocturno, que prende el recargo nocturno); el ícono de copiar pasa las horas del primer día a los demás días hábiles que se trabajan. <strong>Reglas</strong>: tolerancias, feriados, recargo nocturno, descripción y cambios permitidos. <strong>Marcación y descanso</strong>: las ventanas, el valor de la falta, obligatoria, flexible y descanso, con los días iguales juntos (o cada día por separado).</p>
+<p>Cada tramo puede ser <strong>flexible</strong> (no cuenta atraso: se comparan las horas trabajadas con las programadas; lo que falta es abandono y lo que sobra, HE potencial) y tener un <strong>descanso</strong> intermedio (minutos y entre qué horas), que se resta del tiempo programado y del trabajado y no se marca. La carpeta <strong>Historial</strong> dice quién cambió el horario, cuándo y qué.</p>
+<p><em>Interpretación por confirmar con SALAR:</em> el relevamiento nombra el horario flexible y el descanso, pero no cómo los calcula. No están el descanso «obligatorio» con marcación, el perfil de redondeo, la HE por convenio ni el valor de vacación.</p>
 <div class="tbl"><table>
 <thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
 <tbody>
-<tr><td class="id" id="RF-ASP-003">RF‑ASP‑003</td><td>Un día puede tener una jornada continua o dos (H1 y H2)</td><td>Oblig.</td><td>Administrativo 48 h: L–V 08:00–12:00 y 13:00–17:30</td></tr>
+<tr><td class="id" id="RF-ASP-003">RF‑ASP‑003</td><td>Un día puede tener una jornada continua o partida en dos tramos (mañana y tarde)</td><td>Oblig.</td><td>Administrativo 48 h: L–V Mañana 08:00–12:00 y Tarde 13:00–17:30</td></tr>
+<tr><td class="id" id="RF-ASP-070">RF‑ASP‑070</td><td>Los tramos se nombran por la hora: Mañana y Tarde; con uno solo, sin nombre</td><td>Import.</td><td>Nunca «H1» ni «H2» en pantalla</td></tr>
 <tr><td class="id" id="RF-ASP-004">RF‑ASP‑004</td><td>Una jornada cuyo fin es menor que su inicio termina al día siguiente</td><td>Oblig.</td><td>Turno noche 22:00–06:00</td></tr>
 <tr><td class="id" id="RF-ASP-005">RF‑ASP‑005</td><td>Un horario no se borra: se desactiva</td><td>Oblig.</td><td>Desactivado, no se ofrece pero los períodos pasados lo leen</td></tr>
 <tr><td class="id" id="RF-ASP-006">RF‑ASP‑006</td><td>Un horario restringido no se ofrece en los cambios de horario</td><td>Import.</td><td>El turno noche no aparece al pedir un cambio</td></tr>
-<tr><td class="id" id="RF-ASP-007">RF‑ASP‑007</td><td>Las horas por semana se calculan solas</td><td>Import.</td><td>48 h para el administrativo</td></tr>
+<tr><td class="id" id="RF-ASP-007">RF‑ASP‑007</td><td>Las horas por semana se calculan solas, sin el descanso</td><td>Import.</td><td>48 h para el administrativo</td></tr>
+<tr><td class="id" id="RF-ASP-074">RF‑ASP‑074</td><td>Un horario vale en todas las regionales o solo en las elegidas</td><td>Oblig.</td><td>Solo se ofrece a grupos y colaboradores de esas regionales; no se le quita una donde alguien lo usa</td></tr>
+<tr><td class="id" id="RF-ASP-075">RF‑ASP‑075</td><td>Al guardar se revisa que las horas tengan sentido</td><td>Oblig.</td><td>No se guarda una tarde que entra antes de que salga la mañana, una noche que pisa el día siguiente, una ventana menor a 5 min ni un descanso fuera de la jornada</td></tr>
+<tr><td class="id" id="RF-ASP-076">RF‑ASP‑076</td><td>Cada horario dice a cuáles se puede pedir cambio</td><td>Import.</td><td>Cualquiera, o solo los elegidos; con la lista vacía no se puede pedir</td></tr>
+<tr><td class="id" id="RF-ASP-077">RF‑ASP‑077</td><td>Un tramo puede ser flexible</td><td>Import.</td><td>09:00–13:00: entrar 10:00 y salir 14:00 no cuenta atraso ni abandono</td></tr>
+<tr><td class="id" id="RF-ASP-078">RF‑ASP‑078</td><td>Un tramo puede tener descanso intermedio</td><td>Import.</td><td>08:00–16:30 con 30 min de descanso son 8 h</td></tr>
+<tr><td class="id" id="RF-ASP-079">RF‑ASP‑079</td><td>El horario guarda quién lo cambió, cuándo y qué</td><td>Import.</td><td>«Cambió: tolerancia de atraso» con nombre, fecha y hora</td></tr>
 </tbody>
 </table></div>
 <h3 id="p3-3">3.3 Grupos y asignación</h3>
@@ -1374,7 +1400,7 @@ td.rg{color:var(--tinta-3);font-weight:700}
 </tbody>
 </table></div>
 <h3 id="p3-4">3.4 Programación</h3>
-<p>Lo que cada colaborador tiene que trabajar, por semana: una fila por colaborador y una columna por día, con el horario de cada día. Un día se <strong>reprograma</strong> (otro horario o día libre) con su motivo; se ve en violeta y se puede volver a su horario. Un cambio de horario aprobado también se ve en la celda.</p>
+<p>Lo que cada colaborador tiene que trabajar, por semana: una fila por colaborador y una columna por día. Se ve como Horarios: el código del horario en su columna, las horas exactas en cada día y el color según el turno (verde el diurno, azul el nocturno; ámbar el feriado). Un día se <strong>reprograma</strong> (otro horario o día libre) con su motivo; se ve en violeta, con el código del otro horario, y se puede volver a su horario. Un cambio de horario aprobado también se ve en la celda.</p>
 <div class="tbl"><table>
 <thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
 <tbody>
@@ -1404,6 +1430,7 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <tr><td class="id" id="RF-ASP-020">RF‑ASP‑020</td><td>Rechazar pide motivo</td><td>Oblig.</td><td>Sin motivo no se rechaza</td></tr>
 <tr><td class="id" id="RF-ASP-021">RF‑ASP‑021</td><td>Lo que pasó el plazo de recordatorio se marca</td><td>Import.</td><td>Pendiente hace 4 días con plazo 3: marcado</td></tr>
 <tr><td class="id" id="RF-ASP-022">RF‑ASP‑022</td><td>El menú muestra cuántas hay por aprobar</td><td>Import.</td><td>—</td></tr>
+<tr><td class="id" id="RF-ASP-064">RF‑ASP‑064</td><td>Con «Su jefe y después RR.HH.», la primera aprobación deja la solicitud pendiente con «Aprobó su jefe · falta RR.HH.»</td><td>Oblig.</td><td>La segunda aprobación la deja Aprobada</td></tr>
 </tbody>
 </table></div>
 <h3 id="p3-7">3.7 Permisos</h3>
@@ -1429,13 +1456,22 @@ td.rg{color:var(--tinta-3);font-weight:700}
 </tbody>
 </table></div>
 <h3 id="p3-9">3.9 Horas extra</h3>
-<p>Las HE pedidas, con lo potencial y lo aprobado. Al registrarlas, la ventana muestra <strong>lo que muestran las marcaciones</strong> de ese día —el horario, a qué hora marcó y las HE sugeridas— y «Usar las sugeridas». Lo efectivo no puede pasar de lo sugerido más el margen de validación (de fábrica, 10 minutos).</p>
+<p>Una hora extra es <strong>un acuerdo entre la persona y su jefe, respaldado por la marcación</strong>: quedarse después de la hora, por sí solo, no es hora extra (queda como «HE potencial»). La lista muestra todas, con su estado. «Registrar horas extra» tiene dos caminos:</p>
+<ul>
+<li><strong>Ya las trabajó</strong> (de ayer hacia atrás, con el mes abierto): la ventana muestra <strong>lo que muestran las marcaciones</strong> de ese día —el horario, a qué hora marcó y las HE sugeridas— y «Usar las sugeridas». Lo efectivo no puede pasar de lo sugerido más el margen (de fábrica, 10 minutos). Se envía a aprobación o se aprueba directamente.</li>
+<li><strong>Proponer al colaborador</strong> (hoy o después): el jefe o RR.HH. elige el día, desde y hasta, y para qué. Queda «Espera al colaborador» hasta que la persona acepta o no desde su celular o la web. Sin su sí no hay hora extra. Una propuesta se puede retirar.</li>
+</ul>
+<p>Hay un tercer camino, desde <strong>Revisar asistencia</strong>: un día con HE potencial y sin horas extra pedidas se <strong>convierte en horas extra</strong> desde «Ajustar jornada» (ver 3.13). Las pedidas por el colaborador después de trabajarlas llevan «Pedidas después de trabajarlas» en la lista, y las convertidas desde la revisión, «Desde la revisión». Al procesar se paga lo menor entre lo aprobado y lo marcado.</p>
 <div class="tbl"><table>
 <thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
 <tbody>
 <tr><td class="id" id="RF-ASP-031">RF‑ASP‑031</td><td>Sugerir las HE según las marcaciones del día</td><td>Oblig.</td><td>Marcó 07:42 · 12:02 · 12:51 · 17:34 → sugeridas 00:31</td></tr>
 <tr><td class="id" id="RF-ASP-032">RF‑ASP‑032</td><td>Lo efectivo no pasa de lo sugerido más el margen</td><td>Oblig.</td><td>—</td></tr>
 <tr><td class="id" id="RF-ASP-033">RF‑ASP‑033</td><td>Con HE pendientes en el período, no se procesa</td><td>Oblig.</td><td>Ver BR‑ASP‑020</td></tr>
+<tr><td class="id" id="RF-ASP-059">RF‑ASP‑059</td><td>El jefe o RR.HH. proponen horas extra para hoy o después; quedan «Espera al colaborador»</td><td>Oblig.</td><td>Propuesta del jueves 17, 18:00–20:00</td></tr>
+<tr><td class="id" id="RF-ASP-060">RF‑ASP‑060</td><td>El colaborador acepta o no la propuesta; sin su sí no hay HE</td><td>Oblig.</td><td>«No puedo» → Rechazada · «No aceptó el colaborador»</td></tr>
+<tr><td class="id" id="RF-ASP-061">RF‑ASP‑061</td><td>El colaborador pide HE después de trabajarlas, mientras el mes no esté cerrado; las horas salen de su marca</td><td>Oblig.</td><td>Salida 17:30, marcó 18:45 → 1 h 15 min</td></tr>
+<tr><td class="id" id="RF-ASP-062">RF‑ASP‑062</td><td>Se paga lo menor entre lo aprobado y lo marcado</td><td>Oblig.</td><td>Aprobadas 2 h, marcó 1 h 30 min de más → 1 h 30 min</td></tr>
 </tbody>
 </table></div>
 <h3 id="p3-10">3.10 Trabajos por compensar</h3>
@@ -1471,6 +1507,7 @@ td.rg{color:var(--tinta-3);font-weight:700}
 </table></div>
 <h3 id="p3-13">3.13 Revisar asistencia</h3>
 <p>La revisión de un colaborador en el período: sus datos, seis cifras (faltas, atraso, abandono, horas extra, trabajado, ajustes) y una fila por jornada con <strong>Entrada</strong> y <strong>Salida</strong> (programada y efectiva), <strong>Faltas</strong>, <strong>Atraso</strong> y <strong>Abandono</strong> (CAL y EFE), <strong>Horas extra</strong> (potencial y aprobada), recargo nocturno, TP y TEF. Los días libres y los justificados se rotulan. Tocar una jornada abre <strong>Ajustar jornada</strong>: las marcaciones del día y, por concepto, CAL al lado de un campo EFE, con motivo obligatorio. Se pasa al colaborador anterior o siguiente sin volver.</p>
+<p><strong>Horas extra del día.</strong> Si las marcaciones del día muestran HE potencial, «Ajustar jornada» suma la sección <strong>Horas extra</strong>. Con horas extra ya pedidas, propuestas o aprobadas para ese día, dice cuántas y su estado. Sin nada pedido, dice «Las marcaciones muestran 00:12 h de más y no hay horas extra pedidas» con el botón <strong>Convertir en horas extra</strong>, que abre su ventana: el horario del día (los dos tramos), lo que marcó y la potencial; las horas vienen llenas con la potencial y no pueden pasarla (más el margen); «Para qué fueron» es obligatorio; se <strong>envía a aprobación</strong> o se <strong>aprueba directamente</strong>, con confirmación. Aprobadas, la columna «Apr.» las muestra al momento; pendientes, aparecen en Por aprobar y bloquean volver a procesar el período (BR‑ASP‑020). La potencial es del <strong>día</strong>: suma la mañana y la tarde.</p>
 <div class="tbl"><table>
 <thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
 <tbody>
@@ -1479,6 +1516,8 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <tr><td class="id" id="RF-ASP-046">RF‑ASP‑046</td><td>El ajuste se pinta en azul y guarda quién, cuándo y por qué</td><td>Oblig.</td><td>—</td></tr>
 <tr><td class="id" id="RF-ASP-047">RF‑ASP‑047</td><td>Con el período cerrado, solo lectura</td><td>Oblig.</td><td>—</td></tr>
 <tr><td class="id" id="RF-ASP-048">RF‑ASP‑048</td><td>La HE aprobada no pasa de la potencial</td><td>Oblig.</td><td>—</td></tr>
+<tr><td class="id" id="RF-ASP-072">RF‑ASP‑072</td><td>Convertir en horas extra la HE potencial de un día sin horas extra pedidas, desde «Ajustar jornada»</td><td>Oblig.</td><td>Camila Herrera, jue. 1 de octubre: potencial 00:12 sin pedir → «Convertir en horas extra»</td></tr>
+<tr><td class="id" id="RF-ASP-073">RF‑ASP‑073</td><td>Con horas extra ya pedidas para el día, «Ajustar jornada» muestra cuántas y su estado y no deja convertir otra vez</td><td>Import.</td><td>«02:00 h pedidas para este día · Pendiente»</td></tr>
 </tbody>
 </table></div>
 <h3 id="p3-14">3.14 Reportes</h3>
@@ -1492,19 +1531,39 @@ td.rg{color:var(--tinta-3);font-weight:700}
 </tbody>
 </table></div>
 <h3 id="p3-15">3.15 Parámetros</h3>
-<p>Cinco pestañas con los valores de fábrica observados en SALAR: <strong>Generales</strong> (sin marcación, minutos entre marcaciones, tolerancia de validación de HE, horas por semana, qué ve el colaborador), <strong>Faltas</strong> (multiplicadores con y sin licencia), <strong>Atrasos</strong> (modo, tolerancia, si la tolerancia cuenta todo), <strong>Recargo nocturno</strong> (tramo, límite por día) y <strong>Solicitudes</strong> (quién aprueba, recordatorio, bloqueo por HE pendientes, multiplicador de HE, coeficientes de compensación).</p>
+<p>Cinco pestañas con los valores de fábrica observados en SALAR: <strong>Generales</strong>, <strong>Faltas</strong>, <strong>Atrasos</strong>, <strong>Recargo nocturno</strong> y <strong>Solicitudes</strong>. Lo que se cambia aparece en un aviso «Tienes N cambios sin guardar» con «Descartar» y «Guardar cambios».</p>
+<ul>
+<li><strong>Cada ajuste tiene un «?»</strong> junto al título: al pasar el mouse (o con el teclado) abre un globo con <strong>qué hace</strong>, un <strong>ejemplo</strong> con nombre y horas completas, y <strong>una fila por opción</strong> con lo que pasa. La línea gris bajo el título dice qué es en una frase y no se esconde.</li>
+<li><strong>¿Se descuenta si le falta una marcación?</strong> (interruptor, de fábrica prendido). Prendido aparece debajo <strong>¿Cuánto se descuenta?</strong>: Toda la falta (de fábrica), La mitad o Un cuarto, las tres de SALAR. Apagado, a la marcación que falta se le pone la hora de su horario y no se descuenta.</li>
+<li><strong>Falta sin licencia</strong> (faltar sin permiso; de fábrica, como en SALAR): <strong>2 días</strong> en día hábil —el día y el dominical de esa semana, que es lo común— y <strong>1 día</strong> en domingo o feriado que le tocaba trabajar (ahí no hay otro dominical que perder). Lo decide cada empresa: no encontramos una ley que fije estos números, y el texto de ayuda no cita la ley hasta que el área legal confirme el artículo del dominical.</li>
+<li><strong>¿De qué sueldo sale el descuento?</strong> (antes «Se descuenta del»): cuánto vale un día de falta = el sueldo elegido ÷ 30 (la base 30 de SALAR para descuentos). Opciones: Haber básico (sin bonos, de fábrica), Total ganado del mes (con bonos) o Total ganado del mes anterior. La cuenta en plata la hace la planilla; Asistencia Pro exporta las faltas en días.</li>
+<li><strong>Horas extra de más que se pueden pedir</strong> (de fábrica, 10 min): el margen para redondear lo pedido sobre lo marcado.</li>
+<li><strong>Tiempo mínimo para contar horas extra</strong>: si se queda menos que esto después de su salida, no cuenta como hora extra, aunque la pida o se la aprueben. «Ya las trabajé» no deja pedir menos.</li>
+<li><strong>Aprobación</strong>, una lista por tipo: Permisos, Vacaciones, Horas extra, Trabajos por compensar y Cambios de horario, cada una con «Su jefe inmediato», «RR.HH.» o «Su jefe y después RR.HH.».</li>
+</ul>
 <div class="tbl"><table>
 <thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
 <tbody>
 <tr><td class="id" id="RF-ASP-052">RF‑ASP‑052</td><td>Lo que cambia vale desde el próximo procesamiento; lo cerrado no se mueve</td><td>Oblig.</td><td>—</td></tr>
+<tr><td class="id" id="RF-ASP-063">RF‑ASP‑063</td><td>Quién aprueba se elige por tipo de solicitud, con la opción de las dos aprobaciones</td><td>Oblig.</td><td>Horas extra: «Su jefe y después RR.HH.»; permisos: su jefe</td></tr>
+<tr><td class="id" id="RF-ASP-065">RF‑ASP‑065</td><td>La marca faltante se decide con un interruptor y, si se descuenta, cuánto</td><td>Oblig.</td><td>Apagado: «¿Cuánto se descuenta?» no aparece</td></tr>
+<tr><td class="id" id="RF-ASP-066">RF‑ASP‑066</td><td>Cada ajuste tiene un «?» con qué hace, un ejemplo y una fila por opción</td><td>Import.</td><td>31 ajustes con su globo</td></tr>
 </tbody>
 </table></div>
 <h3 id="p3-16">3.16 Períodos y feriados</h3>
-<p>Los períodos con su nombre de planilla y sus fechas, y los feriados: <strong>fijos</strong> (se repiten cada año) y <strong>ocasionales</strong> (de fecha móvil o departamentales, que solo valen en su regional).</p>
+<p>Dos pestañas.</p>
+<ul>
+<li><strong>Períodos</strong>: a la izquierda, los años (el más nuevo arriba), separados por una línea fina; cada año se pliega y, plegado, dice «N por cerrar» o «Cerrado». Dentro, cada mes con una viñeta y, solo si le falta, «1 de 3» (regionales cerradas). Los meses cerrados más viejos se juntan en «+ N meses cerrados». El mes elegido va con fondo verde suave. A la derecha, sus regionales con buscador y el filtro «Todos los estados».</li>
+<li><strong>Feriados</strong>: <strong>una sola tabla</strong> con la barra de siempre —buscador, «Todos los tipos» (Todos los años / Ocasionales), «Todos los alcances» (Nacional / Solo una regional), el año y «+ Nuevo feriado»—, 10 por página, ordenada por fecha. Abre en el año actual y en la página del próximo feriado; lo que ya pasó lleva la cajita de fecha en gris.</li>
+<li><strong>Eliminar un feriado de todos los años</strong> pregunta: «Solo en 2026» (los demás años lo siguen teniendo) o «Desde 2026 en adelante» (los años anteriores lo conservan). Nunca se borra hacia atrás.</li>
+</ul>
 <div class="tbl"><table>
 <thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
 <tbody>
 <tr><td class="id" id="RF-ASP-053">RF‑ASP‑053</td><td>Un feriado departamental vale solo en su regional</td><td>Oblig.</td><td>Aniversario de Santa Cruz: solo Oriente</td></tr>
+<tr><td class="id" id="RF-ASP-067">RF‑ASP‑067</td><td>Los feriados se ven en una tabla con filtros y 10 por página, abierta en la página del próximo</td><td>Import.</td><td>2026 abre en «11–14 de 14» (Navidad)</td></tr>
+<tr><td class="id" id="RF-ASP-068">RF‑ASP‑068</td><td>Eliminar un feriado de todos los años pregunta «Solo en este año» o «Desde este año en adelante»</td><td>Oblig.</td><td>Año Nuevo solo en 2026: 2025 y 2027 lo siguen teniendo</td></tr>
+<tr><td class="id" id="RF-ASP-069">RF‑ASP‑069</td><td>Los años de Períodos se separan con una línea y los meses solo dicen lo que falta</td><td>Deseable</td><td>Octubre cerrado: solo el nombre</td></tr>
 </tbody>
 </table></div>
 <h3 class="rol-h" id="s3-rol-el-colaborador"><span class="rol-k">Para</span>El colaborador</h3>
@@ -1528,12 +1587,15 @@ td.rg{color:var(--tinta-3);font-weight:700}
 </table></div>
 <h3 id="p3-19">3.19 Pedir</h3>
 <p>Desde el «+» de Mi asistencia y desde «¿Qué necesita?»: horas extra, cambio de horario, trabajo por compensar (con su saldo) y corregir una marcación; vacación y permiso con las pantallas de siempre. Lo pedido aparece en Mis solicitudes con su estado y se puede cancelar mientras está pendiente.</p>
+<p><strong>Horas extra</strong> tiene dos opciones: <strong>Me voy a quedar</strong> (hoy o después, con desde y hasta) y <strong>Ya las trabajé</strong> (su jefe se lo pidió y no se cargó antes): elige el día, ve «Su salida era 17:30 · marcó 18:45» y «Serían 1 h 15 min»; las horas salen de su marca. Se puede mientras el mes no esté cerrado. Si el jefe le <strong>propone</strong> horas extra, se abre «Juan le propone horas extra» con el día y el horario, y «No puedo» o «Acepto».</p>
+<p><strong>Una línea de horas extra en el Inicio</strong> (como mucho una): primero «Juan le propone horas extra el 17 de diciembre · Ver»; si no hay, «Ayer marcó su salida a las 18:45. Si fueron horas extra, pídalas antes del cierre · Pedirlas» (15 minutos o más después de su salida, sin nada pedido para ese día).</p>
 <div class="tbl"><table>
 <thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
 <tbody>
 <tr><td class="id" id="RF-ASP-056">RF‑ASP‑056</td><td>Corregir una marcación es un permiso «Olvido de marcación»</td><td>Oblig.</td><td>—</td></tr>
 <tr><td class="id" id="RF-ASP-057">RF‑ASP‑057</td><td>El permiso suma «Compensación de horas» con el saldo</td><td>Oblig.</td><td>—</td></tr>
 <tr><td class="id" id="RF-ASP-058">RF‑ASP‑058</td><td>Mis solicitudes muestra lo pedido en Pro y deja cancelar lo pendiente</td><td>Oblig.</td><td>—</td></tr>
+<tr><td class="id" id="RF-ASP-071">RF‑ASP‑071</td><td>El Inicio avisa en una línea la propuesta del jefe o las horas de ayer sin pedir</td><td>Import.</td><td>Marcó 18:45 con salida 17:30 → «Pedirlas»</td></tr>
 </tbody>
 </table></div>
   </section>
@@ -1912,7 +1974,7 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <span class="br-n">4.13</span>
 <div>
 <div class="br-cab"><span class="br-id">BR-ASP-013</span><span class="br-estado">Borrador</span></div>
-<h3 id="BR-ASP-013">La jornada sin marcación es falta</h3>
+<h3 id="BR-ASP-013">Sin marcas es falta; con una, se corrige</h3>
 <h4 class="br-h"><em>1</em>Información básica</h4>
 <dl class="br-meta">
 <div><dt>Código</dt><dd>BR-ASP-013</dd></div>
@@ -1922,14 +1984,16 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <div><dt>Estado</dt><dd>Borrador</dd></div>
 </dl>
 <p class="br-dg-t">Descripción general</p>
-<p>Según el horario, la falta se detecta con <strong>una</strong> marcación faltante o con <strong>las dos</strong>. La jornada suma su valor de falta (0,5 por jornada de un día partido; 1 en un día de una sola). El parámetro «sin marcación» puede contarla entera, a la mitad, a un cuarto o como atraso.</p>
+<p>Cada <strong>tramo</strong> se mira por separado. <strong>Sin ninguna marca</strong> en un tramo, suma siempre su valor de falta (Medio día o Un día). <strong>Con una sola marca</strong> (la entrada sin la salida, o al revés) el tramo queda <strong>«Falta una marca»</strong> en la revisión, para corregirlo antes del cierre. Si nadie lo corrige, decide Parámetros › «¿Se descuenta si le falta una marcación?»: prendido, se descuenta <strong>toda la falta</strong> (de fábrica, como SALAR), <strong>la mitad</strong> o <strong>un cuarto</strong>; apagado, a la marca que falta se le pone la hora de su horario y no se descuenta.</p>
 <h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
 <div class="escenarios">
-<div class="esc ok"><div class="esc-t"><i></i>Solo marcó la entrada de la mañana</div><ul><li><b>Dado que</b>el día tiene dos jornadas y se detecta con una marcación faltante</li><li><b>Cuando</b>solo marca 07:55</li><li><b>Entonces</b>la mañana y la tarde suman 0,5 cada una</li></ul></div>
+<div class="esc ok"><div class="esc-t"><i></i>No marcó al irse</div><ul><li><b>Dado que</b>la tarde de Ana es de 14:00 a 18:00 y vale medio día</li><li><b>Cuando</b>marca 09:00, 13:00 y 14:00, y nadie lo corrige antes del cierre</li><li><b>Entonces</b>con lo de fábrica se le descuenta medio día; con «La mitad», un cuarto de día; con el interruptor apagado, su salida se toma a las 18:00 y no se descuenta nada</li></ul></div>
+<div class="esc ok"><div class="esc-t"><i></i>No marcó nada en la tarde</div><ul><li><b>Dado que</b>la tarde vale medio día</li><li><b>Cuando</b>no marca ni la entrada ni la salida de la tarde</li><li><b>Entonces</b>se descuenta medio día, sin importar el interruptor</li></ul></div>
 </div>
 <h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
 <ul class="br-cond">
 <li>Un permiso o una vacación aprobados la justifican (BR‑ASP‑016).</li>
+<li>Lo guardado antes de la versión 1.1 se respeta: «media falta» y «cuarto de falta» siguen; «solo atraso» pasa a interruptor apagado.</li>
 </ul>
 <h4 class="br-h"><em>4</em>Trazabilidad</h4>
 <dl class="br-traza">
@@ -1959,6 +2023,7 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
 <ul class="br-cond">
 <li>Los fijos se repiten cada año; los ocasionales tienen su fecha.</li>
+<li>Un feriado fijo vale desde el año en que se creó. Se puede quitar <strong>solo de un año</strong> (queda como excepción de ese año) o <strong>desde un año en adelante</strong> (los anteriores lo conservan). Nunca se borra hacia atrás: los meses ya procesados no cambian.</li>
 </ul>
 <h4 class="br-h"><em>4</em>Trazabilidad</h4>
 <dl class="br-traza">
@@ -2100,14 +2165,16 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <div><dt>Estado</dt><dd>Borrador</dd></div>
 </dl>
 <p class="br-dg-t">Descripción general</p>
-<p>Al registrar HE, el sistema sugiere lo que muestran las marcaciones de ese día. Lo efectivo no pasa de lo sugerido más el margen de validación (10 minutos). Al procesar, la HE aprobada se llena solo hasta lo que respaldan las marcaciones.</p>
+<p>Una hora extra es un acuerdo entre la persona y su jefe. Se pide y se aprueba (o se propone y se acepta) antes, o se pide después de trabajarla mientras el mes esté abierto. Al registrarla después, el sistema sugiere lo que muestran las marcaciones de ese día y lo efectivo no pasa de lo sugerido más el margen (10 minutos). Lo mismo vale al <strong>convertir</strong> la HE potencial desde la revisión. Al procesar se paga <strong>lo menor</strong> entre lo aprobado y lo que respaldan las marcaciones.</p>
 <h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
 <div class="escenarios">
 <div class="esc ok"><div class="esc-t"><i></i>Pide más de lo que marcó</div><ul><li><b>Dado que</b>las marcaciones respaldan 00:31</li><li><b>Cuando</b>se piden 02:00</li><li><b>Entonces</b>no se puede guardar más de 00:41</li></ul></div>
+<div class="esc ok"><div class="esc-t"><i></i>Acordaron más de lo que se quedó</div><ul><li><b>Dado que</b>se aprobaron 2 h</li><li><b>Cuando</b>marca su salida 1 h 30 min después de su hora</li><li><b>Entonces</b>se paga 1 h 30 min</li></ul></div>
 </div>
 <h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
 <ul class="br-cond">
 <li>El multiplicador de pago (de fábrica, 2) es de Parámetros › Solicitudes.</li>
+<li>Desde la revisión, RR.HH. convierte la HE potencial de un día en una solicitud con las mismas reglas que «Ya las trabajó»: tope en la potencial más el margen, un solo pedido vivo por día.</li>
 </ul>
 <h4 class="br-h"><em>4</em>Trazabilidad</h4>
 <dl class="br-traza">
@@ -2381,6 +2448,129 @@ td.rg{color:var(--tinta-3);font-weight:700}
 </div>
 </li>
 </ol>
+<h3 class="br-grupo" id="g-acuerdos-y-aprobacion">Acuerdos y aprobación<em>Cómo se acuerdan las horas extra y quién aprueba cada solicitud (versión 1.1)</em></h3>
+<ol class="reglas">
+
+<li class="br">
+<span class="br-n">4.31</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-031</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-031">Una hora extra es un acuerdo de dos partes</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-031</dd></div>
+<div><dt>Grupo</dt><dd>Acuerdos y aprobación</dd></div>
+<div><dt>Qué gobierna</dt><dd>Horas extra</dd></div>
+<div><dt>Antes</dt><dd>SALAR · Horas extra (solo se registraban después)</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Sin el sí de las dos partes no hay hora extra. Lo que pide el colaborador lo aprueba quien diga Parámetros; lo que <strong>propone</strong> el jefe (o RR.HH.) lo <strong>acepta</strong> el colaborador. Aceptar vale como el acuerdo; con «Su jefe y después RR.HH.» falta todavía RR.HH.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>El colaborador no puede</div><ul><li><b>Dado que</b>el jefe le propone 2 h el viernes 19, de 18:00 a 20:00</li><li><b>Cuando</b>el colaborador toca «No puedo»</li><li><b>Entonces</b>queda Rechazada con «No aceptó el colaborador» y no hay hora extra</li></ul></div>
+<div class="esc ok"><div class="esc-t"><i></i>Acepta con dos aprobaciones</div><ul><li><b>Dado que</b>horas extra se aprueban con «Su jefe y después RR.HH.»</li><li><b>Cuando</b>el colaborador acepta la propuesta</li><li><b>Entonces</b>queda Pendiente con «Aceptó el colaborador · falta RR.HH.» y aparece en Por aprobar</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>Se propone para hoy o después; lo de días pasados se registra con «Ya las trabajó».</li>
+<li>Una propuesta sin responder se puede retirar. No bloquea el procesamiento.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.32</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-032</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-032">Pedir horas extra después, hasta el cierre</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-032</dd></div>
+<div><dt>Grupo</dt><dd>Acuerdos y aprobación</dd></div>
+<div><dt>Qué gobierna</dt><dd>Horas extra</dd></div>
+<div><dt>Antes</dt><dd>—</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Si el jefe se lo pidió de palabra y no se cargó nada, el colaborador lo pide con «Ya las trabajé» <strong>mientras el mes no esté cerrado</strong>. Las horas no se escriben: salen de su marca (de su hora de salida a su última marca).</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Se quedó 1 h 15 min</div><ul><li><b>Dado que</b>su salida era 17:30 y marcó 18:45 el martes 16</li><li><b>Cuando</b>el miércoles pide «Ya las trabajé» para el 16</li><li><b>Entonces</b>el sistema propone 1 h 15 min y se envía a aprobación con «Pedidas después de trabajarlas»</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>Sin marca después de su salida no hay respaldo: el formulario pide corregir primero la marcación.</li>
+<li>Con el mes cerrado no deja enviar: «Ese mes ya se cerró… Hable con RR.HH.».</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.33</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-033</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-033">Quién aprueba, por tipo</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-033</dd></div>
+<div><dt>Grupo</dt><dd>Acuerdos y aprobación</dd></div>
+<div><dt>Qué gobierna</dt><dd>Solicitudes</dd></div>
+<div><dt>Antes</dt><dd>Una sola regla para todas</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Cada tipo de solicitud tiene su regla: «Su jefe inmediato», «RR.HH.» o «Su jefe y después RR.HH.». Con la tercera, la primera aprobación deja la solicitud Pendiente con «Aprobó su jefe · falta RR.HH.» y la segunda la aprueba. RR.HH. puede aprobar siempre.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Dos aprobaciones</div><ul><li><b>Dado que</b>horas extra usa «Su jefe y después RR.HH.»</li><li><b>Cuando</b>el jefe aprueba</li><li><b>Entonces</b>sigue Pendiente hasta que aprueba RR.HH.</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>Lo guardado antes de la versión 1.1 (una regla para todas) pasa a ser la regla de cada tipo.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.34</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-034</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-034">Avisar las horas sin pedir</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-034</dd></div>
+<div><dt>Grupo</dt><dd>Acuerdos y aprobación</dd></div>
+<div><dt>Qué gobierna</dt><dd>Mi espacio</dd></div>
+<div><dt>Antes</dt><dd>—</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Si ayer marcó su salida <strong>15 minutos o más</strong> después de su hora (o más, si el mínimo de HE de Parámetros es mayor), no pidió nada para ese día y el mes sigue abierto, su Inicio dice «Ayer marcó su salida a las 18:45. Si fueron horas extra, pídalas antes del cierre» con «Pedirlas». Una propuesta del jefe sin responder va antes. Como mucho una línea.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>Se quedó y no pidió</div><ul><li><b>Dado que</b>su salida era 17:30 y ayer marcó 18:45</li><li><b>Cuando</b>abre Mi asistencia</li><li><b>Entonces</b>ve la línea y «Pedirlas» abre «Ya las trabajé» con ayer</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>Los avisos por correo o notificación del teléfono son del sistema real; en el prototipo la campana todavía no tiene contenido.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+</ol>
 <h3 class="rol-h" id="s4-rol-el-colaborador"><span class="rol-k">Para</span>El colaborador</h3>
 <p class="rol-d">Lo que el colaborador ve y pide, con Asistencia Pro elegida.</p>
 
@@ -2527,7 +2717,7 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <ol>
 <li>Por aprobar: se decide lo pendiente, sobre todo las horas extra.</li>
 <li>Procesamiento › período y regional › «Procesar»; la ventana revisa horarios, marcadores y pendientes.</li>
-<li>Se abre cada colaborador en la revisión y se ajusta lo que haga falta, con motivo.</li>
+<li>Se abre cada colaborador en la revisión y se ajusta lo que haga falta, con motivo. Si un día tiene HE potencial sin pedir y correspondía, «Convertir en horas extra».</li>
 <li>Si cambió algo de fondo (una marcación anulada, un permiso aprobado), «Volver a procesar».</li>
 <li>«Cerrar período» y «Resumen para planilla».</li>
 </ol>
@@ -2618,7 +2808,7 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <div class="tbl"><table>
 <thead><tr><th>Código</th><th>Historia</th><th>Criterios de aceptación</th></tr></thead>
 <tbody>
-<tr><td class="id" id="HU-ASP-01">HU‑ASP‑01</td><td><strong>Como</strong> Recursos Humanos, <strong>quiero</strong> armar horarios con dos jornadas por día <strong>para</strong> calcular bien los días partidos</td><td>H1 y H2 · Ventana y valor de falta por jornada · Turno de noche</td></tr>
+<tr><td class="id" id="HU-ASP-01">HU‑ASP‑01</td><td><strong>Como</strong> Recursos Humanos, <strong>quiero</strong> armar horarios con la jornada partida en mañana y tarde <strong>para</strong> calcular bien los días partidos</td><td>Mañana y Tarde · Ventana y valor de falta por tramo · Turno de noche</td></tr>
 <tr><td class="id" id="HU-ASP-02">HU‑ASP‑02</td><td><strong>Como</strong> Recursos Humanos, <strong>quiero</strong> asignar horarios por grupo desde una fecha <strong>para</strong> no tocar los meses pasados</td><td>Historial de asignaciones · Individual manda</td></tr>
 <tr><td class="id" id="HU-ASP-03">HU‑ASP‑03</td><td><strong>Como</strong> Recursos Humanos, <strong>quiero</strong> reprogramar un día <strong>para</strong> cubrir un cambio puntual</td><td>Otro horario o libre · Motivo · Violeta</td></tr>
 <tr><td class="id" id="HU-ASP-04">HU‑ASP‑04</td><td><strong>Como</strong> Recursos Humanos, <strong>quiero</strong> ver todas las marcaciones en una lista <strong>para</strong> encontrar lo raro</td><td>Cuatro orígenes · Filtros · Al segundo</td></tr>
@@ -2651,8 +2841,8 @@ td.rg{color:var(--tinta-3);font-weight:700}
       
     </header>
 
-<p>Las pruebas del módulo están en un documento aparte, para que QA las vaya marcando: <strong><a href="pruebas-asistencia-pro.html">Pruebas de Asistencia Pro</a></strong> (fuente: <code>pruebas-asistencia-pro.md</code>). Son <strong>111 casos</strong>: RR.HH. en la web y el colaborador en el teléfono y la web.</p>
-<p>Para desarrollo, cada situación del módulo está en fichas con capturas de la demo: <strong><a href="casos-asistencia-pro.html">Casos de Asistencia Pro</a></strong> (fuente: <code>casos-asistencia-pro.md</code>). Son <strong>24 casos</strong>, con lo que calcula el motor y dónde está en el código del prototipo.</p>
+<p>Las pruebas del módulo están en un documento aparte, para que QA las vaya marcando: <strong><a href="pruebas-asistencia-pro.html">Pruebas de Asistencia Pro</a></strong> (fuente: <code>pruebas-asistencia-pro.md</code>). Son <strong>140 casos</strong>: RR.HH. en la web y el colaborador en el teléfono y la web.</p>
+<p>Para desarrollo, cada situación del módulo está en fichas con capturas de la demo: <strong><a href="casos-asistencia-pro.html">Casos de Asistencia Pro</a></strong> (fuente: <code>casos-asistencia-pro.md</code>). Son <strong>28 casos</strong>, con lo que calcula el motor y dónde está en el código del prototipo.</p>
   </section>
 
   <section id="como-se-mantiene-este-documento">
@@ -2682,6 +2872,7 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <thead><tr><th>Versión</th><th>Fecha</th><th>Qué cambió</th></tr></thead>
 <tbody>
 <tr><td><strong>1.0</strong></td><td>15 dic 2026</td><td><strong>Primera versión.</strong> Asistencia Pro como módulo aparte, que se elige en Configuración › Módulos (nunca junto con Asistencia). <strong>Parte 1</strong>: parámetros, horarios con dos jornadas, grupos y asignación, programación, marcaciones por cuatro caminos, el motor verificado con los cinco casos reales del informe de SALAR, procesamiento por período y regional con CAL/EFE, cierre y reapertura. <strong>Parte 2</strong>: un solo modelo de solicitud para permisos, vacaciones, horas extra, trabajos por compensar y cambios de horario, la bandeja Por aprobar y el bloqueo por HE pendientes. <strong>Parte 3</strong>: seis reportes y el lado del colaborador (opciones A1, B1 y C1): el botón con la marca que sigue, el día que viene con lo que le toca y los pedidos nuevos desde el teléfono. 30 reglas BR‑ASP, 58 requisitos, 14 historias y 24 pantallas</td></tr>
+<tr><td><strong>1.1</strong></td><td>17 dic 2026</td><td><strong>Revisión pantalla por pantalla.</strong> <strong>Jornada</strong> pasa a ser el día y sus partes, <strong>tramos</strong> (Mañana y Tarde; nunca H1/H2); «Si falta, cuenta como: Medio día / Un día». <strong>Marca faltante</strong>: sin marcas es falta siempre; con una, «Falta una marca» para corregir, y en Parámetros «¿Se descuenta…?» con «¿Cuánto?» (se conservan las tres de SALAR); sale «Cuándo hay falta» del horario. <strong>Parámetros</strong>: un «?» con ejemplo en los 32 ajustes; quién aprueba por tipo, con «Su jefe y después RR.HH.». <strong>Horas extra como acuerdo</strong>: el jefe propone y el colaborador acepta, el colaborador pide después hasta el cierre, línea de aviso en su Inicio. <strong>Períodos y feriados</strong>: años separados con línea, meses con viñeta y solo lo que falta, feriados en una tabla con filtros y 10 por página, eliminar un feriado fijo solo un año o desde un año. <strong>En todo el módulo</strong>: filtros siempre en lista desplegable en la barra de siempre, fechas con el calendario del sistema, el «+» verde en los botones de crear y un selector para revisar el módulo por partes. <strong>Revisar asistencia</strong>: la HE potencial de un día sin horas extra pedidas se convierte en horas extra desde «Ajustar jornada». Reglas nuevas BR‑ASP‑031 a 034; requisitos RF‑ASP‑059 a 074. <strong>Marcador virtual</strong>: se quita «Días previos visibles» de SALAR; el colaborador ve todo su historial y nunca marca un día pasado.</td></tr>
 </tbody>
 </table></div>
   </section>
@@ -2694,7 +2885,7 @@ td.rg{color:var(--tinta-3);font-weight:700}
     </header>
 
 <h4 id="ax1-por-que-un-modulo-aparte-y-no-una-mejora-de-" class="ax-h">Por qué un módulo aparte y no una mejora de Asistencia</h4>
-<p>Asistencia ya está en uso y documentado con su lógica (el descanso como franja, sin cierre de mes). Pro trae otra lógica —jornadas H1/H2, períodos por regional, cierre que congela—. Mezclarlas rompía lo que funciona; tenerlas aparte deja elegir.</p>
+<p>Asistencia ya está en uso y documentado con su lógica (el descanso como franja, sin cierre de mes). Pro trae otra lógica —la jornada en tramos (mañana y tarde), períodos por regional, cierre que congela—. Mezclarlas rompía lo que funciona; tenerlas aparte deja elegir.</p>
 <h4 id="ax1-por-que-nunca-los-dos-a-la-vez" class="ax-h">Por qué nunca los dos a la vez</h4>
 <p>El colaborador marca en un solo lugar. Con los dos prendidos, unas marcas quedarían en un módulo y otras en el otro, y ninguno tendría el mes completo para la planilla.</p>
 <h4 id="ax1-por-que-cal-y-efe" class="ax-h">Por qué CAL y EFE</h4>
@@ -2703,13 +2894,25 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <p>En SALAR cada tipo tiene sus etiquetas y su forma de aprobar. El propio informe propone unificarlos (Fase 3): un solo aprendizaje para RR.HH. y una sola bandeja.</p>
 <h4 id="ax1-por-que-el-colaborador-ve-las-mismas-pantall" class="ax-h">Por qué el colaborador ve las mismas pantallas</h4>
 <p>Al cambiar de módulo, el colaborador no tiene que aprender nada. Solo se agregó lo que Pro trae y Asistencia no: dos jornadas, el horario de un día que viene, compensar y cambiar el horario (propuestas A1, B1 y C1, elegidas el 15 de diciembre de 2026).</p>
+<h4 id="ax1-por-que-la-jornada-es-el-dia-y-sus-partes-tr" class="ax-h">Por qué la jornada es el día y sus partes, tramos</h4>
+<p>Para cualquier persona la jornada es el día completo («de 9 a 6 con el almuerzo en medio»). SALAR llamaba jornada a cada mitad (H1, H2) y confundía. Cambiar los nombres no toca el cálculo, que ya miraba cada parte por separado.</p>
+<h4 id="ax1-por-que-la-marca-faltante-es-un-si-o-no-y-de" class="ax-h">Por qué la marca faltante es un sí o no, y después cuánto</h4>
+<p>En otros sistemas (Buk, Talana, ADP) una marca olvidada se corrige antes de cerrar, no se descuenta en partes. Por eso primero se pregunta si se descuenta; las tres cantidades de SALAR (toda, la mitad, un cuarto) se conservan debajo para las empresas que ya las usan. Con lo de fábrica el resultado es igual al de SALAR.</p>
+<h4 id="ax1-por-que-una-hora-extra-es-un-acuerdo" class="ax-h">Por qué una hora extra es un acuerdo</h4>
+<p>Quedarse no es trabajar: la gente se queda conversando o esperando. Y el colaborador puede tener un compromiso: el jefe no le impone horas extra. Por eso hace falta el sí de las dos partes y se paga lo menor entre lo acordado y lo marcado. Si el jefe lo pidió de palabra, el colaborador lo regulariza después, mientras el mes esté abierto: el cierre es el límite natural porque después ya se pagó.</p>
+<h4 id="ax1-por-que-quien-aprueba-se-elige-por-tipo" class="ax-h">Por qué quién aprueba se elige por tipo</h4>
+<p>Con cinco tipos, ver las cinco listas a la vista es más claro que una regla con excepciones. Las horas extra se pagan y algunas empresas quieren que RR.HH. confirme después del jefe; un permiso de una hora no lo necesita.</p>
+<h4 id="ax1-por-que-los-feriados-van-en-una-sola-tabla" class="ax-h">Por qué los feriados van en una sola tabla</h4>
+<p>Dos tablas seguidas no escalan: cada año suma ocasionales y la segunda tabla se va hacia abajo. Una tabla con filtros (tipo, alcance, año) y páginas aguanta muchos años y muchas regionales, y abre donde está lo próximo.</p>
+<h4 id="ax1-por-que-el-colaborador-ve-todo-su-historial-" class="ax-h">Por qué el colaborador ve todo su historial y no marca días pasados</h4>
+<p>SALAR tiene «Días previos visibles» (2 días) en el marcador virtual. Lo quitamos. Ver sus marcas no hace daño: en Mi asistencia el colaborador ve la semana y, en «Ver el mes», todos los meses, sin límite. Lo que sí importa es que desde el celular o la web <strong>solo se marca el momento</strong>: una marca puesta días después no distingue a quien olvidó marcar de quien no vino. Lo que esté mal de un día pasado se pide con «Corregir una marca» y lo decide su jefe.</p>
   </section>
 
   <section id="ax2">
     <header class="sec-h">
       <span class="sec-n x" aria-hidden="true">+</span>
       <h2>Anexo · El módulo en el prototipo, hoy</h2>
-      <p class="sec-d">Cómo está construido Asistencia Pro en el prototipo al 15 de diciembre de 2026. Todo sale del código de este repositorio.</p>
+      <p class="sec-d">Cómo está construido Asistencia Pro en el prototipo al 17 de diciembre de 2026. Todo sale del código de este repositorio.</p>
     </header>
 
 
@@ -2727,7 +2930,8 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <tr><td><code>/asistencia-pro/procesamiento</code></td><td><code>Procesamiento.jsx</code>, <code>Revisar.jsx</code></td><td>Procesar, revisar y cerrar</td></tr>
 <tr><td><code>/asistencia-pro/reportes</code></td><td><code>Reportes.jsx</code></td><td>Reportes</td></tr>
 <tr><td><code>/asistencia-pro/parametros</code>, <code>/calendario</code></td><td><code>Parametros.jsx</code>, <code>Calendario.jsx</code></td><td>Configurar</td></tr>
-<tr><td>Mi espacio</td><td><code>components/asistenciaPro/MarcadorPro.jsx</code>, <code>PedidosPro.jsx</code></td><td>Lo del colaborador</td></tr>
+<tr><td>Mi espacio</td><td><code>components/asistenciaPro/MarcadorPro.jsx</code>, <code>PedidosPro.jsx</code></td><td>Lo del colaborador (y desde 1.1: «Ya las trabajé», responder una propuesta y la línea de aviso)</td></tr>
+<tr><td>Barra superior</td><td><code>components/layout/EncabezadoPropuesta.jsx</code>, <code>components/asistenciaPro/partes.js</code></td><td>Selector «Todo el módulo / Parte 1 / Parte 2 / Parte 3» para revisar el módulo por partes (solo filtra el menú; herramienta de revisión)</td></tr>
 </tbody>
 </table></div>
 <h3 id="ax2-los-datos-y-la-logica">Los datos y la lógica</h3>
@@ -2754,7 +2958,7 @@ td.rg{color:var(--tinta-3);font-weight:700}
 </div>
 
 <footer class="pie">
-  <div>Documentación del módulo Asistencia Pro — versión 1.0, 15 de diciembre de 2026. Souly HR. Documenta el módulo tal como está en el prototipo, con los mismos capítulos que los documentos de <a href="reglas-de-negocio.html">Organización</a>, <a href="gestion-de-personas.html">Gestión de personas</a> y <a href="onboarding.html">Onboarding</a>. La versión en Markdown dice lo mismo.</div>
+  <div>Documentación del módulo Asistencia Pro — versión 1.1, 17 de diciembre de 2026. Souly HR. Documenta el módulo tal como está en el prototipo, con los mismos capítulos que los documentos de <a href="reglas-de-negocio.html">Organización</a>, <a href="gestion-de-personas.html">Gestión de personas</a> y <a href="onboarding.html">Onboarding</a>. La versión en Markdown dice lo mismo.</div>
 </footer>
 
 <script>

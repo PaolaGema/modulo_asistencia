@@ -34,7 +34,7 @@ import './remuneracion.css'
        el mes que viene (estimado, con el sueldo de hoy) y los movimientos por mes, con signo y el
        saldo que queda. Cada mes se abre para ver su cuenta completa. */
 
-const POR_PAGINA = 50
+const POR_PAGINA = 10
 const mesTitulo = per => nombreMes(per).replace(' de ', ' ').replace(/^./, c => c.toUpperCase())
 const mesNombre = per => nombreMes(per).split(' de ')[0]
 const conSigno = n => `${n >= 0 ? '+' : '−'}${bs(Math.abs(n))}`

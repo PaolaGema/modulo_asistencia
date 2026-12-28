@@ -94,7 +94,7 @@ function TablaRevision({ filas }) {
     </div>
     <div className="bc-tabla-x">
       <table className="bc-tb ql-rev">
-        <thead><tr><th>Persona</th><th className="n">RC-IVA del mes</th><th className="n">Casilla 693</th><th>Con este monto</th></tr></thead>
+        <thead><tr><th>Colaborador</th><th className="n">RC-IVA del mes</th><th className="n">Casilla 693</th><th>Con este monto</th></tr></thead>
         <tbody>
           {pag.visibles.map(f => (
             <tr key={f.x.r.persona.id} className={f.que === 'igual' ? 'ql-igual' : ''}>

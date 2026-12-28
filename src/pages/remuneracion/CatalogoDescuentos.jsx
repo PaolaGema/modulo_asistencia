@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { AlertTriangle, Building2, ChevronRight, Plus, Search, User } from 'lucide-react'
+import { AlertTriangle, Building2, ChevronDown, ChevronRight, Plus, Search, User } from 'lucide-react'
 import EmptyState from '../../components/layout/EmptyState'
 import { vigenteEn, personasDelBono, mesDeReferencia, cumplenLaRegla } from '../../data/remuneracion/bonosEmpresa'
-import { CALCULOS_DESCUENTO } from '../../data/remuneracion/descuentosEmpresa'
 import { nombreMes } from '../../data/remuneracion/periodos'
 import { useDescuentosEmpresa, useIndividuales, usePeriodos, usePrestamos } from './useRemuneracion'
-import { Barrita, InfoBono, bs, num, mesCorto, sinTildes, textoRegla, textoVigencia, avanceVigencia, usePersonasConUbicacion } from './bonosComunes'
+import { InfoBono, bs, num, mayuscula, sinTildes, textoRegla, textoVigencia, avanceVigencia, usePersonasConUbicacion } from './bonosComunes'
 import { CatTxt, VentanaDescuentoPersona, colorCat, resumenDelTope, useCategorias, useMesCalculado } from './descuentosComunes'
 import { PorResolver, usePendientesDescuentos } from './PorResolver'
 import { useDeshacerAlVolver } from './confirmar'
+import { Filtro, TablaPaginada } from '../asistenciaPro/comunes'
+import AyudaCampo from '../../components/personas/AyudaCampo'
+import { BuscadorCatalogo, CifrasCatalogo, FaltanMontos } from './catalogoComun'
 import './remuneracion.css'
 
 /* DESCUENTOS › CATÁLOGO DE DESCUENTOS (20/10/2026).
@@ -26,8 +28,6 @@ import './remuneracion.css'
      · «Nuevo descuento» pregunta si es para un grupo o a una persona (v3).
    NO SE BORRAN: se desactivan, como los bonos. */
 
-const POR_GRUPO = 8
-
 export default function CatalogoDescuentos() {
   const navigate = useNavigate()
   const [descuentos, setDescuentos] = useDescuentosEmpresa()
@@ -39,10 +39,10 @@ export default function CatalogoDescuentos() {
   const ctx = usePersonasConUbicacion()
   const { items } = ctx
   const { cats } = useCategorias()
-  const [filtro, setFiltro] = useState('activos')
+  const [filtro, setFiltro] = useState('') // '' = activos
+  const [tipo, setTipo] = useState('')
   const [busca, setBusca] = useState('')
   const [catFiltro, setCatFiltro] = useState([])
-  const [verTodos, setVerTodos] = useState({})
   const [menu, setMenu] = useState(false)
   const [ventana, setVentana] = useState(false)
 
@@ -78,22 +78,21 @@ export default function CatalogoDescuentos() {
   const indActivos = individuales.filter(x => x.estado === 'activo')
   const conDescuento = new Set((mes?.filas || []).filter(r => r.descEmpresaTotal > 0).map(r => r.persona.id)).size
   const totalMes = (mes?.filas || []).reduce((a, r) => a + (r.descEmpresa || []).reduce((b, x) => b + x.programado, 0), 0)
-  const faltanTotal = pendientes.reduce((a, x) => a + x.faltan, 0)
 
-  const base = { activos, variables, pendientes, desactivados: resumen.filter(x => x.d.estado !== 'activo') }[filtro]
+  const base = filtro === 'pendientes' ? pendientes : filtro === 'desactivados' ? resumen.filter(x => x.d.estado !== 'activo') : activos
   const visibles = base
     .filter(x => !busca || sinTildes(x.d.nombre).includes(sinTildes(busca)) || sinTildes(x.d.descripcion).includes(sinTildes(busca)))
+    .filter(x => !tipo || x.d.calculo === tipo)
     .filter(x => !catFiltro.length || catFiltro.includes(x.d.categoria))
-    .sort((a, c) => a.d.nombre.localeCompare(c.d.nombre))
-  const conDeudas = filtro === 'activos' && !busca
+    .sort((a, c) => (a.corre === c.corre ? 0 : a.corre ? -1 : 1) || a.d.nombre.localeCompare(c.d.nombre))
+  const conDeudas = !filtro && !tipo && !busca
   const filaPrest = conDeudas && prestActivos.length > 0 && (!catFiltro.length || catFiltro.includes('prestamos'))
   const filaInd = conDeudas && indActivos.length > 0 && !catFiltro.length
-  const grupos = filtro === 'desactivados'
-    ? [{ id: 'des', titulo: 'Desactivados', filas: visibles }]
-    : [{ id: 'corren', titulo: `Corren en ${nombreMes(per).replace(' de ', ' ')}`, filas: visibles.filter(x => x.corre) },
-      { id: 'no', titulo: `No corren en ${nombreMes(per).replace(' de ', ' ')}`, filas: visibles.filter(x => !x.corre) }]
+  // Los que son de una persona cada uno, primero y en una fila cada grupo.
+  const lista = [filaInd && 'ind', filaPrest && 'prest', ...visibles].filter(Boolean)
   const totalVisible = visibles.filter(x => x.corre && x.d.estado === 'activo').reduce((a, x) => a + x.total, 0)
     + (filaPrest ? delMes.get('prestamos')?.programado || 0 : 0) + (filaInd ? delMes.get('individuales')?.programado || 0 : 0)
+  const mesTxt = nombreMes(per).replace(' de ', ' ')
   const vacio = !descuentos.length && !prestamos.length && !individuales.length
 
   return (
@@ -101,7 +100,7 @@ export default function CatalogoDescuentos() {
       <div className="pl-header">
         <div>
           <h1 className="pl-title">Catálogo de descuentos</h1>
-          <p className="pl-subtitle">Los descuentos que hace la empresa: qué son, a quién le tocan y cuánto duran. Se configuran una vez y salen solos en cada planilla. Los de ley están en <Link to="/remuneracion/parametros/descuentos">Parámetros › Descuentos de ley</Link>.</p>
+          <p className="pl-subtitle">Los descuentos que hace la empresa. Se configuran una vez y salen solos en cada planilla. Los de ley van en Parámetros.</p>
         </div>
         <MenuNuevo abierto={menu} setAbierto={setMenu} onGrupo={() => navigate('/remuneracion/descuentos/catalogo/nuevo')} onPersona={() => { setMenu(false); setVentana(true) }} />
       </div>
@@ -113,78 +112,71 @@ export default function CatalogoDescuentos() {
             actionLabel="Nuevo descuento" onAction={() => navigate('/remuneracion/descuentos/catalogo/nuevo')} />
         </div>
       ) : (<>
-        <div className="bc-resumen dc-resumen-4">
-          <div><span className="bc-r-num">{activos.length}{indActivos.length > 0 && <small> + {indActivos.length} a una persona</small>}</span><span className="bc-r-lbl">descuentos activos</span></div>
-          <div><span className="bc-r-num">{num(conDescuento)} <small>de {num(items.length)}</small></span><span className="bc-r-lbl">personas con descuento en {nombreMes(per).replace(' de ', ' ')}</span></div>
-          <div><span className="bc-r-num">Bs {bs(totalMes)}</span><span className="bc-r-lbl">se descuentan en {nombreMes(per).replace(' de ', ' ')}</span></div>
-          <div><span className={`bc-r-num${tope.topadas.length ? ' dc-ambar' : ''}`}>{num(tope.topadas.length)}</span><span className="bc-r-lbl">personas topadas por el {mes?.p?.configDesc?.tope?.pct ?? 20} %</span></div>
-        </div>
+        <CifrasCatalogo principal={[bs(totalMes), `Se descuenta · ${mesTxt}`]}
+          otros={[[`${num(conDescuento)} de ${num(items.length)}`, 'Personas con descuento'], [num(tope.topadas.length), `${tope.topadas.length === 1 ? 'Persona que pasa' : 'Personas que pasan'} el tope del ${mes?.p?.configDesc?.tope?.pct ?? 20} %`]]} />
 
         {/* LO QUE FALTA RESOLVER AQUÍ (11/11/2026): las autorizaciones, con «Adjuntar» sin salir. */}
         <PorResolver pantalla="catalogo" />
-        {(tope.topadas.length > 0 || pendientes.length > 0) && (
+        {tope.topadas.length > 0 && (
           <div className="bc-alerta">
             <AlertTriangle size={16} />
-            <span>
-              {tope.topadas.length > 0 && <><b>{tope.topadas.length === 1 ? 'Una persona pasa' : `${num(tope.topadas.length)} personas pasan`} el tope del {mes.p.configDesc.tope.pct} % en {nombreMes(per).replace(' de ', ' ')}:</b> se descontó hasta el tope y quedan Bs {bs(tope.pendiente)} para el mes siguiente, en el orden de <Link to="/remuneracion/descuentos/configuracion">Descuentos › Configuración</Link>. </>}
-              {pendientes.length > 0 && <><b>Faltan {num(faltanTotal)} {faltanTotal === 1 ? 'monto' : 'montos'}</b> por cargar en {pendientes.map(x => `«${x.d.nombre}»`).join(', ')}.</>}
-            </span>
-            {pendientes.length > 0 && <Link to={`/remuneracion/descuentos/carga?mes=${per}`}>Ir a la carga mensual →</Link>}
+            <span><b>{tope.topadas.length === 1 ? 'Una persona pasa' : `${num(tope.topadas.length)} personas pasan`} el tope del {mes.p.configDesc.tope.pct} % en {mesTxt}:</b> se descontó hasta el tope y quedan Bs {bs(tope.pendiente)} para el mes siguiente, en el orden de <Link to="/remuneracion/descuentos/configuracion">Configuración › Descuentos</Link>.</span>
           </div>
         )}
 
-        <div className="bc-barra">
-          <div className="bc-filtros">
-            {[['activos', 'Activos', activos.length], ['variables', 'Variables', variables.length], ['pendientes', 'Con montos pendientes', pendientes.length], ['desactivados', 'Desactivados', resumen.length - activos.length]].map(([k, t, n]) => (
-              <button key={k} type="button" className={`bc-fil${filtro === k ? ' on' : ''}`} onClick={() => setFiltro(k)}>{t} <b>{n}</b></button>
-            ))}
-            <FiltroCategorias cats={cats} valor={catFiltro} onCambio={setCatFiltro} />
-          </div>
-          <label className="bc-buscar"><Search size={14} /><input placeholder="Buscar descuento" value={busca} onChange={e => setBusca(e.target.value)} /></label>
+        <section className="at-q-card ap-lista ct-lista">
+        <div className="ap-barra ct-barra">
+          <BuscadorCatalogo valor={busca} onCambio={setBusca} ph="Buscar descuento" />
+          <Filtro valor={filtro} onCambio={setFiltro} aria="Estado" ancho={200} opciones={[
+            { valor: '', etiqueta: 'Activos' }, { valor: 'pendientes', etiqueta: 'Con montos pendientes' }, { valor: 'desactivados', etiqueta: 'Desactivados' }]} />
+          <Filtro valor={tipo} onCambio={setTipo} aria="Tipo de cálculo" ancho={170} opciones={[
+            { valor: '', etiqueta: 'Todos los tipos' }, { valor: 'fijo', etiqueta: 'Monto fijo' }, { valor: 'mes', etiqueta: 'Variable' }]} />
+          <FiltroCategorias cats={cats} valor={catFiltro} onCambio={setCatFiltro} />
         </div>
 
-        <div className="bc-tabla-x">
-          <table className="bc-tb">
-            <thead><tr>
-              <th>Descuento</th><th>Categoría</th><th>Cálculo</th><th>Vigencia</th><th className="n">Personas</th>
-              <th className="n">{mesCorto(per)}</th><th><span className="bc-sr">Abrir</span></th>
-            </tr></thead>
-            <tbody>
-              {grupos.map(g => {
-                const extra = g.id === 'corren' ? [
-                  filaInd && <tr key="ind" className="bc-fila dc-fila-deuda" onClick={() => navigate('/remuneracion/descuentos/individuales')} tabIndex={0} onKeyDown={e => e.key === 'Enter' && navigate('/remuneracion/descuentos/individuales')}>
-                    <td><span className="bc-nom"><b>Descuentos a una persona</b><InfoBono titulo="Descuentos a una persona" texto="Lo único de alguien (multas, daños), juntos en una fila para que no llenen el catálogo." /></span></td>
-                    <td><span className="dc-cat"><i style={{ background: '#F97316' }} />Varias</span></td><td><span className="bc-tipo dc-cuo">Uno por persona</span></td><td><span className="bc-vig">Cada uno el suyo</span></td>
-                    <td className="n"><span className="bc-pers">{num(indActivos.length)}</span></td><td className="n"><b>{bs(delMes.get('individuales')?.programado || 0)}</b></td><td className="bc-ir"><ChevronRight size={16} /></td></tr>,
-                  filaPrest && <tr key="prest" className="bc-fila dc-fila-deuda" onClick={() => navigate('/remuneracion/descuentos/prestamos')} tabIndex={0} onKeyDown={e => e.key === 'Enter' && navigate('/remuneracion/descuentos/prestamos')}>
-                    <td><span className="bc-nom"><b>Préstamos de la empresa</b></span></td>
-                    <td><CatTxt cat={cat('prestamos')} /></td><td><span className="bc-tipo dc-cuo">Cuotas</span></td><td><span className="bc-vig">Hasta cancelar</span></td>
-                    <td className="n"><span className="bc-pers" title={`${prestActivos.length} préstamos activos`}>{num(prestActivos.length)}</span></td><td className="n"><b>{bs(delMes.get('prestamos')?.programado || 0)}</b></td><td className="bc-ir"><ChevronRight size={16} /></td></tr>,
-                ].filter(Boolean) : []
-                if (!g.filas.length && !extra.length) return null
-                const todos = verTodos[g.id]
-                const filas = todos ? g.filas : g.filas.slice(0, POR_GRUPO)
-                return [
-                  <tr key={`${g.id}-cab`} className="bc-grupo"><td colSpan={7}>{g.titulo} <span>{g.filas.length + extra.length}</span></td></tr>,
-                  ...extra,
-                  ...filas.map(x => <FilaDescuento key={x.d.id} x={x} per={per} cat={cat(x.d.categoria)} onAbrir={() => navigate(`/remuneracion/descuentos/catalogo/${x.d.id}`)} />),
-                  g.filas.length > POR_GRUPO && (
-                    <tr key={`${g.id}-mas`} className="bc-mas"><td colSpan={7}><button type="button" className="bc-link" onClick={() => setVerTodos(v => ({ ...v, [g.id]: !todos }))}>{todos ? 'Ver menos' : `Ver ${g.filas.length - POR_GRUPO} más`}</button></td></tr>
-                  ),
-                ]
-              })}
-              {!visibles.length && !filaPrest && !filaInd && <tr><td colSpan={7} className="bc-vacio">Ningún descuento con este filtro.</td></tr>}
-            </tbody>
-            {filtro !== 'desactivados' && totalVisible > 0 && (
-              <tfoot><tr><td colSpan={5}>Total de {nombreMes(per).replace(' de ', ' ')} <small className="bc-tenue">lo programado; lo que pasa el tope queda para el mes siguiente</small></td><td className="n">Bs {bs(totalVisible)}</td><td /></tr></tfoot>
-            )}
-          </table>
-        </div>
-        <p className="bc-nota">Montos en bolivianos. Al pasar el mouse sobre «Personas» se ve a quién le toca. Los préstamos y los descuentos a una persona se manejan en su propia pantalla. Los anticipos no están acá: tienen su pantalla y no cuentan para el tope. Un descuento no se borra: se desactiva.</p>
+        <TablaPaginada lista={lista} clave={[filtro, tipo, catFiltro.join(), busca].join('|')} nombre="descuentos" nombreUno="descuento"
+          vacio={<div className="bc-tabla-x ct-vacio">Ningún descuento con este filtro.</div>}>
+          {filas => (
+            <div className="bc-tabla-x">
+              <table className="bc-tb ct-tb">
+                <thead><tr>
+                  <th>Descuento</th><th>Categoría</th><th>Cuánto se descuenta</th><th>Vigencia</th><th className="n">Personas</th>
+                  <th className="n">{mayuscula(mesTxt)} <AyudaCampo ancho={300}>Lo programado, en bolivianos: lo que pasa el tope queda para el mes siguiente. Los préstamos y los descuentos a una persona se manejan en su propia pantalla. Los anticipos no están acá: tienen su pantalla y no cuentan para el tope. Un descuento no se borra: se desactiva.</AyudaCampo></th>
+                  <th><span className="bc-sr">Abrir</span></th>
+                </tr></thead>
+                <tbody>{filas.map(x => x === 'ind'
+                  ? <FilaAparte key="ind" nombre="Descuentos a una persona" info="Lo único de alguien (multas, daños), juntos en una fila para que no llenen el catálogo."
+                      categoria={<span className="dc-cat"><i style={{ background: '#F97316' }} />Varias</span>} cuanto="Uno por persona" vigencia="Cada uno el suyo"
+                      n={indActivos.length} total={delMes.get('individuales')?.programado || 0} onAbrir={() => navigate('/remuneracion/descuentos/individuales')} />
+                  : x === 'prest'
+                    ? <FilaAparte key="prest" nombre="Préstamos de la empresa" categoria={<CatTxt cat={cat('prestamos')} />} cuanto="Cuotas" vigencia="Hasta cancelar"
+                        n={prestActivos.length} titulo={`${prestActivos.length} préstamos activos`} total={delMes.get('prestamos')?.programado || 0} onAbrir={() => navigate('/remuneracion/descuentos/prestamos')} />
+                    : <FilaDescuento key={x.d.id} x={x} per={per} cat={cat(x.d.categoria)} onAbrir={() => navigate(`/remuneracion/descuentos/catalogo/${x.d.id}`)} />)}</tbody>
+                {filtro !== 'desactivados' && totalVisible > 0 && (
+                  <tfoot><tr><td colSpan={5}>Total</td><td className="n">{bs(totalVisible)}</td><td /></tr></tfoot>
+                )}
+              </table>
+            </div>
+          )}
+        </TablaPaginada>
+        </section>
       </>)}
       {ventana && <VentanaDescuentoPersona onCerrar={() => setVentana(false)} onGuardado={() => navigate('/remuneracion/descuentos/individuales')} />}
       {aviso}
     </div>
+  )
+}
+
+/* Los préstamos y los descuentos a una persona: una fila que lleva a su pantalla. */
+function FilaAparte({ nombre, info, categoria, cuanto, vigencia, n, titulo, total, onAbrir }) {
+  return (
+    <tr className="bc-fila" onClick={onAbrir} tabIndex={0} onKeyDown={e => e.key === 'Enter' && onAbrir()}>
+      <td><span className="bc-nom"><b>{nombre}</b><InfoBono titulo={nombre} texto={info} /></span></td>
+      <td>{categoria}</td><td>{cuanto}</td><td>{vigencia}</td>
+      <td className="n"><span className={titulo ? 'ct-pers' : undefined} title={titulo}>{num(n)}</span></td>
+      <td className="n">{bs(total)}</td>
+      <td className="bc-ir"><ChevronRight size={16} /></td>
+    </tr>
   )
 }
 
@@ -199,16 +191,13 @@ function FilaDescuento({ x, per, cat, onAbrir }) {
     <tr className={`bc-fila${apagada ? ' apagada' : ''}`} onClick={onAbrir} tabIndex={0} onKeyDown={e => e.key === 'Enter' && onAbrir()}>
       <td><span className="bc-nom"><b>{d.nombre}</b><InfoBono titulo={d.nombre} texto={d.descripcion} /></span></td>
       <td><CatTxt cat={cat} /></td>
-      <td>
-        <span className={`bc-tipo ${d.calculo}`}>{CALCULOS_DESCUENTO[d.calculo].corto}</span>
-        {d.calculo === 'fijo' && <span className="bc-valor">{num(Number(d.monto))}</span>}
+      <td>{d.calculo === 'fijo' ? `Bs ${num(Number(d.monto))} por persona` : 'Se carga cada mes'}</td>
+      <td><span title={av ? `Mes ${av.va} de ${av.total}` : undefined}>{mayuscula(textoVigencia(d.vigencia))}</span></td>
+      <td className="n"><span className="ct-pers" title={regla}>{num(gente.length)}</span>{sinAut > 0 && <span className="pr-fila-falta">{num(sinAut)} sin autorización</span>}</td>
+      <td className="n">
+        {d.estado !== 'activo' ? '—' : !corre ? 'No corre' : bs(total)}
+        {!apagada && <FaltanMontos n={x.faltan} de={gente.length} a={`/remuneracion/descuentos/carga/${d.id}?mes=${per}`} />}
       </td>
-      <td>
-        <span className="bc-vig" title={av ? `Mes ${av.va} de ${av.total}` : undefined}>{textoVigencia(d.vigencia)}</span>
-        {av && <Barrita pct={av.va / av.total * 100} ancho={110} />}
-      </td>
-      <td className="n"><span className="bc-pers" title={regla}>{num(gente.length)}</span>{sinAut > 0 && <span className="pr-fila-falta">{num(sinAut)} sin autorización</span>}</td>
-      <td className="n">{apagada ? '—' : <b>{bs(total)}</b>}{!apagada && x.faltan > 0 && <span className="bc-mini-av" title={`Faltan ${x.faltan} montos`}><Barrita pct={(gente.length - x.faltan) / Math.max(1, gente.length) * 100} tono="ambar" ancho={56} />{gente.length - x.faltan}/{gente.length}</span>}</td>
       <td className="bc-ir"><ChevronRight size={16} /></td>
     </tr>
   )
@@ -253,7 +242,7 @@ function FiltroCategorias({ cats, valor, onCambio }) {
   const lista = cats.filter(c => !busca || sinTildes(c.nombre).includes(sinTildes(busca)))
   return (
     <div className="dc-menu" ref={ref}>
-      <button type="button" className={`bc-fil${valor.length ? ' on' : ''}`} onClick={abrir}>{valor.length ? `Categoría · ${valor.length}` : 'Categoría'} ▾</button>
+      <button type="button" className={`ct-cat${valor.length ? ' on' : ''}`} aria-haspopup="true" aria-expanded={abierto} onClick={abrir}>{valor.length ? `Categoría · ${valor.length}` : 'Todas las categorías'} <ChevronDown size={14} /></button>
       {abierto && (
         <div className="dc-menu-pop dc-fcat">
           <label className="bc-buscar"><Search size={14} /><input autoFocus placeholder={`Buscar entre ${cats.length} categorías`} value={busca} onChange={e => setBusca(e.target.value)} /></label>

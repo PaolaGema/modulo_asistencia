@@ -6,6 +6,11 @@ import { empresaGrande, RANGO_GENERADOS } from '../data/remuneracion/empresaGran
 import { organigramaDeCasos } from '../data/remuneracion/casosOrganigrama'
 import { bonosDeEjemplo, mesDeReferencia, LLAVE_BONOS_EMPRESA, LLAVE_MONTOS_BONOS } from '../data/remuneracion/bonosEmpresa'
 import { retirosDeEjemplo, IDS_RETIROS_EJEMPLO } from '../data/remuneracion/retirosEjemplo'
+import { vacacionesDeEjemplo } from '../data/remuneracion/vacacionesEjemplo'
+import { remuneracionDeEjemplo } from '../data/remuneracion/ejemploCompleto'
+import { jubiladosDeEjemplo, IDS_JUBILADOS_EJEMPLO } from '../data/remuneracion/jubiladosEjemplo'
+import { LLAVE_APORTES_ESPECIALES } from '../data/remuneracion/aportesEspeciales'
+import { normalizarConfigVacaciones } from '../data/remuneracion/vacaciones'
 import { LLAVE_RETIROS, LLAVE_QUINQUENIOS, LLAVE_CONFIG_RETIROS } from '../data/remuneracion/retiros'
 import { LLAVE_VACACIONES, LLAVE_CONFIG_VACACIONES } from '../data/remuneracion/vacaciones'
 import { descuentosDeEjemplo, LLAVE_DESCUENTOS_EMPRESA, LLAVE_MONTOS_DESCUENTOS, LLAVE_CONFIG_DESCUENTOS, LLAVE_PRESTAMOS, LLAVE_INDIVIDUALES, LLAVE_ANTICIPOS_PUNTUALES, LLAVE_QUINCENA_MES } from '../data/remuneracion/descuentosEmpresa'
@@ -496,6 +501,32 @@ export function OnboardingDataProvider({ children }) {
     setNivelesEstructura(nivelesDeSemilla(ejemplo))
   }, [setRecursos, setPlantillas, setAsignaciones, setFeed, setConfigToggles, setOrganigrama, setNodos, setNivelesEstructura])
 
+  /* PLANILLAS Y SALARIOS, LLENO (24/12/2026): un año de planillas con todo lo que cuelga de ellas (ver
+     `ejemploCompleto.js`). Va con «Cargar datos de ejemplo», que avisa que reemplaza lo que haya. Se
+     escribe directo en el almacenamiento y la página se recarga, como los demás ejemplos. Devuelve
+     false si no entró en el navegador: en ese caso no deja nada a medias. */
+  const loadRemuneracionCompleta = useCallback(() => {
+    const leer = (k, def) => { try { return JSON.parse(localStorage.getItem(`onb_demo_${k}`) || 'null') ?? def } catch { return def } }
+    const org = organigramaDeCasos({ conservar: true })
+    const nodosEj = estructuraEjemplo(sucursalesSeed, org.unidades, org.cargos)
+    const d = new Date(), hoy = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    const hayIds = new Set(colaboradores.map(c => c.id))
+    const gente = [...colaboradores, ...colaboradoresData.filter(c => !hayIds.has(c.id))]
+    const e = remuneracionDeEjemplo({ hoy, colaboradores: gente, nodos: nodosEj, organigrama: org, empresa, leer })
+    const textos = Object.entries({ ...e.llaves, colaboradores: e.colaboradores }).map(([k, v]) => [`onb_demo_${k}`, JSON.stringify(v)])
+    const antes = textos.map(([k]) => [k, localStorage.getItem(k)])
+    try {
+      textos.forEach(([k]) => { if (k !== 'onb_demo_colaboradores') localStorage.removeItem(k) })
+      textos.forEach(([k, v]) => localStorage.setItem(k, v))
+    } catch {
+      textos.forEach(([k]) => localStorage.removeItem(k))
+      antes.forEach(([k, v]) => { if (v !== null) localStorage.setItem(k, v) })
+      return false
+    }
+    setColaboradores(e.colaboradores)
+    return true
+  }, [colaboradores, empresa, setColaboradores])
+
   /* LOS CASOS DE REMUNERACIÓN (70–76), con su organigrama. En el prototipo de Planillas este botón
      dejaba solo a los siete; aquí los 59 de ejemplo se quedan —la semilla los mantiene y también tienen
      datos de pago—, así que asegura que los siete estén y los sienta en sus puestos junto a los demás. */
@@ -590,6 +621,35 @@ export function OnboardingDataProvider({ children }) {
     } catch { /* sin espacio */ }
   }, [setColaboradores])
 
+  /* LAS VACACIONES DE EJEMPLO (05/12/2026, aviso 23): solicitudes desde el celular por aprobar, una
+     rechazada, programadas por confirmar y confirmadas, algunas ya tomadas y dos saldos al empezar en
+     Souly, sobre los siete casos (ver `vacacionesEjemplo.js`). Reemplaza solo lo de una carga anterior
+     (`ejemplo: true`): lo cargado a mano queda como estaba. */
+  const loadVacacionesEjemplo = useCallback(() => {
+    if (!colaboradores.some(c => c.id === 75)) loadCasosRemuneracion()
+    const leer = (k, def) => { try { return JSON.parse(localStorage.getItem(`onb_demo_${k}`) || 'null') ?? def } catch { return def } }
+    const d = new Date(), hoy = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    const previos = leer(LLAVE_VACACIONES, []).filter(m => !m.ejemplo)
+    const movs = vacacionesDeEjemplo({ hoy, cfg: normalizarConfigVacaciones(leer(LLAVE_CONFIG_VACACIONES, undefined)), previos })
+    try { localStorage.setItem(`onb_demo_${LLAVE_VACACIONES}`, JSON.stringify([...previos, ...movs])) } catch { /* sin espacio */ }
+  }, [colaboradores, loadCasosRemuneracion])
+
+  /* LOS JUBILADOS DE EJEMPLO (14/12/2026, aviso 27): siete personas nuevas (660–666), un caso de
+     la Gestora cada una, para probar con Fabiola (ver `jubiladosEjemplo.js`). Cargar de nuevo
+     reemplaza solo a esas siete, su fila en Aportes especiales y sus «Ahora no»; lo demás queda. */
+  const loadJubiladosEjemplo = useCallback(() => {
+    if (!colaboradores.some(c => c.id === 72)) loadCasosRemuneracion()
+    const leer = (k, def) => { try { return JSON.parse(localStorage.getItem(`onb_demo_${k}`) || 'null') ?? def } catch { return def } }
+    const d = new Date(), hoy = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    const e = jubiladosDeEjemplo(hoy)
+    setColaboradores(prev => [...prev.filter(c => !IDS_JUBILADOS_EJEMPLO.includes(c.id)), ...e.personas])
+    const ahoraNo = Object.fromEntries(Object.entries(leer('remuneracion_aportes_ahora_no', {})).filter(([k]) => !IDS_JUBILADOS_EJEMPLO.includes(Number(k.split('@')[0]))))
+    try {
+      localStorage.setItem(`onb_demo_${LLAVE_APORTES_ESPECIALES}`, JSON.stringify([...leer(LLAVE_APORTES_ESPECIALES, []).filter(x => !IDS_JUBILADOS_EJEMPLO.includes(x.personaId)), ...e.lista]))
+      localStorage.setItem('onb_demo_remuneracion_aportes_ahora_no', JSON.stringify(ahoraNo))
+    } catch { /* sin espacio */ }
+  }, [colaboradores, loadCasosRemuneracion, setColaboradores])
+
   const totalDocs = recursos.reduce((s, c) => s + c.docs.length, 0)
   const isDemoFresh = totalDocs === 0 && plantillas.length === 0 && asignaciones.length === 0
 
@@ -626,7 +686,7 @@ export function OnboardingDataProvider({ children }) {
       sucursales, setSucursales,
       colaboradores, setColaboradores,
     empresasGrupo, setEmpresasGrupo,
-      resetDemo, loadSampleData, loadCasosRemuneracion, loadEmpresaGrande, loadBonosEjemplo, loadDescuentosEjemplo, loadRetirosEjemplo, isDemoFresh,
+      resetDemo, loadSampleData, loadRemuneracionCompleta, loadCasosRemuneracion, loadEmpresaGrande, loadBonosEjemplo, loadDescuentosEjemplo, loadRetirosEjemplo, loadVacacionesEjemplo, loadJubiladosEjemplo, isDemoFresh,
     }}>
       {children}
     </OnboardingDataContext.Provider>

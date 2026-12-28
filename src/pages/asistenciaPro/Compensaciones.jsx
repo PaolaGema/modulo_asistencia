@@ -5,8 +5,9 @@ import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { minutosEntre } from '../../data/asistenciaPro/solicitudes'
 import { fmtHHMM, sumarDias, diaSemana } from '../../data/asistenciaPro/motor'
 import { fmtFecha, hoyPro } from '../../data/asistenciaPro/util'
-import { Cabecera, Pestanas, Modal, Campo, PersonaCelda, Buscador, Filtro, Vacio, ConfirmarAccionModal, Paginacion } from './comunes'
+import { Cabecera, Carpeta, Modal, Campo, PersonaCelda, Buscador, Filtro, Vacio, ConfirmarAccionModal, TablaPaginada } from './comunes'
 import { ListaSolicitudes, ModoEnvio } from './solicitudesComunes'
+import SelectorFecha from '../../components/layout/SelectorFecha'
 import { quienAprueba } from '../../data/asistenciaPro/textos'
 
 /* ── ASISTENCIA PRO › TRABAJOS POR COMPENSAR ───────────────────────────────────────────────────
@@ -21,10 +22,11 @@ export default function Compensaciones() {
     <div className="content-scroll">
       <div className="ap-pagina">
         <Cabecera titulo="Trabajos por compensar" sub="Tiempo trabajado fuera de horario que se devuelve en horas libres." />
-        <Pestanas valor={vista} onCambio={setVista} items={[['solicitudes', 'Solicitudes'], ['saldos', 'Saldos']]} />
-        {vista === 'solicitudes'
-          ? <ListaSolicitudes tipo="compensacion" columna="Horas" acciones={<button type="button" className="pl-btn-new" onClick={() => setNuevo(true)}><Plus size={15} /> Registrar trabajo</button>} />
-          : <Saldos />}
+        <Carpeta valor={vista} onCambio={setVista} items={[['solicitudes', 'Solicitudes'], ['saldos', 'Saldos']]} aria="Solicitudes o saldos">
+          {vista === 'solicitudes'
+            ? <ListaSolicitudes tipo="compensacion" columna="Horas" acciones={<button type="button" className="pl-btn-new" onClick={() => setNuevo(true)}><Plus size={15} /> Registrar trabajo</button>} />
+            : <Saldos />}
+        </Carpeta>
       </div>
       {nuevo && <Registrar onCerrar={() => setNuevo(false)} />}
     </div>
@@ -57,7 +59,7 @@ function Registrar({ onCerrar }) {
         <Campo label="Colaborador"><Desplegable valor={colabId} onCambio={setColabId} conBuscador placeholder="Elige al colaborador" ariaLabel="Colaborador" opciones={ap.personas.map(x => ({ valor: x.id, etiqueta: x.name, persona: x, sub: `${x.codigo} · ${x.sucursalNombre}` }))} /></Campo>
       </div>
       <div className="ap-form" style={{ marginTop: 12 }}>
-        <Campo label="Fecha"><input type="date" className="pl-input" value={fecha} max={hoyPro()} onChange={e => setFecha(e.target.value)} /></Campo>
+        <Campo label="Fecha"><SelectorFecha valor={fecha} max={hoyPro()} onCambio={setFecha} obligatorio /></Campo>
         <Campo label="De"><input type="time" className="pl-input" value={horaIni} onChange={e => setHoraIni(e.target.value)} /></Campo>
         <Campo label="A"><input type="time" className="pl-input" value={horaFin} onChange={e => setHoraFin(e.target.value)} /></Campo>
       </div>
@@ -75,7 +77,7 @@ function Registrar({ onCerrar }) {
       {confirmar && (
         <ConfirmarAccionModal tono="normal" icono={Hourglass} zIndex={1100}
           titulo={modo === 'auto' ? '¿Registrar y aprobar?' : '¿Enviar a aprobación?'}
-          descripcion={`${fmtHHMM(porCompensar)} h por compensar para ${p.name} (${fmtFecha(fecha)}, ${horaIni}–${horaFin}). ${modo === 'auto' ? 'Se suman a su saldo ahora.' : `Las aprueba ${quienAprueba(ap)}.`}`}
+          descripcion={`${fmtHHMM(porCompensar)} h por compensar para ${p.name} (${fmtFecha(fecha)}, ${horaIni}–${horaFin}). ${modo === 'auto' ? 'Se suman a su saldo ahora.' : `Las aprueba ${quienAprueba(ap, 'compensacion')}.`}`}
           textoConfirmar={modo === 'auto' ? 'Sí, aprobar' : 'Sí, enviar'} onCancelar={() => setConfirmar(false)}
           onConfirmar={() => { ap.crearSolicitud({ tipo: 'compensacion', colabId: p.id, desde: fecha, hasta: fecha, horaIni, horaFin, minutos: porCompensar, obs: obs.trim() }, modo === 'auto'); onCerrar() }} />
       )}
@@ -88,26 +90,26 @@ function Saldos() {
   const [busca, setBusca] = useState('')
   const [regional, setRegional] = useState('')
   const [solo, setSolo] = useState('con')
-  const [pagina, setPagina] = useState(1)
   const filas = useMemo(() => ap.personas.filter(p => (!regional || p.regionalId === regional) && `${p.name} ${p.codigo}`.toLowerCase().includes(busca.toLowerCase()))
     .map(p => ({ p, s: ap.saldoCompensacion(p.id) })).filter(({ s }) => solo !== 'con' || s.ganados || s.usados), [ap, regional, busca, solo])
   return (
     <>
+      <section className="at-q-card ap-lista">
       <div className="ap-barra">
-        <Buscador valor={busca} onCambio={v => { setBusca(v); setPagina(1) }} />
-        <Filtro valor={regional} onCambio={v => { setRegional(v); setPagina(1) }} ph="Regional" opciones={[{ valor: '', etiqueta: 'Todas las regionales' }, ...ap.regionales.map(r => ({ valor: r.id, etiqueta: r.nombre }))]} />
-        <Filtro valor={solo} onCambio={v => { setSolo(v); setPagina(1) }} ph="Mostrar" opciones={[{ valor: 'con', etiqueta: 'Con movimientos' }, { valor: '', etiqueta: 'Todos' }]} />
+        <Buscador valor={busca} onCambio={v => { setBusca(v) }} />
+        <Filtro valor={regional} onCambio={v => { setRegional(v) }} ph="Regional" opciones={[{ valor: '', etiqueta: 'Todas las regionales' }, ...ap.regionales.map(r => ({ valor: r.id, etiqueta: r.nombre }))]} />
+        <Filtro base="con" valor={solo} onCambio={v => { setSolo(v) }} ph="Mostrar" opciones={[{ valor: 'con', etiqueta: 'Con movimientos' }, { valor: '', etiqueta: 'Todos' }]} />
       </div>
-      <div className="as-table-wrap">
-        <table className="as-table ap-tabla">
+      <TablaPaginada lista={filas} clave={`${busca}|${regional}|${solo}`} nombre="colaboradores" nombreUno="colaborador"
+        vacio={<Vacio Icono={Hourglass} titulo="Nadie tiene horas por compensar" texto="Aparecen aquí cuando se aprueba un trabajo por compensar." />}>
+        {visibles => <table className="as-table ap-tabla">
           <thead><tr><th>Colaborador</th><th>Regional</th><th className="num">Ganadas</th><th className="num">Usadas</th><th className="num">Saldo</th></tr></thead>
-          <tbody>{filas.slice((pagina - 1) * 20, pagina * 20).map(({ p, s }) => (
+          <tbody>{visibles.map(({ p, s }) => (
             <tr key={p.id}><td><PersonaCelda persona={p} sub={p.codigo} size={28} /></td><td>{p.regionalNombre}</td><td className="num">{fmtHHMM(s.ganados)}</td><td className={`num${s.usados ? '' : ' ap-cero'}`}>{fmtHHMM(s.usados)}</td><td className="num"><strong>{fmtHHMM(s.saldo)}</strong></td></tr>
           ))}</tbody>
-        </table>
-        {!filas.length && <Vacio Icono={Hourglass} titulo="Nadie tiene horas por compensar" texto="Aparecen aquí cuando se aprueba un trabajo por compensar." />}
-      </div>
-      <Paginacion page={pagina} setPage={setPagina} total={filas.length} perPage={20} nombre="colaboradores" nombreUno="colaborador" />
+        </table>}
+      </TablaPaginada>
+      </section>
     </>
   )
 }

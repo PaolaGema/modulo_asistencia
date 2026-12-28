@@ -54,7 +54,7 @@ export function aUnidadSouly(texto, unidadArchivo, unidadSouly) {
 export function leerNovedades(filas, formatoIn, items) {
   const formato = normalizarFormato(formatoIn)
   const iTit = filas.findIndex(f => f.some(c => limpio(c) === limpio(formato.columnaId)))
-  if (iTit < 0) return { error: `No se encontró la columna «${formato.columnaId}» que identifica a cada persona. Revise el archivo o el formato en Parámetros › Archivo de novedades.` }
+  if (iTit < 0) return { error: `No se encontró la columna «${formato.columnaId}» que identifica a cada persona. Revise el archivo o el formato en Parámetros › Novedades.` }
   const tit = filas[iTit].map(limpio)
   const col = nombre => (nombre ? tit.indexOf(limpio(nombre)) : -1)
   const cId = col(formato.columnaId)

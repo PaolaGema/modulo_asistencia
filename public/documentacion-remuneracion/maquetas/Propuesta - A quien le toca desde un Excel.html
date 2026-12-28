@@ -1,0 +1,1009 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A quién le toca · Subir la lista · ejemplo v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0C2D40; --green:#00E091; --green-fuerte:#00875A; --green-tint:#F3FFF9; --green-bg:rgba(0,224,145,.08);
+  --ambar:#B45309; --ambar-bg:rgba(245,158,11,.12); --rojo:#B91C1C; --rojo-bg:rgba(239,68,68,.09); --azul:#1D4ED8; --azul-bg:rgba(59,130,246,.08);
+  --text:#0C2D40; --text-muted:#64748b; --icon-muted:#7C93A6;
+  --border:#e8ecf0; --border-soft:#DDE3EA; --border-dark:#cbd5e1;
+  --bg-app:#F2F5FB; --bg-sidebar:#EAFBF3; --bg-nav:#fff; --surface:#fff; --surface-hover:#F1F5F9;
+  --table-head-bg:#DFE6EE; --input-bg:#F9FAFB; --r-md:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --navy:#E6EEF4; --text:#E6EEF4; --text-muted:#94A3B8;
+    --border:#22323F; --border-soft:#2A3B49; --border-dark:#3A4D5C;
+    --bg-app:#0B1620; --bg-sidebar:#0F2129; --bg-nav:#0F1C26; --surface:#122230; --surface-hover:#17293A;
+    --table-head-bg:#1A2C3A; --input-bg:#0F1C26; --green-tint:rgba(0,224,145,.07); --ambar:#F59E0B; --rojo:#F87171; --azul:#93C5FD;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font-family:'Poppins',system-ui,sans-serif;background:var(--bg-app);color:var(--text);font-size:14px}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
+svg.i{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ── La barra del ejemplo (no es parte del producto) ── */
+.ej{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:10px 16px;background:#2E1065;color:#EDE9FE;font-size:13px}
+.ej b{color:#fff}
+.ej-sw{display:inline-flex;flex-wrap:wrap;background:rgba(255,255,255,.12);border-radius:999px;padding:3px}
+.ej-sw button{border:0;background:transparent;color:#EDE9FE;padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:500}
+.ej-sw button[aria-pressed="true"]{background:#fff;color:#2E1065;font-weight:600}
+.ej label{display:inline-flex;align-items:center;gap:6px;font-size:12px}
+.ej select{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:8px;height:28px;padding:0 6px;font-size:12px}
+.ej select option{color:#0C2D40}
+.ej-der{margin-left:auto;display:flex;gap:12px;flex-wrap:wrap}
+
+/* ── El armazón del prototipo ── */
+.app{display:grid;grid-template-columns:64px 230px 1fr;min-height:calc(100vh - 52px)}
+.riel{background:var(--bg-sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0}
+.logo{width:40px;height:40px;border-radius:12px;background:#0C2D40;color:var(--green);display:grid;place-items:center;font-weight:800;margin-bottom:14px}
+.riel span{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--navy)}
+.riel span.on{background:var(--green);color:#0C2D40}
+.sub{background:var(--bg-nav);border-right:1px solid var(--border);padding:0 12px}
+.sub-cab{display:flex;align-items:center;height:56px;font-weight:700;border-bottom:1px solid var(--border);margin:0 -12px 14px;padding:0 20px}
+.sub h6{margin:14px 8px 6px;font-size:11px;letter-spacing:.08em;color:var(--text-muted);font-weight:600}
+.sub a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13px;font-weight:500}
+.sub a.hijo{padding:7px 10px 7px 30px;font-size:12.5px;color:var(--text-muted)}
+.sub a.hijo.on{background:var(--green-bg);color:var(--navy);font-weight:600}
+.der{display:flex;flex-direction:column;min-width:0}
+.top{height:56px;background:var(--bg-nav);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 22px;gap:16px}
+.top .emp{font-weight:700}
+.top .yo{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px}
+.av{width:32px;height:32px;border-radius:50%;background:#0C2D40;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
+.main{padding:22px 28px 70px;max-width:1240px;width:100%}
+@media(max-width:900px){.app{grid-template-columns:1fr}.riel,.sub{display:none}.main{padding:18px 14px 60px}}
+
+.miga{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-muted);margin-bottom:10px;flex-wrap:wrap}
+.miga a{color:var(--text-muted);text-decoration:none}
+.miga b{color:var(--navy);font-weight:600}
+.volver{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;color:var(--navy);font-weight:600;font-size:13px;padding:0;margin-bottom:8px}
+h1{font-size:22px;margin:0 0 4px;font-weight:700;color:var(--navy);letter-spacing:-.01em;text-wrap:balance}
+.sub-h1{font-size:13px;margin:0 0 18px;color:var(--text-muted);max-width:720px;line-height:1.5}
+
+.btn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:var(--r-md);font-size:13px;font-weight:600;border:1px solid transparent;white-space:nowrap}
+.btn.pri{background:#0C2D40;color:#fff}
+.btn.sec{background:var(--surface);border-color:var(--border-soft);color:var(--navy)}
+.btn.chico{height:30px;padding:0 10px;font-size:12.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.link{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--green-fuerte);font-weight:600;font-size:12.5px;padding:0}
+.tenue{color:var(--text-muted)}
+
+/* ── Editor: bloques + «Así queda» ── */
+.ed{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+@media(max-width:1100px){.ed{grid-template-columns:1fr}}
+.bloque{background:var(--surface);border:1px solid var(--border);border-radius:14px;margin-bottom:12px}
+.b-cab{display:flex;align-items:center;gap:10px;padding:14px 18px}
+.b-n{width:24px;height:24px;border-radius:50%;background:var(--navy);color:var(--surface);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.b-cab h3{margin:0;font-size:15px;color:var(--navy)}
+.b-cab .b-res{margin-left:auto;font-size:12.5px;color:var(--text-muted)}
+.b-cab .b-cuenta{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--navy)}
+.bloque.cerrado .b-cab{opacity:.75}
+.b-cuerpo{padding:0 18px 18px;display:flex;flex-direction:column;gap:14px}
+.seg{display:flex;background:var(--surface-hover);border-radius:var(--r-md);padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{flex:1;height:32px;border:0;background:transparent;border-radius:8px;font-size:12.5px;font-weight:500;color:var(--text-muted);white-space:nowrap;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.seg button.on{background:var(--surface);color:var(--navy);font-weight:600;box-shadow:0 1px 2px rgba(12,45,64,.12),0 0 0 1px var(--border)}
+.nuevo{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:#7C3AED;color:#fff;border-radius:999px;padding:1px 7px}
+.oracion{margin:0;font-size:13.5px;line-height:1.55;background:var(--input-bg);border:1px solid var(--border);border-radius:var(--r-md);padding:10px 12px}
+.oracion b{color:var(--navy)}
+.oracion i{font-style:normal;font-weight:700;color:var(--green-fuerte)}
+.nota{display:flex;gap:8px;font-size:12.5px;line-height:1.5;color:var(--text-muted);margin:0}
+.nota .i{margin-top:2px}
+.aviso{display:flex;gap:10px;padding:10px 12px;border-radius:var(--r-md);font-size:12.5px;line-height:1.5}
+.aviso .i{margin-top:2px}
+.aviso.ambar{background:var(--ambar-bg)} .aviso.ambar .i{color:var(--ambar)}
+.aviso.azul{background:var(--azul-bg)} .aviso.azul .i{color:var(--azul)}
+.aviso.verde{background:var(--green-bg);border:1px solid rgba(0,135,90,.25);align-items:center} .aviso.verde .i{color:var(--green-fuerte);margin-top:0}
+.aviso .acc{margin-left:auto;display:flex;gap:14px}
+.lado{position:sticky;top:64px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.lado h4{margin:0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)}
+.lado p{margin:0;font-size:13px;line-height:1.55}
+.lado .fila-l{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text-muted)}
+.lado .fila-l b{color:var(--navy)}
+.lado hr{border:0;border-top:1px solid var(--border);margin:2px 0}
+
+.vacio{border:1.5px dashed var(--border-dark);border-radius:14px;padding:22px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}
+.vacio .ic{width:48px;height:48px;border-radius:12px;background:var(--green-bg);color:var(--green-fuerte);display:grid;place-items:center}
+.vacio .ic .i{width:24px;height:24px}
+.vacio h5{margin:0 0 8px;font-size:14px;color:var(--navy)}
+.vacio .acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tres{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--text)}
+.tres li{display:flex;gap:9px;align-items:baseline;line-height:1.45}
+.tres li span{width:20px;height:20px;border-radius:50%;background:var(--navy);color:var(--surface);display:inline-grid;place-items:center;font-size:11px;font-weight:700;flex:none;transform:translateY(4px)}
+.compara{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:700px){.compara{grid-template-columns:1fr}}
+.compara div{border:1px solid var(--border);border-radius:var(--r-md);padding:10px 12px;font-size:12.5px;line-height:1.5}
+.compara b{display:block;color:var(--navy);margin-bottom:2px}
+
+/* ── Pasos ── */
+.pasos{display:flex;gap:6px;margin:0 0 18px;flex-wrap:wrap}
+.paso{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-muted);font-weight:500;padding:6px 12px 6px 6px;border-radius:999px;background:var(--surface);border:1px solid var(--border)}
+.paso span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--surface-hover);font-size:11px;font-weight:700}
+.paso.on{color:var(--navy);font-weight:600;border-color:var(--navy)}
+.paso.on span{background:var(--navy);color:var(--surface)}
+.paso.hecho span{background:var(--green);color:#0C2D40}
+.dos-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.dos-col{grid-template-columns:1fr}}
+.tarjeta{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px}
+.tarjeta h3{margin:0 0 4px;font-size:15px;color:var(--navy)}
+.tarjeta>p{margin:0 0 12px;font-size:12.5px;color:var(--text-muted);line-height:1.5}
+.soltar{border:2px dashed var(--border-dark);border-radius:14px;padding:30px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--input-bg)}
+.soltar .i{width:30px;height:30px;color:var(--icon-muted)}
+.soltar b{color:var(--navy)}
+.soltar small{color:var(--text-muted);font-size:12px}
+.camino{display:flex;flex-direction:column;gap:8px}
+.camino button{display:flex;align-items:flex-start;gap:10px;text-align:left;border:1px solid var(--border);background:var(--surface);border-radius:var(--r-md);padding:10px 12px;font-size:12.5px;color:var(--text);line-height:1.45}
+.camino button b{display:block;color:var(--navy);font-size:13px}
+.camino button:hover{border-color:var(--navy)}
+
+/* ── Armar la plantilla ── */
+.arma{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:1100px){.arma{grid-template-columns:1fr}}
+.cols{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.cols h4{margin:0;font-size:13px;color:var(--navy);display:flex;justify-content:space-between;align-items:baseline}
+.cols h4 small{font-size:11.5px;color:var(--text-muted);font-weight:500}
+.grupo-c{display:flex;flex-direction:column;gap:2px}
+.grupo-c .gt{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);font-weight:600;margin-bottom:4px}
+.ck{display:flex;align-items:flex-start;gap:9px;padding:6px 8px;border-radius:8px;font-size:13px;cursor:pointer}
+.ck:hover{background:var(--surface-hover)}
+.ck input{margin-top:3px;accent-color:#0C2D40}
+.ck small{display:block;font-size:11.5px;color:var(--text-muted);line-height:1.35}
+.ck .lst{font-size:10.5px;font-weight:600;color:var(--green-fuerte);background:var(--green-bg);border-radius:999px;padding:0 7px;margin-left:4px;white-space:nowrap}
+.ck.lock{cursor:default;opacity:.85}
+
+.xl-win{background:#fff;border:1px solid #C8CDD3;border-radius:10px;overflow:hidden;box-shadow:0 10px 30px -12px rgba(12,45,64,.35);color:#1F2328;font-family:'Segoe UI',system-ui,sans-serif;font-size:12.5px}
+.xl-tit{background:#107C41;color:#fff;height:34px;display:flex;align-items:center;gap:10px;padding:0 12px;font-size:12.5px}
+.xl-tit .dots{display:flex;gap:6px}.xl-tit .dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.45);display:block}
+.xl-tit b{font-weight:600;margin:0 auto}
+.xl-fx{display:flex;align-items:center;border-bottom:1px solid #D6D6D6;height:26px;font-size:12px;background:#fff}
+.xl-fx .ref{width:70px;border-right:1px solid #D6D6D6;padding:0 8px;color:#444}
+.xl-fx .f{padding:0 8px;color:#555;font-style:italic}
+.xl-grid{overflow-x:auto;min-height:330px}
+.xl-grid table{border-collapse:collapse;min-width:100%;white-space:nowrap}
+.xl-grid th,.xl-grid td{border:1px solid #E1E1E1;padding:4px 8px;height:24px}
+.xl-grid .col th{background:#F3F3F3;color:#555;font-weight:400;text-align:center;font-size:11.5px}
+.xl-grid td.rn{background:#F3F3F3;color:#555;text-align:center;width:34px;font-size:11.5px}
+.xl-grid tr.cab td{font-weight:700}
+.xl-grid tr.cab td.req{background:#0C2D40;color:#fff}
+.xl-grid tr.cab td.lee{background:#DFE6EE;color:#334155}
+.xl-grid tr.cab td.marca{background:#00E091;color:#0C2D40}
+.xl-grid td.si{color:#00875A;font-weight:700;text-align:center}
+.xl-grid td.act{outline:2px solid #107C41;outline-offset:-2px;position:relative;padding-right:22px}
+.xl-grid td.act::after{content:"▾";position:absolute;right:0;top:0;bottom:0;width:16px;background:#F3F3F3;border-left:1px solid #C8CDD3;font-size:10px;display:grid;place-items:center;color:#444}
+.xl-drop{position:absolute;left:-2px;top:100%;z-index:3;background:#fff;border:1px solid #C8CDD3;box-shadow:0 6px 16px rgba(0,0,0,.15);font-size:12px;font-weight:400;color:#1F2328;text-align:left;min-width:calc(100% + 4px)}
+.xl-drop div{padding:3px 12px}.xl-drop div.sel{background:#D3F0E0}
+.xl-hojas{display:flex;align-items:center;gap:2px;background:#F3F3F3;border-top:1px solid #D6D6D6;height:30px;padding:0 8px}
+.xl-hojas button{border:0;background:transparent;height:26px;padding:0 14px;font-size:12px;color:#444;font-family:inherit}
+.xl-hojas button.on{background:#fff;color:#107C41;font-weight:600;border-bottom:2px solid #107C41}
+.xl-inst{padding:16px 20px;font-size:13px;line-height:1.6;color:#1F2328;min-height:330px}
+.xl-inst h4{margin:0 0 6px;font-size:15px;color:#107C41}
+.xl-inst ol{margin:6px 0 10px;padding-left:20px}
+.xl-listas{min-height:330px;overflow-x:auto}
+.xl-listas table{border-collapse:collapse}
+.xl-listas td,.xl-listas th{border:1px solid #E1E1E1;padding:3px 10px;height:22px;white-space:nowrap}
+.xl-listas th{background:#DFE6EE;font-weight:700;text-align:left}
+.resumen-xl{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;font-size:12.5px;color:var(--text-muted)}
+.resumen-xl b{color:var(--navy)}
+
+/* ── Columnas ── */
+.map{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.map-cab,.map-fila{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1.1fr) minmax(0,1.3fr) 110px;gap:12px;align-items:center;padding:0 16px}
+.map-cab{height:36px;background:var(--table-head-bg);font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--text-muted)}
+.map-fila{min-height:58px;border-top:1px solid var(--border);font-size:13px;padding-top:8px;padding-bottom:8px}
+.map-cab+.map-fila{border-top:0}
+.map-fila .col-x{font-weight:600;color:var(--navy);font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--surface-hover);border-radius:6px;padding:3px 8px;justify-self:start}
+.map-fila .flecha{color:var(--icon-muted);text-align:center}
+.map-fila select{height:34px;border:1px solid var(--border-soft);border-radius:8px;padding:0 8px;font-size:13px;background:var(--surface);color:var(--text);width:100%}
+.map-fila.no select{color:var(--text-muted)}
+.map-fila .ejem{font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-fila .ejem b{color:var(--rojo);font-weight:600}
+@media(max-width:800px){.map-cab{display:none}.map-fila{grid-template-columns:1fr 1fr}.map-fila .flecha{display:none}}
+
+/* ── Revisar y corregir ── */
+.resumen{display:flex;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:14px;margin-bottom:14px}
+.resumen>div{flex:1 1 150px;padding:12px 18px;display:flex;flex-direction:column;gap:2px}
+.resumen>div+div{border-left:1px solid var(--border)}
+.r-num{font-size:20px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.r-num.ok{color:var(--green-fuerte)} .r-num.am{color:var(--rojo)}
+.r-lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);font-weight:600}
+.fix{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.fix-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.fix-cab h3{margin:0;font-size:14px;color:var(--navy)}
+.fix-cab p{margin:0;font-size:12.5px;color:var(--text-muted);flex:1 1 300px}
+.fix-fila{display:grid;grid-template-columns:150px minmax(0,1fr) 22px minmax(0,1.2fr) 130px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--border);font-size:13px}
+.fix-fila .campo-l{font-size:11.5px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.fix-fila .malo{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--rojo);background:var(--rojo-bg);border-radius:6px;padding:3px 8px;justify-self:start}
+.fix-fila .malo small{color:var(--text-muted);font-family:'Poppins',sans-serif;margin-left:8px}
+.fix-fila .flecha{color:var(--icon-muted);text-align:center}
+.fix-fila select{height:32px;border:1px solid var(--green-fuerte);border-radius:8px;padding:0 8px;font-size:13px;background:var(--green-tint);color:var(--navy);width:100%}
+.fix-ok{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--green-fuerte);font-weight:600;padding:6px 0}
+@media(max-width:800px){.fix-fila{grid-template-columns:1fr 1fr}.fix-fila .flecha{display:none}}
+
+.filtros{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.fil{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--border-soft);background:var(--surface);color:var(--text-muted);font-size:12.5px;font-weight:500}
+.fil b{margin-left:4px;color:var(--navy);font-weight:600}
+.fil.on{background:var(--navy);border-color:var(--navy);color:var(--surface)}
+.fil.on b{color:var(--green)}
+.fil.rojo b{color:var(--rojo)}
+.fil.rojo.on b{color:#FCA5A5}
+.filtros .der-f{margin-left:auto}
+.hoja{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:auto;max-height:560px}
+.hoja table{border-collapse:separate;border-spacing:0;width:100%;min-width:1060px;font-size:12.5px}
+.hoja th{position:sticky;top:0;z-index:2;background:var(--table-head-bg);text-align:left;padding:8px 10px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted);font-weight:600;white-space:nowrap;border-bottom:1px solid var(--border)}
+.hoja th small{display:block;text-transform:none;letter-spacing:0;font-weight:500;font-size:10.5px;color:var(--green-fuerte)}
+.hoja td{padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:middle;height:46px}
+.hoja tr:last-child td{border-bottom:0}
+.hoja td.n{color:var(--text-muted);width:46px;font-variant-numeric:tabular-nums}
+.hoja td:nth-child(3){white-space:nowrap}
+.hoja td:nth-child(8){min-width:168px}
+.hoja td:nth-child(7),.hoja th:nth-child(7){width:56px;padding-left:4px;padding-right:4px}
+.hoja td.mal{background:var(--rojo-bg);box-shadow:inset 0 0 0 1.5px rgba(185,28,28,.45)}
+.hoja td.dif{background:var(--ambar-bg);box-shadow:inset 0 0 0 1.5px rgba(180,83,9,.4)}
+.hoja td.arreglado{background:var(--green-bg)}
+.hoja td.arreglado .ant{display:block;font-size:10.5px;color:var(--text-muted);text-decoration:line-through}
+.hoja td small.so{display:block;font-size:10.5px;color:var(--ambar);font-weight:600}
+.hoja select.celda{height:30px;width:100%;min-width:138px;border:1px solid rgba(185,28,28,.5);border-radius:7px;background:var(--surface);color:var(--rojo);font-size:12.5px;padding:0 6px;font-weight:500}
+.hoja tr.fuera td{color:var(--text-muted);background:var(--surface-hover)}
+.hoja .ci-in{display:flex;gap:6px}
+.hoja .ci-in input{width:88px;height:30px;border:1px solid rgba(185,28,28,.5);border-radius:7px;padding:0 8px;font-size:12.5px;background:var(--surface);color:var(--text)}
+.chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.chip.ok{background:var(--green-bg);color:var(--green-fuerte)}
+.chip.am{background:var(--ambar-bg);color:var(--ambar)}
+.chip.rojo{background:var(--rojo-bg);color:var(--rojo)}
+.chip.gris{background:var(--surface-hover);color:var(--text-muted)}
+.chip.lila{background:rgba(124,58,237,.1);color:#7C3AED}
+.est select{height:30px;border:1px solid rgba(180,83,9,.5);border-radius:7px;background:var(--surface);font-size:12px;color:var(--ambar);padding:0 6px;font-weight:500}
+.leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text-muted);margin:10px 2px 0}
+.leyenda span{display:inline-flex;align-items:center;gap:6px}
+.leyenda i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.pie-fijo{position:sticky;bottom:0;margin-top:16px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 -6px 20px -12px rgba(12,45,64,.25);z-index:5}
+.pie-fijo .txt{font-size:12.5px;color:var(--text-muted);flex:1 1 300px;line-height:1.45}
+.pie-fijo .txt b{color:var(--navy)}
+.pie-fijo .seg{flex:0 0 auto}
+.pie-fijo .seg button{flex:0 0 auto}
+
+/* ── Tablas simples ── */
+.tabla{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.t-cab,.t-fila{display:grid;align-items:center;gap:12px;padding:0 16px}
+.t-cab{height:36px;background:var(--table-head-bg);font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--text-muted)}
+.t-fila{min-height:52px;border-top:1px solid var(--border);font-size:13px;padding-top:8px;padding-bottom:8px}
+.t-cab+.t-fila{border-top:0}
+.g-pers{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) 90px}
+@media(max-width:760px){.g-pers{grid-template-columns:minmax(0,1fr) 90px}.g-pers>:nth-child(2),.g-pers>:nth-child(3){display:none}}
+.persona{display:flex;align-items:center;gap:9px;min-width:0}
+.persona .av{width:30px;height:30px;font-size:10.5px;flex:none}
+.persona b{font-weight:600;color:var(--navy);font-size:13px;display:block}
+.persona small{font-size:11.5px;color:var(--text-muted)}
+.t-pie{padding:10px 16px;border-top:1px solid var(--border);font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.archivo{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:10px 12px;font-size:12.5px;flex-wrap:wrap}
+.archivo .ic{width:34px;height:34px;border-radius:8px;background:#E7F6EE;color:#15803D;display:grid;place-items:center}
+.archivo small{display:block;color:var(--text-muted);font-size:11.5px}
+.archivo .acc{margin-left:auto;display:flex;gap:6px}
+.reparto{background:var(--input-bg);border:1px solid var(--border);border-radius:var(--r-md);padding:12px 14px;display:flex;flex-direction:column;gap:7px}
+.reparto .cab{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--text-muted)}
+.rep{display:grid;grid-template-columns:130px 1fr 40px;gap:10px;align-items:center;font-size:12.5px}
+.rep .bar{height:7px;border-radius:99px;background:var(--surface-hover);overflow:hidden}
+.rep .bar i{display:block;height:100%;background:var(--green-fuerte);border-radius:99px}
+.rep b{text-align:right;font-variant-numeric:tabular-nums}
+
+/* ── Criterios ── */
+.crit{display:flex;flex-direction:column;gap:6px}
+.cr{display:grid;grid-template-columns:150px auto minmax(0,1fr) 90px 22px;gap:10px;align-items:center;border:1px solid var(--border);border-radius:var(--r-md);padding:8px 10px;font-size:13px;background:var(--surface)}
+@media(max-width:700px){.cr{grid-template-columns:1fr auto}}
+.cr .l{font-weight:600;color:var(--navy)}
+.cr .es{color:var(--text-muted);font-size:12.5px}
+.cr .v{border:1px solid var(--border-soft);border-radius:8px;padding:5px 9px;background:var(--input-bg);font-size:12.5px;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cr .n{text-align:right;font-size:12px;color:var(--text-muted)}
+.cr .x{color:var(--icon-muted);text-align:center}
+.y{align-self:flex-start;margin-left:18px;font-size:11px;font-weight:700;color:var(--green-fuerte);text-transform:uppercase;letter-spacing:.06em}
+.grupo{border:1px solid var(--border-dark);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--input-bg)}
+.grupo .gcab{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:var(--navy)}
+.grupo .gcab span{font-weight:500;color:var(--text-muted)}
+.o-grupos{align-self:center;font-size:12px;font-weight:700;color:#7C3AED;background:rgba(124,58,237,.1);border-radius:999px;padding:2px 12px;text-transform:uppercase;letter-spacing:.06em}
+.mas-grupo{border:1.5px dashed var(--border-dark);border-radius:12px;background:transparent;color:var(--navy);font-weight:600;font-size:12.5px;height:40px}
+
+/* ── Para decidir ── */
+.dec{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+.dec h3{margin:0 0 6px;font-size:15px;color:var(--navy);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.dec h3 span{font-size:12px;color:var(--text-muted);font-weight:600}
+.dec h3 em{font-style:normal;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;background:#7C3AED;color:#fff;border-radius:999px;padding:1px 8px}
+.ops{display:flex;flex-direction:column;gap:6px}
+.op{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-radius:var(--r-md);padding:9px 12px;font-size:13px;line-height:1.5}
+.op.rec{border-color:var(--green-fuerte);background:var(--green-tint)}
+.op .tag{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--green-fuerte);white-space:nowrap;margin-top:2px;min-width:78px}
+.op b{color:var(--navy)}
+.refs{font-size:12.5px;color:var(--text-muted);line-height:1.6;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 18px}
+.refs b{color:var(--navy)}
+</style>
+</head>
+<body>
+
+<!-- ═══ Barra del ejemplo: no es parte del producto ═══ -->
+<div class="ej">
+  <b>Ejemplo v2 · A quién le toca · Subir la lista</b>
+  <div class="ej-sw" role="group" aria-label="Pantallas del ejemplo">
+    <button data-v="v1" aria-pressed="true">1 · Las formas</button>
+    <button data-v="vx" aria-pressed="false">2 · Armar la plantilla</button>
+    <button data-v="v2" aria-pressed="false">3 · Subir</button>
+    <button data-v="vm" aria-pressed="false">↳ Solo si es un Excel propio: Columnas</button>
+    <button data-v="v3" aria-pressed="false">4 · Revisar y corregir</button>
+    <button data-v="v4" aria-pressed="false">5 · Así queda</button>
+    <button data-v="v5" aria-pressed="false">Áreas y sucursales</button>
+    <button data-v="v6" aria-pressed="false">Para decidir</button>
+  </div>
+  <div class="ej-der">
+    <label>Nombre de la opción
+      <select id="nombreOp"><option>Desde un Excel</option><option>Subir una lista</option><option>Importar personas</option><option>Con un archivo</option></select>
+    </label>
+    <label>Ver como
+      <select id="tipo"><option value="bono">Bono</option><option value="desc">Descuento</option></select>
+    </label>
+  </div>
+</div>
+
+<div class="app">
+  <nav class="riel" aria-hidden="true">
+    <div class="logo">S</div>
+    <span><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
+    <span><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg></span>
+    <span class="on"><svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 9.5h.01M18 15.5h.01"/></svg></span>
+    <span><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg></span>
+  </nav>
+  <aside class="sub">
+    <div class="sub-cab">Remuneración</div>
+    <h6>MES A MES</h6>
+    <a href="#">Planillas</a>
+    <a href="#">Novedades</a>
+    <h6>LO QUE PAGA Y DESCUENTA LA EMPRESA</h6>
+    <a href="#" class="k-cat">Bonos de la empresa</a>
+    <a href="#" class="hijo on" id="navCat">Catálogo de bonos</a>
+    <a href="#" class="hijo">Carga mensual</a>
+    <a href="#">Préstamos y anticipos</a>
+    <h6>CONFIGURACIÓN</h6>
+    <a href="#">Parámetros</a>
+  </aside>
+
+  <div class="der">
+    <header class="top"><span class="emp">Distribuidora Andina S.R.L.</span><span class="tenue" style="font-size:12px">Ejemplo · datos ficticios</span><div class="yo"><span>Recursos Humanos</span><span class="av">RH</span></div></header>
+
+    <main class="main">
+
+<!-- ═══════════════ 1 · LAS FORMAS ═══════════════ -->
+<section id="v1">
+  <div class="miga"><a href="#" class="k-cat">Bonos de la empresa</a> › <b class="k-nombre">Bono de producción</b></div>
+  <h1 class="k-nombre">Bono de producción</h1>
+  <p class="sub-h1">En el bloque 3, «A quién le toca», se suma una cuarta forma de elegir a la gente: subir la lista desde un Excel.</p>
+  <div class="ed">
+    <div>
+      <div class="bloque cerrado"><div class="b-cab"><span class="b-n">1</span><h3 class="k-q">Qué bono es</h3><span class="b-res">Monto fijo · Bs 300 por mes</span></div></div>
+      <div class="bloque cerrado"><div class="b-cab"><span class="b-n">2</span><h3>Cuándo corre</h3><span class="b-res">Desde enero de 2027 · sin fin</span></div></div>
+      <div class="bloque">
+        <div class="b-cab"><span class="b-n">3</span><h3>A quién le toca</h3><span class="b-cuenta">Todavía nadie</span></div>
+        <div class="b-cuerpo">
+          <div class="seg">
+            <button>Toda la empresa</button><button>Según Organización</button><button>Solo con nombre</button>
+            <button class="on"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span class="nom-op">Desde un Excel</span><span class="nuevo">Nuevo</span></button>
+          </div>
+          <div class="vacio">
+            <div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13l2 2 4-4"/></svg></div>
+            <div>
+              <h5>Elija a la gente en un Excel, en tres pasos</h5>
+              <ol class="tres">
+                <li><span>1</span><div><b>Arme la plantilla</b>: elija las columnas (CI, nombre, sucursal, área, cargo…). Viene con todo el personal.</div></li>
+                <li><span>2</span><div>En Excel, <b>marque «Sí»</b> a quien le toca. Se puede filtrar por área o sucursal.</div></li>
+                <li><span>3</span><div><b>Súbala</b>. Souly le muestra lo que leyó en una tabla y le deja corregir lo que no coincide con Organización.</div></li>
+              </ol>
+              <div class="acc">
+                <button class="btn pri" data-ir="vx"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Armar la plantilla</button>
+                <button class="btn sec" data-ir="v2"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Ya tengo mi Excel</button>
+              </div>
+            </div>
+          </div>
+          <div class="compara">
+            <div><b>Según Organización</b>Se mueve sola: quien entra a Ventas o se cambia a Santa Cruz entra o sale del <span class="k-uno">bono</span> sin que nadie haga nada.</div>
+            <div><b><span class="nom-op">Desde un Excel</span></b>Una lista fija de personas: le toca a quien está en el archivo. Para listas que ya vienen armadas: un premio, una campaña, 180 nombres que mandó Gerencia.</div>
+          </div>
+        </div>
+      </div>
+      <div class="bloque cerrado"><div class="b-cab"><span class="b-n">4</span><h3>Quién carga</h3><span class="b-res">Solo en los variables</span></div></div>
+    </div>
+    <aside class="lado">
+      <h4>Así queda</h4>
+      <p><b class="k-nombre">Bono de producción</b>: Bs 300 por mes desde enero de 2027.</p>
+      <p class="tenue">Le toca a: <b>todavía nadie</b>.</p>
+      <hr>
+      <div class="fila-l"><span>Personas</span><b>0</b></div>
+      <button class="btn pri" disabled>Guardar</button>
+    </aside>
+  </div>
+</section>
+
+<!-- ═══════════════ 2 · ARMAR LA PLANTILLA ═══════════════ -->
+<section id="vx" hidden>
+  <div class="miga"><a href="#" class="k-cat">Bonos de la empresa</a> › <a href="#" class="k-nombre">Bono de producción</a> › <b>Armar la plantilla</b></div>
+  <button class="volver" data-ir="v1"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Volver al <span class="k-uno">bono</span></button>
+  <h1>Arme la plantilla</h1>
+  <p class="sub-h1">Elija qué columnas trae. A la derecha se ve el Excel tal como lo va a descargar. Sucursal, área y cargo vienen con una <b>lista desplegable con los nombres de Organización</b>, para que sea difícil escribirlos mal.</p>
+
+  <div class="arma">
+    <div class="cols">
+      <h4>Columnas <small id="cuentaCols">6 de 9</small></h4>
+      <div class="grupo-c">
+        <div class="gt">Para encontrar a la persona</div>
+        <label class="ck lock"><input type="checkbox" checked disabled data-c="ci"><span><b>CI</b><small>Siempre va: con esto Souly encuentra a cada uno.</small></span></label>
+        <label class="ck"><input type="checkbox" data-c="cod"><span>Código<small>El de la ficha. Para quien no tiene CI cargado.</small></span></label>
+      </div>
+      <div class="grupo-c">
+        <div class="gt">Para ubicarse y controlar</div>
+        <label class="ck"><input type="checkbox" checked data-c="nom"><span>Nombre completo</span></label>
+        <label class="ck"><input type="checkbox" checked data-c="suc"><span>Sucursal <span class="lst">con lista</span></span></label>
+        <label class="ck"><input type="checkbox" data-c="reg"><span>Regional <span class="lst">con lista</span></span></label>
+        <label class="ck"><input type="checkbox" checked data-c="area"><span>Área organizacional <span class="lst">con lista</span><small>Los niveles que su empresa tiene encendidos en Organización.</small></span></label>
+        <label class="ck"><input type="checkbox" data-c="ger"><span>Gerencia <span class="lst">con lista</span></span></label>
+        <label class="ck"><input type="checkbox" checked data-c="cargo"><span>Cargo <span class="lst">con lista</span></span></label>
+      </div>
+      <div class="grupo-c">
+        <div class="gt">Quién entra</div>
+        <label class="ck lock" id="ckAplica"><input type="checkbox" checked disabled data-c="toca"><span><b>¿Aplica?</b><small id="txtAplica"></small></span></label>
+      </div>
+      <div class="grupo-c">
+        <div class="gt">Con quién viene</div>
+        <div class="seg" id="conQuien"><button class="on" data-q="todos">Todo el personal</button><button data-q="vacia">Vacía</button></div>
+        <p class="nota" style="margin-top:6px"><span id="txtQuien">Las 412 personas activas, ordenadas por sucursal y área. Si el <span class="k-uno">bono</span> ya tiene gente, esas filas vienen con «Sí».</span></p>
+      </div>
+    </div>
+
+    <div>
+      <div class="xl-win">
+        <div class="xl-tit"><span class="dots"><i></i><i></i><i></i></span><b id="xlNombre">A quien le toca · Bono de produccion · 2026-12-07.xlsx</b></div>
+        <div class="xl-fx"><span class="ref" id="xlRef">E3</span><span class="f" id="xlF">Elija de la lista</span></div>
+        <div id="xlLista" class="xl-grid"><table id="xlTabla"></table></div>
+        <div id="xlInst" class="xl-inst" hidden>
+          <h4>Cómo llenar esta plantilla</h4>
+          <div><b class="k-nombre">Bono de producción</b> · Distribuidora Andina S.R.L. · descargada el 07/12/2026.</div>
+          <ol>
+            <li>Use los filtros de la fila 1 para encontrar a la gente (por sucursal, área o cargo).</li>
+            <li id="liAplica"></li>
+            <li>No cambie el <b>CI</b>: con eso Souly encuentra a cada persona.</li>
+            <li>Para sumar a alguien, agregue una fila al final. Sucursal, área y cargo se eligen de la lista desplegable.</li>
+            <li>Súbala en Souly › <span class="k-cat">Bonos de la empresa</span> › <span class="k-nombre">Bono de producción</span> › A quién le toca.</li>
+          </ol>
+          <div>Sucursal, área y cargo sirven para que usted se ubique y para que Souly <b>controle</b> que el CI sea de quien usted cree. Cambiarlos acá <b>no cambia</b> nada en Organización.</div>
+        </div>
+        <div id="xlSouly" class="xl-listas" hidden></div>
+        <div class="xl-hojas"><button class="on" data-h="lista">Lista</button><button data-h="inst">Cómo llenarla</button><button data-h="souly">Listas de Souly</button></div>
+      </div>
+      <div class="resumen-xl"><span id="resXl"></span><button class="btn pri"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Descargar el Excel</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 3 · SUBIR ═══════════════ -->
+<section id="v2" hidden>
+  <div class="miga"><a href="#" class="k-cat">Bonos de la empresa</a> › <a href="#" class="k-nombre">Bono de producción</a> › <b>Subir la lista</b></div>
+  <button class="volver" data-ir="v1"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Volver al <span class="k-uno">bono</span></button>
+  <h1>Suba la lista de a quién le toca</h1>
+  <p class="sub-h1">Sirve la plantilla de Souly o su propio Excel. Subirlo <b>no cambia nada todavía</b>: primero se ve en una tabla y se corrige.</p>
+  <div class="pasos"><div class="paso on"><span>1</span>El archivo</div><div class="paso"><span>2</span>Columnas</div><div class="paso"><span>3</span>Revisar y corregir</div></div>
+  <div class="dos-col">
+    <div class="tarjeta">
+      <h3>Elija el archivo</h3>
+      <p>Excel (.xlsx o .xls) o CSV. Si trae varias hojas, Souly le pregunta cuál.</p>
+      <div class="soltar">
+        <svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+        <b>Arrastre el archivo acá</b><small>o</small>
+        <button class="btn pri chico">Elegir el archivo</button>
+      </div>
+    </div>
+    <div class="tarjeta">
+      <h3>En el ejemplo</h3>
+      <p>Elija qué archivo subir para ver los dos caminos.</p>
+      <div class="camino">
+        <button data-ir="vm"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span><b>premio-produccion-dic.xlsx</b>Un Excel propio, con sus columnas («Carnet», «Ciudad», «Puesto»…). Souly pregunta qué es cada columna.</span></button>
+        <button data-ir="v3"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13l2 2 4-4"/></svg><span><b>A quien le toca · Bono de produccion.xlsx</b>La plantilla de Souly: ya sabe qué es cada columna y salta directo a revisar.</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 4 · COLUMNAS ═══════════════ -->
+<section id="vm" hidden>
+  <div class="miga"><a href="#" class="k-cat">Bonos de la empresa</a> › <a href="#" class="k-nombre">Bono de producción</a> › <b>Subir la lista</b></div>
+  <button class="volver" data-ir="v2"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Elegir otro archivo</button>
+  <h1>¿Qué es cada columna de su archivo?</h1>
+  <p class="nota" style="margin:0 0 10px"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Esta pantalla <b>solo aparece cuando el archivo no es la plantilla de Souly</b> (un Excel que ya tenía, con sus propios títulos). Con la plantilla armada en Souly se salta y va directo a revisar.</span></p>
+  <p class="sub-h1">Souly reconoció 6 de las 7 columnas de <b>premio-produccion-dic.xlsx</b>. Revise y cambie lo que haga falta. A la derecha, lo que trae cada columna en sus primeras filas.</p>
+  <div class="pasos"><div class="paso hecho"><span>✓</span>El archivo</div><div class="paso on"><span>2</span>Columnas</div><div class="paso"><span>3</span>Revisar y corregir</div></div>
+
+  <div class="map">
+    <div class="map-cab"><span>Columna de su archivo</span><span></span><span>En Souly es</span><span>Lo que trae</span><span></span></div>
+    <div class="map-fila"><span class="col-x">Carnet</span><span class="flecha">→</span><select><option selected>CI</option><option>Código</option><option>No usar</option></select><span class="ejem">6543210 · 8812307 SC · 4410982 · 6120877</span><span class="chip ok">Reconocida</span></div>
+    <div class="map-fila"><span class="col-x">Nombre y apellido</span><span class="flecha">→</span><select><option selected>Nombre completo</option><option>No usar</option></select><span class="ejem">Rosa Mamani · Daniela Rojas · Ana María Choque</span><span class="chip ok">Reconocida</span></div>
+    <div class="map-fila"><span class="col-x">Ciudad</span><span class="flecha">→</span><select><option selected>Sucursal</option><option>Regional</option><option>No usar</option></select><span class="ejem">Santa Cruz · <b>Sta. Cruz</b> · Cochabamba · El Alto</span><span class="chip ok">Reconocida</span></div>
+    <div class="map-fila"><span class="col-x">Área</span><span class="flecha">→</span><select><option selected>Área organizacional</option><option>Gerencia</option><option>No usar</option></select><span class="ejem">Ventas · <b>Almacen</b> · <b>Logistica</b> · <b>Vtas</b></span><span class="chip ok">Reconocida</span></div>
+    <div class="map-fila"><span class="col-x">Puesto</span><span class="flecha">→</span><select><option selected>Cargo</option><option>No usar</option></select><span class="ejem">Vendedora · Asistente de ventas · <b>Almacenero 2</b></span><span class="chip ok">Reconocida</span></div>
+    <div class="map-fila"><span class="col-x">Premio</span><span class="flecha">→</span><select><option selected>¿Aplica?</option><option>No usar</option></select><span class="ejem">Sí · Sí · Sí · No</span><span class="chip ok">Reconocida</span></div>
+    <div class="map-fila no"><span class="col-x">Observación</span><span class="flecha">→</span><select><option selected>No usar</option><option>CI</option><option>Nombre completo</option></select><span class="ejem">ok jefe · revisar · (vacío)</span><span class="chip gris">Se ignora</span></div>
+  </div>
+  <p class="nota" style="margin-top:10px"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Lo único obligatorio es una columna de <b>CI</b> o de <b>Código</b>. Las palabras en rojo no están escritas como en Organización: se corrigen en el paso siguiente. Si sube la plantilla de Souly, este paso se salta solo.</span></p>
+  <div class="pie-fijo">
+    <span class="txt"><b>6 columnas</b> se van a leer · 1 se ignora · 412 filas, <b>196</b> con «Sí» en «Premio».</span>
+    <button class="btn sec" data-ir="v2">Atrás</button>
+    <button class="btn pri" data-ir="v3">Seguir: revisar los datos</button>
+  </div>
+</section>
+
+<!-- ═══════════════ 5 · REVISAR Y CORREGIR ═══════════════ -->
+<section id="v3" hidden>
+  <div class="miga"><a href="#" class="k-cat">Bonos de la empresa</a> › <a href="#" class="k-nombre">Bono de producción</a> › <b>Subir la lista</b></div>
+  <button class="volver" data-ir="vm"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Volver a las columnas</button>
+  <h1>Revise y corrija lo que subió</h1>
+  <p class="sub-h1">Es su archivo, en una tabla. Lo que no está escrito como en Organización sale en <b style="color:var(--rojo)">rojo</b>: elija el nombre correcto de la lista. Lo que existe pero no coincide con la ficha de la persona sale en <b style="color:var(--ambar)">ámbar</b>. Corregir acá <b>no cambia nada en Organización</b>.</p>
+  <div class="pasos"><div class="paso hecho"><span>✓</span>El archivo</div><div class="paso hecho"><span>✓</span>Columnas</div><div class="paso on"><span>3</span>Revisar y corregir</div></div>
+
+  <div class="resumen">
+    <div><span class="r-lbl">Con «Sí»</span><span class="r-num">196</span></div>
+    <div><span class="r-lbl">Listas</span><span class="r-num ok" id="kListas">–</span></div>
+    <div><span class="r-lbl">Por corregir</span><span class="r-num am" id="kCorregir">–</span></div>
+    <div><span class="r-lbl">No entran</span><span class="r-num" id="kFuera">–</span></div>
+  </div>
+
+  <div class="fix" id="fix">
+    <div class="fix-cab"><h3>Corregir de una vez</h3><p>Los nombres que no están en Organización, agrupados. Souly propone el más parecido; corrija todas las filas con un clic.</p><button class="btn sec chico" id="fixTodo">Usar todas las propuestas</button></div>
+    <div id="fixLista"></div>
+  </div>
+
+  <div class="filtros" role="tablist">
+    <button class="fil rojo on" data-f="corregir">Por corregir <b id="fCorregir">–</b></button>
+    <button class="fil" data-f="todas">Todas <b>196</b></button>
+    <button class="fil" data-f="corregida">Corregidas <b id="fCorregidas">0</b></button>
+    <button class="fil" data-f="fuera">No entran <b id="fFuera">–</b></button>
+    <button class="link der-f">Descargar el archivo corregido</button>
+  </div>
+  <div class="hoja"><table>
+    <thead><tr><th>Fila</th><th>CI</th><th>Nombre</th><th>Sucursal<small>de Organización</small></th><th>Área organizacional<small>de Organización</small></th><th>Cargo<small>de Organización</small></th><th>¿Aplica?</th><th>Estado</th></tr></thead>
+    <tbody id="hojaBody"></tbody>
+  </table></div>
+  <div class="leyenda">
+    <span><i style="background:var(--rojo-bg);box-shadow:inset 0 0 0 1.5px rgba(185,28,28,.45)"></i>No está en Organización: elija de la lista</span>
+    <span><i style="background:var(--ambar-bg);box-shadow:inset 0 0 0 1.5px rgba(180,83,9,.4)"></i>Existe, pero la ficha dice otra cosa</span>
+    <span><i style="background:var(--green-bg)"></i>Corregida</span>
+    <span id="pagTxt"></span>
+  </div>
+
+  <div class="pie-fijo">
+    <span class="txt" id="pieTxt"></span>
+    <div class="seg"><button class="on">Reemplazar la lista</button><button>Sumar a la lista</button></div>
+    <button class="btn sec" data-ir="v1">Cancelar</button>
+    <button class="btn pri" data-ir="v4" id="btnUsar">Usar estas personas</button>
+  </div>
+</section>
+
+<!-- ═══════════════ 6 · ASÍ QUEDA ═══════════════ -->
+<section id="v4" hidden>
+  <div class="miga"><a href="#" class="k-cat">Bonos de la empresa</a> › <b class="k-nombre">Bono de producción</b></div>
+  <div class="aviso verde" style="margin-bottom:14px"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><span><b>Se cargaron 193 personas</b> desde premio-produccion-dic.xlsx, con 11 celdas corregidas. Todavía falta guardar el <span class="k-uno">bono</span>.</span><span class="acc"><button class="link">Deshacer</button><button class="link" style="color:var(--text-muted)">Cerrar</button></span></div>
+  <h1 class="k-nombre">Bono de producción</h1>
+  <p class="sub-h1">De vuelta en el <span class="k-uno">bono</span>, con la lista cargada.</p>
+  <div class="ed">
+    <div>
+      <div class="bloque cerrado"><div class="b-cab"><span class="b-n">1</span><h3 class="k-q">Qué bono es</h3><span class="b-res">Monto fijo · Bs 300 por mes</span></div></div>
+      <div class="bloque cerrado"><div class="b-cab"><span class="b-n">2</span><h3>Cuándo corre</h3><span class="b-res">Desde enero de 2027 · sin fin</span></div></div>
+      <div class="bloque">
+        <div class="b-cab"><span class="b-n">3</span><h3>A quién le toca</h3><span class="b-cuenta">193 personas</span></div>
+        <div class="b-cuerpo">
+          <div class="seg">
+            <button>Toda la empresa</button><button>Según Organización</button><button>Solo con nombre</button>
+            <button class="on"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span class="nom-op">Desde un Excel</span></button>
+          </div>
+          <p class="oracion">Le toca a las <b>193 personas</b> de la lista <b>premio-produccion-dic.xlsx</b>, subida el 07/12/2026.</p>
+          <div class="archivo">
+            <span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span>
+            <span><b>premio-produccion-dic.xlsx</b><small>Subido por Recursos Humanos el 07/12/2026 · 196 con «Sí», 193 entran, 11 celdas corregidas</small></span>
+            <span class="acc"><button class="btn sec chico" data-ir="v2">Subir otra vez</button><button class="btn sec chico">Descargar la lista</button></span>
+          </div>
+          <div class="tabla">
+            <div class="t-cab g-pers"><span>Persona</span><span>Sucursal</span><span>Área</span><span></span></div>
+            <div id="tablaQueda"></div>
+            <div class="t-pie"><span>Se ven 6 de 193</span><button class="link">Excluir personas</button></div>
+          </div>
+          <div class="aviso ambar"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17h.01"/></svg><span><b>Esta lista no se mueve sola.</b> Si alguien de la lista se cambia de sucursal o de área, sigue en el <span class="k-uno">bono</span>. Si se va de la empresa, sale solo y Souly lo avisa en «Por resolver».</span></div>
+          <div class="reparto">
+            <div class="cab"><span>Cómo se reparten · por sucursal</span><span>193</span></div>
+            <div class="rep"><span>Santa Cruz</span><span class="bar"><i style="width:44%"></i></span><b>85</b></div>
+            <div class="rep"><span>Cochabamba</span><span class="bar"><i style="width:27%"></i></span><b>53</b></div>
+            <div class="rep"><span>La Paz</span><span class="bar"><i style="width:17%"></i></span><b>32</b></div>
+            <div class="rep"><span>El Alto</span><span class="bar"><i style="width:12%"></i></span><b>23</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="bloque cerrado"><div class="b-cab"><span class="b-n">4</span><h3>Quién carga</h3><span class="b-res">Solo en los variables</span></div></div>
+    </div>
+    <aside class="lado">
+      <h4>Así queda</h4>
+      <p><b class="k-nombre">Bono de producción</b>: Bs 300 por mes desde enero de 2027.</p>
+      <p>Le toca a <b>193 personas</b> de una lista subida desde Excel.</p>
+      <hr>
+      <div class="fila-l"><span>Personas</span><b>193</b></div>
+      <div class="fila-l"><span class="k-costo">Costo por mes</span><b>Bs 57.900</b></div>
+      <div class="fila-l" id="filaCaja"><span>Con Caja y aporte patronal</span><b>≈ Bs 68.400</b></div>
+      <button class="btn pri">Guardar</button>
+      <p class="tenue" style="font-size:12px">En el historial queda: «Subió la lista premio-produccion-dic.xlsx: 193 personas, 11 celdas corregidas». El archivo se guarda para ver después qué se subió.</p>
+    </aside>
+  </div>
+</section>
+
+<!-- ═══════════════ ÁREAS Y SUCURSALES ═══════════════ -->
+<section id="v5" hidden>
+  <div class="miga"><a href="#" class="k-cat">Bonos de la empresa</a> › <b class="k-nombre">Bono de producción</b></div>
+  <h1>Su ejemplo: 5 áreas y, de esas, 2 sucursales</h1>
+  <p class="sub-h1">Esto no necesita un Excel. «Según Organización» ya lo hace hoy: entre criterios es <b>y</b>, dentro de un criterio es <b>o</b>. Lo de abajo es para cuando cada área va con <b>sus propias</b> sucursales.</p>
+  <div class="ed">
+    <div>
+      <div class="bloque">
+        <div class="b-cab"><span class="b-n">3</span><h3>A quién le toca</h3><span class="chip ok" style="margin-left:auto">Ya existe en el prototipo</span></div>
+        <div class="b-cuerpo">
+          <div class="seg"><button>Toda la empresa</button><button class="on">Según Organización</button><button>Solo con nombre</button><button><span class="nom-op">Desde un Excel</span></button></div>
+          <div class="crit">
+            <div class="cr"><span class="l">Área organizacional</span><span class="es">es una de</span><span class="v">Ventas, Logística, Almacén, Calidad y Finanzas</span><span class="n">212 personas</span><span class="x">×</span></div>
+            <div class="y">y</div>
+            <div class="cr"><span class="l">Sucursal</span><span class="es">es una de</span><span class="v">Santa Cruz, Cochabamba</span><span class="n">340 personas</span><span class="x">×</span></div>
+            <button class="btn sec chico" style="align-self:flex-start;margin-top:4px">+ Agregar criterio</button>
+          </div>
+          <p class="oracion">Le toca a quien está en <b>Ventas</b>, <b>Logística</b>, <b>Almacén</b>, <b>Calidad</b><i> o </i><b>Finanzas</b><i> y </i>trabaja en <b>Santa Cruz</b><i> o </i><b>Cochabamba</b>: <b>134 personas</b>.</p>
+        </div>
+      </div>
+      <div class="bloque">
+        <div class="b-cab"><span class="b-n">3</span><h3>A quién le toca · con grupos</h3><span class="chip lila" style="margin-left:auto">Propuesta</span></div>
+        <div class="b-cuerpo">
+          <p class="nota"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Lo que hoy <b>no</b> se puede: «Ventas solo en Santa Cruz, y Almacén y Logística solo en Cochabamba y El Alto». La salida: <b>grupos</b>, unidos por «o».</span></p>
+          <div class="grupo">
+            <div class="gcab">Grupo 1 <span>48 personas</span></div>
+            <div class="cr"><span class="l">Área organizacional</span><span class="es">es</span><span class="v">Ventas</span><span class="n">96</span><span class="x">×</span></div>
+            <div class="y">y</div>
+            <div class="cr"><span class="l">Sucursal</span><span class="es">es</span><span class="v">Santa Cruz</span><span class="n">230</span><span class="x">×</span></div>
+          </div>
+          <div class="o-grupos">o</div>
+          <div class="grupo">
+            <div class="gcab">Grupo 2 <span>57 personas</span></div>
+            <div class="cr"><span class="l">Área organizacional</span><span class="es">es una de</span><span class="v">Almacén, Logística</span><span class="n">104</span><span class="x">×</span></div>
+            <div class="y">y</div>
+            <div class="cr"><span class="l">Sucursal</span><span class="es">es una de</span><span class="v">Cochabamba, El Alto</span><span class="n">161</span><span class="x">×</span></div>
+          </div>
+          <button class="mas-grupo">+ Agregar otro grupo</button>
+          <p class="oracion">Le toca a <b>Ventas</b> en <b>Santa Cruz</b><i> o </i>a <b>Almacén</b> y <b>Logística</b> en <b>Cochabamba</b> o <b>El Alto</b>: <b>105 personas</b>.</p>
+        </div>
+      </div>
+    </div>
+    <aside class="lado">
+      <h4>Cuál usar</h4>
+      <p><b>Una regla</b>: cuando todas las áreas van con las mismas sucursales. Es su ejemplo.</p>
+      <p><b>Grupos</b>: cuando cada área va con sus propias sucursales.</p>
+      <p><b><span class="nom-op">Desde un Excel</span></b>: cuando la lista ya viene armada con nombres.</p>
+      <hr>
+      <p class="tenue" style="font-size:12px">Las dos primeras se mueven solas cuando alguien cambia de área o de sucursal. El Excel, no.</p>
+    </aside>
+  </div>
+</section>
+
+<!-- ═══════════════ PARA DECIDIR ═══════════════ -->
+<section id="v6" hidden>
+  <h1>Para decidir antes de pasarlo al prototipo</h1>
+  <p class="sub-h1">Ocho preguntas. En cada una está marcada la que recomiendo; vale igual para bonos y descuentos, porque usan el mismo bloque.</p>
+
+  <div class="dec">
+    <h3>1 · ¿Qué hacen Sucursal, Área y Cargo del Excel? <em>Nueva</em></h3>
+    <div class="ops">
+      <div class="op rec"><span class="tag">Recomiendo</span><span><b>Controlan, no deciden.</b> A quién le toca lo dice el CI. Sucursal, área y cargo sirven para ubicarse en el Excel y para que Souly avise si el CI es de otra persona (la fila sale en ámbar). Corregirlos en la tabla cambia el archivo, <b>nunca Organización</b>.</span></div>
+      <div class="op"><span class="tag"></span><span>Que una fila sin CI («Ventas · Santa Cruz») signifique «toda esa gente». Eso ya es «Según Organización», y mezclar los dos en un Excel confunde.</span></div>
+    </div>
+  </div>
+  <div class="dec">
+    <h3>2 · ¿Se puede seguir con filas sin corregir? <em>Nueva</em></h3>
+    <div class="ops">
+      <div class="op rec"><span class="tag">Recomiendo</span><span><b>Sí.</b> Las filas por corregir quedan afuera y el botón dice cuántas entran. Se pueden descargar para arreglarlas y subirlas con «Sumar a la lista».</span></div>
+      <div class="op"><span class="tag"></span><span>No dejar seguir hasta que esté todo corregido. Más seguro, pero una sola fila mala frena a las otras 190.</span></div>
+    </div>
+  </div>
+  <div class="dec">
+    <h3>3 · ¿La plantilla trae listas desplegables? <em>Nueva</em></h3>
+    <div class="ops">
+      <div class="op rec"><span class="tag">Recomiendo</span><span><b>Sí</b>, en sucursal, área y cargo, con los nombres de Organización (en una hoja «Listas de Souly»). Prevenir es mejor que corregir: los errores que llegan son los de Excels propios.</span></div>
+      <div class="op"><span class="tag"></span><span>Sin listas. Más simple de generar, pero se vuelve a escribir «Logistica» y «Vtas».</span></div>
+    </div>
+  </div>
+  <div class="dec">
+    <h3>4 · ¿Cómo se llama la opción? <span>Usted pidió que no diga «lote»</span></h3>
+    <div class="ops">
+      <div class="op rec"><span class="tag">Recomiendo</span><span><b>Desde un Excel</b>. Dice qué hay que tener en la mano.</span></div>
+      <div class="op"><span class="tag"></span><span><b>Subir una lista</b> o <b>Importar personas</b>. Se pueden probar arriba, en «Nombre de la opción».</span></div>
+    </div>
+  </div>
+  <div class="dec">
+    <h3>5 · ¿La lista del Excel queda fija?</h3>
+    <div class="ops">
+      <div class="op rec"><span class="tag">Recomiendo</span><span><b>Sí, fija.</b> Quien se va de la empresa sale solo y se avisa. Si quiere que se mueva sola, eso es «Según Organización».</span></div>
+    </div>
+  </div>
+  <div class="dec">
+    <h3>6 · Si el <span class="k-uno">bono</span> ya tenía gente y se sube otro Excel</h3>
+    <div class="ops">
+      <div class="op rec"><span class="tag">Recomiendo</span><span><b>Preguntar cada vez</b>, con «Reemplazar la lista» marcado. Y un «Deshacer» en el aviso de que se cargó.</span></div>
+    </div>
+  </div>
+  <div class="dec">
+    <h3>7 · ¿El Excel trae también el monto de cada uno?</h3>
+    <div class="ops">
+      <div class="op rec"><span class="tag">Recomiendo</span><span><b>No, acá solo a quién le toca.</b> Los montos que cambian por persona ya se suben en «Carga mensual».</span></div>
+    </div>
+  </div>
+  <div class="dec">
+    <h3>8 · ¿Sumamos los grupos a «Según Organización»?</h3>
+    <div class="ops">
+      <div class="op rec"><span class="tag">Recomiendo</span><span><b>Sí, pero después del Excel.</b> Su ejemplo de 5 áreas y 2 sucursales ya sale con una regla.</span></div>
+    </div>
+  </div>
+
+  <div class="refs"><b>De dónde sale cada idea (Refero):</b> elegir columnas por grupos antes de descargar — TravelPerk, «Download report». Reconocer las columnas del archivo y marcar las no reconocidas — Mailchimp, «Match column labels». Ver ejemplos de lo que trae cada columna — Rox, «Map your columns». Pestañas con cuántas filas están bien y cuántas no — Resend, «All · Valid · Error». Aviso de éxito con «Deshacer» — Acuity. Corregir un valor eligiéndolo de una lista y corregir todos los iguales de una vez — no aparece en Refero: es propuesta propia, como lo hacen las herramientas especializadas en importar datos.</div>
+</section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s)
+const $$ = s => [...document.querySelectorAll(s)]
+const vistas = ['v1','vx','v2','vm','v3','v4','v5','v6']
+function ir(v){
+  vistas.forEach(id => document.getElementById(id).hidden = id !== v)
+  $$('.ej-sw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v))
+  window.scrollTo({top:0})
+}
+$$('.ej-sw button').forEach(b => b.onclick = () => ir(b.dataset.v))
+document.addEventListener('click', e => { const t = e.target.closest('[data-ir]'); if (t){ e.preventDefault(); ir(t.dataset.ir) } })
+$$('a[href="#"]').forEach(a => a.addEventListener('click', e => e.preventDefault()))
+$('#nombreOp').onchange = e => $$('.nom-op').forEach(s => s.textContent = e.target.value)
+
+/* ── Bono o descuento ── */
+const T = {
+  bono: { uno:'bono', nombre:'Bono de producción', cat:'Bonos de la empresa', q:'Qué bono es', nav:'Catálogo de bonos', arch:'Bono de produccion' },
+  desc: { uno:'descuento', nombre:'Descuento de uniforme', cat:'Descuentos de la empresa', q:'Qué descuento es', nav:'Catálogo de descuentos', arch:'Descuento de uniforme' },
+}
+let tipo = 'bono'
+$('#tipo').onchange = e => {
+  tipo = e.target.value; const t = T[tipo]
+  $$('.k-uno').forEach(s => s.textContent = t.uno)
+  $$('.k-nombre').forEach(s => s.textContent = t.nombre)
+  $$('.k-cat').forEach(s => s.textContent = t.cat)
+  $$('.k-q').forEach(s => s.textContent = t.q)
+  $$('.k-costo').forEach(s => s.textContent = tipo === 'bono' ? 'Costo por mes' : 'Descuenta por mes')
+  $('#navCat').textContent = t.nav
+  $('#filaCaja').hidden = tipo !== 'bono'
+  $('#xlNombre').textContent = `A quien le toca · ${t.arch} · 2026-12-07.xlsx`
+  ajustarAplica(); pintarPlantilla(); pintarHoja()
+}
+
+/* ── Lo que hay en Organización (ficticio) ── */
+const ORG = {
+  suc: ['Santa Cruz','Cochabamba','La Paz','El Alto','Tarija'],
+  reg: ['Oriente','Valles','Occidente'],
+  area: ['Ventas','Logística','Almacén','Calidad','Finanzas','Recursos Humanos','Sistemas'],
+  ger: ['Gerencia Comercial','Gerencia de Operaciones','Gerencia Administrativa'],
+  cargo: ['Vendedora','Vendedor','Asistente de ventas','Cajera','Almacenero I','Almacenero II','Operador de equipos','Chofer repartidor','Despachador','Analista de calidad','Auxiliar contable','Asistente de RRHH'],
+}
+
+/* ── 2 · Armar la plantilla ── */
+const COLS = [
+  { k:'ci', l:'CI', clase:'req' }, { k:'cod', l:'Código', clase:'req' }, { k:'nom', l:'Nombre completo', clase:'lee' },
+  { k:'suc', l:'Sucursal', clase:'lee', lista:true }, { k:'reg', l:'Regional', clase:'lee', lista:true },
+  { k:'area', l:'Área organizacional', clase:'lee', lista:true }, { k:'ger', l:'Gerencia', clase:'lee', lista:true },
+  { k:'cargo', l:'Cargo', clase:'lee', lista:true }, { k:'toca', l:'¿Aplica?', clase:'marca' },
+]
+const XP = [
+  { ci:'6543210', cod:'1000412', nom:'Mamani Quispe, Rosa', suc:'Santa Cruz', reg:'Oriente', area:'Ventas', ger:'Gerencia Comercial', cargo:'Vendedora', toca:'Sí' },
+  { ci:'5098234', cod:'1000865', nom:'Aguilar Delgado, Luis', suc:'Santa Cruz', reg:'Oriente', area:'Almacén', ger:'Gerencia de Operaciones', cargo:'Operador de equipos', toca:'' },
+  { ci:'8812307', cod:'1001150', nom:'Rojas Vaca, Daniela', suc:'Santa Cruz', reg:'Oriente', area:'Ventas', ger:'Gerencia Comercial', cargo:'Asistente de ventas', toca:'Sí' },
+  { ci:'6655432', cod:'1000698', nom:'Vaca Diez, Fernando', suc:'Santa Cruz', reg:'Oriente', area:'Logística', ger:'Gerencia de Operaciones', cargo:'Despachador', toca:'Sí' },
+  { ci:'4410982', cod:'1000533', nom:'Choque Limachi, Ana María', suc:'Cochabamba', reg:'Valles', area:'Almacén', ger:'Gerencia de Operaciones', cargo:'Almacenero II', toca:'Sí' },
+  { ci:'6120877', cod:'1000921', nom:'Condori Huanca, Wilfredo', suc:'Cochabamba', reg:'Valles', area:'Logística', ger:'Gerencia de Operaciones', cargo:'Almacenero II', toca:'Sí' },
+  { ci:'7302145', cod:'1001004', nom:'Suárez Pinto, Gabriela', suc:'Cochabamba', reg:'Valles', area:'Calidad', ger:'Gerencia de Operaciones', cargo:'Analista de calidad', toca:'' },
+  { ci:'5873390', cod:'1000777', nom:'Torrico Medina, Jorge', suc:'El Alto', reg:'Occidente', area:'Logística', ger:'Gerencia de Operaciones', cargo:'Chofer repartidor', toca:'Sí' },
+  { ci:'9011234', cod:'1001188', nom:'Ticona Apaza, Marisol', suc:'La Paz', reg:'Occidente', area:'Ventas', ger:'Gerencia Comercial', cargo:'Cajera', toca:'' },
+  { ci:'4987001', cod:'1000310', nom:'Paz Arteaga, Rodrigo', suc:'La Paz', reg:'Occidente', area:'Finanzas', ger:'Gerencia Administrativa', cargo:'Auxiliar contable', toca:'' },
+]
+let conQuien = 'todos'
+const letra = i => String.fromCharCode(65 + i)
+function pintarPlantilla(){
+  const on = COLS.filter(c => c.k === 'ci' || $(`[data-c="${c.k}"]`).checked)
+  $('#cuentaCols').textContent = `${on.length} de ${COLS.length}`
+  const iArea = on.findIndex(c => c.k === 'area'), iToca = on.findIndex(c => c.k === 'toca')
+  const iAct = iArea >= 0 ? iArea : iToca >= 0 ? iToca : -1
+  const filas = conQuien === 'todos' ? XP : [{}, {}, {}]
+  let h = `<tr class="col"><th></th>${on.map((_, i) => `<th>${letra(i)}</th>`).join('')}</tr>`
+  h += `<tr class="cab"><td class="rn">1</td>${on.map(c => `<td class="${c.clase}">${c.l}</td>`).join('')}</tr>`
+  filas.forEach((r, j) => {
+    h += `<tr><td class="rn">${j + 2}</td>${on.map((c, i) => {
+      const v = r[c.k] || ''
+      const act = j === 1 && i === iAct
+      const cls = [c.k === 'toca' && v ? 'si' : '', act ? 'act' : ''].filter(Boolean).join(' ')
+      let drop = ''
+      if (act && c.lista) drop = `<div class="xl-drop">${ORG[c.k].map(x => `<div class="${x === v ? 'sel' : ''}">${x}</div>`).join('')}</div>`
+      else if (act && c.k === 'toca') drop = '<div class="xl-drop"><div class="sel">Sí</div><div>No</div></div>'
+      return `<td class="${cls}">${v}${drop}</td>`
+    }).join('')}</tr>`
+  })
+  if (conQuien === 'todos') h += `<tr><td class="rn">12</td>${on.map(() => '<td>…</td>').join('')}</tr>`
+  $('#xlTabla').innerHTML = h
+  $('#xlRef').textContent = iAct >= 0 ? `${letra(iAct)}3` : 'A3'
+  $('#xlF').textContent = iAct >= 0 ? 'Elija de la lista' : ''
+  const listas = on.filter(c => c.lista)
+  $('#resXl').innerHTML = `<b>${on.length} columnas</b> · ${conQuien === 'todos' ? '412 filas' : 'vacía'}${listas.length ? ' · la hoja «Listas de Souly» trae los nombres de Organización' : ''}`
+  const max = Math.max(0, ...listas.map(c => ORG[c.k].length))
+  $('#xlSouly').innerHTML = listas.length
+    ? `<table><tr>${listas.map(c => `<th>${c.l}</th>`).join('')}</tr>${Array.from({ length: max }, (_, i) => `<tr>${listas.map(c => `<td>${ORG[c.k][i] || ''}</td>`).join('')}</tr>`).join('')}</table>`
+    : '<div class="xl-inst">No eligió columnas con lista.</div>'
+}
+$$('[data-c]').forEach(c => c.onchange = pintarPlantilla)
+// «¿Aplica?» depende de con quién viene la plantilla: con todo el personal hace falta marcar Sí/No;
+// vacía, no: el que está en el Excel es a quien le aplica.
+function ajustarAplica(){
+  const todos = conQuien === 'todos', u = T[tipo].uno
+  $('[data-c="toca"]').checked = todos
+  $('#ckAplica').style.opacity = todos ? '' : '.55'
+  $('#txtAplica').innerHTML = todos
+    ? `Va siempre que la plantilla trae a todo el personal: se pone <b>Sí</b> a quien le aplica el ${u} y <b>No</b> (o vacío) al resto.`
+    : `No hace falta: el ${u} es para todas las personas que escriba en el Excel. Si escribe 15, son esas 15.`
+  $('#liAplica').innerHTML = todos
+    ? `Escriba <b>Sí</b> en «¿Aplica?» a quien le corresponde el ${u}. Vacío o «No» = no le aplica.`
+    : `Escriba solo a las personas a quienes les aplica el ${u}: todas las filas del Excel entran.`
+}
+$$('#conQuien button').forEach(b => b.onclick = () => {
+  conQuien = b.dataset.q
+  $$('#conQuien button').forEach(x => x.classList.toggle('on', x === b))
+  ajustarAplica()
+  $('#txtQuien').innerHTML = conQuien === 'todos'
+    ? `Las 412 personas activas, ordenadas por sucursal y área. Si el <span class="k-uno">${T[tipo].uno}</span> ya tiene gente, esas filas vienen con «Sí».`
+    : 'Solo los títulos y las listas desplegables. Para quien prefiere escribir los CI.'
+  pintarPlantilla()
+})
+$$('.xl-hojas button').forEach(b => b.onclick = () => {
+  const h = b.dataset.h
+  $$('.xl-hojas button').forEach(x => x.classList.toggle('on', x === b))
+  $('#xlLista').hidden = h !== 'lista'; $('#xlInst').hidden = h !== 'inst'; $('#xlSouly').hidden = h !== 'souly'
+})
+ajustarAplica()
+pintarPlantilla()
+
+/* ── 5 · Revisar y corregir ──
+   mal: { campo: propuesta }  = escrito distinto que en Organización (rojo)
+   dif: { campo: lo de la ficha } = existe, pero la ficha de esa persona dice otra cosa (ámbar) */
+const FILAS = [
+  { f:2,  ci:'6543210',    nom:'Rosa Mamani',        suc:'Santa Cruz', area:'Ventas',    cargo:'Vendedora' },
+  { f:3,  ci:'8812307 SC', nom:'Daniela Rojas',      suc:'Sta. Cruz',  area:'Ventas',    cargo:'Asistente de ventas', mal:{ suc:'Santa Cruz' } },
+  { f:4,  ci:'4410982',    nom:'Ana María Choque',   suc:'Cochabamba', area:'Almacen',   cargo:'Almacenero 2', mal:{ area:'Almacén', cargo:'Almacenero II' } },
+  { f:5,  ci:'6120877',    nom:'Wilfredo Condori',   suc:'Cochabamba', area:'Logistica', cargo:'Almacenero II', mal:{ area:'Logística' } },
+  { f:6,  ci:'5873390',    nom:'Jorge Torrico',      suc:'El Alto',    area:'Logistica', cargo:'Chofer repartidor', mal:{ area:'Logística' } },
+  { f:7,  ci:'6655432',    nom:'Fernando Vaca Diez', suc:'Santa Cruz', area:'Logística', cargo:'Despachador' },
+  { f:8,  ci:'7845123',    nom:'Julio Vargas',       suc:'Santa Cruz', area:'Ventas',    cargo:'Vendedor', sinCi:true },
+  { f:9,  ci:'9011234',    nom:'Marisol Ticona',     suc:'La Paz',     area:'Vtas',      cargo:'Cajera', mal:{ area:'Ventas' } },
+  { f:10, ci:'4987001',    nom:'Rodrigo Paz',        suc:'La Paz',     area:'Finanzas',  cargo:'Auxiliar contable' },
+  { f:11, ci:'3876501',    nom:'Pedro Salvatierra',  suc:'Santa Cruz', area:'Ventas',    cargo:'Vendedor', fuera:'Se retiró el 15/11/2026' },
+  { f:12, ci:'5521098',    nom:'Carla Rojas',        suc:'Santa Cruz', area:'RRHH',      cargo:'Asistente de RRHH', mal:{ area:'Recursos Humanos' } },
+  { f:14, ci:'7302145',    nom:'Gabriela Suárez',    suc:'Cochabamba', area:'Ventas',    cargo:'Vendedora', dif:{ area:'Calidad', cargo:'Analista de calidad' } },
+  { f:17, ci:'6098745',    nom:'Mario Flores',       suc:'Sta. Cruz',  area:'Logistica', cargo:'Despachador', mal:{ suc:'Santa Cruz', area:'Logística' } },
+  { f:21, ci:'7012846',    nom:'Lucía Gutiérrez',    suc:'Tarija',     area:'Vtas',      cargo:'Vendedora', mal:{ area:'Ventas' } },
+  { f:26, ci:'5230011',    nom:'Pablo Mendoza',      suc:'El Alto',    area:'Logistica', cargo:'Chofer repartidor', mal:{ area:'Logística' } },
+  { f:30, ci:'6543210',    nom:'Rosa Mamani',        suc:'Santa Cruz', area:'Ventas',    cargo:'Vendedora', fuera:'Repetida: ya está en la fila 2' },
+  { f:31, ci:'8120456',    nom:'Miguel Arce',        suc:'Tarija',     area:'Ventas',    cargo:'Vendedor' },
+]
+FILAS.forEach(r => { r.fix = {}; r.res = null })
+const CAMPOS = { suc:'Sucursal', area:'Área organizacional', cargo:'Cargo' }
+let filtro = 'corregir', GRUPOS = []
+const pendientes = r => {
+  if (r.fuera || r.res === 'sacar') return 0
+  let n = Object.keys(r.mal || {}).filter(k => !(k in r.fix)).length
+  if (r.dif && !r.res) n++
+  if (r.sinCi && !r.res) n++
+  return n
+}
+const estado = r => {
+  if (r.fuera || r.res === 'sacar') return 'fuera'
+  if (pendientes(r)) return 'corregir'
+  if (Object.keys(r.fix).length || r.res) return 'corregida'
+  return 'lista'
+}
+function celda(r, k){
+  const v = r[k]
+  if (r.mal && k in r.mal){
+    if (k in r.fix) return `<td class="arreglado"><span class="ant">${v}</span>${r.fix[k]}</td>`
+    const prop = r.mal[k]
+    const ops = [prop, ...ORG[k].filter(x => x !== prop)]
+    return `<td class="mal"><select class="celda" data-r="${r.f}" data-k="${k}" aria-label="${CAMPOS[k]} de la fila ${r.f}"><option value="" selected disabled>${v}  →  elegir</option>${ops.map((x, i) => `<option value="${x}">${i === 0 ? '★ ' + x + ' (parecido)' : x}</option>`).join('')}</select></td>`
+  }
+  if (r.dif && k in r.dif) return r.res === 'ok' ? `<td class="arreglado"><span class="ant">${v}</span>${r.dif[k]}</td>` : `<td class="dif">${v}<small class="so">En Souly: ${r.dif[k]}</small></td>`
+  return `<td>${v}</td>`
+}
+function celdaCi(r){
+  if (r.sinCi && !r.res) return `<td class="mal"><div class="ci-in"><input value="${r.ci}" data-ci="${r.f}" aria-label="CI de la fila ${r.f}"><button class="btn sec chico" data-buscar="${r.f}">Buscar</button></div></td>`
+  if (r.sinCi && r.res === 'ok') return `<td class="arreglado"><span class="ant">${r.ci}</span>${r.ciNuevo}</td>`
+  return `<td>${r.ci}</td>`
+}
+function celdaEstado(r){
+  if (r.fuera) return `<span class="chip gris">${r.fuera.startsWith('Repetida') ? 'Repetida' : 'Ya no trabaja'}</span><small class="tenue" style="display:block;font-size:11px;margin-top:2px">${r.fuera}</small>`
+  if (r.res === 'sacar') return '<span class="chip gris">Sacada de la lista</span>'
+  if (r.dif && !r.res) return `<span class="est"><select data-dif="${r.f}" aria-label="Qué hacer con la fila ${r.f}"><option selected disabled value="">¿Es ella? Elegir…</option><option value="ok">Sí, le toca igual</option><option value="sacar">No, sacarla de la lista</option></select></span>`
+  if (r.sinCi && !r.res) return '<span class="chip rojo">No hay nadie con ese CI</span><small class="tenue" style="display:block;font-size:11px;margin-top:2px">Corrija el CI o</small><button class="link" data-sacar="' + r.f + '" style="font-size:11.5px">sáquela de la lista</button>'
+  const p = pendientes(r)
+  if (p) return `<span class="chip rojo">${p} por corregir</span>`
+  if (Object.keys(r.fix).length || r.res) return '<span class="chip ok">Corregida</span>'
+  return '<span class="chip ok">Lista</span>'
+}
+function pintarHoja(){
+  const corregir = FILAS.filter(r => estado(r) === 'corregir').length
+  const corregidas = FILAS.filter(r => estado(r) === 'corregida').length
+  const fuera = FILAS.filter(r => estado(r) === 'fuera').length
+  const listas = 196 - corregir - fuera
+  $('#kListas').textContent = listas; $('#kCorregir').textContent = corregir; $('#kFuera').textContent = fuera
+  $('#fCorregir').textContent = corregir; $('#fCorregidas').textContent = corregidas; $('#fFuera').textContent = fuera
+  const vis = FILAS.filter(r => filtro === 'todas' || estado(r) === filtro)
+  $('#hojaBody').innerHTML = vis.length
+    ? vis.map(r => `<tr class="${estado(r) === 'fuera' ? 'fuera' : ''}"><td class="n">${r.f}</td>${celdaCi(r)}<td>${r.sinCi && r.res === 'ok' ? r.nomNuevo : r.nom}</td>${celda(r,'suc')}${celda(r,'area')}${celda(r,'cargo')}<td style="color:var(--green-fuerte);font-weight:700">Sí</td><td>${celdaEstado(r)}</td></tr>`).join('')
+    : `<tr><td colspan="8" style="text-align:center;color:var(--green-fuerte);font-weight:600;height:80px">${filtro === 'corregir' ? '✓ No queda nada por corregir' : 'No hay filas acá'}</td></tr>`
+  $('#pagTxt').textContent = filtro === 'todas' ? `Se ven ${vis.length} de 196 filas · las demás están listas` : ''
+  const g = new Map()
+  FILAS.forEach(r => Object.entries(r.mal || {}).forEach(([k, prop]) => {
+    if (k in r.fix || r.res === 'sacar') return
+    const id = k + '|' + r[k]
+    if (!g.has(id)) g.set(id, { k, v: r[k], prop, filas: [] })
+    g.get(id).filas.push(r)
+  }))
+  GRUPOS = [...g.values()]
+  $('#fixLista').innerHTML = GRUPOS.length
+    ? GRUPOS.map((x, i) => `<div class="fix-fila"><span class="campo-l">${CAMPOS[x.k]}</span><span class="malo">${x.v}<small>${x.filas.length} ${x.filas.length === 1 ? 'fila' : 'filas'}</small></span><span class="flecha">→</span><select data-g="${i}" aria-label="Corregir ${x.v}">${[x.prop, ...ORG[x.k].filter(y => y !== x.prop)].map(y => `<option>${y}</option>`).join('')}</select><button class="btn pri chico" data-gaplicar="${i}">Corregir ${x.filas.length === 1 ? 'la fila' : `las ${x.filas.length}`}</button></div>`).join('')
+    : '<div class="fix-ok">✓ No quedan nombres distintos a los de Organización</div>'
+  $('#fixTodo').hidden = !GRUPOS.length
+  const pie = corregir ? ` Las <b>${corregir}</b> filas por corregir quedan afuera si sigue ahora.` : ''
+  $('#pieTxt').innerHTML = `Al confirmar, <b>${listas} personas</b> pasan a la lista del ${T[tipo].uno}.${pie} Si ya tenía gente:`
+  $('#btnUsar').textContent = `Usar estas ${listas} personas`
+}
+document.addEventListener('change', e => {
+  const t = e.target
+  if (t.matches('select.celda')){ FILAS.find(x => x.f == t.dataset.r).fix[t.dataset.k] = t.value; pintarHoja() }
+  if (t.matches('[data-dif]')){ FILAS.find(x => x.f == t.dataset.dif).res = t.value; pintarHoja() }
+})
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-gaplicar]')
+  if (a){ const x = GRUPOS[a.dataset.gaplicar]; const val = $(`[data-g="${a.dataset.gaplicar}"]`).value; x.filas.forEach(r => r.fix[x.k] = val); pintarHoja() }
+  const b = e.target.closest('[data-buscar]')
+  if (b){
+    const r = FILAS.find(x => x.f == b.dataset.buscar); const inp = $(`[data-ci="${r.f}"]`); const v = inp.value.trim()
+    if (v && v !== r.ci){ r.res = 'ok'; r.ciNuevo = v; r.nomNuevo = 'Vargas Peña, Julio (encontrado)'; pintarHoja() } else inp.focus()
+  }
+  const s = e.target.closest('[data-sacar]')
+  if (s){ FILAS.find(x => x.f == s.dataset.sacar).res = 'sacar'; pintarHoja() }
+})
+$('#fixTodo').onclick = () => { GRUPOS.forEach(x => x.filas.forEach(r => r.fix[x.k] = x.prop)); pintarHoja() }
+$$('[data-f]').forEach(b => b.onclick = () => { filtro = b.dataset.f; $$('[data-f]').forEach(x => x.classList.toggle('on', x === b)); pintarHoja() })
+pintarHoja()
+
+/* ── 6 · Así queda ── */
+const P = [
+  ['Mamani Quispe, Rosa','Vendedora','Santa Cruz','Ventas'], ['Rojas Vaca, Daniela','Asistente de ventas','Santa Cruz','Ventas'],
+  ['Choque Limachi, Ana María','Almacenero II','Cochabamba','Almacén'], ['Condori Huanca, Wilfredo','Almacenero II','Cochabamba','Logística'],
+  ['Torrico Medina, Jorge','Chofer repartidor','El Alto','Logística'], ['Ticona Apaza, Marisol','Cajera','La Paz','Ventas'],
+]
+const colores = ['#0C2D40','#00875A','#7C3AED','#B45309','#1D4ED8','#BE185D']
+const ini = n => { const [ap, no] = n.split(', '); return (no[0] + ap[0]).toUpperCase() }
+$('#tablaQueda').innerHTML = P.map((p, i) => `<div class="t-fila g-pers"><span class="persona"><span class="av" style="background:${colores[i]}">${ini(p[0])}</span><span><b>${p[0]}</b><small>${p[1]}</small></span></span><span>${p[2]}</span><span>${p[3]}</span><span style="text-align:right"><button class="link" style="color:var(--text-muted)">Excluir</button></span></div>`).join('')
+</script>
+</body>
+</html>

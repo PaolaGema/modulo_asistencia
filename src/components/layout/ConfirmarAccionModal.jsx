@@ -22,6 +22,8 @@ export default function ConfirmarAccionModal({
   /* `tono="normal"`: para lo que tiene consecuencias pero no borra nada (cambiar de módulo). Botón
      verde y círculo neutro en vez del rojo de eliminar. De fábrica, el de siempre. */
   tono = "peligro",
+  // Algo que elegir antes de confirmar (ej. «solo este año / desde este año»), bajo la descripción.
+  children,
 }) {
   const [texto, setTexto] = useState('')
   const puedeConfirmar = !palabra || texto.trim().toLowerCase() === palabra.toLowerCase()
@@ -41,6 +43,7 @@ export default function ConfirmarAccionModal({
           </div>
           <h2 className="pl-del-title">{titulo}</h2>
           <p className="pl-del-desc">{descripcion}</p>
+          {children}
           {palabra && (
             <div className="pl-del-confirmar">
               <span className="pl-del-pedido">

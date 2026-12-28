@@ -22,7 +22,7 @@ import './remuneracion.css'
    Pensada para 2.500 personas: resumen en una línea, filtros que dicen cuántas hay en cada uno,
    páginas de a 50, y la acción que hace falta en cada fila (publicar, copiar el aviso, descargar). */
 
-const POR_PAGINA = 50
+const POR_PAGINA = 10
 
 export default function BoletasMes() {
   const navigate = useNavigate()

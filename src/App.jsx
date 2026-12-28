@@ -40,6 +40,7 @@ import { AsistenciaProProvider } from './context/AsistenciaProContext'
 import BandejaPro from './pages/asistenciaPro/Bandeja'
 import PermisosPro from './pages/asistenciaPro/Permisos'
 import VacacionesPro from './pages/asistenciaPro/Vacaciones'
+import KardexVacacionesPro from './pages/asistenciaPro/KardexVacaciones'
 import HorasExtraPro from './pages/asistenciaPro/HorasExtra'
 import CompensacionesPro from './pages/asistenciaPro/Compensaciones'
 import CambiosPro from './pages/asistenciaPro/Cambios'
@@ -53,14 +54,26 @@ import Descuentos from './pages/remuneracion/Descuentos'
 import AportesPatronales from './pages/remuneracion/AportesPatronales'
 import Aprobacion from './pages/remuneracion/Aprobacion'
 import RcIva from './pages/remuneracion/RcIva'
+import InicioRemuneracion from './pages/remuneracion/InicioRemuneracion'
 import Planillas from './pages/remuneracion/Planillas'
 import PlanillaMes from './pages/remuneracion/PlanillaMes'
-import AportesEspeciales from './pages/remuneracion/AportesEspeciales'
+import AportesEspeciales, { AgregarPersona as AgregarAporteEspecial, AportePersona, ParaRevisar as AportesParaRevisar } from './pages/remuneracion/AportesEspeciales'
 import ParametrosNovedades from './pages/remuneracion/ParametrosNovedades'
 import ParametrosFormato from './pages/remuneracion/ParametrosFormato'
-import Vacaciones from './pages/remuneracion/Vacaciones'
+import VacSaldos from './pages/remuneracion/vacaciones/Saldos'
+import VacKardexPersona from './pages/remuneracion/vacaciones/KardexPersona'
+import VacHojaKardex from './pages/remuneracion/vacaciones/HojaKardex'
+import VacRegistrar from './pages/remuneracion/vacaciones/Registrar'
+import VacSolicitudes, { Solicitud as VacSolicitud } from './pages/remuneracion/vacaciones/Solicitudes'
+import VacPapeleta from './pages/remuneracion/vacaciones/Papeleta'
+import VacProgramacion, { Programar as VacProgramar } from './pages/remuneracion/vacaciones/Programacion'
+import VacLote from './pages/remuneracion/vacaciones/Lote'
+import VacTodas, { Vacacion as VacVacacion } from './pages/remuneracion/vacaciones/Todas'
+import VacReportes, { Reporte as VacReporte } from './pages/remuneracion/vacaciones/Reportes'
+import VacConfiguracion from './pages/remuneracion/vacaciones/Configuracion'
 import Retiros from './pages/remuneracion/Retiros'
 import Quinquenios from './pages/remuneracion/Quinquenios'
+import ReportesIndemnizacion from './pages/remuneracion/ReportesIndemnizacion'
 import BajasMedicas from './pages/remuneracion/BajasMedicas'
 import CatalogoBonos from './pages/remuneracion/CatalogoBonos'
 import EditorBono from './pages/remuneracion/EditorBono'
@@ -279,18 +292,42 @@ export default function App() {
           {/* Los pendientes de Descuentos se calculan una vez para todo Remuneración (11/11/2026): los
               leen el menú y la franja «Por resolver» de cada pantalla. */}
           <Route path="/remuneracion" element={<PendientesDescuentosProvider><Layout /></PendientesDescuentosProvider>}>
-            <Route index element={<Navigate to="/remuneracion/planilla" replace />} />
+            <Route index element={<InicioRemuneracion />} />
             {/* La lista de meses y, adentro de cada uno, sus cinco pasos (`?paso=`). */}
             <Route path="planilla" element={<Planillas />} />
             <Route path="planilla/:periodo" element={<PlanillaMes />} />
             {/* Quién aporta distinto a la Gestora: jubilados y mayores de 65 (23/11/2026, D3). */}
             <Route path="aportes-especiales" element={<AportesEspeciales />} />
+            {/* Páginas y no ventanas (14/12/2026): «Para revisar», «Agregar persona» y la página de
+                cada persona, con las mismas preguntas y tasas que su ficha. */}
+            <Route path="aportes-especiales/revisar" element={<AportesParaRevisar />} />
+            <Route path="aportes-especiales/agregar" element={<AgregarAporteEspecial />} />
+            <Route path="aportes-especiales/:personaId" element={<AportePersona />} />
             {/* El saldo de vacaciones de cada persona, con su kárdex (23/11/2026). */}
-            <Route path="vacaciones" element={<Vacaciones />} />
+            {/* VACACIONES (05/12/2026, aviso 23): un submenú con pantallas completas, cada una con su dirección. */}
+            <Route path="vacaciones" element={<Navigate to="/remuneracion/vacaciones/saldos" replace />} />
+            <Route path="vacaciones/saldos" element={<VacSaldos />} />
+            <Route path="vacaciones/saldos/:personaId" element={<VacKardexPersona />} />
+            <Route path="vacaciones/saldos/:personaId/kardex" element={<VacHojaKardex />} />
+            <Route path="vacaciones/registrar" element={<VacRegistrar />} />
+            <Route path="vacaciones/solicitudes" element={<VacSolicitudes />} />
+            <Route path="vacaciones/solicitudes/:id" element={<VacSolicitud />} />
+            <Route path="vacaciones/solicitudes/:id/papeleta" element={<VacPapeleta />} />
+            <Route path="vacaciones/programacion" element={<VacProgramacion />} />
+            <Route path="vacaciones/programacion/nueva" element={<VacProgramar />} />
+            <Route path="vacaciones/programacion/lote" element={<VacLote />} />
+            <Route path="vacaciones/todas" element={<VacTodas />} />
+            <Route path="vacaciones/todas/:id" element={<VacVacacion />} />
+            <Route path="vacaciones/todas/:id/papeleta" element={<VacPapeleta />} />
+            <Route path="vacaciones/reportes" element={<VacReportes />} />
+            <Route path="vacaciones/reportes/:clave" element={<VacReporte />} />
+            <Route path="vacaciones/configuracion" element={<VacConfiguracion />} />
             {/* Retiros y finiquito: el protocolo de retiro (23/11/2026, D9). */}
             <Route path="retiros" element={<Retiros />} />
             <Route path="retiros/:id" element={<Retiros />} />
             <Route path="quinquenio" element={<Quinquenios />} />
+            <Route path="quinquenio/:id" element={<Quinquenios />} />
+            <Route path="indemnizacion/reportes" element={<ReportesIndemnizacion />} />
             {/* Bajas médicas: un registro simple (23/11/2026, D11); antes, una pestaña de Subsidios. */}
             <Route path="bajas-medicas" element={<BajasMedicas />} />
             <Route path="parametros" element={<ParametrosGenerales />} />
@@ -454,6 +491,7 @@ export default function App() {
             <Route path="bandeja" element={<BandejaPro />} />
             <Route path="permisos" element={<PermisosPro />} />
             <Route path="vacaciones" element={<VacacionesPro />} />
+            <Route path="vacaciones/saldos/:colabId" element={<KardexVacacionesPro />} />
             <Route path="horas-extra" element={<HorasExtraPro />} />
             <Route path="compensaciones" element={<CompensacionesPro />} />
             <Route path="cambios" element={<CambiosPro />} />

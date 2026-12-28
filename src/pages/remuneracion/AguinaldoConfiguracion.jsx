@@ -6,6 +6,7 @@ import { ahora, fechaHora } from '../../data/remuneracion/periodos'
 import { useConfigAguinaldo } from './useRemuneracion'
 import { useAviso } from './parametrosComunes'
 import { FilaParametro } from './PanelParametro'
+import { Carpeta, GrupoAjustes } from '../asistenciaPro/comunes'
 import './remuneracion.css'
 
 /* PAGOS ANUALES › AGUINALDO › CONFIGURACIÓN (09/11/2026).
@@ -26,6 +27,7 @@ const ANIO = String(new Date().getFullYear())
 const mmdd = iso => iso.slice(5, 10)
 
 export default function AguinaldoConfiguracion() {
+  const [tab, setTab] = useState('quien')
   const [cfg, setCfg] = useConfigAguinaldo()
   const { currentUser } = useUser()
   const [aviso, mostrarAviso] = useAviso()
@@ -68,33 +70,28 @@ export default function AguinaldoConfiguracion() {
         </div>
       </div>
 
-      <div className="pg-grupos">
-        <section className="pg-grupo">
-          <h2 className="pg-grupo-tit">Quién entra</h2>
-          <div className="pg-lista">
+      <Carpeta className="pm-carpeta" valor={tab} onCambio={setTab} aria="Configuración del aguinaldo" items={[['quien', 'Quién entra'], ['promedio', 'El promedio'], ['historial', 'Historial']]}>
+        {tab === 'quien' && <GrupoAjustes titulo="Quién entra" desc="Hasta qué fecha de ingreso entra cada tipo de trabajador." contar={false}>
             <FilaParametro nombre="Administrativos" desc="Entran si su fecha de ingreso es hasta esta fecha. La ley pide 3 meses de trabajo; algunas empresas usan el 30/09."
               valor={`Hasta el ${fechaTxt(`${ANIO}-${cfg.topeAdm}`).slice(0, 5)}`} detalle={cfg.topeAdm === '10-01' ? 'de fábrica' : 'de fábrica: 01/10'}
               onCambiar={ed?.id === 'topeAdm' ? null : () => abrir('topeAdm', cfg.topeAdm)} debajo={editorTope('topeAdm', 'administrativos', cfg.topeAdm)} />
             <FilaParametro nombre="Obreros" desc="Entran si su fecha de ingreso es hasta esta fecha. Al obrero le basta 1 mes de trabajo."
               valor={`Hasta el ${fechaTxt(`${ANIO}-${cfg.topeObr}`).slice(0, 5)}`} detalle={cfg.topeObr === '11-30' ? 'de fábrica' : 'de fábrica: 30/11'}
               onCambiar={ed?.id === 'topeObr' ? null : () => abrir('topeObr', cfg.topeObr)} debajo={editorTope('topeObr', 'obreros', cfg.topeObr)} />
-          </div>
           <p className="ag-nota">Si es obrero o administrativo lo dice su ficha, en «Tipo de trabajador». Quien tiene «¿Aplica aguinaldo de Navidad?» en No queda fuera.</p>
-        </section>
-        <section className="pg-grupo">
-          <h2 className="pg-grupo-tit">El promedio</h2>
+        </GrupoAjustes>}
+        {tab === 'promedio' && <GrupoAjustes titulo="El promedio" desc="No se configura: así lo calcula Souly." contar={false}>
           <p className="ag-nota">El promedio no se configura: es el total ganado de septiembre, octubre y noviembre, y se promedian solo los meses que la persona trabajó. El mes en que todavía no había entrado no cuenta. El mes de ingreso incompleto y un bono de una sola vez cuentan como se pagaron. La baja médica cuenta como el mes completo, y del aguinaldo no se descuenta nada.</p>
-        </section>
-        <section className="pg-grupo">
-          <h2 className="pg-grupo-tit">Historial</h2>
+        </GrupoAjustes>}
+        {tab === 'historial' && <GrupoAjustes titulo="Historial" desc="Quién cambió algo, cuándo y qué." contar={false}>
           {cfg.historial.length ? (
             <table className="rm-bita">
               <thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Cambio</th></tr></thead>
               <tbody>{cfg.historial.map((h, i) => <tr key={i}><td className="cuando">{fechaHora(h.cuando)}</td><td className="quien">{h.quien}</td><td>{h.que}<span className="det">{h.desde} → {h.hasta}</span></td></tr>)}</tbody>
             </table>
           ) : <p className="pll-tenue" style={{ fontSize: 13 }}>Sin cambios: rige lo de fábrica.</p>}
-        </section>
-      </div>
+        </GrupoAjustes>}
+      </Carpeta>
       {aviso}
     </div>
   )

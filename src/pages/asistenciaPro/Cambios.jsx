@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { Plus, Repeat, AlertTriangle } from 'lucide-react'
 import Desplegable from '../../components/layout/Desplegable'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
+import { horariosParaCambio } from '../../data/asistenciaPro/horarios'
 import { sumarDias, jornadasDelDia, horaDeTs } from '../../data/asistenciaPro/motor'
 import { fmtFecha, fmtDia, hoyPro } from '../../data/asistenciaPro/util'
 import { Cabecera, Modal, Campo, ConfirmarAccionModal } from './comunes'
 import { ListaSolicitudes, ModoEnvio } from './solicitudesComunes'
+import SelectorFecha from '../../components/layout/SelectorFecha'
 import { quienAprueba } from '../../data/asistenciaPro/textos'
 
 /* ── ASISTENCIA PRO › CAMBIOS DE HORARIO ───────────────────────────────────────────────────────
@@ -40,7 +42,10 @@ function PedirCambio({ onCerrar }) {
   const p = ap.personaPorId.get(colabId)
   const prog = p ? ap.programacionDe(p.id, fecha) : null
   const nuevo = ap.horarioPorId.get(horarioId)
+  const opciones = p ? horariosParaCambio(ap.horarios, prog?.horario, p.regionalId) : []
   const errores = []
+  if (p && nuevo && !opciones.some(h => h.id === horarioId)) errores.push('Ese horario no se puede pedir para ese colaborador ese día. Elige otro.')
+  if (p && !opciones.some(h => h.id !== prog?.horario?.id)) errores.push('Su horario de ese día no permite pedir cambios.')
   if (p && ap.fechaCerrada(fecha, p.regionalId)) errores.push('Esa fecha cae en un período cerrado.')
   if (p && prog?.horario?.id === horarioId) errores.push('Ese día ya le toca ese horario.')
   if (p && ap.solicitudes.some(s => s.tipo === 'cambio' && s.colabId === p.id && s.desde === fecha && ['pendiente', 'aprobado'].includes(s.estado))) errores.push('Ya hay un cambio pedido para ese día.')
@@ -50,7 +55,7 @@ function PedirCambio({ onCerrar }) {
       pie={<><button type="button" className="pl-btn-cancel" onClick={onCerrar}>Cancelar</button><button type="button" className="pl-btn-save" disabled={!listo} onClick={() => setConfirmar(true)}>{modo === 'auto' ? 'Registrar y aprobar' : 'Enviar a aprobación'}</button></>}>
       <div className="ap-form">
         <Campo label="Colaborador"><Desplegable valor={colabId} onCambio={setColabId} conBuscador placeholder="Elige al colaborador" ariaLabel="Colaborador" opciones={ap.personas.map(x => ({ valor: x.id, etiqueta: x.name, persona: x, sub: `${x.codigo} · ${x.sucursalNombre}` }))} /></Campo>
-        <Campo label="Fecha" ancho={170}><input type="date" className="pl-input" value={fecha} onChange={e => setFecha(e.target.value)} /></Campo>
+        <Campo label="Fecha" ancho={170}><SelectorFecha valor={fecha} onCambio={setFecha} obligatorio /></Campo>
       </div>
       {p && (
         <div className="ap-saldo" style={{ marginTop: 12 }}>
@@ -59,7 +64,7 @@ function PedirCambio({ onCerrar }) {
         </div>
       )}
       <div className="ap-form" style={{ marginTop: 12 }}>
-        <Campo label="Horario nuevo"><Desplegable valor={horarioId} onCambio={setHorarioId} placeholder="Elige el horario" ariaLabel="Horario nuevo" opciones={ap.horarios.filter(h => h.estado === 'activo' && !h.restringido).map(h => ({ valor: h.id, etiqueta: `${h.codigo} · ${h.nombre}` }))} /></Campo>
+        <Campo label="Horario nuevo"><Desplegable valor={horarioId} onCambio={setHorarioId} placeholder={p ? 'Elige el horario' : 'Primero elige al colaborador'} ariaLabel="Horario nuevo" opciones={opciones.map(h => ({ valor: h.id, etiqueta: `${h.codigo} · ${h.nombre}` }))} /></Campo>
       </div>
       <div className="ap-form" style={{ marginTop: 12 }}>
         <Campo label="Justificación"><textarea className="pl-input ap-textarea" value={obs} onChange={e => setObs(e.target.value)} placeholder="Cubre a un compañero, capacitación…" /></Campo>
@@ -69,7 +74,7 @@ function PedirCambio({ onCerrar }) {
       {confirmar && (
         <ConfirmarAccionModal tono="normal" icono={Repeat} zIndex={1100}
           titulo={modo === 'auto' ? '¿Registrar y aprobar el cambio?' : '¿Enviar el cambio a aprobación?'}
-          descripcion={`${p.name} trabajaría el ${fmtFecha(fecha)} con «${nuevo.nombre}». ${modo === 'auto' ? 'Reemplaza la programación de ese día desde ahora.' : `Lo aprueba ${quienAprueba(ap)}.`}`}
+          descripcion={`${p.name} trabajaría el ${fmtFecha(fecha)} con «${nuevo.nombre}». ${modo === 'auto' ? 'Reemplaza la programación de ese día desde ahora.' : `Lo aprueba ${quienAprueba(ap, 'cambio')}.`}`}
           textoConfirmar={modo === 'auto' ? 'Sí, aprobar' : 'Sí, enviar'} onCancelar={() => setConfirmar(false)}
           onConfirmar={() => { ap.crearSolicitud({ tipo: 'cambio', colabId: p.id, desde: fecha, hasta: fecha, horarioId, obs: obs.trim() }, modo === 'auto'); onCerrar() }} />
       )}

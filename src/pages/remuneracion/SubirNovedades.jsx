@@ -40,7 +40,7 @@ export default function SubirNovedades({ filas, onAplicar, onCerrar }) {
             <span>Archivo <em>Excel (.xlsx) o separado por comas (.csv)</em></span>
             <button type="button" className="pl-btn-cancel dc-adj-btn" onClick={() => input.current?.click()}><Upload size={13} /> {archivo ? `Cambiar «${archivo}»` : 'Elegir el archivo'}</button>
             <input ref={input} type="file" accept=".xlsx,.csv,.txt" hidden onChange={elegir} />
-            <small className="bc-tenue">Se lee con el formato de <Link to="/remuneracion/parametros/archivo-novedades">Parámetros › Archivo de novedades</Link>: se reconoce a cada persona por «{formato.columnaId}».</small>
+            <small className="bc-tenue">Se lee con el formato de <Link to="/remuneracion/parametros/archivo-novedades">Parámetros › Novedades</Link>: se reconoce a cada persona por «{formato.columnaId}».</small>
           </div>
           {error && <p className="ag-nota ag-rojo" style={{ margin: 0 }}><AlertTriangle size={13} /> {error}</p>}
           {res && <>

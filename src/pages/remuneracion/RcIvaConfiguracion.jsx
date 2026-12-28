@@ -10,6 +10,7 @@ import { fechaCortaDia } from './boletasComunes'
 import { useAviso } from './parametrosComunes'
 import { FilaParametro } from './PanelParametro'
 import { enLista } from './rcIvaComunes'
+import { GrupoAjustes } from '../asistenciaPro/comunes'
 import './remuneracion.css'
 
 /* RC-IVA › CONFIGURACIÓN (22/10/2026, HTML «RC-IVA y Formulario 110», v3, decisiones 5 y 6).
@@ -114,9 +115,8 @@ export default function RcIvaConfiguracion() {
         </div>
       </div>
 
-      <div className="pg-grupos">
-        <section className="pg-grupo">
-          <div className="pg-lista">
+      <div className="pm-carpeta">
+        <GrupoAjustes titulo="Cómo se recibe el Formulario 110" desc="Hasta cuándo, con qué respaldo y cómo se avisa." contar={false}>
             <FilaParametro nombre="Día límite"
               desc="Hasta qué día del mes se recibe el Formulario 110. Es la fecha del pedido y de los recordatorios; lo que llega después se registra igual mientras la planilla no esté aprobada."
               valor={`Día ${guardada.diaLimite}`} detalle={`con ${ejTxt}: el ${fechaCortaDia(limiteDe(ej, guardada))}`}
@@ -130,8 +130,7 @@ export default function RcIvaConfiguracion() {
             <FilaParametro nombre="Pedir también por correo" desc="Todos lo ven en Mi RC-IVA; el correo es además. Para WhatsApp, «Copiar aviso» en el Registro."
               valor={guardada.aviso ? 'Sí' : 'No'} detalle={guardada.aviso ? 'al corporativo o al personal' : 'solo en la app'}
               onCambiar={ed?.id === 'aviso' ? null : () => abrir('aviso', guardada.aviso)} debajo={editorAviso} />
-          </div>
-        </section>
+        </GrupoAjustes>
       </div>
 
       {aviso}

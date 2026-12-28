@@ -11,7 +11,7 @@ import viaSaludando from '../../assets/imagenes/via_saludando.png'
 import { sumarDias, diaSemana, fechasEntre } from '../../data/asistenciaPro/motor'
 import { DIAS_CORTOS, DIAS_LARGOS, MESES, minDe, hhmm, hm, duracion, minDeHoy, diaDe, siguienteDe, estadoDia } from '../../data/asistenciaPro/colaborador'
 import { hoyPro } from '../../data/asistenciaPro/util'
-import { PedirExtraPro, CambioHorarioPro, CompensarPro, CorregirPro } from './PedidosPro'
+import { PedirExtraPro, CambioHorarioPro, CompensarPro, CorregirPro, ResponderPropuestaPro } from './PedidosPro'
 import '../asistencia/asistencia.css'
 
 /* ── MI ASISTENCIA EN ASISTENCIA PRO (Parte 3 · opciones A1 + C1 de la página de propuestas) ──────
@@ -43,7 +43,7 @@ export default function MarcadorPro({ onVolver, volverA = 'Zona HR', iniciar = f
   const [flujo, setFlujo] = useState(!!iniciar)
   const [hoja, setHoja] = useState(false)
   const [menuMas, setMenuMas] = useState(false)
-  const [encima, setEncima] = useState(null) // { p: 'extra' | 'cambio' | 'compensar' | 'corregir', fecha }
+  const [encima, setEncima] = useState(null) // { p: 'extra' | 'cambio' | 'compensar' | 'corregir' | 'propuesta', fecha, cuando, id }
   const [verMes, setVerMes] = useState(false)
   const [aviso, setAviso] = useState(null)
   const raiz = useRef(null)
@@ -62,7 +62,8 @@ export default function MarcadorPro({ onVolver, volverA = 'Zona HR', iniciar = f
   const enviada = texto => { setEncima(null); setVerMes(false); setAviso(texto) }
   const volverA2 = dos ? 'Mi mes' : 'Mi asistencia'
   const pantallaEncima = !encima ? null
-    : encima.p === 'extra' ? <PedirExtraPro volverA={volverA2} onVolver={() => setEncima(null)} onEnviada={() => enviada('Pidió horas extra. Su jefe le responderá.')} />
+    : encima.p === 'propuesta' ? <ResponderPropuestaPro id={encima.id} volverA={volverA2} onVolver={() => setEncima(null)} onListo={enviada} />
+    : encima.p === 'extra' ? <PedirExtraPro key={encima.cuando || 'antes'} cuando={encima.cuando} fecha={encima.cuando ? encima.fecha : undefined} volverA={volverA2} onVolver={() => setEncima(null)} onEnviada={() => enviada('Pidió horas extra. Su jefe le responderá.')} />
       : encima.p === 'cambio' ? <CambioHorarioPro fecha={encima.fecha} volverA={volverA2} onVolver={() => setEncima(null)} onEnviada={() => enviada('Pidió un cambio de horario. Su jefe le responderá.')} />
         : encima.p === 'compensar' ? <CompensarPro volverA={volverA2} onVolver={() => setEncima(null)} onEnviada={() => enviada('Registró un trabajo por compensar. Su jefe le responderá.')} />
           : <CorregirPro fecha={encima.fecha} volverA={volverA2} onVolver={() => setEncima(null)} onEnviada={() => enviada('Pidió corregir una marcación. Su jefe le responderá.')} />
@@ -71,7 +72,7 @@ export default function MarcadorPro({ onVolver, volverA = 'Zona HR', iniciar = f
 
   const pedir = () => { setEnTelefono(raiz.current?.closest('#marco-telefono') || null); setHoja(true) }
   const opciones = [
-    [Clock, 'var(--tn-violeta)', 'var(--tx-violeta)', 'Pedir horas extra', 'Para quedarse más tarde', 'extra'],
+    [Clock, 'var(--tn-violeta)', 'var(--tx-violeta)', 'Pedir horas extra', 'Antes o después de quedarse', 'extra'],
     [Repeat, 'var(--tn-azul)', 'var(--tx-azul)', 'Cambiar el horario de un día', 'Trabajar con otro horario', 'cambio'],
     [Hourglass, 'var(--tn-verde)', 'var(--tx-verde)', 'Trabajo por compensar', `Tiene ${duracion(ap.saldoCompensacion(yo.id).saldo)} para usar`, 'compensar'],
     [PencilLine, 'var(--tn-ambar)', 'var(--tx-ambar)', 'Corregir una marcación', 'Olvidó marcar o marcó mal', 'corregir'],
@@ -103,6 +104,7 @@ export default function MarcadorPro({ onVolver, volverA = 'Zona HR', iniciar = f
         )}
       </div>
       {aviso && <span style={{ fontSize: 7, fontWeight: 600, color: 'var(--tx-verde)', background: 'var(--tn-verde)', borderRadius: 9, padding: '6px 9px', display: 'flex', alignItems: 'center', gap: 5 }}><Check size={10} strokeWidth={2.6} /> {aviso}</span>}
+      {!aviso && <AvisoHorasExtra ap={ap} yo={yo} hoy={hoy} onAbrir={setEncima} />}
       <HoyPro d={d} sig={sig} t={t} onPedir={pedir} />
       <SemanaPro onMes={dos ? null : () => setVerMes(true)} onCorregir={f => setEncima({ p: 'corregir', fecha: f })} onCambio={f => setEncima({ p: 'cambio', fecha: f })} />
       {hoja && sig && createPortal(
@@ -124,6 +126,32 @@ function SinFicha({ onVolver, volverA }) {
   )
 }
 
+/* UNA LÍNEA DE HORAS EXTRA en el Inicio (como mucho una, la más urgente):
+   1. Su jefe le propone horas extra → «Ver» abre la propuesta para aceptar o no.
+   2. Ayer marcó su salida 15 min o más después de su hora y no pidió nada → «Pedirlas» abre
+      «Ya las trabajé» con ese día. Solo si el mes sigue abierto. */
+function AvisoHorasExtra({ ap, yo, hoy, onAbrir }) {
+  const prop = ap.solicitudes.find(s => s.tipo === 'he' && s.colabId === yo.id && s.estado === 'propuesta' && s.desde >= hoy)
+  let linea = null
+  if (prop) linea = { tono: ['var(--tn-violeta)', 'var(--tx-violeta)'], txt: `${(prop.propuesta?.por || 'Su jefe').split(' ')[0]} le propone horas extra el ${+prop.desde.slice(8)} de ${MESES[+prop.desde.slice(5, 7) - 1]}`, btn: 'Ver', abrir: { p: 'propuesta', id: prop.id } }
+  else {
+    const ayer = sumarDias(hoy, -1)
+    const da = diaDe(ap, yo, ayer)
+    const pedida = ap.solicitudes.some(s => s.tipo === 'he' && s.colabId === yo.id && s.desde === ayer && s.estado !== 'anulado')
+    if (da.js.length && !da.js[da.js.length - 1].flexible && da.marcas.length && !pedida && !ap.fechaCerrada(ayer, yo.regionalId)) {
+      const salida = minDe(da.js[da.js.length - 1].fin), ultima = minDe(da.marcas[da.marcas.length - 1])
+      if (ultima - salida >= Math.max(15, ap.parametros.generales.minMinutosHE || 0)) linea = { tono: ['var(--tn-ambar)', 'var(--tx-ambar)'], txt: `Ayer marcó su salida a las ${hm(ultima)}. Si fueron horas extra, pídalas antes del cierre.`, btn: 'Pedirlas', abrir: { p: 'extra', cuando: 'despues', fecha: ayer } }
+    }
+  }
+  if (!linea) return null
+  return (
+    <span style={{ fontSize: 7, fontWeight: 600, color: linea.tono[1], background: linea.tono[0], borderRadius: 9, padding: '6px 9px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+      <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><Clock size={10} /> {linea.txt}</span>
+      <button type="button" onClick={() => onAbrir(linea.abrir)} style={{ border: 'none', background: 'none', padding: 0, font: 'inherit', fontWeight: 700, color: 'inherit', textDecoration: 'underline', cursor: 'pointer', whiteSpace: 'nowrap' }}>{linea.btn}</button>
+    </span>
+  )
+}
+
 /* ── HOY (A1) ── etiqueta del momento, reloj y un solo botón: lo que sigue. */
 function HoyPro({ d, sig, t, onPedir }) {
   const ahora = minDeHoy(t)
@@ -132,8 +160,8 @@ function HoyPro({ d, sig, t, onPedir }) {
   if (d.libreJust) [tono, chip] = ['verde', `Hoy: ${d.libreJust.toLowerCase()} · no marca`]
   else if (!d.js.length) [tono, chip] = ['gris', d.feriado ? `Feriado · ${d.feriado.nombre}` : d.prog.libre ? 'Hoy es su día libre' : 'Hoy no tiene jornada']
   else if (fin) {
-    const tarde = minDe(d.marcas[0]) - minDe(d.js[0].ini)
-    ;[tono, chip] = ['verde', `Día completo · ${tarde > 0 ? `llegó ${duracion(tarde)} tarde` : 'a tiempo'}`]
+    const tarde = d.js[0].flexible ? 0 : minDe(d.marcas[0]) - minDe(d.js[0].ini)
+    ;[tono, chip] = ['verde', d.js[0].flexible ? 'Día completo' : `Día completo · ${tarde > 0 ? `llegó ${duracion(tarde)} tarde` : 'a tiempo'}`]
   } else if (sig.tipo === 'salida') [tono, chip] = ['verde', d.js.length > 1 ? `${d.n[sig.jn].titulo} · ${hhmm(sig.jornada.ini)} a ${hhmm(sig.jornada.fin)}` : `Trabajando desde las ${hhmm(d.marcas[d.marcas.length - 1])}`]
   else if (sig.i > 0) {
     const vuelve = minDe(sig.jornada.ini)
@@ -167,7 +195,8 @@ function HoyPro({ d, sig, t, onPedir }) {
 function ConfirmarPro({ sig, d, yo, onCancelar, onConfirmar }) {
   const ahora = minDeHoy(new Date())
   let tono = 'bien', chip, nota = null
-  if (sig.tipo === 'entrada') {
+  if (sig.jornada.flexible) chip = 'Horario flexible · cuentan sus horas'
+  else if (sig.tipo === 'entrada') {
     const tarde = ahora - minDe(sig.jornada.ini)
     if (tarde > 0) { tono = 'ojo'; chip = `Llega ${duracion(tarde)} tarde`; nota = 'Se registra como atraso. Si tuvo un motivo, puede justificarlo después con un permiso.' }
     else chip = `Llega a tiempo · ${sig.i === 0 ? 'su entrada es' : 'vuelve a las'} ${hhmm(sig.jornada.ini)}`
@@ -289,9 +318,9 @@ function DiaPro({ fecha, d, etiqueta, tono, hoy, onCorregir, onCambio }) {
             return (
               <div key={i} style={{ display: 'grid' }}>
                 {d.js.length > 1 && <small style={{ fontSize: 6.2, fontWeight: 700, color: 'var(--in-mute)', textTransform: 'uppercase', letterSpacing: '.03em', marginBottom: 2 }}>{d.n[i].titulo} · {hhmm(j.ini)} a {hhmm(j.fin)}</small>}
-                {fila(`e${i}`, LogIn, 'Entrada', 'var(--tn-verde)', 'var(--tx-verde)', ent != null ? hhmm(ent) : hhmm(j.ini), ent != null ? difDe('entrada', ent, j.ini) : null, ent == null)}
+                {fila(`e${i}`, LogIn, 'Entrada', 'var(--tn-verde)', 'var(--tx-verde)', ent != null ? hhmm(ent) : hhmm(j.ini), ent != null ? j.flexible ? null : difDe('entrada', ent, j.ini) : null, ent == null)}
                 <span style={{ marginLeft: 9, borderLeft: '2px solid #C9F5E2', height: 7 }} />
-                {fila(`s${i}`, LogOut, 'Salida', 'var(--tn-gris)', 'var(--in-texto)', sal != null ? hhmm(sal) : hhmm(j.fin), sal != null ? difDe('salida', sal, j.fin) : null, sal == null)}
+                {fila(`s${i}`, LogOut, 'Salida', 'var(--tn-gris)', 'var(--in-texto)', sal != null ? hhmm(sal) : hhmm(j.fin), sal != null ? j.flexible ? null : difDe('salida', sal, j.fin) : null, sal == null)}
               </div>
             )
           })}

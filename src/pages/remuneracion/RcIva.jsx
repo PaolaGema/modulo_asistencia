@@ -10,6 +10,7 @@ import { mesAnterior, nombreMes } from '../../data/remuneracion/periodos'
 import { mesDeReferencia } from '../../data/remuneracion/bonosEmpresa'
 import { usePeriodos, useUfvs } from './useRemuneracion'
 import CabeceraParametros from './CabeceraParametros'
+import { GrupoAjustes } from '../asistenciaPro/comunes'
 import { FilaParametro, PanelParametro, Revision, Historial } from './PanelParametro'
 import { pct, pctTasa, fecha, hoyISO, SALTO, usePlanillasCerradas, useAviso, filasDeLista } from './parametrosComunes'
 
@@ -223,16 +224,11 @@ export default function RcIva() {
   return (
     <div className="content-scroll">
       <CabeceraParametros>
-        El impuesto que se le retiene al colaborador sobre su ingreso. Sus dos parámetros: la alícuota que fija la ley y la UFV con la que se actualiza el saldo a favor.
-      </CabeceraParametros>
-
-      <div className="pg-grupos">
-        <section className="pg-grupo">
-          <h2 className="pg-grupo-tit">RC-IVA</h2>
-          <div className="pg-lista">
+        <GrupoAjustes titulo="RC-IVA" desc="El impuesto que se le retiene al colaborador sobre su ingreso." contar={false}>
             <FilaParametro
               nombre="Alícuota del RC-IVA"
-              desc="La fija la ley. Se aplica al importe sujeto a impuesto, al crédito de un salario mínimo y a las facturas del Formulario 110."
+              desc="La fija la ley."
+              ayuda="Se aplica al importe sujeto a impuesto, al crédito de un salario mínimo y a las facturas del Formulario 110."
               valor={`${pctTasa(vigente.valor)} %`}
               detalle={vigente.desde ? `desde el ${fecha(vigente.desde)}` : 'desde la apertura de la empresa'}
               proximo={proxima && `Desde el ${fecha(proxima.desde)}: ${pctTasa(proxima.valor)} %`}
@@ -242,16 +238,16 @@ export default function RcIva() {
                 corte antes de correr la planilla. */}
             <FilaParametro
               nombre="Unidad de Fomento a la Vivienda (UFV)"
-              desc="La publica el Banco Central cada día. Cada planilla usa dos: la del cierre del mes anterior y la del cierre de su mes. Con ellas se actualiza el saldo a favor."
+              desc="La publica el Banco Central cada día. Actualiza el saldo a favor."
+              ayuda="Cada planilla usa dos: la del cierre del mes anterior y la del cierre de su mes."
               valor={ultimaUfv ? ufv(ultimaUfv.valor) : '—'}
               detalle={ultimaUfv ? `la última, al ${fecha(ultimaUfv.fecha)}` : 'sin cargar'}
               accion="Registrar"
               onCambiar={() => abrirUfv(null)}
               debajo={historico}
             />
-          </div>
-        </section>
-      </div>
+        </GrupoAjustes>
+      </CabeceraParametros>
 
       {panel && (
         <PanelParametro

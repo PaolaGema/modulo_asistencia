@@ -76,7 +76,7 @@ export default function SolicitarVacacionPhone({ onVolver, volverA = 'Inicio', o
   /* Con Asistencia Pro elegida (Parte 3), el saldo y la solicitud son los de Pro; la pantalla es la misma. */
   const pro = useProColaborador()
   const sp = pro?.yo ? pro.ap.saldoVacaciones(pro.yo.id) : null
-  const saldo = sp ? { derecho: sp.ganados, usados: sp.tomados, pedidos: sp.pendientes || 0, saldo: sp.saldo, disponible: Math.max(0, sp.saldo - (sp.pendientes || 0)) } : saldoVacaciones(yo, at.solicitudes, at.hoy)
+  const saldo = sp ? { derecho: sp.puedeUsar ? sp.ganados : 0, usados: sp.tomados + sp.porTomar, pedidos: sp.pendientes, saldo: sp.enteros, disponible: sp.libres } : saldoVacaciones(yo, at.solicitudes, at.hoy)
   /* Los días que ya están pedidos o aprobados no se pueden volver a pedir. */
   /* Lo que ya tiene pedido o aprobado (vacación, permiso o trabajo remoto) no se puede volver a pedir: esos días
      van con el color de su estado y debajo, las fichas «Ya tiene pedido» (opción A de «Lo que ya pidió»). */
@@ -130,7 +130,7 @@ export default function SolicitarVacacionPhone({ onVolver, volverA = 'Inicio', o
      fechas elegidas. La persona no escribe nada: la ve y la solicita. Todavía no hay firma digital:
      la papeleta registra quién la pidió y cuándo, y RR.HH. la aprueba. */
   const papeleta = desde && {
-    numero: `${at.hoy.slice(0, 4)}-${String(at.solicitudes.filter(s => s.tipo === 'vacaciones').length + 1).padStart(4, '0')}`,
+    numero: sp ? pro.ap.papeletaSiguiente : `${at.hoy.slice(0, 4)}-${String(at.solicitudes.filter(s => s.tipo === 'vacaciones').length + 1).padStart(4, '0')}`,
     empresa: empresa?.razonSocial || empresa?.nombre || 'FarmaVida S.A.',
     nit: empresa?.nit,
     persona: yo, desde, hasta: fin, dias: sueltos ? el.sel : null, regreso, n, saldo: saldo.disponible, motivo: comentario.trim(), horario: h,

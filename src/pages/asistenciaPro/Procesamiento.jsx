@@ -4,7 +4,7 @@ import { Play, Lock, LockOpen, Download, Calculator, AlertTriangle, CheckCircle2
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { fmtFecha, fmtCuando, descargarCsv, hoyPro } from '../../data/asistenciaPro/util'
 import { fmtMMSS, fmtHHMM, fmtFalta } from '../../data/asistenciaPro/motor'
-import { Cabecera, Buscador, Filtro, Modal, Campo, PersonaCelda, EstadoProceso, Vacio, ConfirmarAccionModal, Paginacion } from './comunes'
+import { Cabecera, Buscador, Filtro, Modal, Campo, PersonaCelda, EstadoProceso, Vacio, ConfirmarAccionModal, TablaPaginada } from './comunes'
 
 /* ── ASISTENCIA PRO › PROCESAMIENTO ────────────────────────────────────────────────────────────
    Se procesa por PERÍODO y REGIONAL. Sin procesar → En revisión ↔ Cerrado:
@@ -14,7 +14,6 @@ import { Cabecera, Buscador, Filtro, Modal, Campo, PersonaCelda, EstadoProceso, 
        fechas, y su resumen queda listo para la planilla.
      · Reabrir: con motivo, vuelve a revisión. Todo queda en el historial. */
 
-const POR_PAGINA = 20
 
 export default function Procesamiento() {
   const ap = useAsistenciaPro()
@@ -30,7 +29,6 @@ export default function Procesamiento() {
 
   const [busca, setBusca] = useState('')
   const [solo, setSolo] = useState('')
-  const [pagina, setPagina] = useState(1)
   const [accion, setAccion] = useState(null)
   const [verHistorial, setVerHistorial] = useState(false)
 
@@ -115,14 +113,15 @@ export default function Procesamiento() {
               <div className="dc-tarjeta ap-cifra"><p>Ajustes de RR.HH.</p><strong>{tot.aj}</strong><small>jornadas con EFE distinto de CAL</small></div>
             </div>
 
+            <section className="at-q-card ap-lista">
             <div className="ap-barra">
-              <Buscador valor={busca} onCambio={v => { setBusca(v); setPagina(1) }} />
-              <Filtro valor={solo} onCambio={v => { setSolo(v); setPagina(1) }} ph="Mostrar" ancho={210} opciones={[{ valor: '', etiqueta: 'Todos' }, { valor: 'faltas', etiqueta: 'Con faltas' }, { valor: 'atrasos', etiqueta: 'Con atrasos' }, { valor: 'he', etiqueta: 'Con horas extra potenciales' }, { valor: 'ajustes', etiqueta: 'Con ajustes de RR.HH.' }]} />
+              <Buscador valor={busca} onCambio={v => { setBusca(v) }} />
+              <Filtro valor={solo} onCambio={v => { setSolo(v) }} ph="Mostrar" ancho={210} opciones={[{ valor: '', etiqueta: 'Todos' }, { valor: 'faltas', etiqueta: 'Con faltas' }, { valor: 'atrasos', etiqueta: 'Con atrasos' }, { valor: 'he', etiqueta: 'Con horas extra potenciales' }, { valor: 'ajustes', etiqueta: 'Con ajustes de RR.HH.' }]} />
               {pr.estado === 'revision' && <div className="ap-barra-der"><button type="button" className="dc-btn" onClick={exportar}><Download size={14} /> Exportar</button></div>}
             </div>
 
-            <div className="as-table-wrap ap-tabla-scroll">
-              <table className="as-table ap-tabla">
+            <TablaPaginada lista={filas} clave={`${periodo?.id}|${regionalId}|${busca}|${solo}`} nombre="colaboradores" nombreUno="colaborador" vacio={<Vacio Icono={Calculator} titulo="Nadie con ese filtro" />}>
+              {visibles => <table className="as-table ap-tabla">
                 <thead>
                   <tr>
                     <th>Colaborador</th>
@@ -139,7 +138,7 @@ export default function Procesamiento() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filas.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA).map(r => (
+                  {visibles.map(r => (
                     <tr key={r.persona.id} className="ap-clic" onClick={() => navegar(`/asistencia-pro/procesamiento/${periodo.id}/${regionalId}/${r.persona.id}`)}>
                       <td><PersonaCelda persona={r.persona} sub={`${r.persona.codigo} · ${r.persona.sucursalNombre}`} size={28} /></td>
                       <td className={`num${r.efe.falta ? ' ap-mal' : ' ap-cero'}`}>{fmtFalta(r.efe.falta)}</td>
@@ -155,10 +154,9 @@ export default function Procesamiento() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
-              {!filas.length && <Vacio Icono={Calculator} titulo="Nadie con ese filtro" />}
-            </div>
-            <Paginacion page={pagina} setPage={setPagina} total={filas.length} perPage={POR_PAGINA} nombre="colaboradores" nombreUno="colaborador" />
+              </table>}
+            </TablaPaginada>
+            </section>
           </>
         )}
       </div>

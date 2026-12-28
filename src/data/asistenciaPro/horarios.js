@@ -1,10 +1,79 @@
 /* Ayudas para leer un horario de Asistencia Pro. */
-import { hmsASeg } from './motor'
+import { hmsASeg, minutosNocturnos } from './motor.js'
 
 export const NOMBRES_DIA = { 1: 'Lunes', 2: 'Martes', 3: 'Miércoles', 4: 'Jueves', 5: 'Viernes', 6: 'Sábado', 7: 'Domingo' }
 const CORTO = { 1: 'L', 2: 'M', 3: 'X', 4: 'J', 5: 'V', 6: 'S', 7: 'D' }
 
-export const minutosJornada = j => { const a = hmsASeg(j.inicio), b = hmsASeg(j.fin); return ((b - a + 86400) % 86400 || 86400) / 60 }
+/* Lo que se trabaja: sin el descanso intermedio, que no cuenta como hora. */
+const minutosCorridos = j => { const a = hmsASeg(j.inicio), b = hmsASeg(j.fin); return ((b - a + 86400) % 86400 || 86400) / 60 }
+export const minutosJornada = j => minutosCorridos(j) - (j.descanso?.hab ? j.descanso.min || 0 : 0)
+
+/* ¿ES DE NOCHE? Cuando la mayor parte de sus horas cae en el tramo nocturno de Parámetros › Recargo nocturno. */
+export function esDeNoche(js, rn) {
+  const total = js.reduce((t, j) => t + minutosCorridos(j), 0)
+  const noche = js.reduce((t, j) => { const a = hmsASeg(j.inicio); return t + minutosNocturnos(a, a + minutosCorridos(j) * 60, rn?.inicio || '20:00', rn?.fin || '06:00') }, 0)
+  return total > 0 && noche > total / 2
+}
+
+/* Los días seguidos con las mismas horas, juntos: [{ dias: 'Lunes a viernes', js }]. */
+export function semanaAgrupada(h) {
+  const out = [], clave = js => js.map(j => `${j.inicio}${j.fin}${j.flexible}${JSON.stringify(j.descanso?.hab ? j.descanso : 0)}`).join()
+  for (let d = 1; d <= 7; d++) {
+    const js = h.dias?.[d] || [], u = out[out.length - 1]
+    if (u && clave(u.js) === clave(js)) u.b = d
+    else out.push({ a: d, b: d, js })
+  }
+  return out.map(({ a, b, js }) => ({ js, dias: a === b ? NOMBRES_DIA[a] : `${NOMBRES_DIA[a]} ${b === a + 1 ? 'y' : 'a'} ${NOMBRES_DIA[b].toLowerCase()}` }))
+}
+
+/* DÓNDE VALE. Sin regionales elegidas, vale en todas. */
+export const valeEn = (h, regionalId) => !regionalId || !h.regionales?.length || h.regionales.includes(regionalId)
+/* Los que se pueden asignar en una regional. */
+export const horariosPara = (horarios, regionalId) => horarios.filter(h => h.estado === 'activo' && valeEn(h, regionalId))
+/* Los que se pueden pedir en un cambio: ni restringidos ni de otra regional y, si el horario que le toca
+   ese día tiene una lista (`cambiosA`), solo los de la lista. Sin lista, cualquiera. */
+export const horariosParaCambio = (horarios, actual, regionalId) => horariosPara(horarios, regionalId)
+  .filter(h => !h.restringido && (!Array.isArray(actual?.cambiosA) || h.id === actual.id || actual.cambiosA.includes(h.id)))
+
+/* LO QUE NO TIENE SENTIDO en el detalle de la semana (las validaciones de SALAR y las del solape con el
+   día siguiente). Devuelve frases que dicen el día y qué corregir; vacío si está todo bien. */
+export const VENTANA_MINIMA = 5
+export function erroresSemana(h) {
+  const out = []
+  const min = t => hmsASeg(t) / 60
+  const hora = m => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.round(m % 60)).padStart(2, '0')}`
+  const finDe = j => min(j.inicio) + minutosCorridos(j)
+  for (let d = 1; d <= 7; d++) {
+    const js = h.dias?.[d] || [], dia = NOMBRES_DIA[d]
+    if (js.some(j => !j.inicio || !j.fin)) { out.push(`${dia}: falta la hora de entrada o de salida.`); continue }
+    if (js[1] && min(js[1].inicio) <= finDe(js[0])) out.push(`${dia}: el segundo tramo entra a las ${js[1].inicio} y el primero recién sale a las ${js[0].fin}. Tiene que entrar después.`)
+    const sig = h.dias?.[d === 7 ? 1 : d + 1]?.[0]
+    if (js.length && sig?.inicio && finDe(js[js.length - 1]) > min(sig.inicio) + 1440) out.push(`${dia}: termina a las ${js[js.length - 1].fin} del día siguiente, cuando la jornada del ${NOMBRES_DIA[d === 7 ? 1 : d + 1].toLowerCase()} ya empezó.`)
+    for (const j of js) {
+      if ([j.ventIngIni, j.ventIngFin, j.ventSalIni, j.ventSalFin].some(v => !(v >= VENTANA_MINIMA))) out.push(`${dia}: las ventanas de marcación son de ${VENTANA_MINIMA} minutos como mínimo.`)
+      const x = j.descanso
+      if (!x?.hab) continue
+      if (!(x.min > 0) || !x.desde || !x.hasta) { out.push(`${dia}: completa los minutos y el rango del descanso.`); continue }
+      const ini = min(j.inicio), pos = t => (min(t) - ini + 1440) % 1440
+      if (pos(x.desde) >= pos(x.hasta) || pos(x.hasta) > minutosCorridos(j)) out.push(`${dia}: el descanso (${x.desde}–${x.hasta}) tiene que caer dentro de la jornada.`)
+      else if (x.min > pos(x.hasta) - pos(x.desde)) out.push(`${dia}: ${x.min} minutos de descanso no entran entre ${x.desde} y ${x.hasta}.`)
+      else if (j.ventIngFin > pos(x.desde)) out.push(`${dia}: la entrada se acepta hasta las ${hora(ini + j.ventIngFin)} y el descanso empieza a las ${x.desde}. Achica la ventana de entrada o mueve el descanso.`)
+    }
+  }
+  return [...new Set(out)]
+}
+
+/* QUÉ CAMBIÓ entre dos versiones, en palabras, para el historial del horario. */
+const CAMPOS = { codigo: 'código', nombre: 'nombre', descripcion: 'descripción', regionales: 'regionales', toleranciaAtraso: 'tolerancia de atraso', toleranciaAdelanto: 'tolerancia de salida', tmHeEnt: 'tiempo muerto', tmHeSal: 'tiempo muerto', programarFeriados: 'feriados', rn: 'recargo nocturno', restringido: 'restringido', cambiosA: 'cambios permitidos' }
+export function queCambio(antes, h) {
+  if (!antes) return 'Creado'
+  const igual = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
+  const partes = [...new Set(Object.keys(CAMPOS).filter(k => !igual(antes[k], h[k])).map(k => CAMPOS[k]))]
+  const dias = [1, 2, 3, 4, 5, 6, 7].filter(d => !igual(antes.dias?.[d], h.dias?.[d])).map(d => NOMBRES_DIA[d].toLowerCase())
+  if (dias.length) partes.push(dias.length === 7 ? 'toda la semana' : dias.join(', '))
+  const estado = antes.estado !== h.estado ? (h.estado === 'activo' ? 'Activado' : 'Desactivado') : ''
+  return [estado, partes.length ? `Cambió: ${partes.join(', ')}` : ''].filter(Boolean).join('. ')
+}
 export const horasSemana = h => Math.round(Object.values(h.dias || {}).flat().reduce((s, j) => s + minutosJornada(j), 0) / 6) / 10
 
 /* «L–V 08:00–12:00 · 13:00–17:30 / S 08:00–13:30»: los días seguidos con la misma jornada, juntos. */

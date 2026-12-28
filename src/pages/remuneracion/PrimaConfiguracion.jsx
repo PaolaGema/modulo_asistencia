@@ -6,6 +6,7 @@ import { ahora, fechaHora } from '../../data/remuneracion/periodos'
 import { useConfigPrima } from './useRemuneracion'
 import { useAviso } from './parametrosComunes'
 import { FilaParametro } from './PanelParametro'
+import { Carpeta, GrupoAjustes } from '../asistenciaPro/comunes'
 import './remuneracion.css'
 
 /* PAGOS ANUALES › PRIMA › CONFIGURACIÓN (10/11/2026).
@@ -20,6 +21,7 @@ import './remuneracion.css'
    por rubro van como sugeridos y «Otro mes» abre la lista de los doce. */
 
 export default function PrimaConfiguracion() {
+  const [tab, setTab] = useState('gestion')
   const [cfg, setCfg] = useConfigPrima()
   const { currentUser } = useUser()
   const [aviso, mostrarAviso] = useAviso()
@@ -69,26 +71,22 @@ export default function PrimaConfiguracion() {
           <p className="pl-subtitle">Lo que no cambia de un año a otro. Lo demás se elige al generar cada prima.</p>
         </div>
       </div>
-      <div className="pg-grupos">
-        <section className="pg-grupo">
-          <h2 className="pg-grupo-tit">La gestión</h2>
-          <div className="pg-lista">
+      <Carpeta className="pm-carpeta" valor={tab} onCambio={setTab} aria="Configuración de la prima" items={[['gestion', 'La gestión'], ['historial', 'Historial']]}>
+        {tab === 'gestion' && <GrupoAjustes titulo="La gestión" desc="En qué mes cierra el año de la empresa." contar={false}>
             <FilaParametro nombre="Cierre de la gestión" desc="Sugeridos por rubro: diciembre, marzo, junio o septiembre; puede ser cualquier mes. Define los meses del promedio."
               valor={nombreCierre(cfg.cierre)} detalle={cfg.cierre === 12 ? 'de fábrica' : 'de fábrica: diciembre'}
               onCambiar={ed != null ? null : abrir} debajo={editor} />
-          </div>
           <p className="ag-nota">Los retirados que entran se eligen al generar cada prima, por motivo de retiro. El mes en que la persona todavía no trabajaba no cuenta en su promedio: es una regla fija.</p>
-        </section>
-        <section className="pg-grupo">
-          <h2 className="pg-grupo-tit">Historial</h2>
+        </GrupoAjustes>}
+        {tab === 'historial' && <GrupoAjustes titulo="Historial" desc="Quién cambió algo, cuándo y qué." contar={false}>
           {cfg.historial.length ? (
             <table className="rm-bita">
               <thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Cambio</th></tr></thead>
               <tbody>{cfg.historial.map((h, i) => <tr key={i}><td className="cuando">{fechaHora(h.cuando)}</td><td className="quien">{h.quien}</td><td>{h.que}<span className="det">{h.desde} → {h.hasta}</span></td></tr>)}</tbody>
             </table>
           ) : <p className="pll-tenue" style={{ fontSize: 13 }}>Sin cambios: rige lo de fábrica.</p>}
-        </section>
-      </div>
+        </GrupoAjustes>}
+      </Carpeta>
       {aviso}
     </div>
   )

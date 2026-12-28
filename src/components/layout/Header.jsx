@@ -24,7 +24,7 @@ const pageHeaders = {
   '/asistencia-pro/horarios': { title: 'Horarios' },
   '/asistencia-pro/grupos': { title: 'Grupos y asignación' },
   '/asistencia-pro/programacion': { title: 'Programación' },
-  '/asistencia-pro/marcaciones': { title: 'Marcaciones' },
+  '/asistencia-pro/marcaciones': { title: 'Registro de marcaciones' },
   '/asistencia-pro/procesamiento': { title: 'Procesamiento' },
   '/asistencia-pro/parametros': { title: 'Parámetros' },
   '/asistencia-pro/calendario': { title: 'Períodos y feriados' },

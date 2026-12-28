@@ -15,6 +15,8 @@ import { useArea, usePeriodos } from './useRemuneracion'
 import { useConcepto } from './concepto'
 import { Barrita, InfoBono, Paginacion, Persona, bs, num, sinTildes, usePaginado, usePersonasConUbicacion } from './bonosComunes'
 import { PorResolver } from './PorResolver'
+import { Filtro } from '../asistenciaPro/comunes'
+import { BuscadorCatalogo } from './catalogoComun'
 import './remuneracion.css'
 
 /* BONOS › CARGA MENSUAL DE BONOS VARIABLES (20/10/2026; antes «Montos del mes»).
@@ -181,13 +183,11 @@ export default function CargaMensual() {
           {limite < 99 && <div><span className="bc-r-num">{String(limite).padStart(2, '0')}/{per.slice(5)}</span><span className="bc-r-lbl">fecha límite de los responsables</span></div>}
         </div>
 
-        <div className="bc-barra">
-          <div className="bc-filtros">
-            {[['todos', 'Todos', filas.length], ['faltan', 'Faltan montos', cuenta('faltan')], ['revisar', 'Por revisar', cuenta('revisar')], ['completo', 'Completos', cuenta('completo')]].map(([k, t, n]) => (
-              <button key={k} type="button" className={`bc-fil${filtro === k ? ' on' : ''}`} onClick={() => setFiltro(k)}>{t} <b>{n}</b></button>
-            ))}
-          </div>
-          <label className="bc-buscar"><Search size={14} /><input placeholder={`Buscar ${k.uno}`} value={busca} onChange={e => setBusca(e.target.value)} /></label>
+        <section className="at-q-card ap-lista ct-lista">
+        <div className="ap-barra ct-barra">
+          <BuscadorCatalogo valor={busca} onCambio={setBusca} ph={`Buscar ${k.uno}`} />
+          <Filtro valor={filtro} onCambio={setFiltro} aria="Estado" ancho={210} base="todos" opciones={[
+            { valor: 'todos', etiqueta: `Todos los estados (${filas.length})` }, { valor: 'faltan', etiqueta: `Faltan montos (${cuenta('faltan')})` }, { valor: 'revisar', etiqueta: `Por revisar (${cuenta('revisar')})` }, { valor: 'completo', etiqueta: `Completos (${cuenta('completo')})` }]} />
         </div>
 
         <div className="bc-tabla-x">
@@ -208,8 +208,9 @@ export default function CargaMensual() {
               {!visibles.length && <tr><td colSpan={7} className="bc-vacio">Ningún {k.uno} con este filtro.</td></tr>}
             </tbody>
           </table>
-          <div className="bc-pie bc-pie-pag"><span>{pag.desde}–{pag.hasta} de {visibles.length} · primero los que tienen algo pendiente</span><Paginacion pagina={pag.pagina} paginas={pag.paginas} onPagina={pag.setPagina} /></div>
+          <div className="bc-pie bc-pie-pag"><span>{pag.desde}–{pag.hasta} de {visibles.length} · primero los que tienen algo pendiente</span>{pag.paginas > 1 && <Paginacion pagina={pag.pagina} paginas={pag.paginas} onPagina={pag.setPagina} />}</div>
         </div>
+        </section>
         <p className="bc-nota">Solo aparecen los {k.unos} variables: los fijos salen solos en la planilla y no se cargan acá. Montos en bolivianos.</p>
       </>)}
     </div>
@@ -357,7 +358,10 @@ function DetalleDelBono({ b, per, mes, e, gente, items, congelado, cambiar, setB
   const aceptarPropuesta = x => {
     setBonos(prev => prev.map(y => (y.id !== b.id ? y : {
       ...y,
-      asignacion: { ...y.asignacion, personas: [...new Set([...(y.asignacion.personas || []), x.personaId])], excluidas: (y.asignacion.excluidas || []).filter(z => z !== x.personaId) },
+      // Si la lista viene de un Excel (08/12/2026), se suma a esa lista: es la que decide.
+      asignacion: y.asignacion.modo === 'excel'
+        ? { ...y.asignacion, excel: { ...y.asignacion.excel, personas: [...new Set([...(y.asignacion.excel?.personas || []), x.personaId])] } }
+        : { ...y.asignacion, personas: [...new Set([...(y.asignacion.personas || []), x.personaId])], excluidas: (y.asignacion.excluidas || []).filter(z => z !== x.personaId) },
       carga: { ...y.carga, cambios: { ...(normalizarBono(y).carga.cambios), [x.personaId]: x.porId } },
       historial: [{ cuando: ahora(), quien: area.firma, que: `Sumó a ${nombre(x.personaId)} (propuesta de ${x.por})` }, ...(y.historial || [])],
     })))

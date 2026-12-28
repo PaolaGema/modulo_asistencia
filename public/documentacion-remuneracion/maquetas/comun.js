@@ -19,7 +19,7 @@ const PERSONAS = [
   { id: 73, nombre: 'Lucía Fernández Romero', cargo: 'Gerente de Marca', ini: 'LF', color: '#db2777',
     haber: 14500, dias: 30, anios: 0, bono: 0, tg: 14500, gestora: 1842.95, solidario: 17.25, rciva: 356.17, liquido: 12283.63 },
   { id: 74, nombre: 'Rubén Condori Mamani', cargo: 'Operario de Almacén', ini: 'RC', color: '#65a30d',
-    haber: 3500, dias: 30, anios: 7, bono: 1089, tg: 4589, gestora: 583.26, solidario: 0, rciva: 0, liquido: 4005.74 },
+    haber: 3500, dias: 30, anios: 7, bono: 1089, tg: 4589, gestora: 583.27, solidario: 0, rciva: 0, liquido: 4005.73 },
 ]
 const suma = k => Math.round(PERSONAS.reduce((a, p) => a + (p[k] || 0), 0) * 100) / 100
 const TOT = {

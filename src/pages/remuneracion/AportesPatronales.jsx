@@ -8,6 +8,7 @@ import {
 } from '../../data/remuneracion/aportesPatronales'
 import { totalGestora, llevaTope } from '../../data/remuneracion/descuentos'
 import CabeceraParametros from './CabeceraParametros'
+import { GrupoAjustes } from '../asistenciaPro/comunes'
 import { FilaParametro, PanelParametro, Revision, Historial, TablaComponentes, ListaCambios } from './PanelParametro'
 import { pct, pctTasa, fecha, hoyISO, SALTO, usePlanillasCerradas, useAviso, filasDeLista, saltoEntre, cambiosDeComponentes } from './parametrosComunes'
 
@@ -102,16 +103,11 @@ export default function AportesPatronales() {
   return (
     <div className="content-scroll">
       <CabeceraParametros>
-        Lo que la empresa paga por cada trabajador además de su sueldo. No se le descuenta al colaborador: es costo de la empresa.
-      </CabeceraParametros>
-
-      <div className="pg-grupos">
-        <section className="pg-grupo">
-          <h2 className="pg-grupo-tit">Aportes de la empresa</h2>
-          <div className="pg-lista">
+        <GrupoAjustes titulo="Aportes de la empresa" desc="Lo que la empresa paga por cada trabajador además de su sueldo. No se le descuenta." contar={false}>
             <FilaParametro
               nombre="Aporte patronal a la Caja de Salud"
-              desc="Sobre el total ganado de cada trabajador, y lo paga entero la empresa. Comprobado contra una planilla real: 10 % exacto en cada fila."
+              desc="Sobre el total ganado. Lo paga entero la empresa."
+              ayuda="Comprobado contra una planilla real: 10 % exacto en cada fila."
               valor={`${pctTasa(cajaVigente.pct)} %`}
               detalle={`del total ganado · ${desdeTexto(cajaVigente)}`}
               proximo={cajaProxima && `Desde el ${fecha(cajaProxima.desde)}: ${pctTasa(cajaProxima.pct)} %`}
@@ -133,9 +129,8 @@ export default function AportesPatronales() {
                 </>
               )}
             />
-          </div>
-        </section>
-      </div>
+        </GrupoAjustes>
+      </CabeceraParametros>
 
       {panel && (
         <PanelParametro

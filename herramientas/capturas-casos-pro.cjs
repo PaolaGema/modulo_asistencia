@@ -63,14 +63,43 @@ const espera = ms => new Promise(r => setTimeout(r, ms))
     /* Tocar una jornada abre «Ajustar jornada». */
     await p.locator('.ap-pagina tbody tr.ap-clic').nth(2).click(); await espera(400); await foto(modal(), '07-ajustar'); await cerrar()
   })
+  /* 17 dic 2026: la HE potencial de un día sin horas extra pedidas se convierte desde la revisión.
+     Se busca, colaborador por colaborador, la primera jornada que ofrece «Convertir en horas extra». */
+  await intentar('42-convertir', async () => {
+    await ir(proc)
+    if (await boton(/^Procesar$/).count()) { await boton(/^Procesar$/).click(); await espera(300); await boton(/Sí, procesar/).click(); await espera(1200) }
+    await p.locator('tr.ap-clic').first().click(); await espera(1200)
+    for (let c = 0; c < 30; c++) {
+      const filas = p.locator('.ap-pagina tbody tr.ap-clic')
+      const n = await filas.count()
+      for (let i = 0; i < n; i++) {
+        await filas.nth(i).click(); await espera(250)
+        if (await p.locator('.pl-modal').getByRole('button', { name: /Convertir en horas extra/ }).count()) {
+          await foto(modal(), '42-ajustar-he')
+          await p.locator('.pl-modal').getByRole('button', { name: /Convertir en horas extra/ }).click(); await espera(400)
+          await modal().locator('textarea').fill('Cierre de inventario de fin de mes.')
+          await foto(modal(), '42-convertir-he')
+          await p.locator('.pl-modal .pl-btn-save').last().click(); await espera(300)
+          await foto(p.locator('.pl-modal').last(), '42-convertir-confirmar')
+          await cerrar(); await cerrar()
+          return
+        }
+        await cerrar()
+      }
+      const sig = p.getByRole('button', { name: 'Colaborador siguiente' })
+      if (await sig.isDisabled()) break
+      await sig.click(); await espera(700)
+    }
+    throw new Error('ninguna jornada con HE potencial sin pedir')
+  })
   await intentar('08-cerrar', async () => {
     await ir(proc)
     if (await boton(/Cerrar período/).count()) { await boton(/Cerrar período/).click(); await espera(400); await foto(modal(), '08-cerrar-confirmar'); await p.locator('.pl-modal .pl-btn-save').last().click(); await espera(800) }
     await foto(pagina(), '08-cerrado')
   })
-  /* Diciembre 2026 en Oriente: las horas extra pendientes no dejan procesar. */
+  /* Enero 2027 en Occidente (diciembre trabajado): la HE pendiente de Andrea no deja procesar. */
   await intentar('09-bloqueo', async () => {
-    await ir('/asistencia-pro/procesamiento?periodo=2026-12&regional=reg-oriente')
+    await ir('/asistencia-pro/procesamiento?periodo=2027-01&regional=reg-occidente')
     await boton(/^Procesar$/).click(); await espera(400); await foto(modal(), '09-bloqueo-he')
     await cerrar()
   })
@@ -114,6 +143,44 @@ const espera = ms => new Promise(r => setTimeout(r, ms))
     await ir('/asistencia-pro/reportes?ver=resultados'); await foto(pagina(), '19-reportes-resultados')
   })
   await intentar('20-parametros', async () => { await ir('/asistencia-pro/parametros'); await foto(pagina(), '20-parametros') })
+
+  /* VERSIÓN 1.1 · Parámetros con «?», la marca faltante, quién aprueba, períodos, feriados y horas extra como acuerdo. */
+  await intentar('35-param', async () => {
+    await ir('/asistencia-pro/parametros')
+    await foto(p.locator('.ap-grupo').first(), '35-param-marca')
+    await p.locator('.ap-ajuste-tit .og-ayuda').first().hover(); await espera(400)
+    await foto(p.locator('.og-ayuda-globo').first(), '35-param-ayuda'); await p.mouse.move(5, 5)
+    await p.getByRole('tab', { name: 'Solicitudes' }).click(); await espera(400)
+    await foto(p.locator('.ap-grupo', { hasText: 'Aprobación' }).first(), '36-param-aprobacion')
+  })
+  await intentar('37-periodos', async () => {
+    await ir('/asistencia-pro/calendario'); await p.mouse.move(5, 5)
+    await foto(p.locator('.ap-carpeta').first(), '37-periodos')
+    await p.getByRole('tab', { name: 'Feriados' }).click(); await espera(500); await p.mouse.move(5, 5)
+    await foto(p.locator('.ap-carpeta').first(), '38-feriados')
+    await p.locator('tbody tr', { hasText: 'Navidad' }).first().locator('td:last-child button').click(); await espera(200)
+    await p.getByRole('menuitem', { name: 'Eliminar' }).click(); await espera(400)
+    await foto(modal(), '38-feriado-eliminar'); await cerrar()
+  })
+  await intentar('39-he', async () => {
+    await ir('/asistencia-pro/horas-extra')
+    await boton(/Registrar horas extra/).click(); await espera(300)
+    await p.getByRole('tab', { name: 'Proponer al colaborador' }).click(); await espera(200)
+    await boton('Colaborador').click(); await p.keyboard.type('Juan Pérez'); await espera(300); await p.getByRole('option').first().click(); await espera(200)
+    await p.locator('.pl-modal textarea').fill('Cierre de inventario')
+    await foto(modal(), '39-he-proponer')
+    await boton(/^Proponer$/).click(); await espera(300); await boton(/Sí, proponer/).click(); await espera(600)
+    await foto(pagina(), '39-he-lista')
+    await ir('/mi-espacio/mi-asistencia'); await espera(800)
+    await foto(p.locator('.content-scroll').first(), '40-web-aviso-propuesta')
+    await p.getByRole('button', { name: 'Ver', exact: true }).first().click(); await espera(600)
+    await foto(p.locator('.content-scroll').first(), '40-web-propuesta')
+    await p.getByRole('button', { name: 'Acepto' }).click(); await espera(500)
+    await p.getByRole('button', { name: 'Pedir algo' }).first().click(); await espera(300)
+    await p.getByRole('menuitem', { name: /extra/i }).first().click(); await espera(600)
+    await boton('Ya las trabajé').click(); await espera(500)
+    await foto(p.locator('.content-scroll').first(), '41-web-ya-trabaje')
+  })
 
   /* EL COLABORADOR, en el teléfono: Carlos Mendoza Ríos (Occidente, Administrativo 48 h). */
   await intentar('21-cel', async () => {

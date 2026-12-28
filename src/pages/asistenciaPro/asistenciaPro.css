@@ -62,13 +62,19 @@
 .ap-dia-nom { font-size: 13px; font-weight: 700; color: var(--text-heading); padding-top: 8px; display: flex; flex-direction: column; gap: 6px; }
 .ap-dia-nom button { align-self: flex-start; }
 .ap-jornadas { display: flex; flex-direction: column; gap: 10px; }
-.ap-jornada { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--bg-canal); }
-.ap-jornada-n { font-size: 11px; font-weight: 700; color: var(--text-muted); width: 24px; padding-bottom: 10px; }
+.ap-jornada { display: flex; flex-direction: column; gap: 14px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border-soft); }
+.ap-jornada-linea { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.ap-jornada-h { font-size: 12px; color: var(--text-muted); line-height: 38px; }
+.ap-jornada-quitar { margin-left: auto; align-self: center; }
+.ap-jornada-sw { gap: 8px 22px; }
+.ap-jornada-sw label { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-heading); cursor: pointer; }
+.ap-grupo-ctl { display: flex; flex-wrap: wrap; gap: 8px; }
+.ap-jornada-n { font-size: 12.5px; font-weight: 700; color: var(--text-heading); min-width: 60px; line-height: 38px; }
+.ap-jornada .pl-dropdown-trigger { min-height: 0; height: 38px; padding-top: 0; padding-bottom: 0; }
+.ap-jornada .cfg-campo { max-width: 100%; }
 .ap-jornada .cfg-campo { min-width: 0; flex: 0 0 auto; }
-.ap-jornada input[type='time'] { width: 112px; }
-.ap-jornada input[type='number'] { width: 76px; }
-.ap-sin-jornada { font-size: 12.5px; color: var(--text-muted); padding: 8px 0; }
 .ap-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-heading); padding-bottom: 9px; }
+.ap-sin-jornada { font-size: 12.5px; color: var(--text-muted); padding: 8px 0; }
 
 /* Los parámetros: una fila por ajuste. */
 .ap-ajuste { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 14px 0; border-top: 1px solid var(--border-soft); }
@@ -79,7 +85,11 @@
 .ap-ajuste-ctl .pl-input { width: 96px; height: 34px; text-align: right; }
 .ap-ajuste-ctl .ap-desp { width: 240px; }
 .ap-unidad { font-size: 12px; color: var(--text-muted); }
-.ap-pie { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 10px; padding: 12px 0; background: linear-gradient(transparent, var(--bg-app) 30%); }
+/* Varios valores de un mismo ajuste, uno debajo del otro: nombre a la izquierda, número alineado. */
+.ap-columna-num { display: grid; grid-template-columns: auto auto; gap: 8px 10px; align-items: center; }
+.ap-columna-num > div { display: contents; }
+.ap-columna-num .ap-unidad { text-align: right; }
+.ap-pagina .ap-pie { position: sticky; bottom: 0; z-index: 20; display: flex; justify-content: flex-end; gap: 10px; padding: 12px 0; background: linear-gradient(transparent, var(--bg-app) 30%); }
 
 /* La revisión de un colaborador. */
 .ap-info { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
@@ -134,9 +144,415 @@
 .ap-saldo { display: flex; gap: 18px; padding: 12px 14px; border-radius: 10px; background: var(--bg-canal); font-size: 12.5px; color: var(--text-muted); flex-wrap: wrap; }
 .ap-saldo strong { display: block; font-size: 16px; color: var(--text-heading); font-variant-numeric: tabular-nums; }
 .ap-saldo .mal strong { color: var(--dc-rojo); }
+/* Revisar › Ajustar jornada: la línea de horas extra del día (estado de la solicitud o «Convertir en horas extra»). */
+.ap-he-linea { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--bg-canal); font-size: 12.5px; color: var(--text-muted); }
+.ap-he-linea strong { color: var(--text-heading); font-variant-numeric: tabular-nums; }
 .ap-justificada { font-size: 11px; color: var(--dc-verde); font-weight: 600; }
 .ap-justificada.sin-goce { color: var(--dc-ambar); }
 
 /* Un enlace dentro de un aviso (copia de .xb-enlace de Documentación › Reportes, con el color del aviso). */
 .ap-enlace { border: none; background: none; padding: 0; font: inherit; font-weight: 600; color: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 .ap-enlace:hover { color: var(--text-heading); }
+
+/* INICIO · «EL MES COMO CAMINO». Las piezas son las de Asistencia › Hoy (at-q-*); aquí solo lo
+   que Hoy no tiene: el camino de cinco pasos dentro del banner, el avance de cada regional, las
+   caras de quienes esperan y la fecha del feriado en bloque. */
+.at-q-banner.ap-camino-banner { flex-direction: column; align-items: stretch; gap: 22px; }
+.at-q-banner.ap-camino-banner .welcome-left { flex: none; }
+/* El botón va a la derecha, a la altura del texto (24/12/2026); si el recuadro es angosto, baja. */
+.at-q-banner.ap-camino-banner { container-type: inline-size; }
+.at-q-banner.ap-camino-banner .welcome-content { flex: 1; min-width: 0; }
+@container (min-width: 600px) {
+  .at-q-banner.ap-camino-banner .welcome-content:has(.at-q-acciones) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: center; }
+  .at-q-banner.ap-camino-banner .welcome-content > .at-q-acciones { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+}
+.ap-camino { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: relative; z-index: 1; }
+.ap-camino::before, .ap-camino::after { content: ''; position: absolute; left: 10%; top: 15px; height: 3px; border-radius: 3px; }
+.ap-camino::before { right: 10%; background: rgba(255,255,255,.16); }
+.ap-camino::after { width: var(--ap-camino-avance, 0); background: var(--green); }
+.ap-camino-paso { width: 100%; display: grid; justify-items: center; gap: 5px; padding: 0 4px; border: none; background: none; font: inherit; color: #fff; text-align: center; cursor: pointer; position: relative; z-index: 1; }
+.ap-camino-paso i { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 700; background: var(--navy); border: 2px solid rgba(255,255,255,.3); color: #A9C3D1; transition: transform .15s; }
+.ap-camino-paso.ok i { background: var(--green); border-color: var(--green); color: #06231B; }
+.ap-camino-paso.ahora i { background: #fff; border-color: var(--green); color: var(--navy); box-shadow: 0 0 0 6px rgba(0,224,145,.25); }
+.ap-camino-paso b { font-size: 13px; font-weight: 600; }
+.ap-camino-paso small { font-size: 11.5px; line-height: 1.3; color: #A9C3D1; }
+.ap-camino-paso.ahora small { color: var(--green); font-weight: 600; }
+.ap-camino-paso:hover i { transform: scale(1.08); }
+.ap-camino-paso:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.ap-camino-paso:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; border-radius: 10px; }
+
+.ap-avance { display: inline-flex; align-items: flex-start; padding-bottom: 2px; }
+.ap-avance .nodo { position: relative; display: grid; justify-items: center; width: 12px; }
+.ap-avance .nodo i { width: 12px; height: 12px; border-radius: 50%; background: var(--surface-card); box-shadow: inset 0 0 0 2px var(--border-strong, #CBD5E1); }
+.ap-avance .nodo.ok i { background: var(--at-verde); box-shadow: none; }
+.ap-avance .nodo.ahora i { background: var(--at-ambar); box-shadow: 0 0 0 3px color-mix(in srgb, var(--at-ambar) 25%, transparent); }
+.ap-avance .nodo small { position: absolute; top: 15px; font-size: 10.5px; color: var(--text-muted); white-space: nowrap; }
+.ap-avance .nodo.ahora small { color: var(--text-heading); font-weight: 600; }
+.ap-avance .linea { width: 44px; height: 2px; margin-top: 5px; background: var(--border-soft); }
+.ap-avance .linea.ok { background: var(--at-verde); }
+.ap-tabla td:has(.ap-avance) { padding-bottom: 22px; }
+
+.ap-caras { display: inline-flex; align-items: center; }
+.ap-caras .og-av { margin-right: -7px; box-shadow: 0 0 0 2px var(--surface-card); font-weight: 700; }
+.ap-caras em { margin-left: 14px; font-style: normal; font-size: 12.5px; font-weight: 600; color: var(--text-heading); }
+
+.ap-inicio-mini { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; }
+.ap-inicio-mini.t-ambar { background: var(--dc-ambar-bg); color: var(--dc-ambar); }
+.ap-inicio-fila { width: 100%; border: none; border-top: 1px solid var(--border-soft); background: none; font: inherit; text-align: left; cursor: pointer; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; }
+.ap-inicio-fila:hover .txt b { text-decoration: underline; text-underline-offset: 3px; }
+.ap-inicio-fecha { width: 44px; height: 44px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--dc-verde-bg); color: var(--dc-verde); line-height: 1; }
+.ap-inicio-fecha b { font-size: 17px; font-weight: 700; }
+.ap-inicio-fecha small { font-size: 10.5px; font-weight: 600; text-transform: uppercase; margin-top: 2px; }
+
+/* Filtro en uso sin la × de quitar: el borde oscuro se queda, el hueco de la × no. */
+.ap-filtro.on .pl-dropdown-trigger, .ap-filtro.on button[aria-haspopup] { padding-right: 14px; }
+
+/* PARÁMETROS · UN GRUPO DE AJUSTES. La cabecera lleva el color de la barra de pestañas (--bg-canal) un
+   paso más suave, el título en el oscuro de siempre y, debajo, una línea gruesa del color de las pestañas;
+   el número de ajustes en texto simple. */
+.ap-grupo { padding: 0; }
+.ap-grupo > .ap-grupo-cab { border-radius: 13px 13px 0 0; }
+.ap-grupo-cab { display: flex; align-items: center; gap: 16px; padding: 16px 22px; background: color-mix(in srgb, var(--bg-canal) 45%, var(--surface-card)); }
+.ap-grupo-cab > div { flex: 1; min-width: 0; }
+.ap-grupo-tit { margin: 0; font-size: 15px; font-weight: 700; color: var(--text-heading); }
+.ap-grupo-desc { margin: 2px 0 0; font-size: 12.5px; color: var(--text-muted); }
+.ap-grupo-n { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.ap-grupo-cuerpo { padding: 4px 22px 8px; }
+.ap-grupo-cuerpo .ap-ajuste:first-of-type { padding-top: 14px; }
+
+.ap-grupo-cuerpo .ap-grupo-form { padding: 16px 0 6px; }
+
+/* PESTAÑAS TIPO CARPETA (Parámetros): lengüetas superpuestas; la elegida, al frente y unida a la hoja. */
+.ap-carpeta { display: flex; flex-direction: column; }
+.ap-carpeta-tabs { display: flex; gap: 6px; overflow-x: auto; padding-top: 6px; scrollbar-width: none; }
+.ap-carpeta-tabs :is(button, a) {
+  position: relative; flex-shrink: 0; padding: 10px 22px 11px;
+  border: 1px solid var(--border-soft); border-bottom: none; border-radius: 12px 12px 0 0;
+  background: var(--bg-canal); box-shadow: none;
+  font: inherit; font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer;
+}
+.ap-carpeta-tabs :is(button, a):hover { color: var(--text-heading); }
+.ap-carpeta-tabs :is(button, a).on { background: var(--surface-card); border-color: var(--surface-card); color: var(--text-heading); font-weight: 700; box-shadow: 0 -4px 12px rgba(12,45,64,.08); }
+.ap-carpeta-hoja { position: relative; z-index: 10; display: flex; flex-direction: column; gap: 16px; padding: 18px; background: var(--surface-card); border-radius: 0 16px 16px 16px; box-shadow: 0 1px 3px rgba(12,45,64,.06); }
+
+/* AVISO DE CAMBIOS SIN GUARDAR (Parámetros): una pastilla flotante abajo al centro que aparece solo
+   cuando hay cambios, con cuántos son, «Descartar» y «Guardar cambios». */
+.ap-aviso-cambios { position: sticky; bottom: 22px; z-index: 20; display: flex; justify-content: center; pointer-events: none; margin-top: 6px; }
+.ap-aviso-cambios > div { pointer-events: auto; display: flex; align-items: center; gap: 6px; padding: 7px 7px 7px 18px; border-radius: 999px; background: #0C2D40; box-shadow: 0 12px 30px rgba(12,45,64,.28); animation: ap-aviso-entra .2s ease-out; }
+.ap-aviso-txt { display: flex; align-items: center; gap: 9px; margin-right: 10px; font-size: 13px; font-weight: 600; color: #fff; white-space: nowrap; }
+.ap-aviso-txt i { width: 8px; height: 8px; border-radius: 50%; background: #F5A524; box-shadow: 0 0 0 4px rgba(245,165,36,.22); }
+.ap-aviso-descartar, .ap-aviso-guardar { border: none; font: inherit; font-size: 13px; cursor: pointer; border-radius: 999px; }
+.ap-aviso-descartar { padding: 9px 14px; font-weight: 600; color: #B8CAD6; background: none; }
+.ap-aviso-descartar:hover { color: #fff; }
+.ap-aviso-guardar:disabled { opacity: .45; cursor: not-allowed; }
+.ap-aviso-guardar { padding: 9px 18px; font-weight: 700; color: #06311F; background: #00E091; }
+.ap-aviso-guardar:hover { background: #12EFA0; }
+.dark .ap-aviso-cambios > div { background: #12465E; box-shadow: 0 12px 30px rgba(0,0,0,.45); }
+@keyframes ap-aviso-entra { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* UN NÚMERO CON − Y + : la unidad dentro del campo, los botones a los lados. */
+.ap-numero { display: inline-flex; align-items: stretch; height: 38px; border: 1px solid var(--border-soft); border-radius: 10px; background: var(--surface-card); overflow: hidden; flex-shrink: 0; }
+.ap-numero > button { width: 34px; border: none; background: var(--bg-secondary); color: var(--text-muted); font: inherit; font-size: 17px; line-height: 1; cursor: pointer; }
+.ap-numero > button:hover:not(:disabled) { color: var(--text-heading); background: var(--bg-canal); }
+.ap-numero > button:disabled { opacity: .4; cursor: default; }
+.ap-numero label { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 70px; padding: 0 8px; border-left: 1px solid var(--border-soft); border-right: 1px solid var(--border-soft); cursor: text; }
+.ap-numero input { width: 3.2ch; min-width: 2ch; border: none; outline: none; background: none; padding: 0; text-align: right; font: inherit; font-size: 14px; font-weight: 700; color: var(--text-heading); -moz-appearance: textfield; }
+.ap-numero input::-webkit-outer-spin-button, .ap-numero input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.ap-numero small { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+.ap-numero:focus-within { border-color: var(--dc-verde); box-shadow: 0 0 0 3px var(--dc-verde-bg); }
+
+/* SELECTORES DE LOS AJUSTES (Parámetros y editor de horarios): el mismo desplegable de siempre, con
+   el borde suave del campo − + en vez del borde oscuro; al abrirlo, el mismo aro verde. */
+.ap-desp .pl-dropdown-trigger { border-color: var(--border-soft); box-shadow: none; border-radius: 10px; }
+.ap-desp .pl-dropdown-trigger:hover { border-color: var(--border-dark); }
+.ap-desp .pl-dropdown-trigger.open { border-color: var(--dc-verde); box-shadow: 0 0 0 3px var(--dc-verde-bg); }
+.ap-desp .pl-dropdown-menu { border-color: var(--border-soft); }
+
+/* UNA HORA: el campo de hora del navegador con borde suave, relojito a la izquierda y aro verde. */
+.ap-hora { display: inline-flex; align-items: center; height: 38px; padding: 0 12px 0 4px; border: 1px solid var(--border-soft); border-radius: 10px; background: var(--surface-card); flex-shrink: 0; }
+.ap-hora:hover { border-color: var(--border-dark); }
+.ap-hora:focus-within { border-color: var(--dc-verde); box-shadow: 0 0 0 3px var(--dc-verde-bg); }
+.ap-hora > button { display: grid; place-items: center; width: 30px; height: 30px; border: none; background: none; color: var(--text-muted); cursor: pointer; border-radius: 8px; }
+.ap-hora > button:hover { color: var(--text-heading); background: var(--bg-secondary); }
+.ap-hora input { border: none; outline: none; background: none; padding: 0; font: inherit; font-size: 14px; font-weight: 600; color: var(--text-heading); }
+.ap-hora input::-webkit-calendar-picker-indicator { display: none; }
+.ap-hora input::-webkit-datetime-edit-hour-field:focus, .ap-hora input::-webkit-datetime-edit-minute-field:focus { background: var(--dc-verde-bg); color: var(--dc-verde); border-radius: 4px; }
+.ap-hora { position: relative; }
+.ap-hora.abierta { border-color: var(--dc-verde); box-shadow: 0 0 0 3px var(--dc-verde-bg); }
+.ap-hora-lista { position: fixed; z-index: 1000; display: flex; gap: 4px; padding: 5px; background: var(--surface-card); border: 1px solid var(--border-soft); border-radius: 12px; box-shadow: var(--sh-flotante); animation: plDropIn .15s ease-out; }
+.ap-hora-col { display: flex; flex-direction: column; gap: 2px; width: 54px; max-height: 216px; overflow-y: auto; scrollbar-width: thin; }
+.ap-hora-col button { flex-shrink: 0; height: 32px; border: none; border-radius: 8px; background: none; font: inherit; font-size: 13px; font-weight: 500; color: var(--text-heading); cursor: pointer; }
+.ap-hora-col button:hover { background: var(--surface-hover); }
+.ap-hora-col button.on { background: var(--green-tint); color: var(--dc-verde); font-weight: 700; }
+
+/* EL AVANCE, CHICO (Períodos): los cuatro puntos sin nombres y el estado escrito debajo. */
+.ap-avance-caja { display: inline-flex; flex-direction: column; gap: 5px; }
+.ap-avance-caja.mini .ap-avance .linea { width: 16px; }
+.ap-avance-caja.mini .ap-avance .nodo, .ap-avance-caja.mini .ap-avance .nodo i { width: 10px; height: 10px; }
+.ap-avance-caja.mini .ap-avance .linea { margin-top: 4px; }
+.ap-avance-txt { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+.ap-avance-txt.t-verde { color: var(--dc-verde); }
+.ap-avance-txt.t-ambar { color: var(--at-ambar, #B45309); }
+.ap-tabla td:has(.ap-avance-caja.mini) { padding-bottom: 12px; }
+
+/* Las tarjetas de tabla dentro de la hoja de una carpeta (Períodos y feriados): con el borde suave de las
+   tarjetas de Parámetros, para que no se pierdan sobre la hoja blanca. */
+.ap-carpeta-hoja > .at-q-card { border: 1px solid var(--border-soft); box-shadow: none; }
+/* Períodos va sin borde: la hoja de la pestaña ya lo encierra; una caja dentro de otra no agrupaba nada.
+   Queda la línea vertical entre la lista y el detalle. */
+.ap-carpeta-hoja > .at-q-card.ap-per { border: none; }
+/* Feriados: una sola tabla, también sin borde. Lo que ya pasó no se atenúa (parecía deshabilitado):
+   solo su cajita de fecha va en gris; la de lo que viene queda verde. */
+.ap-carpeta-hoja > .at-q-card.ap-fer { border: none; }
+.ap-fer-pasado .ap-inicio-fecha { background: var(--bg-secondary); color: var(--text-muted); }
+
+/* La cajita del mes en Períodos: el mes corto arriba y el año abajo. */
+.ap-mes-caja b { font-size: 13px; text-transform: uppercase; }
+.ap-mes-caja small { font-size: 9.5px; }
+
+/* PERÍODOS: lista de meses a la izquierda y panel con las regionales del elegido a la derecha. */
+.at-q-card.ap-per { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 0; padding: 0; }
+.ap-per-lista { border-right: 1px solid var(--border-soft); padding: 20px 14px 14px 20px; display: flex; flex-direction: column; min-height: 0; }
+.ap-per-lista .at-q-card-cab { margin-bottom: 8px; gap: 8px; }
+.ap-per-scroll { max-height: 560px; overflow-y: auto; padding-right: 6px; scrollbar-width: thin; }
+.ap-per-anio { margin: 10px 0 4px 6px; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--text-muted); }
+.ap-per-item { width: 100%; display: flex; align-items: center; gap: 12px; padding: 9px 10px; border: none; border-radius: 12px; background: none; font: inherit; text-align: left; cursor: pointer; color: var(--text-heading); }
+.ap-per-item:hover { background: var(--surface-hover); }
+.ap-per-item.on { background: var(--dc-verde-bg); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dc-verde) 35%, transparent); }
+.ap-per-txt { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+.ap-per-txt > b { font-size: 13px; font-weight: 600; }
+.ap-per-panel { padding: 20px 24px 14px; min-width: 0; }
+.ap-per-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.ap-per-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.ap-per-tabs button { border: none; border-radius: 999px; padding: 6px 12px; background: var(--bg-secondary); font: inherit; font-size: 12px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+.ap-per-tabs button em { font-style: normal; font-weight: 500; margin-left: 2px; }
+.ap-per-tabs button.on { background: var(--text-heading); color: var(--surface-card); }
+.ap-barra-est { display: flex; flex-direction: column; gap: 3px; }
+.ap-barra-est .pista { display: flex; gap: 2px; height: 7px; border-radius: 999px; overflow: hidden; background: var(--bg-secondary); }
+.ap-barra-est i { display: block; }
+.ap-barra-est i.ve { background: var(--at-verde, #1FA971); } .ap-barra-est i.am { background: var(--at-ambar, #F5A524); } .ap-barra-est i.gr { background: var(--border-strong, #CBD5E1); }
+.ap-barra-est small { font-size: 11px; color: var(--text-muted); }
+@media (max-width: 900px) { .at-q-card.ap-per { grid-template-columns: minmax(0, 1fr); } .ap-per-lista { border-right: none; border-bottom: 1px solid var(--border-soft); } .ap-per-scroll { max-height: 260px; } }
+
+/* Lista de períodos: anillito, nombre del mes y «1 de 3» o «Cerrado» en gris. */
+.ap-per-item { padding: 9px 12px; border-radius: 10px; }
+.ap-per-item.on { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dc-verde) 25%, transparent); }
+.ap-per-nom { flex: 1; font-size: 13px; font-weight: 500; }
+.ap-per-item.on .ap-per-nom { font-weight: 700; }
+.ap-per-cuenta { font-size: 12px; color: var(--text-muted); }
+.ap-anillo { width: 20px; height: 20px; flex: none; fill: none; stroke-width: 3.2; }
+.ap-anillo .pista { stroke: var(--border-soft); } .ap-anillo .ve { stroke: var(--at-verde, #1FA971); } .ap-anillo .am { stroke: var(--at-ambar, #F5A524); }
+.ap-anillo.ok { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--dc-verde-bg); color: var(--at-verde, #1FA971); }
+
+/* Períodos: un calendario de 12 meses por año, plegable. */
+/* Una línea fina entre un año y el siguiente, la misma del submenú entre grupos. */
+.ap-cal-anio + .ap-cal-anio { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border-soft); }
+.ap-cal-cab { width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 4px; border: none; background: none; font: inherit; color: var(--text-heading); cursor: pointer; border-radius: 8px; }
+.ap-cal-cab:hover { background: var(--surface-hover); }
+/* Los meses empiezan donde empieza el texto del año (flecha 14 px + 8 px de espacio): así se leen dentro de él. */
+.ap-cal-anio [role="listbox"] { padding-left: 14px; }
+/* Una viñeta chica pegada a cada mes, gris; la del elegido en verde. «+ N meses» alinea con los nombres. */
+.ap-cal-anio [role="listbox"] .ap-per-item { gap: 10px; }
+.ap-cal-anio [role="listbox"] .ap-per-item::before { content: ""; width: 5px; height: 5px; border-radius: 50%; flex: none; background: var(--border-dark); }
+.ap-cal-anio [role="listbox"] .ap-per-item.on::before { background: var(--green); }
+.ap-cal-anio [role="listbox"] .ap-cal-mas { padding-left: 27px; }
+.ap-cal-cab b { flex: 1; text-align: left; font-size: 13.5px; }
+.ap-cal-cab > svg { color: var(--text-muted); transition: transform .15s; } .ap-cal-cab > svg.cerrado { transform: rotate(-90deg); }
+.ap-cal-cab .dc-muted { font-size: 12px; }
+.ap-cal-ok { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--dc-verde); }
+.ap-cal-grilla { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 4px 4px 8px; }
+.ap-cal-mes { height: 44px; border-radius: 10px; border: none; font: inherit; font-size: 11.5px; font-weight: 600; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; cursor: pointer; transition: transform .1s; }
+.ap-cal-mes small { font-size: 10px; font-weight: 600; text-transform: none; }
+.ap-cal-mes:hover { transform: translateY(-1px); }
+.ap-cal-mes.ok { background: var(--dc-verde-bg); color: var(--dc-verde); }
+.ap-cal-mes.medio { background: color-mix(in srgb, var(--at-ambar, #F5A524) 16%, var(--surface-card)); color: #9A5B06; }
+.ap-cal-mes.nada { background: var(--bg-secondary); color: var(--text-muted); }
+.ap-cal-mes.vacio { background: none; color: var(--border-strong, #CBD5E1); border: 1px dashed var(--border-soft); cursor: default; transform: none; }
+.ap-cal-mes.on { box-shadow: 0 0 0 2px var(--text-heading); }
+.ap-cal-ley { display: flex; gap: 12px; padding: 10px 4px 2px; font-size: 11px; color: var(--text-muted); }
+.ap-cal-ley i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; }
+.ap-cal-ley i.ok { background: var(--dc-verde-bg); box-shadow: inset 0 0 0 1px var(--dc-verde); } .ap-cal-ley i.medio { background: #FCE3B0; } .ap-cal-ley i.nada { background: var(--bg-secondary); box-shadow: inset 0 0 0 1px var(--border-soft); }
+:root[data-theme="dark"] .ap-cal-mes.medio, .dark .ap-cal-mes.medio { color: #F5C26B; }
+
+/* El estado del año, en chip con los mismos colores de la grilla. */
+.ap-cal-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; }
+.ap-cal-chip.ok { background: var(--dc-verde-bg); color: var(--dc-verde); }
+.ap-cal-chip.medio { background: color-mix(in srgb, var(--at-ambar, #F5A524) 16%, var(--surface-card)); color: #9A5B06; }
+:root[data-theme="dark"] .ap-cal-chip.medio, .dark .ap-cal-chip.medio { color: #F5C26B; }
+
+.ap-cal-mas { border: none; background: none; font: inherit; font-size: 12px; color: var(--text-muted); padding: 6px 12px; cursor: pointer; text-align: left; }
+.ap-cal-mas:hover { color: var(--dc-verde); }
+/* La pestaña de estado elegida, en verde suave: el azul oscuro se confundía con un botón. */
+.ap-per-tabs button.on { background: var(--dc-verde-bg); color: var(--dc-verde); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dc-verde) 30%, transparent); }
+.ap-per-tabs button.on em { font-weight: 700; }
+/* El mes elegido: solo el fondo verde suave y el nombre en negrita, sin borde. */
+.ap-per-item.on { box-shadow: none; background: var(--dc-verde-bg); }
+
+/* Opciones para elegir antes de confirmar (ej. eliminar un feriado de todos los años: «Solo en 2026»
+   o «Desde 2026 en adelante»). Las mismas tarjetas de opción que Documentación (`xc-radio`). */
+.ap-radios { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; text-align: left; }
+.ap-radio { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--border-soft); cursor: pointer; background: var(--surface-card); }
+.ap-radio.on { border-color: var(--navy); background: rgba(12,45,64,.05); }
+.dark .ap-radio.on { border-color: var(--green); background: rgba(0,224,145,.08); }
+.ap-radio input { margin-top: 3px; accent-color: var(--navy); }
+.dark .ap-radio input { accent-color: var(--green); }
+.ap-radio span { display: flex; flex-direction: column; gap: 2px; font-size: 13px; font-weight: 600; color: var(--text-heading); }
+.ap-radio small { font-size: 11.5px; font-weight: 400; color: var(--text-muted); }
+
+/* Ajuste que depende del de arriba (Parámetros): sangría y una línea a la izquierda. */
+.ap-ajuste.ap-ajuste-hijo { margin-left: 2px; padding-left: 18px; border-left: 2px solid var(--border-soft); }
+/* El «?» con el ejemplo, junto al título del ajuste. */
+.ap-ajuste-tit .og-ayuda { margin-left: 6px; vertical-align: -1px; }
+.ap-ajuste-tit .og-ayuda svg { width: 14px; height: 14px; }
+.ap-ajuste-tit .og-ayuda-globo { font-size: 12px; }
+/* Contenido del globo: título chico, el caso y una fila por opción (nombre a la izquierda, resultado a la derecha). */
+.ap-ej { display: grid; gap: 4px; }
+.ap-ej-tit { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+.ap-ej-caso { font-weight: 500; margin-bottom: 4px; }
+.ap-ej-fila { display: grid; grid-template-columns: 112px 1fr; gap: 10px; padding-top: 5px; border-top: 1px solid rgba(255,255,255,.14); font-weight: 400; }
+.ap-ej-fila strong { font-weight: 700; }
+.ap-ej-que { font-weight: 500; padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,.14); }
+.ap-ej-caso { font-weight: 400; color: rgba(255,255,255,.85); }
+
+/* TODAS LAS TABLAS COMO LA DEL INICIO (17 dic 2026, pedido de la usuaria: «esta tabla es hermosa, todas
+   deben verse así»). La tabla de una página va dentro de la tarjeta del Inicio (`.at-q-card`): blanca, radio
+   26, la sombra suave del Inicio, sin borde, y aire a los lados para que la cabecera gris no toque el
+   canto. Solo en las páginas de Pro; las tablas dentro de una ventana siguen livianas. */
+.ap-pagina .as-table-wrap { border: none; border-radius: 26px; box-shadow: var(--at-q-sombra); padding: 18px 24px 12px; }
+.ap-pagina .pl-modal .as-table-wrap, .pl-modal .ap-pagina .as-table-wrap { border: 1px solid var(--border-soft); border-radius: var(--r-lg); box-shadow: none; padding: 0; }
+
+/* EL SUBTÍTULO DE LA PÁGINA usa todo el ancho libre: si entra en una línea, va en una línea, también
+   cuando la cabecera tiene botones a la derecha (el tope de párrafo lo partía sin necesidad). */
+.ap-pagina .dc-cabecera > div:first-child { flex: 1 1 320px; min-width: 0; }
+.ap-pagina .dc-cabecera .pl-subtitle { max-width: none; }
+
+/* LA TARJETA DE UNA LISTA (24 dic 2026, el modelo es Feriados): la barra de filtros, la tabla y la
+   paginación van juntas dentro de la misma tarjeta. La tabla la pone `TablaPaginada` (comunes.jsx), de a
+   10 filas. En pantallas angostas la tabla se desplaza dentro de la tarjeta. */
+.ap-pagina .ap-lista { min-width: 0; padding: 20px 24px 12px; }
+.ap-lista > .ap-barra { margin-bottom: 12px; }
+.ap-lista > .ap-resultado, .ap-lista > .ap-aviso, .ap-lista > .ap-leyenda { margin: 0 0 12px; }
+.ap-tabla-pag { overflow-x: auto; }
+@media (max-width: 560px) { .ap-pagina .ap-lista { padding: 16px 14px 10px; } .ap-lista .ap-barra-der { margin-left: 0; flex-wrap: wrap; } }
+
+/* DENTRO DE UNA CARPETA (Períodos | Feriados es el modelo, y todas las pantallas con secciones lo usan):
+   la hoja ya encierra la lista, así que va sin borde, sombra ni relleno de más. Feriados mide lo mismo. */
+.ap-carpeta-hoja > .at-q-card.ap-lista, .ap-carpeta-hoja > .at-q-card.ap-fer { border: none; border-radius: 0; padding: 4px 6px 0; min-width: 0; }
+.ap-carpeta { min-width: 0; }
+
+/* HORARIOS, como Programación: un horario por fila y un cuadro por día con sus horas exactas. Los cuadros
+   miden todos lo mismo; no son botones (se toca la fila). Angosta, la tabla se desplaza de lado. */
+.ap-horarios { table-layout: fixed; min-width: 1040px; }
+.ap-horarios th, .ap-horarios td { padding-left: 8px; padding-right: 8px; }
+.ap-horarios th.ap-horarios-cod { width: 80px; }
+.ap-horarios th.ap-horarios-hor { width: 184px; }
+.ap-horarios th.num { width: 66px; }
+.ap-horarios th.num + th.num { width: 72px; }
+.ap-horarios th:last-child { width: 46px; }
+.ap-horarios td.ap-horarios-cod { font-size: 12px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+.ap-horarios td.num { font-size: 12.5px; }
+.ap-horarios td.ap-dia { padding: 6px 3px; }
+/* El color dice el turno: verde de día, azul de noche. */
+.ap-turno.dia { background: var(--dc-verde-bg); }
+.ap-turno.noche { background: var(--dc-azul-bg); }
+.ap-horarios-ley { justify-content: flex-end; margin-bottom: 8px; }
+.ap-horarios-ley i.dia { background: var(--dc-verde-bg); box-shadow: inset 0 0 0 1px var(--dc-verde); }
+.ap-horarios-ley i.noche { background: var(--dc-azul-bg); box-shadow: inset 0 0 0 1px var(--dc-azul); }
+/* La ventana de solo lectura: dato a la izquierda, valor a la derecha. */
+.ap-ficha { margin: 0; }
+.ap-ficha > div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid var(--border-soft); font-size: 13px; }
+.ap-ficha > div:first-child { border-top: none; }
+.ap-ficha dt { color: var(--text-muted); }
+.ap-ficha dd { margin: 0; text-align: right; font-weight: 600; color: var(--text-heading); font-variant-numeric: tabular-nums; }
+.ap-ficha dd small { display: block; font-size: 11.5px; font-weight: 500; color: var(--text-muted); }
+.ap-ficha .apagada dd { font-weight: 500; color: var(--text-muted); }
+.ap-horarios tbody tr { cursor: pointer; }
+.ap-horarios td:last-child { cursor: default; }
+.ap-horarios td small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--text-muted); }
+.ap-horarios-nom { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.ap-horarios-nom button { padding: 0; border: none; background: none; font: inherit; font-weight: 600; color: var(--text-heading); text-align: left; cursor: pointer; border-radius: 4px; overflow-wrap: anywhere; }
+.ap-horarios-nom button:focus-visible { outline: 2px solid var(--green-fuerte); outline-offset: 2px; }
+.ap-horarios .ap-turno, .ap-programa .ap-turno { width: 100%; min-height: 46px; padding: 4px 2px; cursor: inherit; font-size: 11px; font-weight: 500; line-height: 1.5; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ap-horarios .ap-turno:hover { border-color: transparent; }
+.ap-horarios-ley i.reprog { background: var(--dc-violeta-bg); box-shadow: inset 0 0 0 1px var(--dc-violeta); }
+.ap-horarios-ley i.feriado { background: var(--dc-ambar-bg); box-shadow: inset 0 0 0 1px var(--dc-ambar); }
+/* PROGRAMACIÓN: la misma tabla; aquí cada cuadro sí es un botón (reprogramar ese día). */
+.ap-programa { table-layout: fixed; min-width: 1000px; }
+.ap-programa th, .ap-programa td { padding-left: 8px; padding-right: 8px; }
+.ap-programa th.ap-programa-col { width: 220px; }
+.ap-programa th.ap-programa-hor { width: 76px; }
+.ap-programa td.ap-programa-hor { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.ap-programa td.ap-programa-hor span { display: block; overflow-wrap: anywhere; }
+.ap-programa th.ap-dia { white-space: nowrap; }
+.ap-programa td.ap-dia { padding: 6px 3px; }
+.ap-programa .ap-turno b { font-weight: 700; }
+
+/* EDITOR DE HORARIO · la semana en una tabla: un día por fila, todo en las mismas columnas. */
+.ap-hed-datos { padding: 20px 24px; }
+.ap-hed-datos .ap-form.ap-grupo-form { margin: 0; align-items: flex-start; }
+.ap-hed-datos .ap-varios, .ap-hed-datos .ap-varios .ap-desp { width: 240px; align-self: flex-start; }
+.ap-hed-datos .ap-varios { flex-direction: column-reverse; }
+.ap-hed-datos .ap-varios .ap-chips { justify-content: flex-start; }
+.ap-hed-datos .pl-dropdown-trigger { min-height: 0; height: 38px; padding-top: 0; padding-bottom: 0; }
+.ap-ajuste-ctl .ap-hed-desc.pl-input { width: 320px; text-align: left; max-width: 100%; height: 38px; border-color: var(--border-soft); border-radius: 10px; box-shadow: none; }
+.ap-sem { padding: 0 8px; }
+.ap-sem-turno { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; padding: 4px 0 16px; font-size: 12.5px; color: var(--text-muted); }
+.ap-sem-turno b { font-size: 13px; font-weight: 600; color: var(--text-heading); }
+.ap-sem-turno .ap-desp { width: 220px; }
+.ap-sem-fila { display: grid; grid-template-columns: 160px minmax(0, 1fr) minmax(0, 1fr) 74px 32px; gap: 18px; align-items: center; min-height: 62px; border-top: 1px solid var(--border-soft); }
+.ap-sem-cab { min-height: 36px; border-top: none; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.ap-sem-dia { display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; color: var(--text-heading); cursor: pointer; }
+.ap-sem-fila.libre .ap-sem-dia { font-weight: 500; color: var(--text-muted); }
+.ap-sem-libre { grid-column: span 2; font-size: 13px; color: var(--text-muted); }
+.ap-sem-tramo { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12.5px; color: var(--text-muted); }
+.ap-sem-tramo small { font-size: 11.5px; }
+.ap-sem-h { text-align: right; font-size: 13px; font-weight: 700; color: var(--text-heading); white-space: nowrap; }
+.ap-sem-cab .ap-sem-h { font: inherit; color: inherit; }
+.ap-sem-fila.libre .ap-sem-h { font-weight: 500; color: var(--text-muted); }
+.ap-sem-ico { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: none; border-radius: 8px; background: none; color: var(--text-muted); cursor: pointer; }
+.ap-sem-ico:hover { background: var(--bg-secondary); color: var(--text-heading); }
+.ap-sem-mas { display: inline-flex; align-items: center; gap: 5px; padding: 8px 10px 8px 0; border: none; background: none; font: inherit; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+.ap-sem-mas:hover { color: var(--dc-verde); }
+.ap-jornada-sw > label { height: 38px; }
+.ap-jornada-cab b { font-size: 13px; color: var(--text-heading); }
+@media (max-width: 900px) {
+  .ap-sem-cab { display: none; }
+  .ap-sem-fila { grid-template-columns: minmax(0, 1fr) auto 32px; gap: 8px 10px; padding: 12px 0; }
+  .ap-sem-cab + .ap-sem-fila { border-top: none; }
+  .ap-sem-dia { grid-area: 1 / 1; }
+  .ap-sem-fila .ap-sem-h { grid-area: 1 / 2; }
+  .ap-sem-fila > .ap-sem-ico, .ap-sem-hueco { grid-area: 1 / 3; }
+  .ap-sem-tramo { grid-column: 1 / -1; }
+  .ap-sem-libre { display: none; }
+  .ap-sem-fila.libre .ap-sem-h { font-size: 0; }
+  .ap-sem-fila.libre .ap-sem-h::after { content: 'Libre'; font-size: 13px; }
+}
+
+/* En el teléfono, el nombre queda fijo y los días se desplazan a su lado. */
+@media (max-width: 640px) {
+  /* El editor: cada ajuste con su control debajo y el día encima de sus tramos. */
+  .ap-ajuste:has(.ap-hed-desc, .ap-varios, .ap-desp, .ap-numero + .ap-numero) { flex-direction: column; align-items: stretch; gap: 10px; }
+  .ap-ajuste-ctl { flex-wrap: wrap; }
+  .ap-dia-fila { grid-template-columns: minmax(0, 1fr); padding: 14px 0; }
+  .ap-varios .ap-chips { justify-content: flex-start; }
+  .ap-pagina .ap-varios .ap-desp { align-self: flex-start; }
+  .ap-horarios th.ap-horarios-hor { width: 142px; }
+  .ap-programa th.ap-programa-col { width: 164px; }
+  .ap-programa .ap-programa-col { position: sticky; left: 0; z-index: 1; }
+  .ap-programa th.ap-programa-col { background: linear-gradient(var(--table-head-bg), var(--table-head-bg)) var(--surface-card); }
+  .ap-programa td.ap-programa-col { background: var(--surface-card); box-shadow: 1px 0 0 var(--border-soft); }
+  .ap-horarios .ap-horarios-hor { position: sticky; left: 0; z-index: 1; }
+  .ap-horarios th.ap-horarios-hor { background: linear-gradient(var(--table-head-bg), var(--table-head-bg)) var(--surface-card); }
+  .ap-horarios td.ap-horarios-hor { background: var(--surface-card); box-shadow: 1px 0 0 var(--border-soft); }
+}
+
+/* El editor de horarios: elegir varios, el descanso de un tramo y el historial. */
+.ap-varios { width: 320px; max-width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.ap-varios .ap-chips { justify-content: flex-end; }
+.ap-varios .ap-desp { width: 240px; align-self: flex-end; }
+.ap-varios .pl-dropdown-trigger, .ap-varios .pl-dropdown-trigger * { background: var(--surface-card); color: var(--text-heading); }
+.ap-pagina .ap-grupo-form { margin-bottom: 14px; }
+/* Los campos de texto del editor, con el mismo borde suave que los números y las listas de Parámetros. */
+.ap-grupo-form .pl-input { height: 38px; border-color: var(--border-soft); border-radius: 10px; box-shadow: none; }
+.ap-grupo-form .pl-input:focus { border-color: var(--dc-verde); box-shadow: 0 0 0 3px var(--dc-verde-bg); }
+.ap-historial-vacio { margin: 0; padding: 14px 18px; font-size: 12.5px; }

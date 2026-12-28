@@ -1206,13 +1206,13 @@ function NuevaSolicitud({ atras, onVacacion, onPermiso, onRemoto, onExtra, onExt
      compensar y el cambio de horario. Trabajo remoto y horas extra para el equipo son del Asistencia de siempre. */
   const pro = useProColaborador()
   const sp = pro?.yo ? pro.ap.saldoVacaciones(pro.yo.id) : null
-  const libres = sp ? Math.max(0, sp.saldo - (sp.pendientes || 0)) : saldoVacaciones(at.yo, at.solicitudes, at.hoy).disponible
+  const libres = sp ? sp.libres : saldoVacaciones(at.yo, at.solicitudes, at.hoy).disponible
   const grupos = [
     ['Su tiempo', [
       [Palmtree, 'verde', 'Vacación', libres ? `Le ${libres === 1 ? 'queda 1 día' : `quedan ${libres} días`}` : 'No le quedan días por ahora', onVacacion],
       [Clock, 'violeta', 'Permiso o licencia', 'Por horas, por días o con respaldo', onPermiso],
       ...(pro ? [] : [[House, 'cian', 'Trabajo remoto', 'Uno o varios días desde casa', onRemoto]]),
-      [Timer, 'azul', 'Horas extra', 'Para quedarse más tarde', onExtra],
+      [Timer, 'azul', 'Horas extra', pro ? 'Antes o después de quedarse' : 'Para quedarse más tarde', onExtra],
       ...(pro?.yo ? [
         [Hourglass, 'verde', 'Trabajo por compensar', `Tiene ${duracionPro(pro.ap.saldoCompensacion(pro.yo.id).saldo)} para usar`, onCompensar],
         [Repeat, 'azul', 'Cambio de horario', 'Trabajar un día con otro horario', onCambio],

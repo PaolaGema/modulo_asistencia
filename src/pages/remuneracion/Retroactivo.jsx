@@ -43,7 +43,7 @@ export default function Retroactivo() {
         </div>
         <Link className="pl-btn-cancel" to="/remuneracion/retroactivo/configuracion"><Settings size={14} /> Configuración</Link>
       </div>
-      <PestanasPlanilla en="Retroactivo" />
+      <PestanasPlanilla>
 
       {(!info || info.estado === 'borrador') && (
         <section className="ag-gen">
@@ -116,6 +116,7 @@ export default function Retroactivo() {
           <EmptyState icon={Scale} title="Todavía no hay retroactivos" description="Se genera cuando sale el decreto del incremento salarial: se cargan el mínimo nuevo, el porcentaje y los meses que se deben." />
         </div>
       )}
+      </PestanasPlanilla>
     </div>
   )
 }

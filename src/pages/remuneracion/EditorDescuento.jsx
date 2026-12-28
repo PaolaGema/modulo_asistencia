@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { AlertTriangle, Check, ChevronLeft, Paperclip, Power, Search } from 'lucide-react'
+import { AlertTriangle, Banknote, CalendarDays, ChartLine, Check, ChevronLeft, ClipboardPen, FileCheck, Paperclip, Power, Search, Users } from 'lucide-react'
 import { useUser } from '../../context/UserContext'
 import { useUnsavedChanges } from '../../context/UnsavedChangesContext'
 import { personasDelBono, mesDeReferencia, repartoDeCarga, responsablesDe } from '../../data/remuneracion/bonosEmpresa'
 import { CALCULOS_DESCUENTO, descuentoNuevo, normalizarDescuento, faltaEnDescuento } from '../../data/remuneracion/descuentosEmpresa'
 import { ahora, fechaHora } from '../../data/remuneracion/periodos'
 import { useArea, useDescuentosEmpresa, useIndividuales, usePeriodos, usePrestamos } from './useRemuneracion'
-import { Paginacion, Persona, Segmentado, bs, num, sinTildes, textoRegla, textoVigencia, pisoDeMeses, usePaginado, usePersonasConUbicacion } from './bonosComunes'
+import { Paginacion, Persona, bs, num, sinTildes, textoRegla, textoVigencia, pisoDeMeses, usePaginado, usePersonasConUbicacion } from './bonosComunes'
 import { Bloque, BloqueCarga, BloqueCuando, BloqueQuien, Interruptor } from './EditorBono'
 import { ConceptoContext, CONCEPTO_DESCUENTO } from './concepto'
 import { ACEPTA_RESPALDO, SelectorCategoria, leerAdjunto, lugarTxt, useCategorias, usosDeCategorias } from './descuentosComunes'
 import { Respaldo } from './CargaMensual'
 import { VentanaConfirmar } from './confirmar'
+import { SubirLista, useListaExcel } from './subirLista'
+import { CrearPorPasos, FilaRevisar, Opciones, faltasPorPaso, useEnPasos } from './pasos'
 import './remuneracion.css'
 
 /* DESCUENTOS › UN DESCUENTO, PARA CREARLO O EDITARLO (20/10/2026).
@@ -49,6 +51,7 @@ function Editor() {
   const existente = id && id !== 'nuevo' ? descuentos.find(x => x.id === id) : null
   const [d, setD] = useState(() => (existente ? JSON.parse(JSON.stringify(existente)) : { ...descuentoNuevo(), vigencia: { tipo: 'siempre', desde: piso, hasta: '' } }))
   const [tocado, setTocado] = useState(false)
+  const [paso, setPaso] = useState('que') // al crear, se va por pasos (24/12/2026)
   const [confirmarEstado, setConfirmarEstado] = useState(false) // desactivar o activar: pide confirmar
   /* ¿HAY CAMBIOS DE VERDAD? (11/11/2026): tocó algo y no lo dejó igual que lo guardado. Solo
      mirando no hay nada que guardar: el botón dice «Sin cambios», apagado, y guardar no anota un
@@ -65,6 +68,7 @@ function Editor() {
 
 
   const cambiar = cambio => { setTocado(true); setD(prev => normalizarDescuento({ ...prev, ...cambio })) }
+  const lista = useListaExcel(d, cambiar, currentUser.name)
   const gente = personasDelBono(d, items, porId)
   const falta = faltaEnDescuento(d, gente.length, area)
   const cat = cats.find(c => c.id === d.categoria) || cats.find(c => c.id === 'otros')
@@ -77,7 +81,8 @@ function Editor() {
   // `salir` en falso: guarda desde el aviso de «Cambios sin guardar», que se encarga de salir.
   function guardar(salir = true) {
     if (existente && !conCambios) return
-    const { que, detalle } = existente ? cambiosDeRespaldo(existente, d, gente) : { que: 'Creó el descuento', detalle: [] }
+    const { que, detalle: delRespaldo } = existente ? cambiosDeRespaldo(existente, d, gente) : { que: 'Creó el descuento', detalle: [] }
+    const detalle = [...delRespaldo, ...(lista.detalle(existente) || [])]
     const evento = { cuando: ahora(), quien: currentUser.name, que, ...(detalle.length ? { detalle } : {}) }
     const limpio = { ...d, nombre: d.nombre.trim(), descripcion: (d.descripcion || '').trim(), historial: [evento, ...(d.historial || [])] }
     setDescuentos(prev => (existente ? prev.map(x => (x.id === d.id ? limpio : x)) : [...prev, limpio]))
@@ -105,6 +110,73 @@ function Editor() {
   if (id && id !== 'nuevo' && !existente) {
     return <div className="content-scroll"><p>Ese descuento no existe. <button className="bc-link" onClick={() => navigate('/remuneracion/descuentos/catalogo')}>Volver al catálogo</button></p></div>
   }
+  // «Desde un Excel» (08/12/2026): en pantalla entera, sin perder lo que se está editando.
+  if (lista.subiendo) return <SubirLista {...lista.props(d.nombre, ctx, gente)} />
+
+  if (!existente) {
+    const f = faltasPorPaso(d, gente.length, (x, n) => faltaEnDescuento(x, n, area), piso)
+    const variable = d.calculo === 'mes'
+    const salir = () => guardNavigate(() => navigate('/remuneracion/descuentos/catalogo'))
+    const responsables = variable ? responsablesDe(repartoDeCarga(d, gente, organigrama)).length : 0
+    const verTotal = !variable && gente.length > 0 && !f.quien
+    const monto = Number(d.monto) || 0
+    const pasos = [
+      { id: 'que', titulo: 'El descuento', falta: f.que, contenido: <BloqueQueDescuento d={d} cambiar={cambiar} cat={cat} cats={cats} usos={usos} /> },
+      { id: 'cuando', titulo: 'Cuándo se descuenta', falta: f.cuando, contenido: <BloqueCuando b={d} cambiar={cambiar} piso={piso} ultimoAprobado={ultimoAprobado} /> },
+      { id: 'quien', titulo: 'A quiénes', falta: f.quien, contenido: <BloqueQuien b={d} cambiar={cambiar} ctx={ctx} gente={gente} lista={lista} /> },
+      variable
+        ? { id: 'carga', titulo: 'Quién carga los montos', falta: f.carga, contenido: <BloqueCarga b={d} cambiar={cambiar} ctx={ctx} gente={gente} per={ref} /> }
+        : { id: 'respaldo', titulo: 'Autorización', falta: null, contenido: <BloqueRespaldo d={d} cambiar={cambiar} gente={gente} /> },
+      { id: 'revisar', titulo: 'Revisar', falta: f.todo, contenido: (
+        <Bloque titulo="Revise antes de crear">
+          <div>
+            <FilaRevisar icono={Banknote} titulo="El descuento" onCambiar={() => setPaso('que')}>
+              <b>{d.nombre.trim()} · {variable ? 'variable, se carga cada mes' : `Bs ${bs(monto)} fijo al mes, sin prorrateo`}</b>
+              <small>{cat.nombre} · columna «{cat.columna}»{d.descripcion?.trim() ? ` · ${d.descripcion.trim()}` : ''}</small>
+            </FilaRevisar>
+            <FilaRevisar icono={CalendarDays} tono="a" titulo="Cuándo se descuenta" onCambiar={() => setPaso('cuando')}><b>{textoVigencia(d.vigencia, { largo: true })}</b></FilaRevisar>
+            <FilaRevisar icono={Users} tono="m" titulo="A quiénes" onCambiar={() => setPaso('quien')}><b>{num(gente.length)} {gente.length === 1 ? 'persona' : 'personas'}</b><small>{d.asignacion.modo === 'nombre' ? textoRegla(d, ctxRegla, { corto: true }).replace(/ o (?=[^,]*$)/, ' y ') : textoRegla(d, ctxRegla, { corto: true })}</small></FilaRevisar>
+            {variable ? (
+              <FilaRevisar icono={ClipboardPen} tono="n" titulo="Quién carga los montos" onCambiar={() => setPaso('carga')}>
+                <b>{d.carga.modo === 'rrhh' ? `Solo ${area.por}` : `${responsables} ${responsables === 1 ? 'responsable' : 'responsables'}`}, hasta el día {d.carga.diaLimite}</b>
+                {d.carga.modo === 'responsables' && <small>Al enviar: {[d.carga.pideRespaldo && 'con respaldo firmado', d.carga.aprobacion.activa && `aprueba ${items.find(it => it.persona.id === d.carga.aprobacion.personaId)?.persona.name || 'un superior'}`].filter(Boolean).join(' y ') || 'sin controles extra'}</small>}
+              </FilaRevisar>
+            ) : (
+              <FilaRevisar icono={FileCheck} tono="n" titulo="Autorización firmada" onCambiar={() => setPaso('respaldo')}>
+                <b>{d.pideRespaldo ? 'Se pide' : 'No se pide'}</b>
+                {d.pideRespaldo && <small>{sinRespaldo ? `${sinRespaldo === 1 ? 'Falta 1' : `Faltan ${num(sinRespaldo)}`}. ${sinRespaldo === 1 ? 'A esa persona no se le descuenta' : 'A esas personas no se les descuenta'} hasta adjuntarla.` : 'Están todas.'}</small>}
+              </FilaRevisar>
+            )}
+          </div>
+        </Bloque>
+      ) },
+    ]
+    return (
+      <div className="content-scroll">
+        <button type="button" className="bc-volver" onClick={salir}><ChevronLeft size={15} /> Catálogo de descuentos</button>
+        <div className="pl-header" style={{ marginTop: 4 }}>
+          <div>
+            <h1 className="pl-title">Nuevo descuento</h1>
+            <p className="pl-subtitle">Para un grupo: se crea una vez y sale solo en cada planilla mientras esté vigente.</p>
+          </div>
+        </div>
+        <CrearPorPasos pasos={pasos} actual={paso} onIr={setPaso} onCancelar={salir} onCrear={() => guardar()} textoCrear="Crear descuento" lado={<>
+          <h2>Así se verá en la boleta</h2>
+          <p>En los descuentos de cada colaborador</p>
+          <div className="ps-boleta">
+            <b>Descuentos del mes</b>
+            <div className="on"><span>{d.nombre.trim() || 'Este descuento'}</span><span>{variable ? 'según el mes' : bs(monto)}</span></div>
+          </div>
+          {!variable && <div className="ps-costo">
+            <span>{verTotal ? `Se descuenta al mes a ${num(gente.length)} ${gente.length === 1 ? 'persona' : 'personas'}` : 'Se descuenta por persona al mes'}</span>
+            <b><em>Bs</em> {bs(verTotal ? monto * (gente.length - sinRespaldo) : monto)}</b>
+            {verTotal && sinRespaldo > 0 && <small>{sinRespaldo === 1 ? 'sin contar a 1 persona' : `sin contar a ${num(sinRespaldo)} personas`} sin autorización</small>}
+          </div>}
+          <p className="ps-orden"><b>{config.tope.activo === false ? 'Sin tope activo; si se activa, entra' : `Entra al tope del ${config.tope.pct} %`}: {lugarTxt(cat.lugar)} en el orden</b>{cats.slice(0, 4).map(c => c.id === cat.id ? `[${c.nombre}]` : c.nombre).join(' → ')}{cats.length > 4 ? ' → …' : ''}. Se cambia en Configuración › Descuentos.</p>
+        </>} />
+      </div>
+    )
+  }
 
   return (
     <div className="content-scroll">
@@ -119,31 +191,9 @@ function Editor() {
 
       <div className="bc-form">
         <div className="bc-form-col">
-          <Bloque n={1} titulo="Qué descuento es">
-            <label className="bc-campo">
-              <span>Nombre</span>
-              <input value={d.nombre} onChange={e => cambiar({ nombre: e.target.value })} placeholder="Por ejemplo: Seguro de salud, Cooperativa, Uniformes" autoFocus={!d.nombre} />
-            </label>
-            <label className="bc-campo">
-              <span className="bc-lbl-fila"><span>Descripción <em>opcional</em></span><span className="bc-contador">{(d.descripcion || '').length} / 300</span></span>
-              <textarea rows={2} maxLength={300} value={d.descripcion || ''} onChange={e => cambiar({ descripcion: e.target.value })} placeholder="Para qué es, quién lo autorizó o a dónde va el dinero" />
-            </label>
-            <div className="bc-campo">
-              <span>Categoría</span>
-              <SelectorCategoria valor={d.categoria} onCambio={c => cambiar({ categoria: c })} sin={['prestamos']} usos={usos} />
-              <small>Va a «{cat.columna}» en la descarga estándar y es la {lugarTxt(cat.lugar)} de {cats.length} en el orden del tope.{!cat.base && ' Es propia: en la hoja del paso 3 tiene su columna.'} Los préstamos se crean en su pantalla.</small>
-            </div>
-            <div className="bc-campo">
-              <span>Cómo se calcula</span>
-              <Segmentado opciones={Object.entries(CALCULOS_DESCUENTO).map(([k, c]) => ({ id: k, label: c.label }))} valor={d.calculo} onCambio={k => cambiar({ calculo: k })} />
-              <small>{CALCULOS_DESCUENTO[d.calculo].ayuda}</small>
-            </div>
-            {d.calculo === 'fijo' && (
-              <label className="bc-campo corto"><span>Monto al mes (Bs)</span><input type="number" min="0" step="0.01" value={d.monto} onChange={e => cambiar({ monto: e.target.value })} placeholder="150" /></label>
-            )}
-          </Bloque>
+          <BloqueQueDescuento d={d} cambiar={cambiar} cat={cat} cats={cats} usos={usos} />
           <BloqueCuando b={d} cambiar={cambiar} piso={piso} ultimoAprobado={ultimoAprobado} />
-          <BloqueQuien b={d} cambiar={cambiar} ctx={ctx} gente={gente} />
+          <BloqueQuien b={d} cambiar={cambiar} ctx={ctx} gente={gente} lista={lista} />
           {d.calculo === 'mes'
             ? <BloqueCarga b={d} cambiar={cambiar} ctx={ctx} gente={gente} per={ref} />
             : <BloqueRespaldo d={d} cambiar={cambiar} gente={gente} />}
@@ -164,7 +214,7 @@ function Editor() {
           <div className="bc-costo">
             <span>{config.tope.activo === false ? 'Sin tope activo; si se activa, entra' : `Entra al tope del ${config.tope.pct} %`}</span>
             <b>{lugarTxt(cat.lugar)} en el orden</b>
-            <small>{cats.slice(0, 4).map(c => c.id === cat.id ? `[${c.nombre}]` : c.nombre).join(' → ')}{cats.length > 4 ? ' → …' : ''}. Se cambia en Descuentos › Configuración.</small>
+            <small>{cats.slice(0, 4).map(c => c.id === cat.id ? `[${c.nombre}]` : c.nombre).join(' → ')}{cats.length > 4 ? ' → …' : ''}. Se cambia en Configuración › Descuentos.</small>
           </div>
           <button className="pl-btn-save bc-ancho" disabled={!!falta || (existente && !conCambios)} onClick={() => guardar()}>{existente && !conCambios ? 'Sin cambios' : <><Check size={14} /> {existente ? 'Guardar cambios' : 'Guardar descuento'}</>}</button>
           {/* Sin cambios, es volver; con cambios, pregunta antes de perderlos (11/11/2026). */}
@@ -195,6 +245,36 @@ function Editor() {
   )
 }
 
+/* ── 1 · QUÉ DESCUENTO ES ───────────────────────────────────────────────────────────────────────── */
+function BloqueQueDescuento({ d, cambiar, cat, cats, usos }) {
+  const enPasos = useEnPasos()
+  return (
+    <Bloque n={1} titulo="Qué descuento es" pregunta={false}>
+      <label className="bc-campo">
+        <span>{enPasos ? '¿Cómo se llama el descuento?' : 'Nombre'}</span>
+        <input value={d.nombre} onChange={e => cambiar({ nombre: e.target.value })} placeholder="Por ejemplo: Seguro de salud, Cooperativa, Uniformes" autoFocus={!d.nombre} />
+      </label>
+      <label className="bc-campo">
+        <span className="bc-lbl-fila"><span>Descripción <em>opcional</em></span><span className="bc-contador">{(d.descripcion || '').length} / 300</span></span>
+        <textarea rows={2} maxLength={300} value={d.descripcion || ''} onChange={e => cambiar({ descripcion: e.target.value })} placeholder="Para qué es, quién lo autorizó o a dónde va el dinero" />
+      </label>
+      <div className="bc-campo">
+        <span>Categoría</span>
+        <SelectorCategoria valor={d.categoria} onCambio={c => cambiar({ categoria: c })} sin={['prestamos']} usos={usos} />
+        <small>Va a «{cat.columna}» en la descarga estándar y es la {lugarTxt(cat.lugar)} de {cats.length} en el orden del tope.{!cat.base && ' Es propia: en la hoja del paso 3 tiene su columna.'} Los préstamos se crean en su pantalla.</small>
+      </div>
+      <div className="bc-campo">
+        <span>{enPasos ? '¿Cómo se descuenta?' : 'Cómo se calcula'}</span>
+        <Opciones aria="Cómo se descuenta" opciones={Object.entries(CALCULOS_DESCUENTO).map(([k, c]) => ({ id: k, label: c.label, ...(k === 'fijo' ? { ayuda: 'El mismo monto cada mes', icono: Banknote, tono: 'v' } : { titulo: 'Cambia cada mes', ayuda: 'El monto se carga mes a mes', icono: ChartLine, tono: 'm' }) }))} valor={d.calculo} onCambio={k => cambiar({ calculo: k })} />
+        <small>{CALCULOS_DESCUENTO[d.calculo].ayuda}</small>
+      </div>
+      {d.calculo === 'fijo' && (
+        <label className="bc-campo corto"><span>{enPasos ? '¿Cuánto al mes? (Bs)' : 'Monto al mes (Bs)'}</span><input type="number" min="0" step="0.01" value={d.monto} onChange={e => cambiar({ monto: e.target.value })} placeholder="150" /></label>
+      )}
+    </Bloque>
+  )
+}
+
 /* ── 4 · RESPALDO (los fijos) ─────────────────────────────────────────────────────────────────────
    La autorización del trabajador para descontarle, una por persona. Mientras falte, a esa persona
    no se le descuenta (el cálculo lo dice en su fórmula). */
@@ -215,7 +295,7 @@ function BloqueRespaldo({ d, cambiar, gente }) {
     setPara(null)
   }
   return (
-    <Bloque n={4} titulo="Respaldo" cuenta={d.pideRespaldo ? (faltan.length ? `${faltan.length === 1 ? 'falta' : 'faltan'} ${faltan.length}` : 'completo') : undefined} tono={d.pideRespaldo && faltan.length ? 'ambar' : undefined}>
+    <Bloque n={4} titulo="Respaldo" pregunta="¿Pide autorización firmada?" cuenta={d.pideRespaldo ? (faltan.length ? `${faltan.length === 1 ? 'falta' : 'faltan'} ${faltan.length}` : 'completo') : undefined} tono={d.pideRespaldo && faltan.length ? 'ambar' : undefined}>
       {/* APAGARLO PIDE CONFIRMAR (11/11/2026): desde la próxima planilla se le descuenta también a
           quien no firmó. Encenderlo no: protege. */}
       <Interruptor activo={!!d.pideRespaldo} onCambio={v => (v || !gente.length ? cambiar({ pideRespaldo: v }) : setConfirmar({ tipo: 'apagar' }))} titulo="Pide respaldo firmado"

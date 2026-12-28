@@ -5,8 +5,9 @@ import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { nombreMotivo, minutosEntre, diasHabiles } from '../../data/asistenciaPro/solicitudes'
 import { fmtHHMM, fechasEntre } from '../../data/asistenciaPro/motor'
 import { fmtFecha, hoyPro, nuevoId } from '../../data/asistenciaPro/util'
-import { Cabecera, Pestanas, Modal, Campo, Interruptor, Etiqueta, MenuAcciones, ConfirmarAccionModal, Filtro } from './comunes'
+import { Cabecera, Carpeta, Pestanas, Modal, Campo, Interruptor, Etiqueta, MenuAcciones, ConfirmarAccionModal, Filtro, TablaPaginada } from './comunes'
 import { ListaSolicitudes, ModoEnvio } from './solicitudesComunes'
+import SelectorFecha from '../../components/layout/SelectorFecha'
 import { quienAprueba } from '../../data/asistenciaPro/textos'
 
 /* ── ASISTENCIA PRO › PERMISOS ─────────────────────────────────────────────────────────────────
@@ -22,10 +23,11 @@ export default function Permisos() {
     <div className="content-scroll">
       <div className="ap-pagina">
         <Cabecera titulo="Permisos" sub="Ausencias justificadas, de días enteros o de algunas horas." />
-        <Pestanas valor={vista} onCambio={setVista} items={[['solicitudes', 'Solicitudes'], ['motivos', 'Motivos']]} />
-        {vista === 'solicitudes'
-          ? <ListaSolicitudes tipo="permiso" columna="Motivo" acciones={<button type="button" className="pl-btn-new" onClick={() => setNuevo(true)}><Plus size={15} /> Registrar permiso</button>} />
-          : <Motivos />}
+        <Carpeta valor={vista} onCambio={setVista} items={[['solicitudes', 'Solicitudes'], ['motivos', 'Motivos']]} aria="Solicitudes o motivos">
+          {vista === 'solicitudes'
+            ? <ListaSolicitudes tipo="permiso" columna="Motivo" acciones={<button type="button" className="pl-btn-new" onClick={() => setNuevo(true)}><Plus size={15} /> Registrar permiso</button>} />
+            : <Motivos />}
+        </Carpeta>
       </div>
       {nuevo && <RegistrarPermiso onCerrar={() => setNuevo(false)} />}
     </div>
@@ -83,11 +85,11 @@ export function RegistrarPermiso({ onCerrar, colabFijo }) {
       {m && <p className="dc-muted" style={{ fontSize: 12, margin: '6px 0 0' }}>{m.goce ? 'Con goce de haber' : 'Sin goce de haber: se descuenta como falta con licencia'}{m.adjunto ? ' · pide adjunto' : ''}{m.compensa ? ' · gasta horas por compensar' : ''}</p>}
       <div style={{ marginTop: 14 }}><Pestanas valor={porHora ? 'hora' : 'fecha'} onCambio={v => setPorHora(v === 'hora')} aria="Tipo de permiso" items={[['fecha', 'Por fecha'], ...(ap.parametros.solicitudes.permitirPorHora ? [['hora', 'Por hora']] : [])]} /></div>
       <div className="ap-form" style={{ marginTop: 12 }}>
-        <Campo label={porHora ? 'Fecha' : 'Desde'}><input type="date" className="pl-input" value={desde} onChange={e => { setDesde(e.target.value); if (hasta < e.target.value) setHasta(e.target.value) }} /></Campo>
+        <Campo label={porHora ? 'Fecha' : 'Desde'}><SelectorFecha valor={desde} onCambio={v => { setDesde(v); if (hasta < v) setHasta(v) }} obligatorio /></Campo>
         {porHora ? <>
           <Campo label="De"><input type="time" className="pl-input" value={horaIni} onChange={e => setHoraIni(e.target.value)} /></Campo>
           <Campo label="A"><input type="time" className="pl-input" value={horaFin} onChange={e => setHoraFin(e.target.value)} /></Campo>
-        </> : <Campo label="Hasta"><input type="date" className="pl-input" value={hasta} min={desde} onChange={e => setHasta(e.target.value)} /></Campo>}
+        </> : <Campo label="Hasta"><SelectorFecha valor={hasta} min={desde} onCambio={setHasta} obligatorio /></Campo>}
       </div>
       {p && <p className="dc-muted" style={{ fontSize: 12, margin: '6px 0 0' }}>{porHora ? `${fmtHHMM(minutos)} h` : `${dias} ${dias === 1 ? 'día hábil' : 'días hábiles'} (sin domingos ni feriados) · ${fechasEntre(desde, fin).length} calendario`}</p>}
       {saldoCmp && <div className="ap-saldo" style={{ marginTop: 12 }}><span>Saldo por compensar<strong>{fmtHHMM(saldoCmp.saldo)} h</strong></span><span>Usa<strong>{fmtHHMM(usaCmp)} h</strong></span><span className={saldoCmp.saldo - usaCmp < 0 ? 'mal' : ''}>Queda<strong>{fmtHHMM(saldoCmp.saldo - usaCmp)} h</strong></span></div>}
@@ -102,7 +104,7 @@ export function RegistrarPermiso({ onCerrar, colabFijo }) {
       {confirmar && (
         <ConfirmarAccionModal tono="normal" icono={FileText} zIndex={1100}
           titulo={modo === 'auto' ? '¿Registrar y aprobar el permiso?' : '¿Enviar el permiso a aprobación?'}
-          descripcion={`${m.nombre} para ${p.name}, ${porHora ? `el ${fmtFecha(desde)} de ${horaIni} a ${horaFin}` : `del ${fmtFecha(desde)} al ${fmtFecha(fin)}`}. ${modo === 'auto' ? 'Queda aprobado y justifica esas fechas desde el próximo procesamiento.' : `Lo aprueba ${quienAprueba(ap)}.`}`}
+          descripcion={`${m.nombre} para ${p.name}, ${porHora ? `el ${fmtFecha(desde)} de ${horaIni} a ${horaFin}` : `del ${fmtFecha(desde)} al ${fmtFecha(fin)}`}. ${modo === 'auto' ? 'Queda aprobado y justifica esas fechas desde el próximo procesamiento.' : `Lo aprueba ${quienAprueba(ap, 'permiso')}.`}`}
           textoConfirmar={modo === 'auto' ? 'Sí, aprobar' : 'Sí, enviar'} onCancelar={() => setConfirmar(false)}
           onConfirmar={() => { ap.crearSolicitud({ tipo: 'permiso', colabId: p.id, desde, hasta: fin, porHora, horaIni: porHora ? horaIni : null, horaFin: porHora ? horaFin : null, motivoId, adjunto, obs: obs.trim(), dias }, modo === 'auto'); onCerrar() }} />
       )}
@@ -120,14 +122,15 @@ function Motivos() {
   const lista = ap.motivos.filter(m => !grupo || m.grupo === grupo)
   return (
     <>
+      <section className="at-q-card ap-lista">
       <div className="ap-barra">
         <Filtro valor={grupo} onCambio={setGrupo} ph="Grupo" ancho={220} opciones={[{ valor: '', etiqueta: 'Todos los grupos' }, ...grupos.map(g => ({ valor: g, etiqueta: g }))]} />
         <div className="ap-barra-der"><button type="button" className="pl-btn-new" onClick={() => setEditar({})}><Plus size={15} /> Nuevo motivo</button></div>
       </div>
-      <div className="as-table-wrap">
-        <table className="as-table ap-tabla">
+      <TablaPaginada lista={lista} clave={grupo} nombre="motivos" nombreUno="motivo">
+        {visibles => <table className="as-table ap-tabla">
           <thead><tr><th>Código</th><th>Grupo</th><th>Motivo</th><th>Pide adjunto</th><th>Con goce</th><th className="num">Usado</th><th>Estado</th><th /></tr></thead>
-          <tbody>{lista.map(m => (
+          <tbody>{visibles.map(m => (
             <tr key={m.id} className={m.estado === 'activo' ? '' : 'ap-apagada'}>
               <td className="ap-codigo">{m.codigo}</td>
               <td>{m.grupo}</td>
@@ -142,8 +145,9 @@ function Motivos() {
               ]} /></td>
             </tr>
           ))}</tbody>
-        </table>
-      </div>
+        </table>}
+      </TablaPaginada>
+      </section>
       {editar && <EditarMotivo m={editar.id ? editar : null} grupos={grupos} onCerrar={() => setEditar(null)} />}
       {cambiar && (
         <ConfirmarAccionModal tono={cambiar.estado === 'activo' ? 'peligro' : 'normal'} icono={Power}

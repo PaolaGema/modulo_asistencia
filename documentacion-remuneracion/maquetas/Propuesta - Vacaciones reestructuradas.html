@@ -1,0 +1,1366 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuesta · Vacaciones reestructuradas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* MAQUETA · REMUNERACIÓN › VACACIONES REESTRUCTURADA · v2 (05/12/2026).
+   v2, pedido de Israel: pantallas completas en lugar de ventanas, submenú de Vacaciones en el menú
+   lateral, ver en duodécimas o en días enteros, y reportes con descarga.
+   Piel del prototipo (Poppins, navy #0C2D40, verde #00E091, fondo #F2F5FB). Datos ficticios. */
+:root{--navy:#0C2D40;--navy-alt:#1a4a63;--verde:#00E091;--verde-fuerte:#00875A;--menta:#E9F8F1;--verde-tinte:#F3FFF9;
+--fondo:#F2F5FB;--borde:#e8ecf0;--borde-fuerte:#DDE3EA;--hover:#F1F5F9;--apagado:#64748b;--tenue:#94a3b8;
+--cab:#E6EBF2;--ambar:#B45309;--ambar-bg:#FEF6E7;--azul:#2563eb;--azul-bg:#EFF5FF;--rojo:#dc2626;--rojo-bg:#FDECEC;--nota:#6D28D9;--nota-bg:#F6F2FF}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:'Poppins',system-ui,sans-serif;background:var(--fondo);color:var(--navy);font-size:14px;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+a{color:var(--azul)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* barra de la propuesta */
+.barra{background:var(--nota);color:#fff;padding:9px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.barra b{font-weight:600}.barra nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.barra nav a{color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:4px 11px;font-size:12px;text-decoration:none}
+.barra nav a.on{background:#fff;color:var(--nota);font-weight:600}
+/* armazón y menú lateral (como ModuleNav del prototipo: padres con hijos) */
+.app{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 44px)}
+.lado{background:#EAFBF3;border-right:1px solid var(--borde);padding:16px 10px;font-size:13px}
+.lado .mh{margin:0 0 8px 10px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--apagado);font-weight:600}
+.lado .m{display:flex;justify-content:space-between;padding:7px 10px;border-radius:8px;color:var(--navy);text-decoration:none;margin-bottom:1px;cursor:default;opacity:.75}
+.lado .m.abierto{opacity:1;font-weight:600}
+.lado .sub{margin:2px 0 8px 14px;border-left:2px solid #c9f2dd;padding-left:6px}
+.lado .sub a{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:8px;color:var(--navy);text-decoration:none;margin-bottom:1px}
+.lado .sub a:hover{background:rgba(255,255,255,.6)}
+.lado .sub a.on{background:#fff;font-weight:600;box-shadow:0 1px 2px rgba(12,45,64,.08)}
+.ct{background:var(--ambar);color:#fff;border-radius:999px;font-size:10.5px;padding:0 7px;font-weight:600}
+.cont{padding:18px 28px 70px;min-width:0}.cont.solo{max-width:1180px;margin:0 auto}
+.miga{font-size:12.5px;color:var(--apagado);margin-bottom:8px}.miga a{color:var(--apagado);text-decoration:none}.miga a:hover{text-decoration:underline}
+h1{font-size:22px;margin:0 0 4px;font-weight:600}.sub{color:var(--apagado);margin:0 0 14px;font-size:13.5px;max-width:860px}
+h2{font-size:16px;margin:22px 0 8px;font-weight:600}
+.cabeza{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.btn{border:1px solid var(--borde-fuerte);background:#fff;border-radius:9px;padding:8px 14px;cursor:pointer;font-weight:500;display:inline-flex;gap:6px;align-items:center;text-decoration:none;color:var(--navy);white-space:nowrap}
+.btn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}.btn.ok{background:var(--verde-fuerte);color:#fff;border-color:var(--verde-fuerte)}
+.btn.peligro{color:var(--rojo);border-color:#f3c4c4}.btn.chico{padding:5px 10px;font-size:12.5px}.btn:disabled{opacity:.45;cursor:not-allowed}
+.acciones{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+/* menú «Descargar» desplegable (no es ventana: se abre en el lugar) */
+details.desc{position:relative}details.desc summary{list-style:none}details.desc summary::-webkit-details-marker{display:none}
+details.desc>div{position:absolute;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--borde-fuerte);border-radius:10px;box-shadow:0 8px 24px rgba(12,45,64,.12);padding:6px;z-index:5;min-width:190px}
+details.desc>div button{display:block;width:100%;text-align:left;border:none;background:none;padding:8px 10px;border-radius:7px;cursor:pointer}
+details.desc>div button:hover{background:var(--hover)}details.desc small{display:block;color:var(--apagado);font-size:11px}
+/* tarjetas resumen */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:12px 14px}
+.kpi small{color:var(--apagado);font-size:12px;display:block}.kpi b{font-size:19px;font-weight:600}
+.kpi.ambar{border-color:#f5d9a8;background:var(--ambar-bg)}.kpi.ambar b{color:var(--ambar)}.kpi.prox{border-color:#c9f2dd;background:var(--verde-tinte)}
+/* tablas */
+.tw{background:#fff;border:1px solid var(--borde);border-radius:12px;overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{padding:9px 12px;border-bottom:1px solid var(--borde);text-align:left;vertical-align:middle;font-size:13px}
+th{background:var(--cab);font-weight:600;font-size:12px;white-space:nowrap}tr.clic{cursor:pointer}tr.clic:hover td{background:var(--hover)}
+tr.total td{background:#FAFCFD;font-weight:600}tr.plegado td{background:#FAFBFC}
+.res-g{display:flex;gap:6px 22px;flex-wrap:wrap;font-size:12.5px;color:var(--apagado);margin-top:8px}.res-g b{color:var(--navy);font-variant-numeric:tabular-nums}
+.per{display:flex;gap:9px;align-items:center;min-width:200px}.per>div:last-child{white-space:nowrap}.per small{display:block;color:var(--apagado);font-size:11.5px}
+.av{width:30px;height:30px;border-radius:50%;background:var(--navy-alt);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:600;flex:none}
+.av.grande{width:52px;height:52px;font-size:17px}.foto{overflow:hidden;flex:none;background:#E6EBF2;box-shadow:inset 0 0 0 1px rgba(12,45,64,.06)}.foto svg{display:block;width:100%;height:100%}.per-cab{display:flex;gap:14px;align-items:center}
+.rs{display:block;color:var(--apagado);font-size:11px;font-weight:400}
+.chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:500;white-space:nowrap;background:var(--hover);color:var(--apagado)}
+.chip.verde{background:var(--menta);color:var(--verde-fuerte)}.chip.ambar{background:var(--ambar-bg);color:var(--ambar)}
+.chip.azul{background:var(--azul-bg);color:var(--azul)}.chip.rojo{background:var(--rojo-bg);color:var(--rojo)}.chip.navy{background:var(--navy);color:#fff}
+.org{font-size:11px;color:var(--apagado)}
+.rojo{color:var(--rojo)}.ambar{color:var(--ambar)}.tenue{color:var(--apagado)}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.filtros input,.filtros select{border:1px solid var(--borde-fuerte);border-radius:9px;padding:7px 10px;background:#fff}
+.filtros label{display:flex;gap:6px;align-items:center;font-size:13px}
+.pie{display:flex;justify-content:space-between;gap:12px;color:var(--apagado);font-size:12.5px;margin-top:8px}
+.pasar{display:flex;gap:14px;align-items:center;font-size:12.5px;color:var(--apagado);margin:2px 0 14px}.pasar a{text-decoration:none}
+/* notas */
+.nota{border-left:4px solid var(--nota);background:var(--nota-bg);padding:10px 14px;border-radius:0 10px 10px 0;margin:0 0 14px;font-size:13px;max-width:1000px}
+.nota b{color:var(--nota)}.nota ul{margin:6px 0 0 18px;padding:0}.nota li{margin-bottom:3px}
+.ref{display:block;margin-top:6px;font-size:11.5px;color:var(--apagado)}.ref b{color:var(--apagado);font-weight:600}
+.aviso{border-left:4px solid var(--ambar);background:var(--ambar-bg);padding:9px 13px;border-radius:0 10px 10px 0;margin:0 0 12px;font-size:13px}
+.bien{border-left:4px solid var(--verde-fuerte);background:var(--menta);padding:9px 13px;border-radius:0 10px 10px 0;margin:0 0 12px;font-size:13px}
+.nuevo{background:var(--nota);color:#fff;border-radius:4px;font-size:9.5px;font-weight:700;padding:1px 5px;letter-spacing:.04em;vertical-align:2px;margin-left:5px}
+/* formularios y tarjetas de página */
+.card{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:16px 18px}
+.card h3{margin:0 0 10px;font-size:14.5px}
+.grid2{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;align-items:start}
+.form{display:grid;gap:13px}
+.campo{display:grid;gap:5px}.campo>span{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--apagado)}
+.campo input,.campo select,.campo textarea{border:1px solid var(--borde-fuerte);border-radius:9px;padding:9px 11px;background:#fff;width:100%}
+.campo small{color:var(--apagado);font-size:12px}.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.seg{display:inline-flex;border:1px solid var(--borde-fuerte);border-radius:9px;overflow:hidden;background:#fff}.seg button{border:none;background:#fff;padding:7px 13px;cursor:pointer}
+.seg button.on{background:var(--navy);color:#fff}
+.calc{background:var(--verde-tinte);border:1px solid #c9f2dd;border-radius:10px;padding:10px 13px;font-size:13.5px}
+.radio{display:flex;gap:8px;flex-wrap:wrap}.radio label{border:1px solid var(--borde-fuerte);border-radius:9px;padding:7px 12px;cursor:pointer;display:flex;gap:6px;align-items:center;background:#fff}
+.radio label.on{border-color:var(--navy);background:var(--hover);font-weight:500}.radio label.off{opacity:.5;cursor:not-allowed}
+.barra-acc{position:sticky;bottom:0;background:rgba(242,245,251,.94);backdrop-filter:blur(4px);border-top:1px solid var(--borde-fuerte);margin:18px -28px -70px;padding:12px 28px;display:flex;gap:8px;align-items:center;z-index:4}
+.barra-acc .msg{margin-right:auto;color:var(--apagado);font-size:12.5px}
+.confirmar{background:#fff;border:1.5px solid var(--navy);border-radius:12px;padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-right:auto}
+.panel{background:#fff;border:1.5px solid var(--borde-fuerte);border-radius:12px;padding:14px 16px;margin-bottom:14px;max-width:760px}
+/* ver en duodécimas / días enteros */
+.ver{display:inline-flex;gap:8px;align-items:center;font-size:12.5px;color:var(--apagado)}
+.ver .seg button{padding:5px 11px;font-size:12.5px}
+.sec-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:20px 0 8px}.sec-cab h2{margin:0}
+/* configuración */
+.sec{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:16px 18px;margin-bottom:12px;max-width:920px}
+.sec h3{margin:0 0 4px;font-size:15px}.sec>p{margin:0 0 12px;color:var(--apagado);font-size:13px}
+.fila-cfg{display:grid;grid-template-columns:300px 1fr;gap:14px;padding:10px 0;border-top:1px solid var(--borde);align-items:start}
+.fila-cfg>div:first-child{font-weight:500;font-size:13.5px}.fila-cfg small{display:block;color:var(--apagado);font-weight:400;font-size:12px}
+.fila-cfg input[type=number]{width:70px;border:1px solid var(--borde-fuerte);border-radius:8px;padding:6px}
+/* papeleta */
+.papeleta{border:1px dashed var(--borde-fuerte);border-radius:12px;padding:14px 16px;background:#FCFDFE;font-size:13px}
+.papeleta h4{margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--apagado)}
+.papeleta dl{display:grid;grid-template-columns:130px 1fr;gap:4px 10px;margin:0}.papeleta dt{color:var(--apagado)}.papeleta dd{margin:0;font-weight:500}
+.decidir{background:var(--azul-bg);border-radius:10px;padding:10px 13px;font-size:13px}.decidir li{margin-bottom:4px}
+/* desglose día por día (ref. Aboard · Register time-off) */
+.dias-lista{border:1px solid var(--borde);border-radius:10px;background:#fff;overflow-y:auto;max-height:340px}
+.dias-lista>div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 11px;border-bottom:1px solid var(--borde);font-size:12.5px}
+.dias-lista>div:last-child{border-bottom:none}.dias-lista .no{color:var(--tenue)}.dias-lista .fer{background:var(--ambar-bg);color:var(--ambar)}
+.dias-lista button{border:none;background:none;color:var(--azul);font-size:11px;cursor:pointer;padding:0;white-space:nowrap}
+.total-dias{background:var(--navy);color:#fff;border-radius:10px;padding:10px 13px;text-align:center;font-weight:600}
+/* línea de tiempo de la unidad (ref. Aboard · Time-off timeline) */
+.linea{border:1px solid var(--borde);border-radius:10px;background:#fff;overflow-x:auto}
+.linea table{width:auto;min-width:100%}
+.linea th,.linea td{padding:0;border-bottom:1px solid var(--borde);height:30px;text-align:center;min-width:27px;font-size:11px}
+.linea tr:last-child td{border-bottom:none}
+.linea th{background:#fff;font-weight:500;color:var(--apagado);height:36px;line-height:1.15}
+.linea th.nom,.linea td.nom{text-align:left;padding:0 10px;white-space:nowrap;min-width:130px;font-size:12px;position:sticky;left:0;background:#fff;z-index:1}
+.linea .fs{background:repeating-linear-gradient(135deg,#f3f6f9 0 4px,#fff 4px 8px)}
+.linea th.hoy{color:var(--verde-fuerte);font-weight:700}
+.linea .b{height:16px;background:#bfeed6}.linea .b.p{background:#fde7bf}.linea .b.esta{background:var(--ambar)}
+.linea .b.i{border-radius:8px 0 0 8px;margin-left:3px}.linea .b.f{border-radius:0 8px 8px 0;margin-right:3px}.linea .b.i.f{border-radius:8px}
+.leyenda{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--apagado);margin-top:6px}
+.leyenda i{display:inline-block;width:14px;height:9px;border-radius:5px;margin-right:4px;vertical-align:0}
+/* programación: franja del plan + calendario por mes (ref. Aboard · Vacation planner) */
+.plan{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:13px 16px;margin-bottom:14px;display:grid;grid-template-columns:1fr auto;gap:6px 18px;align-items:center}
+.plan .barrita{height:8px;background:var(--hover);border-radius:6px;overflow:hidden;display:flex}.plan .barrita span{display:block;height:100%}
+.plan small{color:var(--apagado);font-size:12.5px}
+.anio td.mes{position:relative;min-width:66px;height:34px;padding:0;border-left:1px solid var(--borde)}
+.anio td.mes .bm{position:absolute;top:9px;height:16px;border-radius:6px;min-width:6px}
+.bm.ok{background:#3fcf8e}.bm.conf{background:var(--verde-fuerte)}.bm.falta{background:#93b7f5}.bm.pend{background:#f6c26b}.bm.otra{background:#cbd5e1}
+/* reportes (ref. Zendesk / Intercom: biblioteca de reportes; Aboard: reporte con filtros, tabla y descarga) */
+.rep-lista .tw td:first-child{min-width:230px}
+.semaforo{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.archivo{background:#fff;border:1px dashed var(--borde-fuerte);border-radius:10px;padding:10px 14px;font-size:12.5px;color:var(--apagado);margin-top:12px}
+/* celular */
+.celus{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+.celu{width:300px;border-radius:38px;background:#0D1117;padding:10px;box-shadow:0 14px 34px rgba(12,45,64,.25)}
+.celu-pant{background:#F2F5FC;border-radius:30px;height:600px;overflow-y:auto;padding:16px 15px 20px;font-size:12.5px}
+.celu-tit{font-size:18px;font-weight:600;margin:6px 0 2px}.celu-sub{color:var(--apagado);font-size:11.5px;margin:0 0 12px}
+.cc{background:#fff;border-radius:16px;padding:12px 13px;margin-bottom:10px;box-shadow:0 1px 2px rgba(12,45,64,.06)}
+.cc .eti,.eti{font-size:9.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--apagado)}
+.big{font-size:30px;font-weight:600;line-height:1.1}.celu .btn{width:100%;justify-content:center;border-radius:12px}
+.celu-pie{color:var(--apagado);text-align:center;font-size:11px;margin-top:8px}
+.celu .chip{white-space:normal;text-align:right}.cap{font-size:12px;color:var(--apagado);text-align:center;margin-top:8px;width:300px}
+.rango{display:grid;grid-template-columns:1fr 1fr;background:#fff;border-radius:14px;margin-bottom:10px;overflow:hidden;box-shadow:0 1px 2px rgba(12,45,64,.06)}
+.rango>div{padding:8px 12px}.rango>div+div{border-left:1px solid var(--borde)}.rango b{display:block;font-size:13.5px}
+.cal{background:#fff;border-radius:16px;padding:10px 8px 8px;margin-bottom:10px;box-shadow:0 1px 2px rgba(12,45,64,.06)}
+.cal-cab{display:flex;justify-content:space-between;align-items:center;font-weight:600;margin:0 4px 6px}
+.cal-cab button{border:none;background:var(--hover);border-radius:8px;width:26px;height:26px;cursor:pointer}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);row-gap:3px;text-align:center;font-size:11.5px}
+.cal-g .ds{color:var(--tenue);font-size:10px;padding-bottom:3px}
+.cal-g button{border:none;background:none;height:30px;cursor:pointer;font-variant-numeric:tabular-nums;padding:0;font-size:12px}
+.cal-g button.fs{color:var(--tenue)}.cal-g button:disabled{color:#cbd5e1;cursor:default}
+.cal-g button.en{background:var(--menta)}.cal-g button.ext{background:var(--navy);color:#fff;border-radius:50%;font-weight:600}
+.celu-fijo{position:sticky;bottom:-20px;margin:12px -15px -20px;padding:10px 15px 16px;background:linear-gradient(rgba(242,245,252,0),#F2F5FC 30%)}
+/* para TI */
+.doc{max-width:1000px}.doc h2{font-size:17px;margin:26px 0 8px;padding-bottom:5px;border-bottom:2px solid var(--verde)}
+.doc h3{font-size:14.5px;margin:18px 0 6px}.doc p,.doc li{font-size:13.5px;line-height:1.55}.doc table{background:#fff;margin:8px 0 14px}
+.doc td,.doc th{border:1px solid var(--borde-fuerte);vertical-align:top}.doc code{background:#eef2f6;border-radius:4px;padding:0 4px;font-size:12.5px}
+.flujo{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 12px;font-size:12.5px}.flujo .chip{font-size:12px}
+/* aviso flotante (no bloquea) */
+.toast{position:fixed;right:20px;bottom:20px;background:var(--navy);color:#fff;border-radius:12px;padding:11px 16px;font-size:13px;box-shadow:0 10px 30px rgba(12,45,64,.3);opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;z-index:60;max-width:420px}
+.toast.on{opacity:1;transform:none}
+details.desc>div a.op{display:block;padding:8px 10px;border-radius:7px;color:var(--navy);text-decoration:none}details.desc>div a.op:hover{background:var(--hover)}
+/* kárdex descargado: hoja A4 (PDF) y planilla (Excel) */
+.hoja-wrap{background:#D9E0E9;padding:28px;border-radius:12px;display:flex;justify-content:center;overflow-x:auto}
+.hoja{width:794px;min-height:1123px;background:#fff;box-shadow:0 6px 24px rgba(12,45,64,.18);padding:46px 54px;font-size:11.5px;color:#1f2933;display:flex;flex-direction:column;flex:none}
+.h-cab{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--navy);padding-bottom:12px;margin-bottom:14px}
+.h-emp{font-weight:700;font-size:13.5px;color:var(--navy)}.h-tit{font-weight:700;font-size:16px;letter-spacing:.04em;color:var(--navy)}.h-tenue{color:#6b7785;font-size:10.5px}
+.hoja table{width:100%;border-collapse:collapse;margin-bottom:6px}.hoja th,.hoja td{border:1px solid #cfd7e0;padding:5px 7px;font-size:11px;vertical-align:top}
+.hoja th{background:#EEF2F6;font-weight:600;text-align:left}.hoja td.num,.hoja th.num{text-align:right}.hoja tr.total td{background:#F6F8FA;font-weight:700}
+.h-datos td{border:none;padding:3px 0;font-size:11.5px}.h-datos td:nth-child(odd){color:#6b7785;width:110px}.h-datos td:nth-child(even){font-weight:600;padding-right:18px}
+.h-res{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 16px}.h-res div{border:1px solid #cfd7e0;border-radius:6px;padding:7px 10px}.h-res small{display:block;color:#6b7785;font-size:10px}.h-res b{font-size:15px;color:var(--navy)}
+.hoja h3{font-size:12px;margin:14px 0 6px;color:var(--navy);text-transform:uppercase;letter-spacing:.04em}
+.h-notas{color:#6b7785;font-size:10px;line-height:1.5;margin-top:8px}
+.h-firmas{display:flex;justify-content:space-around;margin-top:auto;padding-top:60px;text-align:center;font-size:11px}.h-firmas div{border-top:1px solid #1f2933;width:220px;padding-top:5px}.h-firmas small{display:block;color:#6b7785;font-size:10px}
+.h-pie{display:flex;justify-content:space-between;border-top:1px solid #cfd7e0;margin-top:22px;padding-top:6px;color:#8a95a3;font-size:9.5px}
+.xls-wrap{background:#fff;border:1px solid var(--borde-fuerte);border-radius:10px;overflow:hidden}
+.xls-bar{background:#1D6F42;color:#fff;padding:7px 12px;font-size:12.5px;font-weight:500}
+.xls-fx{border-bottom:1px solid #d4d4d4;padding:4px 10px;font-size:12px;color:#555;font-family:Menlo,Consolas,monospace}
+.xls-scroll{overflow-x:auto}.xls{border-collapse:collapse;font-family:Calibri,'Segoe UI',Arial,sans-serif;font-size:12.5px;width:auto}
+.xls th{background:#f3f3f3;color:#555;font-weight:400;border:1px solid #d4d4d4;padding:2px 6px;text-align:center;min-width:34px;font-size:11.5px}
+.xls td{border:1px solid #e3e3e3;padding:3px 7px;min-width:96px;height:22px;white-space:nowrap;font-size:12.5px}
+.xls td.n{text-align:right;font-variant-numeric:tabular-nums}.xls td.b{font-weight:700}.xls td.h{background:#DDEBF7;font-weight:700}.xls td.t{font-weight:700;font-size:15px}
+.xls-tabs{display:flex;gap:2px;background:#f3f3f3;border-top:1px solid #d4d4d4;padding:0 10px;font-size:12px}.xls-tabs span{padding:5px 14px;color:#555}.xls-tabs span.on{background:#fff;color:#1D6F42;font-weight:600;border-bottom:2px solid #1D6F42}
+@media print{.barra,.lado,.miga,.no-imp,.toast{display:none!important}body{background:#fff}.app{display:block}.cont{padding:0}.hoja-wrap{background:none;padding:0}.hoja{box-shadow:none;width:auto;min-height:calc(297mm - 32mm);padding:0}@page{size:A4;margin:16mm}}
+/* papeleta de solicitud de vacación (por duplicado) */
+.pap-hoja{padding:34px 46px}
+.pap{display:flex;flex-direction:column;flex:1}
+.pap-cab{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:start;border-bottom:2px solid var(--navy);padding-bottom:8px;margin-bottom:10px}
+.pap-tit{font-weight:700;font-size:14.5px;color:var(--navy);text-align:right;letter-spacing:.04em;line-height:1.3}.pap-tit span{display:block;font-size:11.5px;color:#6b7785;letter-spacing:0;font-weight:500}
+.pap-copia{display:inline-block;border:1px solid #cfd7e0;border-radius:4px;padding:2px 7px;font-size:9px;text-transform:uppercase;color:#6b7785;letter-spacing:.06em;margin-top:4px;font-weight:600}
+.pap-per{display:flex;gap:14px;align-items:flex-start;margin-bottom:8px}
+.pap-saldo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 6px}.pap-saldo div{border:1px solid #cfd7e0;border-radius:6px;padding:6px 10px}.pap-saldo small{display:block;color:#6b7785;font-size:10px}.pap-saldo b{font-size:14px;color:var(--navy)}
+.pap-ges{font-size:10.5px;color:#4b5563;margin:2px 0 4px}.pap-ges b{color:#1f2933}
+.pap-com{font-size:11px;margin:4px 0}.pap-com span{color:#6b7785}
+.sello{display:inline-block;align-self:flex-start;border:2px solid;border-radius:6px;padding:4px 10px;font-weight:700;font-size:10.5px;letter-spacing:.04em;transform:rotate(-1.5deg);margin-top:6px}.sello small{display:block;font-weight:500;letter-spacing:0;font-size:9.5px}
+.sello.ok{color:#00875A}.sello.pend{color:#B45309}.sello.rech{color:#dc2626}.sello.anul{color:#64748b}
+.pap-firmas{display:flex;justify-content:space-around;gap:16px;margin-top:auto;padding-top:30px;text-align:center;font-size:10.5px}.pap-firmas div{border-top:1px solid #1f2933;flex:1;max-width:190px;padding-top:4px}.pap-firmas small{display:block;color:#6b7785;font-size:9.5px}
+.corte{border-top:1.5px dashed #9aa5b1;margin:20px -46px 20px;text-align:center;font-size:10px;color:#9aa5b1;height:0}.corte span{position:relative;top:-8px;background:#fff;padding:0 8px}
+@media print{.corte span{background:#fff}}
+/* programar por lote (ref. 1Password: pasos arriba en pantalla completa · Rox: pestañas todas / con error · Intercom: resumen por fila) */
+.pasos{display:flex;margin:4px 0 16px;background:#fff;border:1px solid var(--borde);border-radius:12px;overflow:hidden}
+.pasos a{flex:1;display:flex;gap:9px;align-items:center;padding:11px 14px;color:var(--apagado);text-decoration:none;font-size:13px;border-right:1px solid var(--borde)}
+.pasos a:last-child{border-right:none}.pasos i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--hover);font-weight:600;font-size:12px;flex:none}
+.pasos a.on{color:var(--navy);font-weight:600;background:var(--verde-tinte)}.pasos a.on i{background:var(--navy);color:#fff}.pasos a.ok i{background:var(--verde-fuerte);color:#fff}.pasos a.off{pointer-events:none;opacity:.55}
+.subir{border:2px dashed var(--borde-fuerte);border-radius:14px;background:#fff;padding:42px 20px;text-align:center;max-width:760px}.subir b{font-size:15px;display:block;margin-bottom:4px}.subir .ico{font-size:30px;margin-bottom:6px}
+tr.f-error td{background:#FEF8F8}tr.f-aviso td{background:#FFFCF4}.msgs{font-size:12px;margin-top:3px;line-height:1.4}
+.xls td.g{color:#8a8a8a;background:#fafafa}.lote-xls .xls td{min-width:0;font-size:12px;padding:3px 6px}.xls td.ph{color:#b8b8b8;font-style:italic}
+/* cadena de aprobación */
+.cadena{background:#FAFBFD;border:1px solid var(--borde);border-radius:10px;padding:12px 14px;margin-top:10px}
+.cad-paso{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cad-paso select{border:1px solid var(--borde-fuerte);border-radius:8px;padding:6px 8px;background:#fff}
+.cad-n{width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
+.cad-flecha{color:var(--tenue);margin:3px 0 3px 8px;font-size:13px}
+.cad-ruta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px}
+.aprob{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:10px 13px;font-size:13px}
+.aprob ol{margin:6px 0 0;padding:0;list-style:none}.aprob li{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
+.aprob .e{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;flex:none;margin-top:1px}
+.aprob .e.ok{background:var(--menta);color:var(--verde-fuerte)}.aprob .e.ya{background:var(--ambar);color:#fff}.aprob .e.no{background:var(--hover);color:var(--tenue)}
+@media (max-width:860px){.app{grid-template-columns:1fr}.lado{display:none}.cont{padding:16px}.dos,.tres,.grid2,.plan{grid-template-columns:1fr}.fila-cfg{grid-template-columns:1fr}.barra-acc{margin:18px -16px -70px;padding:12px 16px}}
+</style>
+</head>
+<body>
+<div class="barra">
+  <b>Propuesta · Vacaciones reestructuradas</b><span style="opacity:.75">v2 · pantallas completas · datos ficticios · hoy = 05/12/2026</span>
+  <nav id="nav"></nav>
+</div>
+<div id="raiz"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ───────────────────────── DATOS FICTICIOS ───────────────────────── */
+const HOY = '2026-12-05'
+const CFG = { sabado: 'no', antesDelAnio: false, celular: true, medioDia: 'todos', aprueba: 'rrhh', cadena: [{ tipo: 'jefe' }, { tipo: 'cargo', valor: 'Gerente de área' }, { tipo: 'rrhh' }], cadenaDias: 3, cadenaSinResp: 'recordar', excesoSaldo: 'excepcion', confirmar: true, diasAviso: 30, diasVence: 7, gestor: 'planillas',
+  verRRHH: 'duo', verCelular: 'ent', decReportes: '5', papDuo: true, papGestion: true, papDuplicado: true }
+const P = [
+  { id: 1, n: 'Adriana Ledezma Rojas', cargo: 'Asistente contable', unidad: 'Contabilidad', ingreso: '2026-03-02', haber: 4200, ini: null },
+  { id: 2, n: 'Álvaro Gutiérrez Paz', cargo: 'Jefe de almacén', unidad: 'Operaciones', ingreso: '2008-04-14', haber: 9800, ini: { fecha: '2026-01-01', dias: 12 } },
+  { id: 3, n: 'Camila Herrera Soto', cargo: 'Jefa de Talento', unidad: 'Gestión de personas', ingreso: '2019-01-01', haber: 12500, ini: { fecha: '2026-01-01', dias: 18 } },
+  { id: 4, n: 'Diego Morales Vaca', cargo: 'Analista de operaciones', unidad: 'Operaciones', ingreso: '2021-03-10', haber: 7300, ini: null },
+  { id: 5, n: 'Luis Fernández Arce', cargo: 'Contador general', unidad: 'Contabilidad', ingreso: '2015-07-01', haber: 14000, ini: { fecha: '2026-01-01', dias: 25 } },
+  { id: 6, n: 'Marco Suárez Rivero', cargo: 'Supervisor de ventas', unidad: 'Comercial', ingreso: '2017-11-24', haber: 8600, ini: { fecha: '2026-01-01', dias: 52 } },
+  { id: 7, n: 'Sofía Ramírez Quispe', cargo: 'Analista contable', unidad: 'Contabilidad', ingreso: '2023-03-13', haber: 6100, ini: { fecha: '2026-01-01', dias: 9 } },
+  { id: 8, n: 'Valeria Choque Mamani', cargo: 'Ejecutiva comercial', unidad: 'Comercial', ingreso: '2024-09-02', haber: 5400, ini: { fecha: '2025-09-02', dias: 15 } },
+]
+const UNIDADES = [...new Set(P.map(p => p.unidad))]
+const AJ = [{ pid: 7, fecha: '2026-06-20', dias: 2, motivo: 'Baja médica del 18 al 19/06 en plena vacación' }]
+// Cada vacación es UN registro, venga de donde venga. origen: registro | programacion | celular | excel
+let V = [
+  { id: 101, pid: 4, origen: 'registro', tipo: 'dias', desde: '2026-02-16', hasta: '2026-02-27', dias: 10, retorno: '2026-03-02', coment: 'Carnaval', estado: 'aprobada', ev: [['14/02/2026 10:12', 'Registro', 'Israel (RRHH)', '']] },
+  { id: 102, pid: 4, origen: 'celular', tipo: 'dias', desde: '2026-12-14', hasta: '2026-12-18', dias: 5, retorno: '2026-12-21', coment: 'Viaje familiar a Sucre', estado: 'pendiente', pap: '2026-0031', pedido: '2026-12-03', ev: [['03/12/2026 19:40', 'Solicitud', 'Diego Morales Vaca', 'Viaje familiar a Sucre']] },
+  { id: 103, pid: 3, origen: 'programacion', tipo: 'dias', desde: '2027-01-11', hasta: '2027-01-22', dias: 10, retorno: '2027-01-25', coment: 'Plan anual', estado: 'aprobada', vence: '2027-01-04', ev: [['20/11/2026 09:27', 'Programación', 'Israel (RRHH)', 'Plan anual'], ['20/11/2026 09:27', 'Aprobación', 'Israel (RRHH)', 'Aprobada al programar']] },
+  { id: 104, pid: 3, origen: 'celular', tipo: 'medio', desde: '2026-12-11', hasta: '2026-12-11', dias: 0.5, retorno: '2026-12-14', coment: 'Trámite en la tarde', estado: 'pendiente', pap: '2026-0032', pedido: '2026-12-04', ev: [['04/12/2026 08:15', 'Solicitud', 'Camila Herrera Soto', 'Trámite en la tarde']] },
+  { id: 105, pid: 5, origen: 'programacion', tipo: 'dias', desde: '2027-02-15', hasta: '2027-02-19', dias: 5, retorno: '2027-02-22', coment: '', estado: 'confirmada', ev: [['02/11/2026 11:00', 'Programación', 'Israel (RRHH)', ''], ['02/11/2026 11:00', 'Aprobación', 'Israel (RRHH)', ''], ['05/11/2026 17:02', 'Confirmación', 'Luis Fernández Arce', 'Desde el celular']] },
+  { id: 106, pid: 5, origen: 'registro', tipo: 'dias', desde: '2026-08-03', hasta: '2026-08-14', dias: 10, retorno: '2026-08-17', coment: '', estado: 'aprobada', ev: [['28/07/2026 15:30', 'Registro', 'Israel (RRHH)', '']] },
+  { id: 107, pid: 7, origen: 'celular', tipo: 'dias', desde: '2026-12-28', hasta: '2027-01-08', dias: 9, retorno: '2027-01-11', coment: 'Fin de año con la familia', estado: 'rechazada', pap: '2026-0029', pedido: '2026-11-28', motivo: 'Cierre de gestión: te necesitamos hasta el 10/01. Pídela desde el 11/01.', ev: [['28/11/2026 21:03', 'Solicitud', 'Sofía Ramírez Quispe', ''], ['29/11/2026 09:10', 'Rechazo', 'Israel (RRHH)', 'Cierre de gestión: te necesitamos hasta el 10/01. Pídela desde el 11/01.']] },
+  { id: 108, pid: 7, origen: 'registro', tipo: 'dias', desde: '2026-06-15', hasta: '2026-06-24', dias: 8, retorno: '2026-06-25', coment: '', estado: 'aprobada', ev: [['10/06/2026 10:00', 'Registro', 'Israel (RRHH)', '']] },
+  { id: 109, pid: 8, origen: 'celular', tipo: 'dias', desde: '2026-12-22', hasta: '2026-12-23', dias: 2, retorno: '2026-12-24', coment: '', estado: 'pendiente', pap: '2026-0033', pedido: '2026-12-05', ev: [['05/12/2026 07:58', 'Solicitud', 'Valeria Choque Mamani', '']] },
+  { id: 110, pid: 1, origen: 'celular', tipo: 'dias', desde: '2026-12-07', hasta: '2026-12-08', dias: 2, retorno: '2026-12-09', coment: 'Matrimonio de mi hermana', estado: 'pendiente', pap: '2026-0030', pedido: '2026-12-02', ev: [['02/12/2026 12:20', 'Solicitud', 'Adriana Ledezma Rojas', 'Matrimonio de mi hermana']] },
+  { id: 111, pid: 6, origen: 'registro', tipo: 'dias', desde: '2026-11-02', hasta: '2026-11-06', dias: 5, retorno: '2026-11-09', coment: '', estado: 'aprobada', ev: [['30/10/2026 16:45', 'Registro', 'Israel (RRHH)', '']] },
+  { id: 112, pid: 6, origen: 'programacion', tipo: 'dias', desde: '2027-03-01', hasta: '2027-03-12', dias: 10, retorno: '2027-03-15', coment: 'Plan anual: bajar lo acumulado', estado: 'pendiente', ev: [['01/12/2026 10:05', 'Programación', 'Israel (RRHH)', 'Enviada a aprobación de su jefe']] },
+  { id: 113, pid: 2, origen: 'programacion', tipo: 'dias', desde: '2026-10-05', hasta: '2026-10-09', dias: 5, retorno: '2026-10-12', coment: '', estado: 'anulada', motivo: 'Venció sin confirmar', ev: [['01/09/2026 09:00', 'Programación', 'Israel (RRHH)', ''], ['01/09/2026 09:00', 'Aprobación', 'Israel (RRHH)', ''], ['01/10/2026 00:00', 'Vencimiento', 'Souly', 'No la confirmó: se anuló sola y los días volvieron al saldo']] },
+  { id: 114, pid: 2, origen: 'excel', tipo: 'dias', desde: '2026-07-20', hasta: '2026-07-24', dias: 5, retorno: '2026-07-27', coment: '', estado: 'aprobada', ev: [['15/07/2026 08:30', 'Importación', 'Israel (RRHH)', 'Excel «vacaciones-julio.xlsx»']] },
+]
+
+/* ───────────────────────── REGLAS (las mismas del prototipo) ───────────────────────── */
+const r5 = n => Math.round((n + Number.EPSILON) * 100000) / 100000
+const iso = d => d.toISOString().slice(0, 10)
+const masAnios = (f, n) => { const [a, m, d] = f.split('-').map(Number); const x = new Date(Date.UTC(a + n, m - 1, d)); if (x.getUTCDate() !== d) x.setUTCDate(0); return iso(x) }
+const masDias = (f, n) => { const x = new Date(f + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return iso(x) }
+const escala = n => (n >= 10 ? 30 : n >= 5 ? 20 : 15)
+function dias360(a, b) { const [a1, m1, d1] = a.split('-').map(Number), [a2, m2, d2] = b.split('-').map(Number); return (a2 - a1) * 360 + (m2 - m1) * 30 + (Math.min(d2, 30) - Math.min(d1, 30)) }
+function gestionesHasta(ing, f) {
+  const out = []; if (!ing || f < ing) return out
+  for (let n = 1; n < 80; n++) {
+    const desde = masAnios(ing, n - 1); if (desde > f) break
+    const hasta = masDias(masAnios(ing, n), -1), e = escala(n), cumplida = hasta < f
+    out.push({ n, desde, hasta, e, cumplida, ganados: cumplida ? e : r5(e * Math.max(0, dias360(desde, f)) / 360) })
+  }
+  return out
+}
+const cuenta = v => v.estado === 'aprobada' || v.estado === 'confirmada'
+function kardex(p) {
+  const ini = p.ini, base = ini ? r5(gestionesHasta(p.ingreso, ini.fecha).reduce((a, g) => a + g.ganados, 0)) : 0
+  const g = gestionesHasta(p.ingreso, HOY).map(x => ({ ...x, usados: 0 }))
+  const desdeIni = f => !ini || f >= ini.fecha
+  const mias = V.filter(v => v.pid === p.id && desdeIni(v.desde))
+  const tomados = r5(mias.filter(v => cuenta(v) && v.desde <= HOY).reduce((a, v) => a + v.dias, 0))
+  const porTomar = r5(mias.filter(v => cuenta(v) && v.desde > HOY).reduce((a, v) => a + v.dias, 0))
+  const pedidos = r5(mias.filter(v => v.estado === 'pendiente').reduce((a, v) => a + v.dias, 0))
+  const ajustes = r5(AJ.filter(a => a.pid === p.id && desdeIni(a.fecha)).reduce((a, x) => a + x.dias, 0))
+  let usados = r5(tomados + porTomar)
+  for (const x of g) {
+    if (ini && x.hasta < ini.fecha) { x.antes = true; continue }
+    const previo = ini && x.desde < ini.fecha ? r5(x.e * dias360(x.desde, ini.fecha) / 360) : 0
+    const gan = r5(x.ganados - previo); x.gan = gan
+    const u = Math.min(gan, usados); x.usados = r5(u); x.saldo = r5(gan - u); usados = r5(usados - u)
+  }
+  const ganados = r5(g.filter(x => !x.antes).reduce((a, x) => a + x.gan, 0))
+  const cumplio = g.some(x => x.cumplida), enCurso = g.find(x => !x.cumplida)
+  const saldo = r5(ganados + (ini ? ini.dias : 0) + ajustes - tomados - porTomar)
+  const disponible = cumplio || CFG.antesDelAnio ? saldo : r5(ajustes - tomados - porTomar)
+  const avisos = []
+  if (!ini && g.filter(x => x.cumplida).length > 1) avisos.push('sin saldo inicial')
+  if (enCurso && saldo > 2 * enCurso.e) avisos.push('acumula más de 2 gestiones')
+  return { g, ini, base, ganados, tomados, porTomar, pedidos, ajustes, saldo, disponible, cumplio, enCurso, avisos, primerAnio: masAnios(p.ingreso, 1) }
+}
+function retornoDe(hasta, tipo, fer) {
+  if (!hasta) return ''
+  let f = masDias(hasta, 1)
+  for (let i = 0; i < 15; i++) { const d = new Date(f + 'T00:00:00Z').getUTCDay(); if (!(fer || []).includes(f) && ((d >= 1 && d <= 5) || (d === 6 && CFG.sabado !== 'no'))) return f; f = masDias(f, 1) }
+  return f
+}
+// Desglose día por día (ref. Aboard · Register time-off): cada fecha del rango dice si cuenta y cuánto.
+function desglose(a, b, tipo, fer) {
+  fer = fer || []
+  if (tipo === 'medio') return { lista: a ? [{ f: a, txt: 'Medio día · tarde', val: 0.5, cls: '', habil: false }] : [], total: 0.5 }
+  const lista = []; let total = 0
+  if (!a || !b || b < a) return { lista, total }
+  for (let f = a; f <= b && lista.length < 62; f = masDias(f, 1)) {
+    const d = new Date(f + 'T00:00:00Z').getUTCDay(); let val = 0, txt, cls = ''
+    if (fer.includes(f)) { txt = 'Feriado · no se cuenta'; cls = 'fer' }
+    else if (d >= 1 && d <= 5) { val = 1; txt = 'Día hábil' }
+    else if (d === 6) { val = CFG.sabado === 'completo' ? 1 : CFG.sabado === 'medio' ? 0.5 : 0; txt = val ? `Sábado · ${val === 1 ? 'día completo' : 'medio día'}` : 'Sábado · no se cuenta'; cls = val ? '' : 'no' }
+    else { txt = 'Domingo · no se cuenta'; cls = 'no' }
+    total += val; lista.push({ f, txt, val, cls, habil: d >= 1 && d <= 5 })
+  }
+  return { lista, total }
+}
+
+/* ───────────────────────── FORMATO ───────────────────────── */
+const dec = (n, k = 2) => (n ?? 0).toLocaleString('es-ES', { minimumFractionDigits: k, maximumFractionDigits: k, useGrouping: 'always' })
+/* DUODÉCIMAS O DÍAS ENTEROS (pedido de Israel, 05/12). Duodécimas: lo ganado por día, con 5 decimales,
+   como el Salar. Días enteros: solo los días completos; la fracción se corta (no se redondea) y sigue sumando.
+   fs = lo que se gana o se tiene (ganados, saldo). fm = lo que se mueve (tomados, por tomar, pedidos): ya son
+   días enteros o medios, así que en «días enteros» se muestran tal cual. El valor en Bs usa siempre lo exacto. */
+let VER = CFG.verRRHH
+const fs = (n, ver = VER) => ver === 'duo' ? dec(n, 5) : dec(Math.trunc(n) || 0, 0)
+// Para totales: en días enteros se suman los días enteros de cada fila, así la columna cuadra.
+const sumaVer = (l, ver = VER) => ver === 'duo' ? r5(l.reduce((a, n) => a + n, 0)) : l.reduce((a, n) => a + (Math.trunc(n) || 0), 0)
+const fm = (n, ver = VER) => ver === 'duo' ? dec(n, 5) : dec(n, n % 1 ? 1 : 0)
+const ft = f => f ? `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}` : ''
+const DS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
+const fd = f => f ? `${DS[new Date(f + 'T00:00:00Z').getUTCDay()]} ${f.slice(8, 10)}/${f.slice(5, 7)}` : ''
+const ini2 = n => n.split(' ').slice(0, 2).map(x => x[0]).join('')
+// FOTO de la persona: sale de su legajo (Personas). En la maqueta, retratos dibujados de ejemplo; si no tiene foto, sus iniciales.
+const LOOK = { 2: ['#C68B62', '#A3A9B3', 'canoso', '#334155', '#DCE7F3'], 3: ['#E3B48F', '#3B2416', 'largo', '#0C2D40', '#E1F3EA'], 4: ['#B97A4F', '#1F1A17', 'corto', '#2563EB', '#E9E5F8'],
+  5: ['#D9A27A', '#4A3426', 'corto', '#475569', '#F4ECDC'], 6: ['#A86B45', '#141414', 'corto', '#0F766E', '#E2ECF7'], 7: ['#C98E66', '#22160F', 'moño', '#9D174D', '#F6E7EC'], 8: ['#D7A07A', '#5A3A22', 'largo', '#B45309', '#E8F1E4'] }
+function foto(p, t = 30, forma = 'circulo') {
+  const L = LOOK[p.id], r = forma === 'circulo' ? '50%' : Math.round(t / 6) + 'px'
+  if (!L) return `<div class="av" style="width:${t}px;height:${t}px;font-size:${Math.round(t * .36)}px;border-radius:${r}" title="Sin foto en su legajo">${ini2(p.n)}</div>`
+  const [piel, pelo, estilo, ropa, fondo] = L
+  const atras = estilo === 'largo' ? `<path d="M19 30Q18 12 32 12Q46 12 45 30L47 52H17Z" fill="${pelo}"/>` : ''
+  const arriba = { corto: `<path d="M21 28Q19 14 32 14Q45 14 43 28Q41 19 32 19.5Q23 19 21 28Z" fill="${pelo}"/>`,
+    largo: `<path d="M20 29Q19 13 32 13Q45 13 44 29Q42 18 32 18.5Q22 18 20 29Z" fill="${pelo}"/>`,
+    moño: `<circle cx="32" cy="11.5" r="5.5" fill="${pelo}"/><path d="M21 28Q19 14 32 14Q45 14 43 28Q41 19 32 19.5Q23 19 21 28Z" fill="${pelo}"/>`,
+    canoso: `<path d="M21 30Q20 22 23 19L24 28Z M43 30Q44 22 41 19L40 28Z" fill="${pelo}"/>` }[estilo]
+  return `<div class="foto" style="width:${t}px;height:${t}px;border-radius:${r}" title="Foto de ${p.n}"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="${fondo}"/>${atras}
+    <path d="M9 66Q11 46 32 46Q53 46 55 66Z" fill="${ropa}"/><rect x="27" y="35" width="10" height="13" rx="4" fill="${piel}"/><rect x="27" y="35" width="10" height="13" rx="4" fill="#000" opacity=".1"/>
+    <ellipse cx="32" cy="28" rx="10.5" ry="12.5" fill="${piel}"/>${arriba}<path d="M26 46L32 53L38 46" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/></svg></div>`
+}
+const per = (p, sub) => `<div class="per">${foto(p, 32)}<div>${p.n}<small>${sub ?? p.cargo}</small></div></div>`
+const pid = id => P.find(p => p.id === id)
+const nombre1 = p => p.n.split(' ')[0]
+const ORIGEN = { registro: 'Cargada por RRHH', programacion: 'Programación', celular: 'Pedida desde el celular', excel: 'Importada de Excel', pro: 'Asistencia Pro' }
+const diasTxt = v => v.tipo === 'medio' ? 'medio día' : `${dec(v.dias, v.dias % 1 ? 1 : 0)} ${v.dias === 1 ? 'día' : 'días'}`
+const fechasTxt = v => v.tipo === 'medio' ? `${fd(v.desde)} · tarde` : `${fd(v.desde)} al ${fd(v.hasta)}`
+function estado(v) {
+  if (v.estado === 'pendiente') return ['Por aprobar', 'ambar']
+  if (v.estado === 'rechazada') return ['Rechazada', 'rojo']
+  if (v.estado === 'cancelada') return ['Cancelada por la persona', '']
+  if (v.estado === 'anulada') return [v.motivo === 'Venció sin confirmar' ? 'Anulada · venció sin confirmar' : 'Anulada', '']
+  if (v.hasta < HOY) return ['Tomada', 'navy']
+  if (v.desde <= HOY) return ['En curso', 'verde']
+  if (v.origen === 'programacion' && v.estado === 'aprobada' && CFG.confirmar) return ['Aprobada · falta que la confirme', 'azul']
+  if (v.estado === 'confirmada') return ['Confirmada', 'verde']
+  return ['Aprobada', 'verde']
+}
+const chipEst = v => { const [t, c] = estado(v); return `<span class="chip ${c}">${t}</span>` }
+const haceTxt = f => { const d = Math.round((new Date(HOY) - new Date(f)) / 864e5); return d === 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días` }
+
+/* ───────────────────────── PIEZAS COMUNES ───────────────────────── */
+const miga = items => `<div class="miga">${items.map(([t, h]) => h ? `<a href="${h}">${t}</a>` : t).join(' › ')}</div>`
+const nota = (titulo, items, ref) => `<div class="nota"><b>${titulo}</b>${items.length ? `<ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>` : ''}${ref ? `<span class="ref"><b>Referencia (Refero):</b> ${ref}</span>` : ''}</div>`
+// «Descargar» se abre en el lugar (no es una ventana). En la maqueta no genera el archivo: muestra el aviso.
+const descargar = (base, formatos = ['Excel', 'PDF'], texto = 'Descargar') => `<details class="desc"><summary class="btn">${texto} ▾</summary><div>${formatos.map(f => `<button data-desc="${base}.${f === 'Excel' ? 'xlsx' : f === 'PDF' ? 'pdf' : 'csv'}">${f}<small>${f === 'Excel' ? 'Para filtrar y sumar' : f === 'PDF' ? 'Para imprimir o firmar' : ''}</small></button>`).join('')}</div></details>`
+function verSeg() {
+  return `<div class="ver"><span>Ver en</span><div class="seg"><button data-verdias="duo" class="${VER === 'duo' ? 'on' : ''}">Duodécimas</button><button data-verdias="ent" class="${VER === 'ent' ? 'on' : ''}">Días enteros</button></div></div>`
+}
+const verAyuda = () => VER === 'duo'
+  ? `<span>Duodécimas: lo ganado día a día, con 5 decimales (como el Salar).</span>`
+  : `<span>Días enteros: solo los días completos, sin redondear hacia arriba. La fracción sigue sumando y se ve en duodécimas. El valor en Bs usa siempre lo exacto.</span>`
+let toastT
+function aviso(t) { const el = document.getElementById('toast'); el.innerHTML = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 3200) }
+
+/* ───────────────────────── RUTAS (cada pantalla tiene su dirección; «atrás» del navegador funciona) ───────────────────────── */
+let R = { p: 'saldos' }
+let reg = null, prog = null, conf = null, panel = null, filtroSol = 'pendiente', filtroTodas = { estado: '', origen: '' }, progVista = 'lista'
+let cel = { tipo: 'dias', desde: '2026-12-14', hasta: '2026-12-18', mes: '2026-12' }
+let rf = { unidad: '', gestion: false, persona: 3, desde: '2026-01-01', hasta: '2026-12-31', estado: '', origen: '', modo: 'unidad', anio: '2027' }
+function leerRuta() {
+  const [p = 'saldos', a, b] = decodeURIComponent(location.hash.slice(1)).split('/')
+  R = { p: p || 'saldos', a: a && /^\d+$/.test(a) ? Number(a) : a, b }
+  conf = null; panel = null
+  if (R.p === 'lote' && !R.a) lote = { archivo: null, filtro: '', modo: 'aprobacion', conAviso: true, hecho: null }
+  if (R.p === 'registrar') reg = { pid: R.a || 4, volver: R.a ? `#persona/${R.a}` : '#saldos', tipo: 'dias', desde: '2027-01-04', hasta: '2027-01-12', retorno: null, dias: null, coment: '', fer: [] }
+  if (R.p === 'programar') prog = { pid: R.a || 6, modo: 'aprobacion', filas: [{ desde: '2027-04-05', hasta: '2027-04-09', coment: '' }, { desde: '2027-07-19', hasta: '2027-07-30', coment: '' }] }
+  render(); window.scrollTo(0, 0)
+}
+const ir = h => { if (location.hash === h) leerRuta(); else location.hash = h }
+const LUGAR = () => ['celular', 'pro', 'ti'].includes(R.p) ? R.p : 'web'
+const SECCION = { saldos: 'saldos', persona: 'saldos', registrar: 'saldos', hoja: 'saldos', papeleta: 'solicitudes', lote: 'programacion', solicitudes: 'solicitudes', solicitud: 'solicitudes', programacion: 'programacion', programar: 'programacion', todas: 'todas', vacacion: 'todas', reportes: 'reportes', reporte: 'reportes', config: 'config' }
+
+function menu(pro) {
+  const nSol = V.filter(v => v.estado === 'pendiente' && v.origen === 'celular').length
+  const nProg = V.filter(v => v.origen === 'programacion' && (v.estado === 'pendiente' || estado(v)[0].includes('falta'))).length
+  const hijos = pro ? [['saldos', 'Saldos'], ['todas', 'Todas las vacaciones'], ['reportes', 'Reportes']]
+    : [['saldos', 'Saldos'], ['solicitudes', 'Solicitudes', nSol], ['programacion', 'Programación', nProg], ['todas', 'Todas las vacaciones'], ['reportes', 'Reportes'], ['config', 'Configuración']]
+  const act = pro ? 'saldos' : SECCION[R.p]
+  const inerte = l => l.map(x => `<a class="m">${x}<span>›</span></a>`).join('')
+  return `<div class="mh">Remuneración</div>${inerte(['Planilla de sueldos', 'Bonos', 'Descuentos', 'RC-IVA'])}
+    <a class="m abierto">Vacaciones <span>⌄</span></a>
+    <div class="sub">${hijos.map(([k, t, c]) => `<a href="#${pro ? 'pro' : k}" class="${act === k ? 'on' : ''}">${t}${c ? `<span class="ct">${c}</span>` : ''}</a>`).join('')}</div>
+    ${inerte(['Pagos anuales', 'Subsidios', 'Indemnización y retiro', 'Boletas de pago', 'Declaraciones', 'Reportes'])}`
+}
+
+/* ───────────────────────── SALDOS ───────────────────────── */
+function pSaldos(soloLectura) {
+  const filas = P.map(p => ({ p, k: kardex(p) }))
+  const pend = V.filter(v => v.estado === 'pendiente').length
+  const acum = filas.filter(x => x.k.avisos.includes('acumula más de 2 gestiones')).length
+  const sinIni = filas.filter(x => x.k.avisos.includes('sin saldo inicial')).length
+  return `${soloLectura ? '' : miga([['Remuneración'], ['Vacaciones'], ['Saldos']]) + `<div class="cabeza"><div><h1>Saldos de vacaciones</h1><p class="sub">El saldo de cada persona. Es el que se paga en el finiquito; la planilla del mes no cambia, porque los días de vacación se pagan completos. Toque una persona para ver su kárdex.</p></div>
+    <div class="acciones">${descargar('Saldos de vacaciones al 05-12-2026')}<a class="btn" href="#programar">Programar</a><a class="btn pri" href="#registrar">+ Registrar una vacación</a></div></div>`}
+  ${soloLectura ? '' : nota('Qué cambia en Saldos (v2).', [
+    'Vacaciones tiene su <b>submenú</b> en el menú lateral: Saldos, Solicitudes, Programación, Todas las vacaciones, Reportes y Configuración. Ya no hay pestañas.',
+    'Al tocar una persona se abre <b>su kárdex en una pantalla completa</b>. Antes se desplegaba dentro de la fila.',
+    '<b>Ver en duodécimas o en días enteros</b>: lo elige quien mira; por defecto, lo que diga la Configuración.',
+    '<b>Descargar</b> el listado en Excel o PDF. Los demás informes están en <a href="#reportes">Reportes</a>.'], 'Aboard HR: la lista de personas lleva a una pantalla de perfil con el saldo y sus ausencias.')}
+  <div class="kpis">
+    <div class="kpi"><small>Personas</small><b>${P.length}</b></div>
+    <div class="kpi"><small>Días de saldo en total</small><b>${fs(sumaVer(filas.map(x => Math.max(0, x.k.saldo))))}</b></div>
+    <div class="kpi"><small>Valen hoy</small><b>Bs ${dec(filas.reduce((a, x) => a + Math.max(0, x.k.saldo) * x.p.haber / 30, 0))}</b></div>
+    <div class="kpi ${pend ? 'ambar' : ''}"><small>Por aprobar</small><b>${pend}</b> ${soloLectura ? '' : `<a href="#solicitudes" style="font-size:12px">Responder →</a>`}</div>
+    <div class="kpi ${acum ? 'ambar' : ''}"><small>Acumulan más de 2 gestiones</small><b>${acum}</b></div>
+  </div>
+  ${sinIni ? `<div class="aviso">⚠ ${sinIni} ${sinIni === 1 ? 'persona no tiene' : 'personas no tienen'} su saldo al empezar en Souly: se cuentan todas sus gestiones desde el ingreso como no usadas.</div>` : ''}
+  <div class="filtros"><input placeholder="Buscar persona" style="min-width:220px"><select><option>Todas las unidades</option>${UNIDADES.map(u => `<option>${u}</option>`).join('')}</select><select><option>Todos los avisos</option><option>Acumulan más de 2 gestiones</option><option>Sin saldo inicial</option><option>Antes del año</option></select><span style="margin-left:auto">${verSeg()}</span></div>
+  <div class="tw"><table>
+    <tr><th>Colaborador</th><th>Ingreso</th><th class="num">Ganados</th><th class="num">Tomados</th><th class="num">Por tomar</th><th class="num">Saldo</th><th class="num">Pedidos</th><th class="num">Vale hoy (Bs)</th>${soloLectura ? '' : '<th></th>'}</tr>
+    ${filas.map(({ p, k }) => `
+    <tr class="${soloLectura ? '' : 'clic'}" ${soloLectura ? '' : `data-ir="#persona/${p.id}"`}>
+      <td>${per(p, k.enCurso ? `${k.enCurso.n}.ª gestión · ${k.enCurso.e} días por año` : p.cargo)}</td>
+      <td>${ft(p.ingreso)}</td>
+      <td class="num">${fs(k.ganados + (k.ini ? k.ini.dias : 0) + k.ajustes)}</td>
+      <td class="num">${fm(k.tomados)}</td>
+      <td class="num">${k.porTomar ? fm(k.porTomar) : '—'}</td>
+      <td class="num"><b class="${k.saldo < 0 ? 'rojo' : ''}">${fs(k.saldo)}</b>${!k.cumplio ? '<span class="rs">antes del año</span>' : k.avisos.map(a => `<span class="rs ambar">${a}</span>`).join('')}</td>
+      <td class="num">${k.pedidos ? `<span class="chip ambar">${fm(k.pedidos)}</span>` : '—'}</td>
+      <td class="num">${dec(Math.max(0, k.saldo) * p.haber / 30)}</td>
+      ${soloLectura ? '' : '<td class="tenue" style="white-space:nowrap">Kárdex ›</td>'}
+    </tr>`).join('')}
+  </table></div>
+  <div class="pie"><span>1–${P.length} de ${P.length} personas</span>${verAyuda()}</div>`
+}
+
+/* ───────────────────────── KÁRDEX DE UNA PERSONA (pantalla completa) ───────────────────────── */
+// KÁRDEX POR GESTIÓN, como el Salar: una fila por gestión (de aniversario a aniversario), de la más antigua a la
+// más nueva. Lo utilizado se descuenta desde la gestión más antigua. Si la persona entró a Souly con saldo inicial,
+// lo usado antes de esa fecha (lo ganado hasta entonces menos el saldo inicial) se reparte igual, desde la más antigua.
+function gestionesKardex(p, k) {
+  const ini = k.ini
+  const filas = k.g.map(x => ({ n: x.n, e: x.e, desde: x.desde, hasta: x.hasta, cumplida: x.cumplida, gan: x.ganados, uso: 0, antes: 0 }))
+  const pre0 = ini ? Math.max(0, r5(k.base - ini.dias)) : 0, sobra = ini ? Math.max(0, r5(ini.dias - k.base)) : 0
+  let pre = pre0
+  for (const f of filas) {
+    if (!pre) break
+    const cap = f.hasta < ini.fecha ? f.gan : f.desde < ini.fecha ? r5(f.e * dias360(f.desde, ini.fecha) / 360) : 0
+    const u = Math.min(cap, pre); f.uso = r5(f.uso + u); f.antes = r5(u); pre = r5(pre - u)
+  }
+  let usados = r5(k.tomados + k.porTomar)
+  for (const f of filas) { if (!usados) break; const u = Math.min(r5(f.gan - f.uso), usados); f.uso = r5(f.uso + u); usados = r5(usados - u) }
+  filas.forEach(f => { f.disp = r5(f.gan - f.uso) })
+  if (usados > 0 && filas.length) { const l = filas[filas.length - 1]; l.uso = r5(l.uso + usados); l.disp = r5(l.disp - usados) }
+  const completas = r5(filas.filter(f => f.cumplida).reduce((a, f) => a + f.gan, 0)), duo = r5(filas.filter(f => !f.cumplida).reduce((a, f) => a + f.gan, 0))
+  return { filas, pre: pre0, sobra, ajustes: k.ajustes, completas, duo, total: r5(completas + duo), uso: r5(filas.reduce((a, f) => a + f.uso, 0)) }
+}
+// Días enteros: solo se quita la fracción de la gestión en curso (las duodécimas). Un medio día tomado sigue siendo medio día.
+const gEnt = f => f.cumplida ? f.gan : Math.trunc(f.gan)
+const vGan = (f, ver = VER) => ver === 'duo' ? dec(f.gan, 5) : fm(gEnt(f), ver)
+const vDisp = (f, ver = VER) => ver === 'duo' ? dec(f.disp, 5) : fm(r5(f.disp - f.gan + gEnt(f)), ver)
+const vTotGan = (G, ver = VER) => ver === 'duo' ? dec(G.total, 5) : fm(r5(G.completas + Math.trunc(G.duo)), ver)
+const vSaldo = (k, G, ver = VER) => ver === 'duo' ? dec(k.saldo, 5) : fm(r5(k.saldo - G.duo + Math.trunc(G.duo)), ver)
+const rango = f => `${ft(f.desde)} – ${ft(f.hasta)}`
+let verTodasG = false
+function kardexTabla(p, k, ver = VER, modo = 'pantalla') {
+  const G = gestionesKardex(p, k), pdf = modo === 'pdf'
+  const llenas = []; for (const f of G.filas) { if (f.cumplida && f.disp === 0) llenas.push(f); else break }
+  const plegar = !pdf && !verTodasG && llenas.length >= 2
+  const fila = f => `<tr><td><b style="font-weight:500">${rango(f)}</b>${f.cumplida ? '' : ' <span class="chip azul">en curso</span>'}<span class="rs">${f.n}.ª gestión · ${f.e} días por año</span></td>
+    <td class="num">${vGan(f, ver)}</td>
+    <td class="num">${fm(f.uso, ver)}${f.antes ? `<span class="rs">${f.antes === f.uso ? 'antes de Souly' : fm(f.antes, ver) + ' antes de Souly'}</span>` : ''}</td>
+    <td class="num">${f.disp ? `<b>${vDisp(f, ver)}</b>` : `<span class="tenue">${vDisp(f, ver)}</span>`}</td></tr>`
+  const suma = (l, c) => r5(l.reduce((a, f) => a + f[c], 0))
+  const filasHtml = (plegar ? `<tr class="${pdf ? '' : 'plegado'}"><td><b style="font-weight:500">${ft(llenas[0].desde)} – ${ft(llenas[llenas.length - 1].hasta)}</b> <button class="btn chico" data-ver-gest style="margin-left:6px">Ver una por una ▾</button><span class="rs">${llenas.length} gestiones (${llenas[0].n}.ª a ${llenas[llenas.length - 1].n}.ª), ya usadas por completo</span></td><td class="num">${fm(suma(llenas, 'gan'), ver)}</td><td class="num">${fm(suma(llenas, 'uso'), ver)}</td><td class="num tenue">${fm(0, ver)}</td></tr>` + G.filas.slice(llenas.length).map(fila).join('') : G.filas.map(fila).join(''))
+  const extra = (G.sobra ? `<tr><td>Saldo inicial sin gestión<span class="rs">Cargado al empezar en Souly, más de lo ganado hasta esa fecha</span></td><td></td><td></td><td class="num">+${fm(G.sobra, ver)}</td></tr>` : '') +
+    (G.ajustes ? `<tr><td>Ajustes del saldo<span class="rs">${pdf ? 'Ver la sección 3' : 'Ver abajo'}</span></td><td></td><td></td><td class="num">${G.ajustes > 0 ? '+' : ''}${fm(G.ajustes, ver)}</td></tr>` : '')
+  const tabla = `<table><tr><th>Gestión</th><th class="num">Días ganados</th><th class="num">Días utilizados</th><th class="num">Días disponibles</th></tr>${filasHtml}${extra}
+    <tr class="total"><td>Total</td><td class="num">${vTotGan(G, ver)}</td><td class="num">${fm(G.uso, ver)}</td><td class="num">${vSaldo(k, G, ver)}</td></tr></table>`
+  const resumen = `<div class="res-g"><span>Ganados: completas <b>${fm(G.completas, ver)}</b> + gestión en curso <b>${ver === 'duo' ? dec(G.duo, 5) : fm(Math.trunc(G.duo), ver)}</b> = <b>${vTotGan(G, ver)}</b></span><span>Utilizados <b>${fm(G.uso, ver)}</b></span>${G.ajustes || G.sobra ? `<span>Ajustes <b>${G.ajustes + G.sobra > 0 ? '+' : ''}${fm(r5(G.ajustes + G.sobra), ver)}</b></span>` : ''}<span>Disponibles <b>${vSaldo(k, G, ver)}</b></span></div>`
+  const notaIni = k.ini ? `Al empezar en Souly (${ft(k.ini.fecha)}) tenía ${fm(k.ini.dias, ver)} días disponibles. Lo usado antes${G.pre ? ` (${fm(G.pre, ver)} días)` : ''} se descuenta desde la gestión más antigua, como en el Salar.` : ''
+  const unir = !pdf && verTodasG && llenas.length >= 2 ? ` <a href="#" data-ver-gest>Juntar las gestiones ya usadas ▴</a>` : ''
+  return pdf ? `${tabla}${resumen}${notaIni ? `<div class="h-notas" style="margin-top:4px">${notaIni}</div>` : ''}`
+    : `<div class="tw">${tabla}</div>${resumen}${notaIni || unir ? `<div class="tenue" style="font-size:12px;margin-top:6px">${notaIni}${unir}</div>` : ''}`
+}
+function pPersona(id) {
+  const p = pid(id); if (!p) return pSaldos()
+  const k = kardex(p), i = P.indexOf(p)
+  const vac = V.filter(v => v.pid === p.id).sort((a, b) => b.desde.localeCompare(a.desde))
+  const prox = vac.filter(v => cuenta(v) && v.hasta >= HOY).sort((a, b) => a.desde.localeCompare(b.desde))[0]
+  return miga([['Remuneración'], ['Vacaciones'], ['Saldos', '#saldos'], [p.n]]) +
+  `<div class="cabeza"><div class="per-cab">${foto(p, 76, "cuadro")}<div><h1>${p.n}</h1><p class="sub" style="margin:0">${p.cargo} · ${p.unidad} · ingresó el ${ft(p.ingreso)}${k.enCurso ? ` · ${k.enCurso.n}.ª gestión, ${k.enCurso.e} días por año` : ''}</p></div></div>
+    <div class="acciones"><details class="desc"><summary class="btn">Descargar kárdex ▾</summary><div><a class="op" href="#hoja/${p.id}">PDF<small>Para imprimir o firmar</small></a><a class="op" href="#hoja/${p.id}/excel">Excel<small>Para filtrar y sumar</small></a></div></details><button class="btn" data-panel="ajuste">Ajustar el saldo</button><a class="btn" href="#programar/${p.id}">Programar</a><a class="btn pri" href="#registrar/${p.id}">+ Registrar una vacación</a></div></div>
+  <div class="pasar"><a href="#persona/${P[(i - 1 + P.length) % P.length].id}">‹ Anterior</a><span>${i + 1} de ${P.length}</span><a href="#persona/${P[(i + 1) % P.length].id}">Siguiente ›</a></div>
+  ${nota('Nuevo · El kárdex de cada persona en su propia pantalla.', ['Antes era una fila desplegada. Ahora tiene dirección propia, se pasa a la persona anterior o siguiente y se <b>descarga en PDF o Excel</b> (la «hoja de vacaciones» para el archivo o la firma).', 'Arriba, el resumen. Debajo, el kárdex por gestión, con <b>duodécimas o días enteros</b>, y todas sus vacaciones con estado y origen.', '«Ajustar el saldo» se abre aquí mismo, debajo del encabezado, sin ventana.', '<b>Su foto</b>, del legajo de la persona (Personas), aquí, en las listas, en cada solicitud y en el kárdex descargado. Si no tiene foto, se ven sus iniciales (ejemplo: Adriana).'], 'Aboard HR, pestaña de ausencias del perfil: tarjeta de saldo arriba, solicitudes con estado debajo y la próxima ausencia a la vista.')}
+  ${panel === 'ajuste' ? `<div class="panel"><h3 style="margin:0 0 10px;font-size:14.5px">Ajustar el saldo de ${nombre1(p)}</h3><div class="dos"><label class="campo"><span>Días (+ suma, − resta)</span><input id="ajDias" type="text" placeholder="Por ejemplo: 2 o -1,5"></label><label class="campo"><span>Motivo (lo verá en su historial)</span><input id="ajMotivo" type="text" placeholder="Por ejemplo: baja médica en plena vacación"></label></div>
+    <div class="acciones" style="margin-top:10px"><button class="btn pri" data-ajustar="${p.id}">Guardar el ajuste</button><button class="btn" data-panel="">Cancelar</button><span class="tenue" style="font-size:12px">Queda en el historial y se puede deshacer.</span></div></div>` : ''}
+  <div class="kpis">
+    <div class="kpi"><small>Saldo</small><b class="${k.saldo < 0 ? 'rojo' : ''}">${fs(k.saldo)}</b>${VER === 'ent' && k.saldo % 1 ? `<span class="rs">${dec(k.saldo, 5)} en duodécimas</span>` : ''}</div>
+    <div class="kpi"><small>Tomados</small><b>${fm(k.tomados)}</b></div>
+    <div class="kpi"><small>Por tomar</small><b>${fm(k.porTomar)}</b></div>
+    <div class="kpi ${k.pedidos ? 'ambar' : ''}"><small>Pedidos por aprobar</small><b>${fm(k.pedidos)}</b></div>
+    <div class="kpi"><small>Vale hoy</small><b>Bs ${dec(Math.max(0, k.saldo) * p.haber / 30)}</b></div>
+    <div class="kpi prox"><small>Próxima vacación</small><b style="font-size:13.5px">${prox ? `${fechasTxt(prox)}<span class="rs">${diasTxt(prox)} · vuelve el ${fd(prox.retorno)}</span>` : '<span class="tenue" style="font-weight:400">Nada aprobado</span>'}</b></div>
+  </div>
+  ${!k.cumplio ? `<div class="aviso">Todavía no cumplió el año: lo cumple el ${ft(k.primerAnio)}. Lo que va ganando se ve, pero no le corresponde usarlo antes, salvo que la empresa lo permita.</div>` : ''}
+  <div class="sec-cab"><h2>Vacaciones ganadas por gestión</h2>${verSeg()}</div>
+  ${kardexTabla(p, k)}
+  <div class="pie"><span>${k.ini ? '' : `<button class="btn chico">Cargar su saldo al empezar en Souly</button>`}</span>${verAyuda()}</div>
+  <div class="sec-cab"><h2>Sus vacaciones</h2>${descargar(`Vacaciones de ${p.n}`, ['Excel'], 'Exportar')}</div>
+  <div class="tw"><table><tr><th>Fechas</th><th class="num">Días</th><th>Retorno</th><th>Origen</th><th>Estado</th><th></th></tr>
+  ${vac.map(v => `<tr class="clic" data-ir="#vacacion/${v.id}"><td style="white-space:nowrap">${fechasTxt(v)}<span class="rs">${v.desde.slice(0, 4)}</span></td><td class="num">${fm(v.dias)}</td><td>${fd(v.retorno)}</td><td class="org">${ORIGEN[v.origen]}${v.pap ? ' · N° ' + v.pap : ''}</td><td>${chipEst(v)}</td><td class="tenue">Ver ›</td></tr>`).join('') || '<tr><td colspan="6" class="tenue">Sin vacaciones registradas.</td></tr>'}
+  </table></div>
+  ${AJ.some(a => a.pid === p.id) ? `<h2>Ajustes del saldo</h2><div class="tw"><table><tr><th>Fecha</th><th class="num">Días</th><th>Motivo</th></tr>${AJ.filter(a => a.pid === p.id).map(a => `<tr><td>${ft(a.fecha)}</td><td class="num">${a.dias > 0 ? '+' : ''}${fm(a.dias)}</td><td>${a.motivo}</td></tr>`).join('')}</table></div>` : ''}`
+}
+
+/* ───────────────────────── KÁRDEX DESCARGADO (cómo queda el PDF y el Excel) ───────────────────────── */
+function antiguedad(ing) {
+  const y = gestionesHasta(ing, HOY).filter(g => g.cumplida).length, d = dias360(masAnios(ing, y), HOY), m = Math.floor(d / 30)
+  return `${y} ${y === 1 ? 'año' : 'años'}, ${m} ${m === 1 ? 'mes' : 'meses'} y ${d % 30} ${d % 30 === 1 ? 'día' : 'días'}`
+}
+function pHoja(id, formato) {
+  const p = pid(id); if (!p) return pSaldos()
+  const k = kardex(p), xls = formato === 'excel'
+  const vac = V.filter(v => v.pid === p.id && (cuenta(v) || v.estado === 'pendiente')).sort((a, b) => a.desde.localeCompare(b.desde))
+  const aj = AJ.filter(a => a.pid === p.id), verTxt = VER === 'duo' ? 'duodécimas (5 decimales)' : 'días enteros'
+  const archivo = `Kárdex de vacaciones - ${p.n}.${xls ? 'xlsx' : 'pdf'}`
+  const G = gestionesKardex(p, k)
+  const i = P.indexOf(p)
+  const cab = miga([['Remuneración'], ['Vacaciones'], ['Saldos', '#saldos'], [p.n, `#persona/${p.id}`], [`Kárdex descargado (${xls ? 'Excel' : 'PDF'})`]]) +
+  `<div class="cabeza no-imp"><div><h1>Así queda el kárdex descargado</h1><p class="sub">Archivo: <b>${archivo}</b>. ${xls ? 'Una planilla con los mismos datos, lista para filtrar y sumar.' : 'Una hoja A4 para imprimir, firmar y guardar en el archivo de la persona.'}</p></div>
+    <div class="acciones"><div class="seg"><button data-ir="#hoja/${p.id}" class="${xls ? '' : 'on'}">PDF</button><button data-ir="#hoja/${p.id}/excel" class="${xls ? 'on' : ''}">Excel</button></div>${verSeg()}
+    ${xls ? `<button class="btn pri" data-desc="${archivo}">Descargar Excel</button>` : `<button class="btn pri" data-imprimir>Imprimir o guardar como PDF</button>`}</div></div>
+  <div class="pasar no-imp"><a href="#persona/${p.id}">‹ Volver a su kárdex</a><span>·</span><a href="#hoja/${P[(i - 1 + P.length) % P.length].id}${xls ? '/excel' : ''}">Persona anterior</a><a href="#hoja/${P[(i + 1) % P.length].id}${xls ? '/excel' : ''}">Persona siguiente</a></div>
+  <div class="no-imp">${nota('Vista previa del archivo.', [xls ? 'En Excel cada celda guarda el número exacto (5 decimales); «Ver en» solo cambia cómo se muestra, así las sumas siempre cuadran.' : '«Imprimir o guardar como PDF» abre la impresión del navegador: así se puede ver el PDF real de esta maqueta.', 'Lleva lo que el Salar llama «Kárdex de colaborador»: datos, gestiones, vacaciones y firmas. Empresa y datos son de ejemplo.'])}</div>`
+  if (xls) {
+    const H = t => [t, 'h'], N = t => [t, 'n'], B = t => [t, 'b']
+    const filas = [
+      [['Kárdex de vacaciones', 't']], ['Empresa de ejemplo S.R.L.', '', '', 'Emitido', '05/12/2026'], [],
+      [B('Colaborador'), p.n, '', B('Ingreso'), ft(p.ingreso)], [B('Cargo'), p.cargo, '', B('Unidad'), p.unidad],
+      [B('Antigüedad'), antiguedad(p.ingreso), '', B('Días en'), verTxt], [],
+      [H('Gestión'), H('N.° gestión'), H('Días por año'), H('Días ganados'), H('Días utilizados'), H('Días disponibles'), H('Usados antes de Souly')],
+      ...G.filas.map(f => [rango(f), `${f.n}.ª${f.cumplida ? '' : ' (en curso)'}`, N(f.e), N(vGan(f)), N(fm(f.uso)), N(vDisp(f)), f.antes ? N(fm(f.antes)) : '']),
+      ...(G.sobra ? [['Saldo inicial sin gestión', '', '', '', '', N('+' + fm(G.sobra)), '']] : []),
+      ...(G.ajustes ? [['Ajustes del saldo', '', '', '', '', N((G.ajustes > 0 ? '+' : '') + fm(G.ajustes)), '']] : []),
+      [B('Total'), '', '', [vTotGan(G), 'n b'], [fm(G.uso), 'n b'], [vSaldo(k, G), 'n b'], ''], [],
+      [H('Ganados'), H('Completas'), H('En curso'), H('Total'), '', '', ''],
+      ['', N(fm(G.completas)), N(VER === 'duo' ? dec(G.duo, 5) : fm(Math.trunc(G.duo))), N(vTotGan(G)), '', '', ''], [],
+      [H('Desde'), H('Hasta'), H('Retorno'), H('Días'), H('Origen'), H('Estado'), H('N° papeleta')],
+      ...vac.map(v => [ft(v.desde), ft(v.hasta), ft(v.retorno), N(fm(v.dias)), ORIGEN[v.origen], estado(v)[0], v.pap || '']),
+    ]
+    const L = 'ABCDEFG'.split('')
+    return cab + `<div class="xls-wrap"><div class="xls-bar">${archivo}</div><div class="xls-fx">fx&nbsp;&nbsp;=SUMA(D9:D${8 + G.filas.length})</div><div class="xls-scroll"><table class="xls"><tr><th></th>${L.map(l => `<th>${l}</th>`).join('')}</tr>
+      ${filas.map((f, r) => `<tr><th>${r + 1}</th>${L.map((l, c) => { const x = f[c]; const [t, cl] = Array.isArray(x) ? x : [x ?? '', '']; return `<td class="${cl}">${t}</td>` }).join('')}</tr>`).join('')}
+      </table></div><div class="xls-tabs"><span class="on">Kárdex</span><span>Ajustes</span><span>Cómo se calcula</span></div></div>`
+  }
+  return cab + `<div class="hoja-wrap"><div class="hoja">
+    <div class="h-cab"><div><div class="h-emp">Empresa de ejemplo S.R.L.</div><div class="h-tenue">NIT 0000000000 · La Paz, Bolivia</div></div>
+      <div style="text-align:right"><div class="h-tit">KÁRDEX DE VACACIONES</div><div class="h-tenue">Emitido el 05/12/2026 · Días en ${verTxt}</div></div></div>
+    <div style="display:flex;gap:16px;align-items:flex-start">${foto(p, 78, "cuadro")}<table class="h-datos" style="flex:1"><tr><td>Colaborador</td><td>${p.n}</td><td>Fecha de ingreso</td><td>${ft(p.ingreso)}</td></tr>
+      <tr><td>Cargo</td><td>${p.cargo}</td><td>Antigüedad</td><td>${antiguedad(p.ingreso)}</td></tr>
+      <tr><td>Unidad</td><td>${p.unidad}</td><td>Gestión en curso</td><td>${k.enCurso ? `${k.enCurso.n}.ª · ${k.enCurso.e} días por año` : '—'}</td></tr></table></div>
+    <div class="h-res"><div><small>Saldo al 05/12/2026</small><b>${fs(k.saldo)}</b></div><div><small>Tomados</small><b>${fm(k.tomados)}</b></div><div><small>Aprobados por tomar</small><b>${fm(k.porTomar)}</b></div><div><small>Pedidos por aprobar</small><b>${fm(k.pedidos)}</b></div></div>
+    <h3>1 · Vacaciones ganadas por gestión</h3>
+    ${kardexTabla(p, k, VER, 'pdf')}
+    <h3>2 · Vacaciones</h3>
+    <table><tr><th>Desde</th><th>Hasta</th><th>Retorno</th><th class="num">Días</th><th>Origen</th><th>Estado</th><th>N° papeleta</th></tr>
+      ${vac.map(v => `<tr><td>${ft(v.desde)}${v.tipo === 'medio' ? ' (tarde)' : ''}</td><td>${ft(v.hasta)}</td><td>${ft(v.retorno)}</td><td class="num">${fm(v.dias)}</td><td>${ORIGEN[v.origen]}</td><td>${estado(v)[0]}${v.estado === 'pendiente' ? ' (no descuenta aún)' : ''}</td><td>${v.pap || '—'}</td></tr>`).join('') || '<tr><td colspan="7" style="color:#6b7785">Sin vacaciones registradas.</td></tr>'}</table>
+    ${aj.length ? `<h3>3 · Ajustes del saldo</h3><table><tr><th>Fecha</th><th class="num">Días</th><th>Motivo</th></tr>${aj.map(a => `<tr><td>${ft(a.fecha)}</td><td class="num">${a.dias > 0 ? '+' : ''}${fm(a.dias)}</td><td>${a.motivo}</td></tr>`).join('')}</table>` : ''}
+    <div class="h-notas">La gestión va de aniversario a aniversario: 15 días hábiles de la 1.ª a la 4.ª, 20 desde la 5.ª y 30 desde la 10.ª. La gestión en curso se gana día a día sobre un año de 360 días.
+      ${VER === 'ent' ? 'Los días se muestran enteros: la fracción de la gestión en curso no se muestra y sigue sumando.' : ''} No se listan las vacaciones rechazadas, canceladas ni anuladas; quedan en el historial de Souly.</div>
+    <div class="h-firmas"><div>${p.n}<small>Colaborador</small></div><div>Recursos Humanos<small>Firma y sello</small></div></div>
+    <div class="h-pie"><span>Souly HR · Kárdex de vacaciones · ${p.n}</span><span>Página 1 de 1</span></div>
+  </div></div>`
+}
+
+/* ───────────────────────── REGISTRAR UNA VACACIÓN (pantalla completa) ───────────────────────── */
+function pRegistrar() {
+  if (CFG.medioDia === 'no' && reg.tipo === 'medio') { reg.tipo = 'dias'; reg.hasta = reg.hasta || reg.desde }
+  const p = pid(reg.pid), k = kardex(p), hasta = reg.tipo === 'medio' ? reg.desde : reg.hasta
+  const dg = desglose(reg.desde, hasta, reg.tipo, reg.fer), sug = dg.total
+  const dias = reg.dias ?? sug, ret = reg.retorno ?? retornoDe(hasta, reg.tipo, reg.fer), des = r5(k.saldo - dias)
+  return miga([['Remuneración'], ['Vacaciones'], ['Saldos', '#saldos'], ...(reg.volver !== '#saldos' ? [[p.n, reg.volver]] : []), ['Registrar una vacación']]) +
+  `<h1>Registrar una vacación</h1><p class="sub">Para una vacación ya decidida: queda aprobada. Para pedir permiso a otro, use Programar.</p>
+  ${nota('Ahora es una pantalla, no una ventana.', ['A la izquierda, los datos. A la derecha, <b>cómo se cuentan los días</b>, fecha por fecha: un día hábil se puede marcar como feriado y el retorno se corre solo.', 'Guardar vuelve a la pantalla de donde vino (el kárdex de la persona o Saldos).'], 'Aboard HR, «Registrar una ausencia»: formulario a la izquierda y desglose día por día a la derecha, con el total.')}
+  <div class="grid2">
+  <div class="card form">
+    <label class="campo"><span>Persona</span><select data-reg="pid">${P.map(x => `<option value="${x.id}" ${x.id === reg.pid ? 'selected' : ''}>${x.n}</option>`).join('')}</select><small>${p.cargo} · saldo ${fs(k.saldo)} días</small></label>
+    ${CFG.medioDia !== 'no' ? `<div class="campo"><span>¿Cuánto?</span><div class="seg"><button data-reg-tipo="dias" class="${reg.tipo === 'dias' ? 'on' : ''}">Días completos</button><button data-reg-tipo="medio" class="${reg.tipo === 'medio' ? 'on' : ''}">Medio día</button></div></div>` : ''}
+    ${reg.tipo === 'medio' ? `<div class="dos"><label class="campo"><span>Día</span><input type="date" value="${reg.desde}" data-reg="desde"></label><label class="campo"><span>Parte</span><select><option>Mañana</option><option selected>Tarde</option></select></label></div>`
+      : `<div class="tres"><label class="campo"><span>Desde</span><input type="date" value="${reg.desde}" data-reg="desde"></label><label class="campo"><span>Hasta</span><input type="date" value="${reg.hasta}" data-reg="hasta"></label><label class="campo"><span>Retorno</span><input type="date" value="${ret}" data-reg="retorno"></label></div>`}
+    <label class="campo"><span>Días</span><input type="text" value="${String(dias).replace('.', ',')}" data-reg="dias" ${reg.tipo === 'medio' ? 'disabled' : ''}>
+      <small>${reg.tipo === 'medio' ? `Medio día descuenta 0,5. Si es la tarde, vuelve el ${fd(ret)}.` : reg.dias != null && reg.dias !== sug ? `<span class="ambar">Lo cambió a mano: el desglose suma ${dec(sug, sug % 1 ? 1 : 0)}.</span>` : 'Sale del desglose de la derecha. Se puede corregir a mano.'}</small></label>
+    <label class="campo"><span>Comentario <em style="text-transform:none;font-weight:400">opcional</em></span><input type="text" placeholder="Por ejemplo: viaje familiar" value="${reg.coment}" data-reg="coment"></label>
+  </div>
+  <div class="form">
+    <div class="card"><h3>Así se cuentan los días</h3>
+      <div class="dias-lista">${dg.lista.map(d => `<div class="${d.cls}"><span>${fd(d.f)}</span><span>${d.txt}${d.habil && reg.tipo !== 'medio' ? ` · <button data-reg-fer="${d.f}">${d.cls === 'fer' ? 'no es feriado' : 'es feriado'}</button>` : ''}</span></div>`).join('') || '<div class="no">Elija las fechas</div>'}</div>
+      <small class="tenue" style="display:block;margin-top:8px;font-size:12px">${reg.tipo === 'medio' ? '' : `El sábado se cuenta según la Configuración (hoy: ${CFG.sabado === 'no' ? 'no se cuenta' : CFG.sabado === 'medio' ? 'medio día' : 'día completo'}).`}</small></div>
+    <div class="total-dias">Descuenta ${dec(dias, dias % 1 ? 1 : 0)} ${dias === 1 ? 'día' : 'días'} · vuelve el ${fd(ret)}</div>
+    <div class="calc">Saldo ${fs(k.saldo)} → <b>${fs(des)}</b> días${des < 0 ? '<div class="rojo">Queda en negativo: usa más días de los que tiene (solo aviso).</div>' : ''}${!k.cumplio ? `<div class="ambar">Todavía no cumplió el año: lo cumple el ${ft(k.primerAnio)} (solo aviso).</div>` : ''}${k.pedidos ? `<div class="tenue" style="font-size:12.5px">Tiene ${fm(k.pedidos)} días pedidos por aprobar.</div>` : ''}</div>
+  </div></div>
+  <div class="barra-acc"><span class="msg">Queda aprobada. La planilla del mes no cambia: los días pagados siguen completos.</span><a class="btn" href="${reg.volver}">Cancelar</a><button class="btn pri" data-guardar-reg>Guardar</button></div>`
+}
+
+/* ───────────────────────── QUIÉN APRUEBA (RRHH · jefe · cadena personalizada) ───────────────────────── */
+// Organización de ejemplo: el jefe inmediato de cada unidad.
+const JEFES = { Contabilidad: 5, Operaciones: 2, Comercial: 6, 'Gestión de personas': 3 }
+const jefeDe = p => { const j = JEFES[p.unidad]; return j && j !== p.id ? pid(j).n : 'Gerente general' }
+const CARGOS = ['Gerente de área', 'Gerente general', 'Gerente de operaciones', 'Jefe de Talento']
+const TIPOS = [['jefe', 'Su jefe inmediato'], ['jefe2', 'El jefe de su jefe'], ['rrhh', 'RRHH'], ['cargo', 'Un cargo'], ['persona', 'Una persona']]
+function pasosCadena(p) {
+  if (CFG.aprueba === 'rrhh') return [{ etiq: 'RRHH', quien: 'Recursos Humanos' }]
+  if (CFG.aprueba === 'jefe') return [{ etiq: 'Jefe inmediato', quien: jefeDe(p) }, { etiq: 'RRHH', quien: 'Recursos Humanos' }]
+  return CFG.cadena.map(x => x.tipo === 'jefe' ? { etiq: 'Jefe inmediato', quien: jefeDe(p) } : x.tipo === 'jefe2' ? { etiq: 'Jefe del jefe', quien: 'Gerente general' }
+    : x.tipo === 'rrhh' ? { etiq: 'RRHH', quien: 'Recursos Humanos' } : x.tipo === 'cargo' ? { etiq: 'Cargo', quien: x.valor || CARGOS[0] } : { etiq: 'Persona', quien: (pid(Number(x.valor)) || P[2]).n })
+}
+const rutaTxt = () => (CFG.aprueba === 'rrhh' ? ['RRHH'] : CFG.aprueba === 'jefe' ? ['Jefe inmediato', 'RRHH'] : CFG.cadena.map(x => x.tipo === 'cargo' ? (x.valor || CARGOS[0]) : x.tipo === 'persona' ? (pid(Number(x.valor)) || P[2]).n : TIPOS.find(t => t[0] === x.tipo)[1].replace(/^Su /, '').replace(/^El /, '')))
+  .map((t, i) => `${i ? '<span class="tenue">→</span>' : ''}<span class="chip ${t === 'RRHH' ? 'navy' : 'azul'}">${i + 1}. ${t[0].toUpperCase() + t.slice(1)}</span>`).join(' ')
+function cadenaCfg() {
+  const c = CFG.cadena
+  return `<div class="cadena">${c.map((x, i) => `${i ? '<div class="cad-flecha">↓ si aprueba, pasa a</div>' : ''}<div class="cad-paso"><span class="cad-n">${i + 1}</span>
+      <select data-cad-tipo="${i}">${TIPOS.map(([k, t]) => `<option value="${k}" ${x.tipo === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
+      ${x.tipo === 'cargo' ? `<select data-cad-valor="${i}">${CARGOS.map(t => `<option ${x.valor === t ? 'selected' : ''}>${t}</option>`).join('')}</select>` : ''}
+      ${x.tipo === 'persona' ? `<select data-cad-valor="${i}">${P.map(q => `<option value="${q.id}" ${Number(x.valor) === q.id ? 'selected' : ''}>${q.n}</option>`).join('')}</select>` : ''}
+      ${x.tipo === 'jefe' ? '<span class="tenue" style="font-size:12px">sale de Organización</span>' : ''}
+      ${c.length > 1 ? `<a href="#" data-cad-quitar="${i}" style="font-size:12.5px;margin-left:auto">Quitar</a>` : ''}</div>`).join('')}
+    <div style="margin:10px 0 4px">${c.length < 5 ? '<button class="btn chico" data-cad-mas>+ Agregar un paso</button>' : '<span class="tenue" style="font-size:12px">Hasta 5 pasos.</span>'}</div>
+    <div style="border-top:1px solid var(--borde);margin-top:10px;padding-top:10px;font-size:13px">Si un paso no responde en <input type="number" value="${CFG.cadenaDias}" data-cfg="cadenaDias" style="width:56px;border:1px solid var(--borde-fuerte);border-radius:7px;padding:4px 6px"> días:
+      <div class="radio" style="margin-top:6px">${[['recordar', 'Recordarle cada día'], ['pasar', 'Pasa al siguiente paso']].map(([k, t]) => `<label class="${CFG.cadenaSinResp === k ? 'on' : ''}"><input type="radio" data-cfg="cadenaSinResp" value="${k}" ${CFG.cadenaSinResp === k ? 'checked' : ''}> ${t}</label>`).join('')}</div></div>
+    <div class="cad-ruta" style="margin-top:10px"><span class="tenue">Así queda:</span> ${rutaTxt()}</div>
+    <small style="display:block;margin-top:6px">Cada paso aprueba o rechaza. Si uno rechaza, termina ahí y la persona lee el motivo. Sin a quién preguntar (cargo vacante), el paso se salta.</small></div>`
+}
+// En la solicitud: en qué paso va (la maqueta supone que los pasos anteriores a RRHH ya aprobaron).
+function aprobHtml(v, p) {
+  const pasos = pasosCadena(p), iR = pasos.findIndex(x => x.etiq === 'RRHH'), fecha = ft(v.pedido || HOY)
+  // Por aprobar: los pasos antes de RRHH ya aprobaron y ahora le toca a RRHH. Rechazada: rechazó RRHH.
+  const actual = v.estado === 'pendiente' ? (iR >= 0 ? iR : 0) : v.estado === 'rechazada' ? (iR >= 0 ? iR : pasos.length - 1) : pasos.length
+  return `<div class="aprob"><b>Quién aprueba</b> <a href="#config" style="font-size:12px;margin-left:6px">cambiar</a><ol>${pasos.map((x, i) => {
+    const hecho = i < actual, ahora = i === actual
+    const txt = hecho ? `aprobó el ${fecha}` : ahora && v.estado === 'pendiente' ? 'le toca a usted' : ahora && v.estado === 'rechazada' ? 'rechazó' : 'no llegó a este paso'
+    const cls = hecho ? 'ok' : ahora && v.estado === 'pendiente' ? 'ya' : 'no'
+    return `<li><span class="e ${cls}" style="${ahora && v.estado === 'rechazada' ? 'background:var(--rojo);color:#fff' : ''}">${hecho ? '✓' : ahora && v.estado === 'rechazada' ? '✕' : i + 1}</span><div>${x.quien}<span class="rs">${x.etiq} · ${txt}</span></div></li>` }).join('')}</ol></div>`
+}
+
+/* ───────────────────────── SOLICITUDES ───────────────────────── */
+function aTener(v, p, k) {
+  const out = [], queda = r5(k.disponible - (v.estado === 'pendiente' ? v.dias : 0))
+  if (!k.cumplio && !CFG.antesDelAnio) out.push(`<span class="ambar">⚠ Todavía no cumplió el año (lo cumple el ${ft(k.primerAnio)})</span>`)
+  out.push(v.estado === 'pendiente' ? `Pide ${dec(v.dias, v.dias % 1 ? 1 : 0)} y le quedan ${fs(k.disponible)} <span class="tenue">→ ${fs(queda)}</span>${k.disponible !== k.saldo ? `<span class="rs">Lleva ganados ${fs(k.saldo)}, que podrá usar al cumplir el año</span>` : ''}` : `Saldo hoy: ${fs(k.saldo)}`)
+  const otros = V.filter(o => o.id !== v.id && cuenta(o) && pid(o.pid).unidad === p.unidad && o.desde <= v.hasta && o.hasta >= v.desde)
+  out.push(otros.length ? `<span class="ambar">De ${p.unidad}, sale ${otros.map(o => nombre1(pid(o.pid))).join(', ')} esos días</span>` : `Nadie más de ${p.unidad} sale esos días`)
+  return out
+}
+function pSolicitudes() {
+  const sols = V.filter(v => v.origen === 'celular')
+  const nEst = e => sols.filter(v => v.estado === e).length
+  const lista = sols.filter(v => !filtroSol || v.estado === filtroSol || (filtroSol === 'aprobada' && v.estado === 'confirmada'))
+  return miga([['Remuneración'], ['Vacaciones'], ['Solicitudes']]) + `<div class="cabeza"><div><h1>Solicitudes desde el celular</h1><p class="sub">Lo que piden los colaboradores en Zona HR › Mis vacaciones. Toque una para revisarla.</p></div><div class="acciones">${descargar('Solicitudes de vacaciones', ['Excel'], 'Exportar')}</div></div>
+  ${nota('Revisar una solicitud abre su propia pantalla.', ['Con la papeleta, «Para decidir», la <b>línea de tiempo de su unidad</b> (quién más sale esos días) y lo que ya tiene aprobado.', 'Se pasa a la siguiente <b>sin volver a la lista</b>. Aprobar y rechazar se confirman ahí mismo, abajo, sin ventana.'], 'Aboard HR, «Aprobar una ausencia»: línea de tiempo del equipo con la solicitud de la persona al lado y Aprobar o Rechazar.')}
+  <div class="filtros"><select data-filtro-sol>${[['pendiente', 'Por aprobar'], ['aprobada', 'Aprobadas'], ['rechazada', 'Rechazadas'], ['cancelada', 'Canceladas'], ['', 'Todos los estados']].map(([k, t]) => `<option value="${k}" ${filtroSol === k ? 'selected' : ''}>● ${t} (${k ? nEst(k) + (k === 'aprobada' ? nEst('confirmada') : 0) : sols.length})</option>`).join('')}</select><input placeholder="Buscar persona" style="min-width:220px"><select><option>Todas las unidades</option>${UNIDADES.map(u => `<option>${u}</option>`).join('')}</select></div>
+  <div class="tw"><table><tr><th>Colaborador</th><th>Qué pide</th><th>Retorno</th><th>A tener en cuenta</th><th>Pedida</th><th>Estado</th><th></th></tr>
+  ${lista.map(v => { const p = pid(v.pid), k = kardex(p); return `<tr class="clic" data-ir="#solicitud/${v.id}">
+    <td>${per(p)}</td><td><b>${diasTxt(v)}</b><span class="rs">${fechasTxt(v)}${v.coment ? ' · «' + v.coment + '»' : ''}</span></td><td>${fd(v.retorno)}</td>
+    <td>${aTener(v, p, k).slice(0, 2).map(t => `<div style="font-size:12.5px">${t}</div>`).join('')}</td>
+    <td>${ft(v.pedido)}<span class="rs">${haceTxt(v.pedido)}</span></td><td>${chipEst(v)}</td>
+    <td>${v.estado === 'pendiente' ? '<span class="btn chico pri">Revisar ›</span>' : '<span class="tenue">Ver ›</span>'}</td></tr>` }).join('') || '<tr><td colspan="7" class="tenue" style="text-align:center;padding:20px">No hay solicitudes en este estado.</td></tr>'}
+  </table></div>`
+}
+// Línea de tiempo de la unidad (ref. Aboard · Time-off timeline): quién sale esos días, sin salir de la solicitud.
+function lineaUnidad(v) {
+  const p = pid(v.pid), ini = masDias(v.desde, -3), fin = masDias(v.hasta, 3), dias = []
+  for (let f = ini; f <= fin && dias.length < 24; f = masDias(f, 1)) dias.push(f)
+  const gente = [p, ...P.filter(x => x.unidad === p.unidad && x.id !== p.id)]
+  const fila = x => {
+    const suyas = V.filter(o => o.pid === x.id && (cuenta(o) || o.estado === 'pendiente') && o.desde <= fin && o.hasta >= ini)
+    return `<tr><td class="nom">${x.id === p.id ? '<b>' + x.n.split(' ').slice(0, 2).join(' ') + '</b>' : x.n.split(' ').slice(0, 2).join(' ')}</td>${dias.map(f => {
+      const dw = new Date(f + 'T00:00:00Z').getUTCDay(), o = suyas.find(s => s.desde <= f && s.hasta >= f)
+      const cls = o ? `b ${o.id === v.id ? 'esta' : o.estado === 'pendiente' ? 'p' : ''} ${f === o.desde || f === ini ? 'i' : ''} ${f === o.hasta || f === fin ? 'f' : ''}` : ''
+      return `<td class="${dw === 0 || dw === 6 ? 'fs' : ''}">${o ? `<div class="${cls}" title="${diasTxt(o)} · ${estado(o)[0]}"></div>` : ''}</td>` }).join('')}</tr>`
+  }
+  return `<div class="linea"><table><tr><th class="nom">${p.unidad}</th>${dias.map(f => `<th class="${f === HOY ? 'hoy' : ''} ${[0, 6].includes(new Date(f + 'T00:00:00Z').getUTCDay()) ? 'fs' : ''}">${DS[new Date(f + 'T00:00:00Z').getUTCDay()].slice(0, 2)}<br>${f.slice(8, 10)}</th>`).join('')}</tr>${gente.map(fila).join('')}</table></div>
+  <div class="leyenda"><span><i style="background:var(--ambar)"></i>Esta solicitud</span><span><i style="background:#fde7bf"></i>Otra por aprobar</span><span><i style="background:#bfeed6"></i>Aprobada</span><span><i style="background:repeating-linear-gradient(135deg,#e6ebf2 0 3px,#fff 3px 6px)"></i>Fin de semana</span></div>`
+}
+function pSolicitud(id) {
+  const v = V.find(x => x.id === id); if (!v) return pSolicitudes()
+  const p = pid(v.pid), k = kardex(p)
+  const cola = V.filter(x => x.origen === 'celular' && x.estado === 'pendiente'), i = cola.indexOf(v)
+  const ya = V.filter(o => o.pid === p.id && o.id !== v.id && cuenta(o) && o.hasta >= HOY)
+  const excep = !k.cumplio || k.disponible < v.dias
+  return miga([['Remuneración'], ['Vacaciones'], ['Solicitudes', '#solicitudes'], [`N° ${v.pap} · ${p.n}`]]) +
+  `<div class="cabeza"><div class="per-cab">${foto(p, 64, 'cuadro')}<div><h1>${v.estado === 'pendiente' ? 'Revisar la solicitud' : 'La solicitud'} de ${nombre1(p)}</h1><p class="sub" style="margin:0">${p.cargo} · ${p.unidad}<br>${diasTxt(v)} · ${fechasTxt(v)} · pedida ${haceTxt(v.pedido)} desde el celular</p></div></div><div class="acciones"><a class="btn" href="#papeleta/${v.id}">Ver la papeleta</a></div></div>
+  ${i >= 0 ? `<div class="pasar">${i > 0 ? `<a href="#solicitud/${cola[i - 1].id}">‹ Anterior</a>` : '<span>‹ Anterior</span>'}<span>Por aprobar: ${i + 1} de ${cola.length}</span>${i < cola.length - 1 ? `<a href="#solicitud/${cola[i + 1].id}">Siguiente ›</a>` : '<span>Siguiente ›</span>'}</div>` : ''}
+  <div class="grid2">
+    <div class="papeleta"><h4>Solicitud de vacación · N° ${v.pap}</h4><dl>
+      <dt>Colaborador</dt><dd>${p.n}</dd><dt>Cargo</dt><dd>${p.cargo}</dd><dt>Unidad</dt><dd>${p.unidad}</dd><dt>Ingreso</dt><dd>${ft(p.ingreso)}</dd>
+      <dt>Pide</dt><dd>${diasTxt(v)}</dd><dt>Fechas</dt><dd>${fechasTxt(v)}</dd><dt>Vuelve</dt><dd>${fd(v.retorno)}</dd><dt>Comentario</dt><dd>${v.coment || '—'}</dd>
+      <dt>Pedida</dt><dd>${ft(v.pedido)} desde el celular</dd><dt>RRHH</dt><dd>${chipEst(v)}</dd></dl></div>
+    <div class="form">
+      <div class="decidir"><b>Para decidir</b><ul style="margin:6px 0 0 16px;padding:0">${aTener(v, p, k).map(t => `<li>${t}</li>`).join('')}${ya.length ? `<li>Ya tiene aprobado: ${ya.map(o => `${fechasTxt(o)} (${diasTxt(o)})`).join(' · ')}</li>` : ''}</ul><a href="#persona/${p.id}" style="font-size:12.5px">Ver su kárdex ›</a></div>
+      ${aprobHtml(v, p)}
+      ${v.estado === 'pendiente' ? `<label class="campo"><span>Nota para la persona (opcional; obligatoria si rechaza)</span><textarea rows="3" id="notaSol"></textarea></label>` : v.motivo ? `<div class="aviso" style="margin:0">Motivo: ${v.motivo}</div>` : ''}
+    </div>
+  </div>
+  <h2>${p.unidad} esos días</h2>${lineaUnidad(v)}
+  ${v.estado === 'pendiente' ? `<div class="barra-acc">${conf ? `<div class="confirmar">${conf === 'aprobar'
+      ? `<span>¿Aprobar ${diasTxt(v)} a ${nombre1(p)}? Su saldo baja de ${fs(k.disponible)} a <b>${fs(k.disponible - v.dias)}</b>${excep ? ' y queda como <b>excepción</b>' : ''}. Le llega el aviso con la papeleta sellada.</span><button class="btn" data-conf="">Volver</button><button class="btn ok" data-resp="aprobada" data-id="${v.id}">Sí, aprobar</button>`
+      : `<span>¿Rechazar la solicitud de ${nombre1(p)}? Lee el motivo en su celular.</span><button class="btn" data-conf="">Volver</button><button class="btn peligro" data-resp="rechazada" data-id="${v.id}">Sí, rechazar</button>`}</div>`
+    : `<span class="msg">Aprobar y rechazar se confirman aquí mismo.</span><a class="btn" href="#solicitudes">Dejar pendiente</a><button class="btn peligro" data-conf="rechazar">Rechazar…</button><button class="btn ok" data-conf="aprobar">${excep ? 'Aprobar igual…' : 'Aprobar…'}</button>`}</div>` : ''}`
+}
+
+/* ───────────────────────── PAPELETA (así queda la que se descarga e imprime) ───────────────────────── */
+function papeletaCopia(v, p, copia) {
+  // El saldo de la papeleta es el de la persona SIN esta vacación: así se ve de dónde sale y cómo queda.
+  const est = v.estado; if (cuenta(v)) v.estado = '_'
+  const k0 = kardex(p), G0 = gestionesKardex(p, k0); v.estado = est
+  const duo = CFG.papDuo, nd = n => duo ? dec(n, 5) : dec(n, n % 1 ? 1 : 0)
+  const antes = duo ? k0.saldo : r5(k0.saldo - G0.duo + Math.trunc(G0.duo)), despues = r5(antes - v.dias)
+  let resto = v.dias; const reparto = []
+  for (const f of G0.filas) { if (resto <= 0) break; if (f.disp <= 0) continue; const u = Math.min(f.disp, resto); reparto.push(`${rango(f)}: <b>${nd(r5(u))}</b>`); resto = r5(resto - u) }
+  if (resto > 0) reparto.push(`sin saldo (excepción): <b>${nd(resto)}</b>`)
+  const fin = [...v.ev].reverse().find(e => ['Aprobación', 'Rechazo', 'Anulación', 'Vencimiento', 'Registro', 'Importación'].includes(e[1]))
+  const sello = v.estado === 'pendiente' ? `<div class="sello pend">POR APROBAR<small>Pedida el ${ft(v.pedido || HOY)} · aún no descuenta del saldo</small></div>`
+    : v.estado === 'rechazada' ? `<div class="sello rech">RECHAZADA<small>${fin ? fin[0] + ' · ' + fin[2] : ''}${v.motivo ? ' · «' + v.motivo + '»' : ''}</small></div>`
+    : ['anulada', 'cancelada'].includes(v.estado) ? `<div class="sello anul">${v.estado.toUpperCase()}<small>${v.motivo || ''}</small></div>`
+    : `<div class="sello ok">APROBADA EN SOULY<small>${fin ? `${fin[0]} · ${fin[2]}` : ''}</small></div>`
+  const pedida = v.pedido ? ft(v.pedido) : v.ev[0][0].slice(0, 10)
+  return `<div class="pap">
+    <div class="pap-cab"><div><div class="h-emp">Empresa de ejemplo S.R.L.</div><div class="h-tenue">NIT 0000000000 · La Paz, Bolivia</div>${copia ? `<span class="pap-copia">${copia}</span>` : ''}</div>
+      <div class="pap-tit">SOLICITUD DE VACACIÓN<span>N° ${v.pap || 'R-' + v.id} · ${pedida}</span></div></div>
+    <div class="pap-per">${foto(p, 58, 'cuadro')}<table class="h-datos" style="flex:1"><tr><td>Colaborador</td><td>${p.n}</td><td>Fecha de ingreso</td><td>${ft(p.ingreso)}</td></tr>
+      <tr><td>Cargo</td><td>${p.cargo}</td><td>Gestión en curso</td><td>${k0.enCurso ? `${k0.enCurso.n}.ª · ${k0.enCurso.e} días por año` : '—'}</td></tr>
+      <tr><td>Unidad</td><td>${p.unidad}</td><td>Origen</td><td>${ORIGEN[v.origen]}</td></tr></table></div>
+    <table><tr><th>Tipo</th><th>Desde</th><th>Hasta</th><th>Retorno</th><th class="num">Días hábiles</th></tr>
+      <tr><td>${v.tipo === 'medio' ? 'Medio día (tarde)' : 'Días completos'}</td><td>${fd(v.desde)}/${v.desde.slice(0, 4)}</td><td>${fd(v.hasta)}/${v.hasta.slice(0, 4)}</td><td>${fd(v.retorno)}/${v.retorno.slice(0, 4)}</td><td class="num"><b>${nd(v.dias)}</b></td></tr></table>
+    <div class="pap-com"><span>Comentario:</span> ${v.coment || '—'}</div>
+    <div class="pap-saldo"><div><small>Saldo antes</small><b>${nd(antes)}</b></div><div><small>Esta vacación</small><b>− ${nd(v.dias)}</b></div><div><small>Saldo después</small><b class="${despues < 0 ? 'rojo' : ''}">${nd(despues)}</b></div></div>
+    ${CFG.papGestion ? `<div class="pap-ges">Se descuenta de la gestión: ${reparto.join(' · ')}</div>` : ''}
+    <div class="h-tenue">Días en ${duo ? 'duodécimas (5 decimales)' : 'días enteros'}. Saldo al ${ft(HOY)}.</div>
+    ${sello}
+    <div class="pap-firmas"><div>${p.n}<small>Solicitante</small></div>${pasosCadena(p).map(x => `<div>${x.quien}<small>${x.etiq === 'RRHH' ? 'RRHH · firma y sello' : x.etiq}</small></div>`).join('')}</div>
+  </div>`
+}
+function pPapeleta(id) {
+  const v = V.find(x => x.id === id); if (!v) return pSolicitudes()
+  const p = pid(v.pid), desdeSol = v.origen === 'celular'
+  const num = v.pap || 'R-' + v.id
+  return miga([['Remuneración'], ['Vacaciones'], desdeSol ? ['Solicitudes', '#solicitudes'] : ['Todas las vacaciones', '#todas'], [`N° ${num} · ${p.n}`, desdeSol ? `#solicitud/${v.id}` : `#vacacion/${v.id}`], ['Papeleta']]) +
+  `<div class="cabeza no-imp"><div><h1>Papeleta de vacación · N° ${num}</h1><p class="sub">Así queda la papeleta que se descarga e imprime. Archivo: <b>Papeleta ${num} - ${p.n}.pdf</b></p></div>
+    <div class="acciones"><a class="btn" href="${desdeSol ? `#solicitud/${v.id}` : `#vacacion/${v.id}`}">‹ Volver</a><button class="btn pri" data-imprimir>Imprimir o guardar como PDF</button></div></div>
+  <div class="filtros card no-imp" style="padding:10px 14px;gap:18px"><b style="font-size:13px">La papeleta lleva:</b>${casilla('papDuo', 'Las duodécimas')}${casilla('papGestion', 'De qué gestión se descuenta')}${casilla('papDuplicado', 'Por duplicado')}<span class="tenue" style="font-size:12px">Es la Configuración › B: lo que cambie aquí cambia para todas.</span></div>
+  <div class="no-imp">${nota('La papeleta.', ['El formulario «Solicitud de vacación» del Salar, con los datos de Souly: la persona con su foto, las fechas, el retorno, los días, <b>cómo queda el saldo</b> y, si se elige, <b>de qué gestión se descuenta</b> (desde la más antigua).', 'El sello dice en qué está: <b>por aprobar</b>, <b>aprobada</b> (cuándo y quién), rechazada con el motivo, o anulada.', 'Por duplicado: original para RRHH y copia para la persona, en la misma hoja, con línea para cortar. Firma también el jefe inmediato si la Configuración dice que aprueba.'])}</div>
+  <div class="hoja-wrap"><div class="hoja pap-hoja">${CFG.papDuplicado ? papeletaCopia(v, p, 'Original · RRHH') + '<div class="corte"><span>✂ cortar aquí</span></div>' + papeletaCopia(v, p, 'Copia · Colaborador') : papeletaCopia(v, p, '')}
+    <div class="h-pie"><span>Souly HR · Papeleta N° ${num} · emitida el ${ft(HOY)}</span><span>Página 1 de 1</span></div></div></div>`
+}
+
+/* ───────────────────────── PROGRAMACIÓN ───────────────────────── */
+function pProgramacion() {
+  const prg = V.filter(v => v.origen === 'programacion').sort((a, b) => a.desde.localeCompare(b.desde))
+  const vivo = v => !['anulada', 'rechazada', 'cancelada'].includes(v.estado)
+  const plan = prg.filter(v => v.desde.startsWith('2027') && vivo(v)), cand = P.filter(p => kardex(p).cumplio)
+  const conPlan = cand.filter(p => plan.some(v => v.pid === p.id)), faltan = cand.filter(p => !conPlan.includes(p))
+  const etapa = p => { const m = plan.filter(v => v.pid === p.id); return m.some(v => v.estado === 'pendiente') ? 'pend' : m.some(v => estado(v)[0].includes('falta')) ? 'falta' : 'conf' }
+  const c = e => conPlan.filter(p => etapa(p) === e).length, w = x => (100 * x / cand.length).toFixed(1) + '%'
+  return miga([['Remuneración'], ['Vacaciones'], ['Programación']]) + `<div class="cabeza"><div><h1>Programación · el plan del año</h1><p class="sub">RRHH (o el jefe) programa con anticipación. Aprobada, la persona la confirma desde su celular; si no la confirma, se anula sola y los días vuelven al saldo.</p></div>
+    <div class="acciones"><a class="btn" href="#lote">Programar por lote (Excel)</a><a class="btn" href="#reporte/plan">Cumplimiento del plan</a><a class="btn pri" href="#programar">Programar</a></div></div>
+  ${nota('Programar abre su propia pantalla.', ['Arriba, la <b>franja del plan</b>: cuántos ya tienen algo programado, en qué paso está cada uno y <b>quién falta</b>.', 'Se puede ver en <b>Lista</b> o en <b>Calendario 2027</b>.', 'El cumplimiento del plan con semáforo es un reporte: <a href="#reporte/plan">Reportes › Cumplimiento del plan</a>.'], 'Aboard HR, «Planificador de vacaciones»: franja de avance y grilla de personas por tiempo. Se adaptó a Souly: sin borrador, cada vacación con su propio estado.')}
+  <div class="plan"><div><b>Plan de vacaciones 2027</b> <span class="chip azul">En curso</span>
+    <div class="barrita" style="margin:9px 0 7px"><span style="width:${w(c('conf'))};background:var(--verde-fuerte)"></span><span style="width:${w(c('falta'))};background:#93b7f5"></span><span style="width:${w(c('pend'))};background:#f6c26b"></span></div>
+    <small><b style="color:var(--navy)">${conPlan.length} de ${cand.length}</b> personas con vacaciones programadas · ${c('pend')} por aprobar · ${c('falta')} falta que la confirmen · ${c('conf')} confirmadas${faltan.length ? ` · <b class="ambar">sin programar: ${faltan.map(nombre1).join(', ')}</b>` : ''}<br>Cuentan quienes ya cumplieron el año. Vencidas sin confirmar en 2026: ${prg.filter(v => v.motivo === 'Venció sin confirmar').length} · cumplimiento del plan 2026: <b class="ambar">68 %</b> 🟡</small></div>
+    <div class="acciones">${faltan.length ? `<a class="btn pri" href="#programar/${faltan[0].id}">Programar a quien falta (${faltan.length})</a>` : ''}</div></div>
+  <div class="filtros"><div class="seg"><button data-prog-vista="lista" class="${progVista === 'lista' ? 'on' : ''}">Lista</button><button data-prog-vista="calendario" class="${progVista === 'calendario' ? 'on' : ''}">Calendario 2027</button></div><select><option>● Todos los estados</option><option>Por aprobar</option><option>Falta confirmar</option><option>Confirmadas</option><option>Anuladas</option></select><select><option>Todas las unidades</option>${UNIDADES.map(u => `<option>${u}</option>`).join('')}</select></div>
+  ${progVista === 'calendario' ? anioHtml('', true) : `<div class="tw"><table><tr><th>Colaborador</th><th>Fechas</th><th class="num">Días</th><th>Retorno</th><th>Estado</th><th>Qué falta</th><th></th></tr>
+  ${prg.map(v => `<tr class="clic" data-ir="#vacacion/${v.id}"><td>${per(pid(v.pid))}</td><td>${fechasTxt(v)}${v.coment ? `<span class="rs">${v.coment}</span>` : ''}</td><td class="num">${dec(v.dias, 0)}</td><td>${fd(v.retorno)}</td><td>${chipEst(v)}</td>
+    <td style="font-size:12.5px">${v.estado === 'pendiente' ? 'Que la apruebe su jefe' : estado(v)[0].includes('falta') ? `Que la confirme · se anula el ${ft(v.vence)} si no` : v.estado === 'anulada' ? `<span class="tenue">${v.motivo}</span>` : '—'}</td><td class="tenue">Ver ›</td></tr>`).join('')}
+  </table></div>`}`
+}
+// Calendario del año (ref. Aboard · Vacation planner): una fila por persona, una columna por mes.
+const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
+function anioHtml(unidad, conBotones, anio = '2027') {
+  const filas = P.filter(p => !unidad || p.unidad === unidad).map(p => {
+    const k = kardex(p), suyas = V.filter(v => v.pid === p.id && (cuenta(v) || v.estado === 'pendiente') && v.hasta >= `${anio}-01-01` && v.desde <= `${anio}-12-31`)
+    const dAnio = suyas.reduce((a, v) => a + v.dias, 0)
+    const celdas = MESES.map((m, i) => {
+      const mm = String(i + 1).padStart(2, '0'), nd = new Date(Date.UTC(+anio, i + 1, 0)).getUTCDate(), d1 = `${anio}-${mm}-01`, dN = `${anio}-${mm}-${nd}`
+      return `<td class="mes">${suyas.filter(v => v.desde <= dN && v.hasta >= d1).map(v => {
+        const a = v.desde < d1 ? 1 : Number(v.desde.slice(8)), b = v.hasta > dN ? nd : Number(v.hasta.slice(8))
+        const cls = v.origen !== 'programacion' ? 'otra' : v.estado === 'pendiente' ? 'pend' : v.estado === 'confirmada' ? 'conf' : estado(v)[0].includes('falta') ? 'falta' : 'ok'
+        return `<div class="bm ${cls}" style="left:${((a - 1) / nd * 100).toFixed(1)}%;width:${((b - a + 1) / nd * 100).toFixed(1)}%" title="${fechasTxt(v)} · ${diasTxt(v)} · ${estado(v)[0]}"></div>` }).join('')}</td>`
+    }).join('')
+    const sin = k.cumplio && !suyas.some(v => v.origen === 'programacion')
+    return `<tr><td>${per(p, `Saldo ${fs(k.saldo)} · ${dAnio ? dec(dAnio, dAnio % 1 ? 1 : 0) + ' días en ' + anio : 'nada en ' + anio}`)}</td>${celdas}
+      ${conBotones ? `<td>${sin ? `<a class="btn chico" href="#programar/${p.id}">Programar</a>` : !k.cumplio ? '<span class="tenue" style="font-size:11.5px;white-space:nowrap">antes del año</span>' : ''}</td>` : ''}</tr>`
+  }).join('')
+  return `<div class="tw anio"><table><tr><th>Colaborador</th>${MESES.map(m => `<th style="text-align:center">${m}</th>`).join('')}${conBotones ? '<th></th>' : ''}</tr>${filas}</table></div>
+  <div class="leyenda"><span><i style="background:#f6c26b"></i>Programada · por aprobar</span><span><i style="background:#93b7f5"></i>Aprobada · falta que la confirme</span><span><i style="background:var(--verde-fuerte)"></i>Confirmada</span><span><i style="background:#cbd5e1"></i>Otra vacación (pedida o cargada por RRHH)</span><span>Pase el mouse sobre una barra para ver las fechas.</span></div>`
+}
+
+/* ───────────────────────── PROGRAMAR (pantalla completa) ───────────────────────── */
+function pProgramar() {
+  const p = pid(prog.pid), k = kardex(p)
+  let s = k.saldo
+  const filas = prog.filas.map((f, i) => { const d = desglose(f.desde, f.hasta, 'dias').total, r = retornoDe(f.hasta, 'dias'), a = s; s = r5(s - d); return { ...f, d, r, a, b: s, i } })
+  const inp = 'style="border:1px solid var(--borde-fuerte);border-radius:7px;padding:5px 7px"'
+  return miga([['Remuneración'], ['Vacaciones'], ['Programación', '#programacion'], ['Programar vacaciones']]) +
+  `<h1>Programar vacaciones</h1><p class="sub">Una o varias vacaciones para una persona. El saldo se encadena: lo que queda después de una fila es lo que tiene antes de la siguiente.</p>
+  <div class="card" style="margin-bottom:14px"><div class="dos"><label class="campo"><span>Persona</span><select data-prog="pid">${P.map(x => `<option value="${x.id}" ${x.id === prog.pid ? 'selected' : ''}>${x.n}</option>`).join('')}</select></label>
+    <div class="campo"><span>Datos</span><div style="font-size:13px">${p.cargo} · ingresó el ${ft(p.ingreso)}<br><span class="tenue">Saldo hoy ${fs(k.saldo)} días${k.avisos.includes('acumula más de 2 gestiones') ? ' · <span class="ambar">acumula más de 2 gestiones</span>' : ''} · <a href="#persona/${p.id}">ver su kárdex</a></span></div></div></div></div>
+  <div class="tw"><table><tr><th>#</th><th>Desde</th><th>Hasta</th><th>Retorno</th><th class="num">Saldo antes</th><th class="num">Días</th><th class="num">Saldo después</th><th>Comentario</th><th></th></tr>
+  ${filas.map(f => `<tr><td>${f.i + 1}</td>
+    <td><input type="date" value="${f.desde}" data-prog-f="${f.i}" data-k="desde" ${inp}></td>
+    <td><input type="date" value="${f.hasta}" data-prog-f="${f.i}" data-k="hasta" ${inp}></td>
+    <td>${fd(f.r)}</td><td class="num">${fs(f.a)}</td><td class="num">${dec(f.d, f.d % 1 ? 1 : 0)}</td><td class="num"><b class="${f.b < 0 ? 'rojo' : ''}">${fs(f.b)}</b></td>
+    <td><input type="text" value="${f.coment}" placeholder="opcional" data-prog-f="${f.i}" data-k="coment" ${inp}></td><td><a href="#" data-prog-quitar="${f.i}">Quitar</a></td></tr>`).join('')}
+  </table></div>
+  <div style="margin:10px 0 16px"><button class="btn chico" data-prog-mas>+ Agregar otra</button></div>
+  <div class="card"><div class="campo"><span>Al guardar</span><div class="radio"><label class="${prog.modo === 'aprobacion' ? 'on' : ''}"><input type="radio" name="pm" data-prog-modo="aprobacion" ${prog.modo === 'aprobacion' ? 'checked' : ''}> Enviar a aprobación</label><label class="${prog.modo === 'ahora' ? 'on' : ''}"><input type="radio" name="pm" data-prog-modo="ahora" ${prog.modo === 'ahora' ? 'checked' : ''}> Aprobar automáticamente <span class="tenue">(tiene permiso)</span></label></div>
+    <small>${prog.modo === 'aprobacion' ? 'Le llega a quien aprueba. Aprobada, la persona la confirma desde su celular.' : `Queda aprobada y le llega a ${nombre1(p)} para confirmarla. Si no la confirma ${CFG.diasVence} días antes del inicio, se anula sola.`}</small></div></div>
+  <div class="barra-acc"><span class="msg">${filas.length} ${filas.length === 1 ? 'vacación' : 'vacaciones'} · ${dec(filas.reduce((a, f) => a + f.d, 0), 0)} días</span><a class="btn" href="#programacion">Cancelar</a><button class="btn pri" data-guardar-prog>Guardar</button></div>`
+}
+
+/* ───────────────────────── PROGRAMAR POR LOTE (Excel) ───────────────────────── */
+const cod = p => `C-${String(p.id).padStart(3, '0')}`
+let lote = { archivo: null, filtro: '', modo: 'aprobacion', conAviso: true, hecho: null }
+// El archivo de ejemplo que «sube» RRHH: código, desde, hasta, medio día, comentario. Fila de Excel = posición + 2.
+// Columnas: código, desde, hasta, medio día, comentario, días tomados (opcional), acción (opcional).
+const AP = 'Aprobar automáticamente', EA = 'Enviar a aprobación'
+const LOTE_EJ = [['C-002', '2027-04-05', '2027-04-16', '', 'Semana Santa', '', AP], ['C-004', '2027-05-03', '2027-05-07', '', '', '5', EA], ['C-007', '2027-02-01', '2027-02-26', '', 'Viaje largo', '', EA],
+  ['C-008', '2027-01-18', '2027-01-22', '', '', '4', AP], ['C-005', '2027-02-15', '2027-02-19', '', '', '', ''], ['C-001', '2027-03-01', '2027-03-05', '', '', '', EA], ['C-012', '2027-04-12', '2027-04-16', '', '', '', ''],
+  ['C-003', '2027-06-14', '2027-06-10', '', '', '', AP], ['C-006', '2027-08-02', '2027-08-13', '', '', '10', 'Aprobado'], ['C-004', '2027-05-06', '2027-05-10', '', '', '', ''], ['C-002', '2026-11-30', '2026-12-04', '', '', '', ''],
+  ['C-008', '2027-07-09', '2027-07-09', 'Sí', 'Trámite', '0,5', '']]
+function revisarLote() {
+  const out = [], saldo = {}
+  LOTE_EJ.forEach(([c, desde, hasta, medio, coment, diasX, accion], i) => {
+    const r = { fila: i + 2, cod: c, p: P.find(x => cod(x) === c), desde, hasta, medio: medio === 'Sí', coment, diasX, accionX: accion, accion: accion === AP ? 'ahora' : accion === EA ? 'aprobacion' : '', msgs: [], nivel: 'ok' }
+    const err = t => { r.msgs.push(t); r.nivel = 'error' }, avi = t => { r.msgs.push(t); if (r.nivel !== 'error') r.nivel = 'aviso' }
+    if (!r.p) err(`No hay nadie con el código ${c}`)
+    if (!desde || !hasta) err('Faltan las fechas')
+    else if (hasta < desde) err('«Hasta» es antes que «Desde»')
+    else if (desde <= HOY) err('La fecha ya pasó: por lote solo se programa a futuro')
+    else if (r.medio && desde !== hasta) err('Medio día: «Desde» y «Hasta» deben ser el mismo día')
+    if (r.medio && CFG.medioDia === 'no') err('Su empresa no usa medio día (Configuración › C): solo días completos')
+    if (accion && !r.accion) err(`Acción «${accion}» no válida: use «${EA}» o «${AP}»`)
+    if (r.p && r.nivel !== 'error') {
+      const o = V.find(v => v.pid === r.p.id && (cuenta(v) || v.estado === 'pendiente') && v.desde <= hasta && v.hasta >= desde)
+      if (o) err(`Se cruza con otra vacación suya: ${fechasTxt(o)} (${estado(o)[0].toLowerCase()})`)
+      const f = out.find(x => x.p && x.p.id === r.p.id && x.nivel !== 'error' && x.desde <= hasta && x.hasta >= desde)
+      if (f) err(`Se cruza con la fila ${f.fila} de este mismo archivo`)
+    }
+    if (r.nivel !== 'error') {
+      r.calc = desglose(desde, hasta, r.medio ? 'medio' : 'dias').total; r.dias = r.calc; r.ret = retornoDe(hasta, r.medio ? 'medio' : 'dias')
+      if (!r.calc) err('En esas fechas no hay días hábiles')
+      else if (diasX) {
+        const n = Number(String(diasX).replace(',', '.'))
+        if (!(n > 0)) err(`«Días tomados» no es un número válido (${diasX})`)
+        else if (r.medio && n !== 0.5) err('Medio día: «Días tomados» debe ser 0,5')
+        else { r.dias = n; if (n !== r.calc) avi(`Escribió ${dec(n, n % 1 ? 1 : 0)} días; según las fechas son ${dec(r.calc, r.calc % 1 ? 1 : 0)}. Se usa lo que escribió.`) }
+      }
+    }
+    if (r.nivel !== 'error') {
+      const k = kardex(r.p); r.antes = saldo[r.p.id] ?? k.saldo; r.despues = r5(r.antes - r.dias); saldo[r.p.id] = r.despues
+      if (r.despues < 0) avi('Pide más de lo que tiene: si se importa, queda como excepción')
+      if (!CFG.antesDelAnio && desde < masAnios(r.p.ingreso, 1)) avi(`Todavía no cumple el año (lo cumple el ${ft(masAnios(r.p.ingreso, 1))})`)
+    }
+    out.push(r)
+  })
+  return out
+}
+function pLote(paso) {
+  paso = [1, 2, 3, 4].includes(paso) ? paso : 1
+  if (paso === 3 && !lote.archivo) paso = 2
+  if (paso === 4 && !lote.hecho) paso = 1
+  const nombres = ['Descargar la plantilla', 'Subir el archivo', 'Revisar fila por fila', 'Listo']
+  const pasos = `<div class="pasos">${nombres.map((t, i) => { const n = i + 1, cls = n === paso ? 'on' : n < paso ? 'ok' : (n === 3 && lote.archivo) ? '' : 'off'; return `<a href="#lote/${n}" class="${paso === 4 && n < 4 ? 'off ok' : cls}"><i>${n < paso ? '✓' : n}</i>${t}</a>` }).join('')}</div>`
+  const cabeza = miga([['Remuneración'], ['Vacaciones'], ['Programación', '#programacion'], ['Programar por lote (Excel)']]) +
+    `<h1>Programar por lote (Excel)</h1><p class="sub">Para cargar el plan del año de muchas personas a la vez. Souly revisa cada fila <b>antes</b> de guardar: nada se programa hasta que usted lo confirme.</p>` + pasos
+  if (paso === 1) {
+    const conMedio = CFG.medioDia !== 'no'
+    const cols = ['Código', 'Colaborador', 'Unidad', 'Saldo hoy', 'Desde', 'Hasta', ...(conMedio ? ['Medio día'] : []), 'Días tomados', 'Acción', 'Comentario'], L = 'ABCDEFGHIJ'.split('').slice(0, cols.length)
+    const filas = [cols.map(c => [c, 'h']), ...P.map(p => [cod(p), [p.n, 'g'], [p.unidad, 'g'], [fs(kardex(p).saldo), 'g n'], ['dd/mm/aaaa', 'ph'], ['dd/mm/aaaa', 'ph'], ...(conMedio ? [['No ▾', 'ph']] : []), ['(opcional)', 'ph n'], [EA + ' ▾', 'ph'], ''])]
+    return cabeza + nota('Paso 1 · La plantilla ya viene llena con su gente.', ['Trae a todas las personas activas con su <b>código</b>, nombre, unidad y saldo de hoy. Se llenan <b>Desde</b> y <b>Hasta</b>; si hace falta, medio día y comentario.', '<b>Días tomados</b> (opcional): si se deja vacío, Souly los calcula con las fechas, el sábado según la Configuración y los feriados. Si se escribe (por ejemplo, por un feriado local), se usa lo escrito y la revisión avisa si no coincide.', '<b>Acción</b>, una lista para elegir en cada fila: <b>Enviar a aprobación</b> o <b>Aprobar automáticamente</b>, como en el Salar. Si se deja vacía, se usa lo que se elija al importar.', 'Una fila por vacación. Para dos vacaciones de la misma persona, se copia la fila. Quien no salga, se deja en blanco o se borra.', 'Las columnas grises son solo para guiarse: Souly lee el código. <b>El retorno lo calcula Souly</b>.', 'En el Salar existe «Registrar por lote» con una plantilla vacía; aquí la plantilla ya trae a las personas y su saldo.'], '1Password: la importación en pantalla completa, con los pasos arriba y la tabla para revisar.') +
+      `<div class="xls-wrap lote-xls"><div class="xls-bar">Plantilla - programar vacaciones por lote.xlsx</div><div class="xls-scroll"><table class="xls"><tr><th></th>${L.map(l => `<th>${l}</th>`).join('')}</tr>
+      ${filas.map((f, r) => `<tr><th>${r + 1}</th>${L.map((l, c) => { const x = f[c]; const [t, cl] = Array.isArray(x) ? x : [x ?? '', '']; return `<td class="${cl}">${t}</td>` }).join('')}</tr>`).join('')}</table></div>
+      <div class="xls-tabs"><span class="on">Vacaciones</span><span>Instrucciones</span><span>Feriados</span></div></div>
+      <div class="barra-acc"><span class="msg">Descárguela, llénela en Excel y vuelva aquí para subirla.</span><a class="btn" href="#programacion">Cancelar</a><button class="btn" data-desc="Plantilla - programar vacaciones por lote.xlsx">Descargar la plantilla</button><a class="btn pri" href="#lote/2">Ya la tengo llena · Subir ›</a></div>`
+  }
+  if (paso === 2) return cabeza + `<div class="subir"><div class="ico">⬆</div><b>Arrastre aquí el Excel lleno</b><span class="tenue">o elija el archivo desde su computadora · .xlsx, hasta 2.000 filas</span>
+      <div class="acciones" style="justify-content:center;margin-top:16px"><button class="btn" data-lote-subir>Elegir archivo…</button><button class="btn pri" data-lote-subir>Usar el archivo de ejemplo</button></div>
+      <div class="tenue" style="font-size:12px;margin-top:12px">En la maqueta, los dos botones cargan «vacaciones-2027.xlsx», un ejemplo con ${LOTE_EJ.length} filas: algunas bien, algunas con aviso y algunas con error.</div></div>
+      <div class="barra-acc"><span class="msg">Todavía no se guarda nada: primero va a ver la revisión.</span><a class="btn" href="#lote/1">‹ Volver a la plantilla</a></div>`
+  const rev = revisarLote(), n = l => rev.filter(r => r.nivel === l).length
+  if (paso === 4) {
+    const h = lote.hecho, gente = new Set(h.map(v => v.pid)).size
+    return cabeza + `<div class="bien" style="font-size:14px">✓ <b>Listo: se programaron ${h.length} vacaciones para ${gente} personas</b> desde «${lote.archivo}». ${h.filter(v => v.estado === 'aprobada').length} quedaron <b>aprobadas automáticamente</b> (a cada persona le llega el aviso para confirmarlas desde su celular) y ${h.filter(v => v.estado === 'pendiente').length} quedaron <b>por aprobar</b> (le llegan a quien aprueba).</div>
+      ${lote.errores ? `<div class="aviso">${lote.errores} filas con error${lote.sinAviso ? ` y ${lote.sinAviso} con aviso` : ''} no se importaron. <button class="btn chico" data-desc="Errores - vacaciones-2027.xlsx">Descargar las filas con error</button> corríjalas y súbalas en otro archivo.</div>` : ''}
+      <div class="tw"><table><tr><th>Fila</th><th>Colaborador</th><th>Fechas</th><th class="num">Días</th><th>Retorno</th><th>Estado</th></tr>
+      ${h.map(v => `<tr class="clic" data-ir="#vacacion/${v.id}"><td>${v.fila}</td><td>${per(pid(v.pid))}</td><td>${fechasTxt(v)}<span class="rs">${v.desde.slice(0, 4)}</span></td><td class="num">${fm(v.dias)}</td><td>${fd(v.retorno)}</td><td>${chipEst(v)}${v.excepcion ? ' <span class="chip ambar">excepción</span>' : ''}</td></tr>`).join('')}</table></div>
+      <div class="acciones" style="margin-top:14px"><a class="btn pri" href="#programacion">Ver en Programación</a><a class="btn" href="#lote">Subir otro archivo</a></div>`
+  }
+  const vis = rev.filter(r => !lote.filtro || r.nivel === lote.filtro), aImp = rev.filter(r => r.nivel === 'ok' || (lote.conAviso && r.nivel === 'aviso'))
+  const chipN = r => r.nivel === 'ok' ? '<span class="chip verde">Lista</span>' : r.nivel === 'aviso' ? '<span class="chip ambar">Con aviso</span>' : '<span class="chip rojo">Error</span>'
+  return cabeza + nota('Paso 3 · Revisión antes de guardar.', ['Cada fila del Excel con su resultado: <b>lista</b>, <b>con aviso</b> (se puede importar; queda como excepción) o <b>error</b> (no se importa: persona que no existe, fechas al revés o pasadas, o <b>se cruza</b> con otra vacación o con otra fila del mismo archivo).', 'Souly ya calculó los días, el retorno y cómo queda el saldo. Si una persona tiene dos filas, el saldo se encadena.', 'Las filas con error se descargan en un Excel con una columna «Qué corregir», para arreglarlas y volver a subirlas.', 'Como en el Salar, se valida que no se crucen con otras vacaciones.'], 'Rox: pestañas «Todas / Con error» sobre la tabla; Intercom: el error de cada fila, con su número.') +
+    `<div class="kpis"><div class="kpi"><small>Archivo</small><b style="font-size:14px">${lote.archivo}</b><span class="rs">${rev.length} filas</span></div><div class="kpi prox"><small>Listas</small><b>${n('ok')}</b></div><div class="kpi ${n('aviso') ? 'ambar' : ''}"><small>Con aviso</small><b>${n('aviso')}</b></div><div class="kpi" style="${n('error') ? 'border-color:#f3c4c4;background:var(--rojo-bg)' : ''}"><small>Con error</small><b class="${n('error') ? 'rojo' : ''}">${n('error')}</b></div></div>
+    <div class="filtros"><div class="seg">${[['', 'Todas', rev.length], ['error', 'Con error', n('error')], ['aviso', 'Con aviso', n('aviso')], ['ok', 'Listas', n('ok')]].map(([k, t, c]) => `<button data-lote-filtro="${k}" class="${lote.filtro === k ? 'on' : ''}">${t} (${c})</button>`).join('')}</div><span style="margin-left:auto">${verSeg()}</span></div>
+    <div class="tw"><table><tr><th>Fila · Colaborador</th><th>Resultado</th><th>Fechas y retorno</th><th class="num">Días tomados</th><th class="num">Saldo después</th><th>Acción</th></tr>
+    ${vis.map(r => `<tr class="${r.nivel === 'error' ? 'f-error' : r.nivel === 'aviso' ? 'f-aviso' : ''}">
+      <td>${r.p ? per(r.p, `Fila ${r.fila} · ${r.cod}`) : `<b class="rojo">${r.cod}</b><span class="rs">Fila ${r.fila} · código sin persona</span>`}</td>
+      <td style="min-width:190px;max-width:260px">${chipN(r)}${r.msgs.map(m => `<div class="msgs ${r.nivel === 'error' ? 'rojo' : 'ambar'}">${m}</div>`).join('')}</td>
+      <td style="white-space:nowrap">${r.medio ? `${ft(r.desde)} · medio día` : `${ft(r.desde)} – ${ft(r.hasta)}`}<span class="rs">${[r.ret ? 'vuelve el ' + fd(r.ret) : '', r.coment].filter(Boolean).join(' · ')}</span></td>
+      <td class="num">${r.dias ? fm(r.dias) : '—'}<span class="rs">${r.dias ? (r.diasX ? (r.dias !== r.calc ? `fechas: ${fm(r.calc)}` : 'del Excel') : 'calculado') : ''}</span></td>
+      <td class="num" style="white-space:nowrap">${r.antes != null ? `<b class="${r.despues < 0 ? 'rojo' : ''}">${fs(r.despues)}</b><span class="rs">antes ${fs(r.antes)}</span>` : '—'}</td>
+      <td style="white-space:nowrap">${(() => { const m = r.accion || (r.accionX ? '' : lote.modo); if (!m) return `<span class="chip rojo">${r.accionX}</span>`; return `<span class="chip ${m === 'ahora' ? 'verde' : 'azul'}" title="${m === 'ahora' ? AP : EA}">${m === 'ahora' ? 'Automática' : 'A aprobación'}</span>${r.accion ? '' : '<span class="rs">por defecto</span>'}` })()}</td></tr>`).join('') || '<tr><td colspan="6" class="tenue" style="text-align:center;padding:18px">No hay filas en este grupo.</td></tr>'}</table></div>
+    <div class="card" style="margin-top:14px;max-width:760px"><div class="campo"><span>Para las filas que no dicen «Acción» en el Excel (${rev.filter(r => !r.accionX && r.nivel !== 'error').length})</span><div class="radio"><label class="${lote.modo === 'aprobacion' ? 'on' : ''}"><input type="radio" name="lm" data-lote-modo="aprobacion" ${lote.modo === 'aprobacion' ? 'checked' : ''}> Enviar a aprobación</label><label class="${lote.modo === 'ahora' ? 'on' : ''}"><input type="radio" name="lm" data-lote-modo="ahora" ${lote.modo === 'ahora' ? 'checked' : ''}> Aprobar automáticamente <span class="tenue">(tiene permiso)</span></label></div><small>Las que sí lo dicen siguen lo del Excel.</small></div>
+      <label style="display:flex;gap:7px;align-items:center;margin-top:10px;font-size:13px"><input type="checkbox" data-lote-aviso ${lote.conAviso ? 'checked' : ''}> Importar también las ${n('aviso')} filas con aviso (quedan marcadas como excepción)</label></div>
+    <div class="barra-acc"><span class="msg">Se van a programar <b>${aImp.length}</b> vacaciones de ${new Set(aImp.map(r => r.p.id)).size} personas: ${aImp.filter(r => (r.accion || lote.modo) === 'ahora').length} se aprueban automáticamente y ${aImp.filter(r => (r.accion || lote.modo) !== 'ahora').length} van a aprobación.${n('error') ? ` Las ${n('error')} filas con error no se importan.` : ''}</span>
+      ${n('error') ? '<button class="btn" data-desc="Errores - vacaciones-2027.xlsx">Descargar las filas con error</button>' : ''}<a class="btn" href="#lote/2">Volver a subir</a><button class="btn pri" data-lote-importar ${aImp.length ? '' : 'disabled'}>Importar ${aImp.length} vacaciones</button></div>`
+}
+
+/* ───────────────────────── TODAS LAS VACACIONES + DETALLE ───────────────────────── */
+function pTodas() {
+  const l = V.filter(v => (!filtroTodas.origen || v.origen === filtroTodas.origen) && (!filtroTodas.estado || estado(v)[0].startsWith(filtroTodas.estado))).sort((a, b) => b.desde.localeCompare(a.desde))
+  return miga([['Remuneración'], ['Vacaciones'], ['Todas las vacaciones']]) + `<div class="cabeza"><div><h1>Todas las vacaciones</h1><p class="sub">Las cargadas por RRHH, las pedidas desde el celular, las programadas y las importadas, cada una con su origen, estado, fecha de retorno e historial. Toque una para ver el detalle.</p></div>
+    <div class="acciones">${descargar('Vacaciones - todas', ['Excel'], 'Exportar')}<button class="btn peligro" data-panel="anular">Anular seleccionadas</button></div></div>
+  ${panel === 'anular' ? `<div class="panel"><b>Anular las seleccionadas</b><div class="campo" style="margin-top:8px"><span>Motivo (obligatorio; lo verá cada persona)</span><input type="text" placeholder="Por ejemplo: se cargó dos veces"></div><div class="acciones" style="margin-top:10px"><button class="btn peligro" data-hecho="Se anularon las vacaciones seleccionadas y los días volvieron al saldo.">Anular</button><button class="btn" data-panel="">Cancelar</button></div></div>` : ''}
+  <div class="filtros">
+    <select data-filtro-todas="estado"><option value="">● Todos los estados</option>${['Por aprobar', 'Aprobada', 'Confirmada', 'En curso', 'Tomada', 'Rechazada', 'Anulada', 'Cancelada'].map(t => `<option ${filtroTodas.estado === t ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    <select data-filtro-todas="origen"><option value="">Todos los orígenes</option>${Object.entries(ORIGEN).filter(([k]) => k !== 'pro').map(([k, t]) => `<option value="${k}" ${filtroTodas.origen === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    <input placeholder="Buscar persona" style="min-width:200px"></div>
+  <div class="tw"><table><tr><th><input type="checkbox"></th><th>Colaborador</th><th>Tipo</th><th>Fechas</th><th class="num">Días</th><th>Retorno</th><th>Origen</th><th>Estado</th><th></th></tr>
+  ${l.map(v => `<tr class="clic" data-ir="#vacacion/${v.id}"><td><input type="checkbox" data-no-ir></td><td>${per(pid(v.pid))}</td><td>${v.tipo === 'medio' ? 'Medio día' : 'Días completos'}</td><td>${fechasTxt(v)}<span class="rs">${v.desde.slice(0, 4)}</span></td><td class="num">${dec(v.dias, v.dias % 1 ? 1 : 0)}</td><td>${fd(v.retorno)}</td><td class="org">${ORIGEN[v.origen]}</td><td>${chipEst(v)}</td><td class="tenue">Ver ›</td></tr>`).join('')}
+  </table></div><div class="pie"><span>${l.length} vacaciones</span></div>`
+}
+function pVacacion(id) {
+  const v = V.find(x => x.id === id); if (!v) return pTodas()
+  const p = pid(v.pid)
+  return miga([['Remuneración'], ['Vacaciones'], ['Todas las vacaciones', '#todas'], [`${p.n} · ${fechasTxt(v)}`]]) +
+  `<div class="cabeza"><div class="per-cab">${foto(p, 64, 'cuadro')}<div><h1>La vacación de ${nombre1(p)}</h1><p class="sub" style="margin:0">${p.cargo} · ${p.unidad}<br>${diasTxt(v)} · ${fechasTxt(v)} · ${ORIGEN[v.origen]}</p></div></div>
+    <div class="acciones"><a class="btn" href="#papeleta/${v.id}">Ver la papeleta</a><a class="btn" href="#persona/${p.id}">Ver su kárdex</a>${cuenta(v) && v.hasta >= HOY ? '<button class="btn peligro" data-panel="anular">Anular…</button>' : ''}${v.estado === 'pendiente' && v.origen === 'celular' ? `<a class="btn pri" href="#solicitud/${v.id}">Revisar la solicitud</a>` : ''}</div></div>
+  ${panel === 'anular' ? `<div class="panel"><b>Anular esta vacación</b><p class="tenue" style="margin:4px 0 8px;font-size:13px">Los ${diasTxt(v)} vuelven al saldo de ${nombre1(p)} y le llega el aviso.</p><div class="campo"><span>Motivo (obligatorio)</span><input type="text"></div><div class="acciones" style="margin-top:10px"><button class="btn peligro" data-anular="${v.id}">Anular</button><button class="btn" data-panel="">Cancelar</button></div></div>` : ''}
+  <div class="grid2"><div class="papeleta"><dl><dt>Colaborador</dt><dd>${p.n}</dd><dt>Tipo</dt><dd>${v.tipo === 'medio' ? 'Medio día' : 'Días completos'}</dd><dt>Fechas</dt><dd>${fechasTxt(v)}</dd><dt>Retorno</dt><dd>${fd(v.retorno)}</dd><dt>Días</dt><dd>${dec(v.dias, 5)}</dd><dt>Comentario</dt><dd>${v.coment || '—'}</dd><dt>Origen</dt><dd>${ORIGEN[v.origen]}${v.pap ? ' · N° ' + v.pap : ''}</dd><dt>Estado</dt><dd>${chipEst(v)}</dd>${v.motivo ? `<dt>Motivo</dt><dd>${v.motivo}</dd>` : ''}</dl></div>
+  <div><h3 style="margin:0 0 8px;font-size:14.5px">Historial</h3><div class="tw"><table><tr><th>Fecha y hora</th><th>Qué pasó</th><th>Quién</th><th>Comentario</th></tr>${v.ev.map(e => `<tr><td>${e[0]}</td><td>${e[1]}</td><td>${e[2]}</td><td>${e[3] || '—'}</td></tr>`).join('')}</table></div></div></div>`
+}
+
+/* ───────────────────────── REPORTES ───────────────────────── */
+const REPORTES = [
+  ['saldos', 'Saldos a una fecha', 'El saldo de cada persona a la fecha de corte, con o sin el detalle por gestión.', 'Excel · PDF', 'Saldos generales y Saldos por gestión'],
+  ['kardex', 'Kárdex por persona', 'La hoja de cada persona: gestiones, ganados, utilizados, disponibles y sus vacaciones. Una o todas (una hoja por persona).', 'PDF · Excel', 'Kárdex de colaborador'],
+  ['tomadas', 'Vacaciones en un período', 'Todas las vacaciones que caen entre dos fechas, con estado, origen y retorno.', 'Excel', 'Base de datos de vacaciones efectivas y programadas'],
+  ['cronograma', 'Cronograma', 'Quién sale cada mes, por unidad, para planificar coberturas.', 'PDF · Excel', 'Cronograma'],
+  ['plan', 'Cumplimiento del plan', 'Lo programado frente a lo tomado, con semáforo, por unidad o por persona.', 'Excel · PDF', 'Ejecución de vacaciones planificadas'],
+  ['provision', 'Valor de los saldos', 'Cuánto valen hoy los saldos (saldo × haber ÷ 30), para contabilidad y la provisión.', 'Excel', '— (en el Salar es un parámetro: provisión 8,33 %)'],
+  ['papeletas', 'Papeletas', 'Las papeletas de vacación de un período, listas para imprimir y firmar.', 'PDF', 'Formulario «Solicitud de vacación»'],
+]
+function pReportes() {
+  return miga([['Remuneración'], ['Vacaciones'], ['Reportes']]) + `<h1>Reportes de vacaciones</h1><p class="sub">Cada reporte se ve en pantalla con sus filtros y se descarga en Excel o PDF. Los días salen en duodécimas o en días enteros, según se elija en el reporte (por defecto, lo que diga la Configuración).</p>
+  ${nota('Nuevo · Reportes.', ['Son los del Salar (Asistencia › Reportes › Vacaciones), ordenados y con nombres que dicen qué traen.', 'Cada uno abre su <b>pantalla completa</b>: filtros arriba, vista previa en tabla y los botones de descarga.'], 'Zendesk e Intercom, biblioteca de reportes (una lista con nombre y descripción); Aboard HR, reporte con filtros arriba, tabla y descarga.')}
+  <div class="rep-lista"><div class="tw"><table><tr><th>Reporte</th><th>Qué trae</th><th>Formatos</th><th>En el Salar</th><th></th></tr>
+  ${REPORTES.map(([k, t, d, f, s]) => `<tr class="clic" data-ir="#reporte/${k}"><td><b>${t}</b></td><td style="font-size:12.5px">${d}</td><td class="org">${f}</td><td class="org">${s}</td><td class="tenue" style="white-space:nowrap">Abrir ›</td></tr>`).join('')}
+  </table></div></div>`
+}
+const ARCHIVO = {
+  saldos: 'Una fila por persona: código, nombre, CI, unidad, cargo, ingreso, gestión en curso, ganados, tomados, por tomar, saldo, pedidos y valor (Bs). Con «detalle por gestión», una fila por gestión. Arriba: empresa, fecha de corte y cómo se muestran los días.',
+  kardex: 'Por persona: datos, resumen, la tabla de gestiones (ganados, utilizados, disponibles), sus vacaciones con estado y origen, y los ajustes. El PDF trae una línea para la firma de la persona y de RRHH.',
+  tomadas: 'Una fila por vacación: persona, unidad, tipo, desde, hasta, retorno, días, origen, estado, N° de papeleta, comentario, quién la registró y cuándo.',
+  cronograma: 'Una fila por persona y una columna por día o por mes, con las vacaciones marcadas por estado. En PDF, una página por mes.',
+  plan: 'Por unidad o por persona: días programados, días tomados, porcentaje y color del semáforo. Al pie, el total de la empresa.',
+  provision: 'Una fila por persona: saldo en duodécimas, haber básico, valor del saldo (Bs). Total de la empresa. Siempre con lo exacto, aunque se elija días enteros.',
+  papeletas: 'Una papeleta por vacación (por duplicado si así está configurado), con duodécimas y el detalle por gestión según la Configuración.',
+}
+function pReporte(k) {
+  const def = REPORTES.find(r => r[0] === k); if (!def) return pReportes()
+  const [, titulo, desc] = def
+  const fUni = `<select data-rf="unidad"><option value="">Todas las unidades</option>${UNIDADES.map(u => `<option ${rf.unidad === u ? 'selected' : ''}>${u}</option>`).join('')}</select>`
+  const fPer = `<label>Desde <input type="date" value="${rf.desde}" data-rf="desde"></label><label>Hasta <input type="date" value="${rf.hasta}" data-rf="hasta"></label>`
+  const gente = P.filter(p => !rf.unidad || p.unidad === rf.unidad)
+  let filtros = '', cuerpo = '', formatos = def[3].split(' · '), base = `${titulo} - ${HOY.split('-').reverse().join('-')}`
+  if (k === 'saldos') {
+    filtros = `<label>Fecha de corte <input type="date" value="${HOY}" disabled title="En la maqueta, hoy"></label>${fUni}<label><input type="checkbox" data-rf="gestion" ${rf.gestion ? 'checked' : ''}> Detalle por gestión</label>${verSeg()}`
+    const filas = gente.map(p => ({ p, k: kardex(p) }))
+    cuerpo = `<div class="tw"><table><tr><th>Colaborador</th><th>Unidad</th><th>Ingreso</th><th>Gestión</th><th class="num">Ganados</th><th class="num">Tomados</th><th class="num">Por tomar</th><th class="num">Saldo</th><th class="num">Valor (Bs)</th></tr>
+    ${filas.map(({ p, k: x }) => `<tr><td>${p.n}</td><td>${p.unidad}</td><td>${ft(p.ingreso)}</td><td>${x.enCurso ? x.enCurso.n + '.ª' : ''}</td><td class="num">${fs(x.ganados + (x.ini ? x.ini.dias : 0) + x.ajustes)}</td><td class="num">${fm(x.tomados)}</td><td class="num">${fm(x.porTomar)}</td><td class="num"><b>${fs(x.saldo)}</b></td><td class="num">${dec(Math.max(0, x.saldo) * p.haber / 30)}</td></tr>
+      ${rf.gestion ? gestionesKardex(p, x).filas.map(g => `<tr><td></td><td colspan="3" class="tenue" style="font-size:12px">${rango(g)} · ${g.n}.ª gestión</td><td class="num tenue">${vGan(g)}</td><td class="num tenue" colspan="2">${fm(g.uso)} utilizados</td><td class="num tenue">${vDisp(g)}</td><td></td></tr>`).join('') : ''}`).join('')}
+    <tr class="total"><td colspan="7">Total · ${filas.length} personas</td><td class="num">${fs(sumaVer(filas.map(x => x.k.saldo)))}</td><td class="num">${dec(filas.reduce((a, x) => a + Math.max(0, x.k.saldo) * x.p.haber / 30, 0))}</td></tr></table></div>
+    <div class="pie"><span></span>${verAyuda()}</div>`
+  } else if (k === 'kardex') {
+    filtros = `<select data-rf="persona"><option value="0" ${rf.persona === 0 ? 'selected' : ''}>Todas las personas (una hoja por persona)</option>${P.map(p => `<option value="${p.id}" ${rf.persona === p.id ? 'selected' : ''}>${p.n}</option>`).join('')}</select>${verSeg()}`
+    const p = pid(rf.persona) || P[0], x = kardex(p)
+    base = `Kárdex de vacaciones - ${rf.persona ? p.n : 'todas las personas'}`
+    cuerpo = `<p style="margin:0 0 8px;font-size:13px">Así queda el archivo: <a href="#hoja/${p.id}">PDF ›</a> · <a href="#hoja/${p.id}/excel">Excel ›</a></p>${rf.persona ? '' : `<p class="tenue" style="font-size:12.5px;margin:0 0 8px">Vista previa de la primera hoja (${p.n}). El archivo trae ${P.length} hojas.</p>`}<div class="card"><div class="per-cab" style="margin-bottom:10px">${foto(p, 44, "cuadro")}<div><b>${p.n}</b><div class="tenue" style="font-size:12.5px">${p.cargo} · ${p.unidad} · ingresó el ${ft(p.ingreso)}</div></div></div>${kardexTabla(p, x)}
+      <div class="tw" style="margin-top:10px"><table><tr><th>Vacación</th><th class="num">Días</th><th>Origen</th><th>Estado</th></tr>${V.filter(v => v.pid === p.id).map(v => `<tr><td>${fechasTxt(v)} ${v.desde.slice(0, 4)}</td><td class="num">${fm(v.dias)}</td><td class="org">${ORIGEN[v.origen]}</td><td>${chipEst(v)}</td></tr>`).join('')}</table></div>
+      <div style="display:flex;justify-content:space-around;margin-top:28px;font-size:12px;color:var(--apagado)"><span>______________________<br>${p.n}</span><span>______________________<br>RRHH</span></div></div>`
+  } else if (k === 'tomadas') {
+    filtros = `${fPer}<select data-rf="estado"><option value="">Todos los estados</option>${['Por aprobar', 'Aprobada', 'Confirmada', 'Tomada', 'Rechazada', 'Anulada'].map(t => `<option ${rf.estado === t ? 'selected' : ''}>${t}</option>`).join('')}</select><select data-rf="origen"><option value="">Todos los orígenes</option>${Object.entries(ORIGEN).filter(([o]) => o !== 'pro').map(([o, t]) => `<option value="${o}" ${rf.origen === o ? 'selected' : ''}>${t}</option>`).join('')}</select>${fUni}`
+    const l = V.filter(v => v.desde <= rf.hasta && v.hasta >= rf.desde && (!rf.estado || estado(v)[0].startsWith(rf.estado)) && (!rf.origen || v.origen === rf.origen) && (!rf.unidad || pid(v.pid).unidad === rf.unidad)).sort((a, b) => a.desde.localeCompare(b.desde))
+    base = `Vacaciones del ${ft(rf.desde).replaceAll('/', '-')} al ${ft(rf.hasta).replaceAll('/', '-')}`
+    cuerpo = `<div class="tw"><table><tr><th>Colaborador</th><th>Unidad</th><th>Desde</th><th>Hasta</th><th>Retorno</th><th class="num">Días</th><th>Origen</th><th>Estado</th></tr>${l.map(v => `<tr><td>${pid(v.pid).n}</td><td>${pid(v.pid).unidad}</td><td>${ft(v.desde)}</td><td>${ft(v.hasta)}</td><td>${ft(v.retorno)}</td><td class="num">${dec(v.dias, v.dias % 1 ? 1 : 0)}</td><td class="org">${ORIGEN[v.origen]}</td><td>${chipEst(v)}</td></tr>`).join('') || '<tr><td colspan="8" class="tenue">No hay vacaciones en ese período.</td></tr>'}
+    <tr class="total"><td colspan="5">${l.length} vacaciones</td><td class="num">${dec(l.reduce((a, v) => a + v.dias, 0), 1)}</td><td colspan="2"></td></tr></table></div>`
+  } else if (k === 'cronograma') {
+    filtros = `<select data-rf="anio">${['2026', '2027'].map(a => `<option ${rf.anio === a ? 'selected' : ''}>${a}</option>`).join('')}</select>${fUni}`
+    base = `Cronograma de vacaciones ${rf.anio}`
+    cuerpo = anioHtml(rf.unidad, false, rf.anio)
+  } else if (k === 'plan') {
+    filtros = `<div class="seg"><button data-rf-modo="unidad" class="${rf.modo === 'unidad' ? 'on' : ''}">Por unidad</button><button data-rf-modo="persona" class="${rf.modo === 'persona' ? 'on' : ''}">Por persona</button></div><label>Período <input type="text" value="2026" style="width:70px"></label><label>Amarillo desde <input type="number" value="50" style="width:64px"> %</label><label>Verde desde <input type="number" value="80" style="width:64px"> %</label>`
+    // DATOS DE EJEMPLO: el cumplimiento sale de comparar lo programado con lo tomado en el período.
+    const EJ = [['Luis Fernández Arce', 'Contabilidad', 6, 6], ['Sofía Ramírez Quispe', 'Contabilidad', 6, 4], ['Marco Suárez Rivero', 'Comercial', 10, 5], ['Valeria Choque Mamani', 'Comercial', 5, 3], ['Álvaro Gutiérrez Paz', 'Operaciones', 5, 0], ['Diego Morales Vaca', 'Operaciones', 5, 5], ['Camila Herrera Soto', 'Gestión de personas', 10, 9]]
+    const filas = rf.modo === 'persona' ? EJ : UNIDADES.map(u => { const m = EJ.filter(e => e[1] === u); return [u, '', m.reduce((a, e) => a + e[2], 0), m.reduce((a, e) => a + e[3], 0)] }).filter(f => f[2])
+    const sem = pc => pc >= 80 ? ['#00875A', 'Verde'] : pc >= 50 ? ['#f2b233', 'Amarillo'] : ['#dc2626', 'Rojo']
+    const tp = EJ.reduce((a, e) => a + e[2], 0), tt = EJ.reduce((a, e) => a + e[3], 0)
+    cuerpo = `<div class="aviso">Datos de ejemplo para la maqueta.</div><div class="tw"><table><tr><th>${rf.modo === 'persona' ? 'Colaborador' : 'Unidad'}</th>${rf.modo === 'persona' ? '<th>Unidad</th>' : ''}<th class="num">Días programados</th><th class="num">Días tomados</th><th class="num">Cumplimiento</th><th>Semáforo</th></tr>
+    ${filas.map(([n, u, pr, to]) => { const pc = Math.round(100 * to / pr), [c, t] = sem(pc); return `<tr><td>${n}</td>${rf.modo === 'persona' ? `<td>${u}</td>` : ''}<td class="num">${pr}</td><td class="num">${to}</td><td class="num">${pc} %</td><td><span class="semaforo" style="background:${c}"></span>${t}</td></tr>` }).join('')}
+    <tr class="total"><td ${rf.modo === 'persona' ? 'colspan="2"' : ''}>Empresa</td><td class="num">${tp}</td><td class="num">${tt}</td><td class="num">${Math.round(100 * tt / tp)} %</td><td><span class="semaforo" style="background:${sem(Math.round(100 * tt / tp))[0]}"></span>${sem(Math.round(100 * tt / tp))[1]}</td></tr></table></div>`
+  } else if (k === 'provision') {
+    filtros = `<label>Fecha de corte <input type="date" value="${HOY}" disabled></label>${fUni}<span class="tenue" style="font-size:12.5px">Siempre en duodécimas: es plata.</span>`
+    const filas = gente.map(p => ({ p, s: Math.max(0, kardex(p).saldo) }))
+    cuerpo = `<div class="tw"><table><tr><th>Colaborador</th><th>Unidad</th><th class="num">Saldo (duodécimas)</th><th class="num">Haber básico (Bs)</th><th class="num">Valor del saldo (Bs)</th></tr>${filas.map(({ p, s }) => `<tr><td>${p.n}</td><td>${p.unidad}</td><td class="num">${dec(s, 5)}</td><td class="num">${dec(p.haber)}</td><td class="num">${dec(s * p.haber / 30)}</td></tr>`).join('')}
+    <tr class="total"><td colspan="2">Total</td><td class="num">${dec(filas.reduce((a, x) => a + x.s, 0), 5)}</td><td></td><td class="num">${dec(filas.reduce((a, x) => a + x.s * x.p.haber / 30, 0))}</td></tr></table></div>
+    <div class="pie"><span>Saldo × haber básico ÷ 30. El finiquito usa el promedio de los 3 últimos meses.</span></div>`
+  } else if (k === 'papeletas') {
+    filtros = `${fPer}${fUni}`
+    const l = V.filter(v => v.pap && v.desde <= rf.hasta && v.hasta >= rf.desde && (!rf.unidad || pid(v.pid).unidad === rf.unidad))
+    base = `Papeletas de vacación ${ft(rf.desde).replaceAll('/', '-')} al ${ft(rf.hasta).replaceAll('/', '-')}`
+    cuerpo = `<div class="tw"><table><tr><th>N°</th><th>Colaborador</th><th>Fechas</th><th class="num">Días</th><th>Estado</th></tr>${l.map(v => `<tr class="clic" data-ir="#papeleta/${v.id}"><td>${v.pap}</td><td>${pid(v.pid).n}</td><td>${fechasTxt(v)}</td><td class="num">${dec(v.dias, v.dias % 1 ? 1 : 0)}</td><td>${chipEst(v)}</td></tr>`).join('') || '<tr><td colspan="5" class="tenue">No hay papeletas en ese período.</td></tr>'}</table></div>
+    <div class="pie"><span>La papeleta lleva: ${[CFG.papDuo && 'duodécimas', CFG.papGestion && 'detalle por gestión', CFG.papDuplicado && 'por duplicado'].filter(Boolean).join(' · ') || 'solo lo básico'} (se cambia en Configuración).</span></div>`
+  }
+  return miga([['Remuneración'], ['Vacaciones'], ['Reportes', '#reportes'], [titulo]]) +
+  `<div class="cabeza"><div><h1>${titulo}</h1><p class="sub">${desc}</p></div><div class="acciones">${formatos.map(f => `<button class="btn ${f === formatos[0] ? 'pri' : ''}" data-desc="${base}.${f === 'Excel' ? 'xlsx' : 'pdf'}">Descargar ${f}</button>`).join('')}</div></div>
+  <div class="filtros card" style="padding:10px 12px">${filtros}</div>
+  ${cuerpo}
+  <div class="archivo"><b style="color:var(--navy)">El archivo trae:</b> ${ARCHIVO[k]}</div>`
+}
+
+/* ───────────────────────── CONFIGURACIÓN ───────────────────────── */
+function radio(nombre, ops) { return `<div class="radio">${ops.map(([k, t, off]) => `<label class="${CFG[nombre] === k ? 'on' : ''} ${off ? 'off' : ''}"><input type="radio" ${CFG[nombre] === k ? 'checked' : ''} ${off ? 'disabled' : ''} data-cfg="${nombre}" value="${k}"> ${t}</label>`).join('')}</div>` }
+const casilla = (nombre, t) => `<label style="display:flex;gap:6px;align-items:center;margin-bottom:4px"><input type="checkbox" data-cfg-b="${nombre}" ${CFG[nombre] ? 'checked' : ''}> ${t}</label>`
+function pConfig() {
+  return miga([['Remuneración'], ['Vacaciones'], ['Configuración']]) + `<div class="cabeza"><div><h1>Configuración de vacaciones</h1><p class="sub">Cada cambio queda en el historial y se puede deshacer.</p></div><div class="acciones"><button class="btn pri" data-hecho="Se guardó la configuración.">Guardar</button></div></div>
+  ${nota('Qué cambia.', ['Hoy la configuración tiene 2 cosas (el sábado y antes del año). Se suman las de solicitudes y programación, <b>cómo se ven los días</b> (nuevo en v2) y <b>quién maneja las vacaciones</b>, pensando en Asistencia Pro.', 'Las reglas de la sección A son <b>de la empresa</b>, no de Planillas: Asistencia Pro las usará tal cual.'])}
+  <div class="sec"><h3>A · Las reglas de la empresa</h3><p>Valen para el saldo, el finiquito y, más adelante, Asistencia Pro.</p>
+    <div class="fila-cfg"><div>Días por año<small>De la ley: no se cambian</small></div><div>15 días hábiles en las gestiones 1.ª a 4.ª · 20 desde la 5.ª · 30 desde la 10.ª. La gestión va de aniversario a aniversario; la en curso se gana por día sobre 360 (duodécimas, 5 decimales).</div></div>
+    <div class="fila-cfg"><div>¿Cómo cuenta el sábado?</div><div>${radio('sabado', [['medio', 'Medio día'], ['completo', 'Día completo'], ['no', 'No se cuenta']])}</div></div>
+    <div class="fila-cfg"><div>¿Se puede usar antes de cumplir el año?<small>La ley la da al cumplir el año</small></div><div>${radio('antesDelAnio', [[false, 'No'], [true, 'Sí']])}</div></div>
+  </div>
+  <div class="sec" style="border-color:#c9f2dd"><h3>B · Cómo se ven los días <span class="nuevo">NUEVO</span></h3><p>Duodécimas: lo ganado día a día, con 5 decimales (como el Salar). Días enteros: solo los días completos; la fracción sigue sumando.</p>
+    <div class="fila-cfg"><div>En las pantallas de RRHH<small>Por defecto. Cada pantalla tiene «Ver en» para cambiarlo en el momento.</small></div><div>${radio('verRRHH', [['duo', 'Duodécimas'], ['ent', 'Días enteros']])}</div></div>
+    <div class="fila-cfg"><div>Lo que ve el colaborador en el celular</div><div>${radio('verCelular', [['ent', 'Días enteros'], ['duo', 'Duodécimas']])}<small>En el Salar: «Duodécimas visibles para usuarios regulares».</small></div></div>
+    <div class="fila-cfg"><div>Decimales en los reportes</div><div>${radio('decReportes', [['5', '5 (duodécimas)'], ['2', '2'], ['0', 'Días enteros']])}<small>El valor en Bs y la provisión usan siempre lo exacto.</small></div></div>
+    <div class="fila-cfg"><div>La papeleta lleva</div><div>${casilla('papDuo', 'Las duodécimas')}${casilla('papGestion', 'El detalle por gestión')}${casilla('papDuplicado', 'Por duplicado (una para la persona, otra para RRHH)')}</div></div>
+  </div>
+  <div class="sec"><h3>C · Solicitudes desde el celular</h3><p>Lo que el colaborador puede pedir en Zona HR › Mis vacaciones.</p>
+    <div class="fila-cfg"><div>¿Pueden pedir vacaciones desde el celular?</div><div>${radio('celular', [[true, 'Sí'], [false, 'No: solo las carga RRHH']])}</div></div>
+    <div class="fila-cfg"><div>¿Se puede pedir medio día? <span class="nuevo">NUEVO</span><small>En el Salar: «¿Solicitud por medio día?»</small></div><div>${radio('medioDia', [['todos', 'Sí, también el colaborador desde el celular'], ['rrhh', 'Solo RRHH, al registrar'], ['no', 'No: solo días completos']])}<small>${CFG.medioDia === 'todos' ? 'El colaborador ve «Días completos | Medio día» al pedir.' : CFG.medioDia === 'rrhh' ? 'El colaborador solo pide días completos; RRHH puede registrar medio día.' : 'Nadie ve «Medio día»: ni el celular, ni Registrar, ni la plantilla del Excel por lote.'} <a href="#celular">Ver el celular ›</a></small></div></div>
+    <div class="fila-cfg"><div>¿Quién aprueba?<small>Vale para lo pedido desde el celular y para lo programado que se envía a aprobación.</small></div><div>${radio('aprueba', [['rrhh', 'RRHH'], ['jefe', 'Su jefe inmediato y después RRHH'], ['cadena', 'Una cadena personalizada']])}<small>El jefe inmediato sale de Organización.</small>${CFG.aprueba === 'cadena' ? cadenaCfg() : `<div class="cad-ruta" style="margin-top:8px"><span class="tenue">Hoy:</span> ${rutaTxt()}</div>`}</div></div>
+    <div class="fila-cfg"><div>¿Puede pedir más de lo que tiene?</div><div>${radio('excesoSaldo', [['no', 'No'], ['excepcion', 'Sí, y aprobarla queda como excepción']])}</div></div>
+  </div>
+  <div class="sec"><h3>D · Programación</h3><p>El plan del año.</p>
+    <div class="fila-cfg"><div>¿El colaborador confirma lo programado?</div><div>${radio('confirmar', [[true, 'Sí, desde su celular'], [false, 'No: aprobada ya vale']])}</div></div>
+    <div class="fila-cfg"><div>Recordarle que confirme</div><div><input type="number" value="${CFG.diasAviso}"> días antes del inicio</div></div>
+    <div class="fila-cfg"><div>Si no la confirma, se anula sola</div><div><input type="number" value="${CFG.diasVence}"> días antes del inicio <small><b>A decidir:</b> en el Salar son «30 días»; no queda claro si desde la aprobación o antes del inicio.</small></div></div>
+  </div>
+  <div class="sec" style="border-color:#d9c9fb"><h3>E · ¿Quién maneja las vacaciones?</h3><p>Solo uno puede cargar y aprobar a la vez, para que nunca haya dos saldos.</p>
+    <div class="fila-cfg"><div>Las maneja</div><div>${radio('gestor', [['planillas', 'Remuneración › Vacaciones'], ['pro', 'Asistencia Pro (próximamente)', true]])}<small>Con Asistencia Pro: los mismos datos, sin migrar; esta sección queda para mirar (vea «Con Asistencia Pro» arriba).</small></div></div>
+  </div>`
+}
+
+/* ───────────────────────── CELULAR ───────────────────────── */
+const MESN = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+const fc = n => fs(n, CFG.verCelular) // lo que ve el colaborador
+function celSolicitar() {
+  if (CFG.medioDia !== 'todos' && cel.tipo === 'medio') { cel.tipo = 'dias'; cel.hasta = cel.hasta || cel.desde }
+  const p = pid(3), k = kardex(p), [a, m] = cel.mes.split('-').map(Number)
+  const nd = new Date(Date.UTC(a, m, 0)).getUTCDate(), off = (new Date(Date.UTC(a, m - 1, 1)).getUTCDay() + 6) % 7
+  const hasta = cel.tipo === 'medio' ? cel.desde : cel.hasta, listo = cel.desde && hasta
+  const tot = listo ? desglose(cel.desde, hasta, cel.tipo).total : 0, ret = listo ? retornoDe(hasta, cel.tipo) : ''
+  let g = ['lu', 'ma', 'mi', 'ju', 'vi', 'sá', 'do'].map(d => `<span class="ds">${d}</span>`).join('') + '<span></span>'.repeat(off)
+  for (let d = 1; d <= nd; d++) {
+    const f = `${a}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, dw = new Date(f + 'T00:00:00Z').getUTCDay()
+    const ext = f === cel.desde || f === hasta, en = listo && f > cel.desde && f < hasta
+    g += `<button data-cel-dia="${f}" ${f <= HOY ? 'disabled' : ''} class="${ext ? 'ext' : en ? 'en' : ''} ${dw === 0 || dw === 6 ? 'fs' : ''}">${d}</button>`
+  }
+  const totTxt = cel.tipo === 'medio' ? 'medio día' : `${dec(tot, tot % 1 ? 1 : 0)} ${tot === 1 ? 'día' : 'días'}`
+  return `<div class="tenue" style="font-size:11px">‹ Mis vacaciones</div><div class="celu-tit">Solicitar vacaciones</div><p class="celu-sub">Le quedan ${fc(k.disponible)} días</p>
+    ${CFG.medioDia === 'todos' ? `<div class="seg" style="width:100%;margin-bottom:10px"><button data-cel-tipo="dias" class="${cel.tipo === 'dias' ? 'on' : ''}" style="flex:1">Días completos</button><button data-cel-tipo="medio" class="${cel.tipo === 'medio' ? 'on' : ''}" style="flex:1">Medio día</button></div>` : ''}
+    <div class="rango">${cel.tipo === 'medio' ? `<div><span class="eti">Día</span><b>${cel.desde ? fd(cel.desde) : '—'}</b></div><div><span class="eti">Parte</span><b>Tarde ▾</b></div>`
+      : `<div><span class="eti">Desde</span><b>${cel.desde ? fd(cel.desde) : '—'}</b></div><div><span class="eti">Hasta</span><b class="${hasta ? '' : 'tenue'}">${hasta ? fd(hasta) : 'Toque el último día'}</b></div>`}</div>
+    <div class="cal"><div class="cal-cab"><button data-cel-mes="-1" ${cel.mes <= '2026-12' ? 'disabled' : ''}>‹</button><span>${MESN[m - 1]} ${a}</span><button data-cel-mes="1" ${cel.mes >= '2027-12' ? 'disabled' : ''}>›</button></div><div class="cal-g">${g}</div></div>
+    ${listo ? `<div class="cc"><b>${totTxt}</b> · vuelve el <b>${fd(ret)}</b><div class="tenue" style="font-size:11px;margin-top:2px">${CFG.sabado === 'no' ? 'Sábados y domingos no se cuentan.' : 'Los domingos no se cuentan; el sábado, según su empresa.'} Si cae un feriado, RRHH lo corrige al aprobar.</div></div>
+    <div class="cc calc">Le quedan ${fc(k.disponible)} → <b>${fc(k.disponible - tot)}</b> días${k.disponible - tot < 0 ? '<div class="rojo" style="font-size:11.5px">Pide más de lo que tiene: RRHH decide.</div>' : ''}</div>` : ''}
+    <div class="cc"><div class="eti">Comentario (opcional)</div><span class="tenue">Por ejemplo: viaje familiar</span></div>
+    <div class="celu-fijo"><button class="btn pri" ${listo ? '' : 'disabled'}>${listo ? `Enviar solicitud · ${totTxt}` : 'Elija las fechas'}</button><div class="celu-pie">Al enviar: «Solicitud enviada a RRHH. Le avisamos cuando responda.»</div></div>`
+}
+function pCelular() {
+  const p = pid(3), k = kardex(p)
+  const prg = V.find(v => v.id === 103)
+  const misV = V.filter(v => v.pid === 3).sort((a, b) => b.desde.localeCompare(a.desde))
+  const frac = r5(k.saldo - Math.trunc(k.saldo))
+  return `<h1>App del celular · Zona HR › Mis remuneraciones › Mis vacaciones</h1><p class="sub">Lo que ve el colaborador.</p>
+  ${nota('Qué cambia en el celular.', [
+    '<b>Solicitar vacaciones</b> con un calendario: se toca el primer y el último día (o un día, si es medio día). Muestra los días, el retorno y cómo le queda el saldo.',
+    `<b>Medio día</b>, solo si la empresa lo permite (hoy: <b>${CFG.medioDia === 'todos' ? 'sí, el colaborador lo ve' : CFG.medioDia === 'rrhh' ? 'solo RRHH: el colaborador no lo ve' : 'no: solo días completos'}</b>). Cámbielo en <a href="#config">Configuración › C</a> y vuelva aquí.`,
+    '<b>Confirmar lo programado</b> por RRHH, o decir «No puedo» con un motivo. <b>Mis solicitudes</b>: el estado de cada una; puede cancelar mientras está por aprobar.',
+    `<b>Días enteros o duodécimas</b>: el colaborador ve lo que diga la Configuración (hoy: <b>${CFG.verCelular === 'ent' ? 'días enteros' : 'duodécimas'}</b>). Cámbielo en <a href="#config">Configuración › B</a> y vuelva aquí.`,
+    'Ejemplo: Camila Herrera. Mismo diseño que el resto de la app (DISENO_MOBILE). <b>Pruébelo</b> tocando fechas en «Solicitar».'],
+    'SeatGeek, calendario de rango con «desde / hasta» arriba; Wise, botón fijo abajo que dice lo que va a pasar.')}
+  <div class="celus">
+   <div><div class="celu"><div class="celu-pant">
+    <div class="tenue" style="font-size:11px">‹ Mis remuneraciones</div><div class="celu-tit">Mis vacaciones</div><p class="celu-sub">Ingresó el ${ft(p.ingreso)} · ${k.enCurso.n}.ª gestión</p>
+    <div class="cc"><div class="eti">Le quedan</div><div class="big">${fc(k.saldo)} <span style="font-size:14px;font-weight:500">días</span></div>
+      ${CFG.verCelular === 'ent' && frac ? `<div class="tenue" style="font-size:11.5px">y ${dec(frac, 2)} de día que sigue sumando</div>` : ''}<div class="tenue" style="font-size:11.5px">${fm(k.porTomar, CFG.verCelular)} ya aprobados por tomar · ${fm(k.pedidos, CFG.verCelular)} pedido por aprobar</div></div>
+    <div class="cc" style="border:1.5px solid var(--azul)"><div class="eti" style="color:var(--azul)">Por confirmar</div><b>RRHH programó sus vacaciones</b><div>${fechasTxt(prg)} · ${diasTxt(prg)}</div><div class="tenue" style="font-size:11.5px">Vuelve el ${fd(prg.retorno)}. Confírmela antes del ${ft(prg.vence)}; si no, se anula.</div>
+      <div style="display:flex;gap:6px;margin-top:8px"><button class="btn chico" style="flex:1">No puedo</button><button class="btn chico ok" style="flex:1">Confirmar</button></div></div>
+    <button class="btn pri">+ Solicitar vacaciones</button>
+    <div class="eti" style="margin:14px 0 6px">Días disponibles por gestión</div>
+    ${gestionesKardex(p, k).filas.filter(x => x.disp || !x.cumplida).map(x => `<div class="cc" style="display:flex;justify-content:space-between;gap:8px"><span>${rango(x)}${x.cumplida ? '' : '<br><span class="tenue" style="font-size:11px">en curso</span>'}</span><b>${vDisp(x, CFG.verCelular)}</b></div>`).join('')}
+   </div></div><div class="cap">Mis vacaciones · saldo, por confirmar y solicitar</div></div>
+   <div><div class="celu"><div class="celu-pant">${celSolicitar()}</div></div><div class="cap">Solicitar · toque el primer y el último día en el calendario</div></div>
+   <div><div class="celu"><div class="celu-pant">
+    <div class="tenue" style="font-size:11px">‹ Mis vacaciones</div><div class="celu-tit">Mis solicitudes</div><p class="celu-sub">Lo que pidió y lo programado</p>
+    ${misV.map(v => `<div class="cc"><div style="display:flex;justify-content:space-between;gap:6px"><div class="eti">${v.origen === 'celular' ? 'Vacación · N° ' + v.pap : ORIGEN[v.origen]}</div>${chipEst(v)}</div><b>${diasTxt(v)}</b><div class="tenue">${fechasTxt(v)} · vuelve ${fd(v.retorno)}</div>${v.estado === 'pendiente' ? '<button class="btn chico peligro" style="margin-top:8px">Cancelar solicitud</button>' : ''}</div>`).join('')}
+    <div class="cc"><div style="display:flex;justify-content:space-between"><div class="eti">Vacación · N° 2026-0029</div><span class="chip rojo">Rechazada</span></div><b>9 días</b><div class="tenue">ejemplo de Sofía</div><div style="background:var(--rojo-bg);border-radius:8px;padding:6px 8px;margin-top:6px;font-size:11.5px">RRHH: «Cierre de gestión: te necesitamos hasta el 10/01. Pídela desde el 11/01.»</div></div>
+   </div></div><div class="cap">Mis solicitudes · estado, cancelar y motivo del rechazo</div></div>
+  </div>`
+}
+
+/* ───────────────────────── CON ASISTENCIA PRO ───────────────────────── */
+function pPro() {
+  return `${nota('Cómo se ve Vacaciones el día que la empresa sume Asistencia Pro.', ['No se migra nada: el saldo, el kárdex y todas las vacaciones siguen aquí, con su origen. Solo cambia <b>quién carga y aprueba</b>: Asistencia Pro.', 'El submenú queda en <b>Saldos, Todas las vacaciones y Reportes</b>, para mirar y descargar. El finiquito y el «vale hoy» siguen leyendo el mismo saldo.'])}
+  <div class="bien" style="border-color:var(--nota);background:var(--nota-bg)">ⓘ <b>Las vacaciones se gestionan en Asistencia Pro</b> desde el 01/03/2027. Aquí ve el saldo, el historial y los reportes. <a href="#pro">Ir a Asistencia Pro →</a></div>
+  ${miga([['Remuneración'], ['Vacaciones'], ['Saldos']])}<div class="cabeza"><div><h1>Saldos de vacaciones</h1><p class="sub">Solo lectura. Lo que se registre en Asistencia Pro aparece aquí con el origen «Asistencia Pro».</p></div><div class="acciones">${descargar('Saldos de vacaciones al 05-12-2026')}</div></div>
+  ${pSaldos(true)}`
+}
+
+/* ───────────────────────── PARA TI ───────────────────────── */
+function pTI() {
+  return `<div class="doc"><h1>Qué cambia · borrador del aviso 23 para TI</h1>
+  <p class="sub">Escrito para que TI (o su agente de código) sepa exactamente qué construir. Pasa a <code>entrega-1-TI/CAMBIOS-para-TI.md</code> cuando Israel apruebe la maqueta y se construya en el prototipo.</p>
+  <div class="aviso"><b>¿Toca lo ya construido?</b> Sí. Remuneración › Vacaciones (CU-REM-240 a 243 y 264) y la app Mis vacaciones (CU-REM-274). Los saldos y el kárdex <b>no cambian de cálculo</b>. Cambian cómo se guardan las vacaciones, el menú (Vacaciones pasa a tener submenú) y se agregan pantallas y reportes.</div>
+
+  <h2>1 · La idea: los datos de vacaciones son de la persona, no del módulo</h2>
+  <p>Un solo «libro» de vacaciones por persona, del que salen el saldo y el kárdex. Remuneración › Vacaciones es <b>una</b> forma de escribir en él; más adelante, Asistencia Pro será otra. Nunca se copia a otra tabla ni se calcula otro saldo. El finiquito, el «vale hoy», los reportes y la app leen siempre este libro. <b>Asistencia Lite no cambia en este aviso.</b></p>
+
+  <h2>2 · Menú y pantallas (todo en pantallas completas, sin ventanas emergentes)</h2>
+  <p>Pedido de Israel (05/12): <b>nada de ventanas emergentes para ver o cargar</b>. Cada cosa tiene su pantalla, con migas de pan y dirección propia. Solo quedan confirmaciones cortas <b>dentro</b> de la pantalla (una franja abajo o un recuadro bajo el encabezado). En <code>ModuleNav.jsx</code>, «Vacaciones» pasa de entrada simple a padre con <code>hijos</code>, como Bonos o Descuentos.</p>
+  <table><tr><th>Menú › Vacaciones</th><th>Dirección sugerida</th><th>Qué es</th></tr>
+  <tr><td>Saldos</td><td><code>/remuneracion/vacaciones/saldos</code></td><td>Lista: Ganados · Tomados · Por tomar · Saldo · Pedidos · Vale hoy, con «Ver en» y Descargar (Excel, PDF). Avisos: sin saldo inicial, antes del año, acumula más de 2 gestiones. La fila lleva al kárdex.</td></tr>
+  <tr><td>↳ Kárdex de una persona</td><td><code>…/saldos/:personaId</code></td><td>Encabezado con <b>la foto de la persona</b> (de su legajo; si no tiene, sus iniciales), sus datos y Anterior/Siguiente. Acciones: Descargar kárdex (PDF, Excel), Ajustar el saldo (recuadro en la misma pantalla), Programar, Registrar. Resumen (saldo, tomados, por tomar, pedidos, vale hoy, próxima vacación), tabla por gestión con «Ver en», sus vacaciones (llevan al detalle) y ajustes.</td></tr>
+  <tr><td>↳ Kárdex descargado</td><td><code>…/saldos/:personaId/kardex.pdf</code> y <code>.xlsx</code></td><td>PDF A4 para imprimir y firmar: empresa, foto y datos de la persona, antigüedad, resumen, tabla por gestión (del, al, días por año, ganados, utilizados, disponibles), vacaciones que cuentan o están por aprobar, ajustes, notas de cálculo, firmas de la persona y de RRHH, pie con fecha de emisión. Excel: lo mismo en una hoja, con cada número exacto en la celda («Ver en» solo cambia el formato).</td></tr>
+  <tr><td>↳ Registrar una vacación</td><td><code>…/registrar?persona=</code></td><td>Izquierda: persona, días completos o medio día, desde, hasta, retorno, días, comentario. Derecha: «Así se cuentan los días» (una fila por fecha, con «es feriado» en los hábiles), total y saldo antes → después. Guardar vuelve a donde vino.</td></tr>
+  <tr><td>Solicitudes</td><td><code>…/solicitudes</code></td><td>Lista con estado (Por aprobar por defecto). La fila lleva a la solicitud.</td></tr>
+  <tr><td>↳ Una solicitud</td><td><code>…/solicitudes/:id</code></td><td>Encabezado con foto, cargo y unidad. Papeleta, Para decidir (saldo, antes del año, quién más sale, ya aprobado), nota, <b>línea de tiempo de su unidad</b> (3 días antes y después; barras por estado). «Por aprobar: 1 de 4» con Anterior/Siguiente. Aprobar y Rechazar se confirman en la franja de abajo. Descargar papeleta.</td></tr>
+  <tr><td>Programación</td><td><code>…/programacion</code></td><td>Franja del plan del año (personas con algo programado sobre las que ya cumplieron el año, barra por paso, quién falta). Lista o Calendario (persona × mes). Programar por lote (Excel).</td></tr>
+  <tr><td>↳ Programar</td><td><code>…/programacion/nueva?persona=</code></td><td>Varias filas por persona con saldo encadenado y comentario; Enviar a aprobación o Aprobar ahora.</td></tr>
+  <tr><td>↳ Papeleta</td><td><code>…/solicitudes/:id/papeleta.pdf</code></td><td>A4, por duplicado si así está configurado (original RRHH / copia colaborador, línea para cortar). Empresa, N° y fecha; foto y datos de la persona (cargo, unidad, ingreso, gestión en curso, origen); tipo, desde, hasta, retorno, días hábiles; comentario; saldo antes − esta vacación = saldo después (calculado sin esta vacación); opcional «de qué gestión se descuenta» (desde la más antigua); sello según estado (por aprobar · aprobada en Souly con fecha, hora y quién · rechazada con motivo · anulada); firmas: solicitante, inmediato superior (si aprueba el jefe) y RRHH. Respeta <code>papeleta_duodecimas</code>, <code>papeleta_gestion</code>, <code>papeleta_duplicado</code>.</td></tr>
+  <tr><td>↳ Programar por lote (Excel)</td><td><code>…/programacion/lote</code></td><td>Pantalla de 4 pasos: (1) descargar la plantilla, que ya trae a las personas activas con código, nombre, unidad y saldo; se llenan Desde, Hasta, Medio día (Sí/No), <b>Días tomados</b> (opcional: vacío = lo calcula Souly; escrito = se usa y se avisa si no coincide con las fechas), <b>Acción</b> (lista: Enviar a aprobación · Aprobar automáticamente; vacía = lo que se elija al importar) y Comentario; el retorno lo calcula Souly. (2) Subir el .xlsx. (3) Revisión fila por fila <b>sin guardar nada</b>: Lista · Con aviso (pide más que su saldo, antes del año: se importa como excepción si se marca) · Error (código sin persona, acción no válida, días no numéricos, faltan fechas, hasta &lt; desde, fecha pasada, medio día con dos fechas, sin días hábiles, <b>se cruza</b> con otra vacación aprobada/pendiente o con otra fila del mismo archivo). Saldo encadenado por persona. Pestañas Todas / Con error / Con aviso / Listas; descargar las filas con error con la columna «Qué corregir». Para las filas sin acción: Enviar a aprobación o Aprobar automáticamente. (4) Resumen de lo creado. Cada vacación nace con <code>origen = programacion</code> y un evento <code>programacion</code> con «Por lote: archivo, fila N».</td></tr>
+  <tr><td>Todas las vacaciones</td><td><code>…/todas</code> y <code>…/todas/:id</code></td><td>Lista con filtros por estado y origen, Exportar, anular varias con motivo. El detalle trae la papeleta, el historial, Descargar papeleta y Anular con motivo.</td></tr>
+  <tr><td>Reportes</td><td><code>…/reportes</code> y <code>…/reportes/:clave</code></td><td>Ver la sección 5.</td></tr>
+  <tr><td>Configuración</td><td><code>…/configuracion</code></td><td>Secciones A a E (la B, nueva: cómo se ven los días). En C, «¿Quién aprueba?» tiene 3 opciones: RRHH · jefe inmediato y después RRHH · <b>cadena personalizada</b>: de 1 a 5 pasos en orden, cada uno es jefe inmediato, jefe del jefe, RRHH, un cargo o una persona; si un paso no responde en N días, se le recuerda o pasa al siguiente; si uno rechaza, termina ahí. La solicitud muestra en qué paso va y la papeleta lleva una firma por paso.</td></tr>
+  <tr><td>Con <code>gestor = asistencia_pro</code></td><td></td><td>El submenú queda en Saldos, Todas y Reportes, en solo lectura, con la franja «Se gestionan en Asistencia Pro».</td></tr></table>
+
+  <h2>3 · Duodécimas o días enteros</h2>
+  <table><tr><th>Regla</th><th>Detalle</th></tr>
+  <tr><td>Qué se guarda</td><td>Siempre lo exacto: <code>decimal(10,5)</code>. «Días enteros» es solo una forma de <b>mostrar</b>.</td></tr>
+  <tr><td>Duodécimas</td><td>5 decimales en ganados, utilizados, disponibles y saldo (como el kárdex del Salar).</td></tr>
+  <tr><td>Días enteros</td><td>Se quita <b>solo la fracción de la gestión en curso</b> (las duodécimas), cortando, sin redondear hacia arriba. Las gestiones cumplidas, los tomados, por tomar y pedidos se muestran tal cual (un medio día tomado sigue siendo 0,5). Donde se corta, se ofrece ver el exacto («26,55556 en duodécimas»). El Salar tiene además «¿Redondeo? Sin redondeo · Medio día · Un día» en su kárdex: ver «Por decidir».</td></tr>
+  <tr><td>Dinero</td><td>Vale hoy, provisión y finiquito usan siempre lo exacto.</td></tr>
+  <tr><td>Kárdex por gestión</td><td>Como el Salar: una fila por gestión con su rango de fechas (<code>13/03/2025 – 12/03/2026</code>) y, debajo, «3.ª gestión · 15 días por año». Columnas: Días ganados · Días utilizados · Días disponibles, y fila Total. Lo utilizado se descuenta desde la gestión más antigua. Con saldo inicial: lo usado antes de entrar a Souly (ganado hasta esa fecha − saldo inicial) se reparte igual y se marca «antes de Souly»; si el saldo inicial supera lo ganado, la diferencia va en «Saldo inicial sin gestión». En pantalla, dos o más gestiones antiguas ya usadas por completo se juntan en una fila («Ver una por una»); en el PDF y el Excel van todas. Debajo: «Ganados: completas + gestión en curso = total», como las columnas Completas · Duodécimas · Total del Excel del Salar.</td></tr>
+  <tr><td>Quién elige</td><td>Configuración › B: por defecto en RRHH, lo que ve el colaborador en el celular, decimales en reportes y qué lleva la papeleta. En cada pantalla de RRHH, «Ver en» lo cambia en el momento (no se guarda).</td></tr></table>
+
+  <h2>4 · Lo que se guarda</h2>
+  <h3>4.1 Vacacion (una fila por vacación, venga de donde venga)</h3>
+  <table><tr><th>Campo</th><th>Tipo</th><th>Regla</th></tr>
+  <tr><td><code>persona_id</code></td><td>id</td><td>Obligatorio</td></tr>
+  <tr><td><code>origen</code></td><td>enum</td><td><code>registro</code> · <code>programacion</code> · <code>celular</code> · <code>excel</code> · <code>asistencia_pro</code> (reservado). No cambia nunca.</td></tr>
+  <tr><td><code>tipo</code></td><td>enum</td><td><code>dias</code> · <code>medio_dia</code> (con <code>parte</code>: mañana / tarde)</td></tr>
+  <tr><td><code>desde</code>, <code>hasta</code></td><td>fecha</td><td><code>hasta</code> ≥ <code>desde</code>. En medio día, iguales.</td></tr>
+  <tr><td><code>dias</code></td><td>decimal(10,5)</td><td>Souly lo sugiere con el desglose; quien registra lo puede corregir. &gt; 0. Medio día = 0,5. <b>Se guarda</b>, no se recalcula.</td></tr>
+  <tr><td><code>feriados</code></td><td>lista de fechas</td><td>Los días hábiles del rango marcados como feriado (no cuentan).</td></tr>
+  <tr><td><code>retorno</code></td><td>fecha</td><td>Sugerido: primer día laborable después de <code>hasta</code>, saltando feriados. Editable.</td></tr>
+  <tr><td><code>comentario</code></td><td>texto</td><td>Opcional</td></tr>
+  <tr><td><code>estado</code></td><td>enum</td><td>Ver 6. «Tomada» y «En curso» no se guardan: se deducen de las fechas.</td></tr>
+  <tr><td><code>papeleta_nro</code></td><td>texto</td><td>Solo <code>celular</code>. Único por empresa (ojo PA-111 de Asistencia).</td></tr>
+  <tr><td><code>vence</code></td><td>fecha</td><td>Solo <code>programacion</code> aprobada sin confirmar.</td></tr>
+  <tr><td><code>motivo</code></td><td>texto</td><td>Obligatorio al rechazar o anular. Lo lee la persona.</td></tr>
+  <tr><td><code>excepcion</code></td><td>bool</td><td>Aprobada pidiendo más de su saldo o antes del año.</td></tr></table>
+  <h3>4.2 VacacionEvento (el historial)</h3>
+  <p><code>vacacion_id · cuando · tipo · usuario · comentario</code>. Tipos: <code>registro</code>, <code>solicitud</code>, <code>programacion</code>, <code>importacion</code>, <code>aprobacion</code>, <code>rechazo</code>, <code>confirmacion</code>, <code>no_puedo</code>, <code>cancelacion</code>, <code>anulacion</code>, <code>vencimiento</code>, <code>edicion</code>.</p>
+  <h3>4.3 Ajustes del saldo y saldo inicial</h3><p>Siguen como hoy (<code>ajuste</code> e <code>inicial</code>).</p>
+  <h3>4.4 ReglasVacaciones (una por empresa)</h3>
+  <p><code>sabado</code> · <code>antes_del_anio</code> · <b><code>ver_rrhh</code></b> (duodecimas | enteros) · <b><code>ver_celular</code></b> · <b><code>decimales_reportes</code></b> (5 | 2 | 0) · <b><code>papeleta_duodecimas</code></b>, <b><code>papeleta_gestion</code></b>, <b><code>papeleta_duplicado</code></b> · <code>solicitudes_celular</code> · <b><code>medio_dia</code></b> (colaborador | solo_rrhh | no: si es «no», nadie ve Medio día, ni el celular, ni Registrar, ni la plantilla por lote; «solo_rrhh»: el celular solo pide días completos) · <code>aprueba</code> (rrhh | jefe | <b>cadena</b>) · <b><code>cadena_aprobacion</code></b> (lista ordenada de pasos <code>{tipo: jefe | jefe_del_jefe | rrhh | cargo | persona, valor}</code>, de 1 a 5) · <b><code>cadena_dias_sin_respuesta</code></b> y <b><code>cadena_si_no_responde</code></b> (recordar | pasar_al_siguiente) · <code>exceso_saldo</code> · <code>confirmar_programadas</code> · <code>dias_aviso</code> · <code>dias_vence</code> · <code>semaforo_amarillo</code>, <code>semaforo_verde</code> · <code>gestor</code> (planillas | asistencia_pro). Con historial y deshacer.</p>
+  <h3>4.5 Pasar lo que ya existe</h3>
+  <p>Cada movimiento <code>tomada</code> de hoy pasa a una <code>Vacacion</code> con <code>origen = registro</code>, <code>estado = aprobada</code>, el <code>retorno</code> sugerido y un evento <code>registro</code>. Los anulados, <code>estado = anulada</code>.</p>
+
+  <h2>5 · Reportes (Vacaciones › Reportes)</h2>
+  <p>Cada reporte es una pantalla: filtros arriba, vista previa en tabla, «Descargar Excel» y/o «Descargar PDF». Los días respetan «Ver en» y <code>decimales_reportes</code>; el dinero, siempre exacto. Arriba de cada archivo: empresa, fecha de emisión, filtros usados y cómo se muestran los días.</p>
+  <table><tr><th>Reporte</th><th>Filtros</th><th>Formatos</th><th>El archivo trae</th></tr>
+  ${REPORTES.map(([k, t, , f]) => `<tr><td><b>${t}</b></td><td style="font-size:12.5px">${{ saldos: 'Fecha de corte, unidad, detalle por gestión, ver en', kardex: 'Una persona o todas', tomadas: 'Desde, hasta, estado, origen, unidad', cronograma: 'Año (o período), unidad', plan: 'Por unidad o por persona, período, umbrales del semáforo', provision: 'Fecha de corte, unidad', papeletas: 'Desde, hasta, unidad' }[k]}</td><td>${f}</td><td style="font-size:12.5px">${ARCHIVO[k]}</td></tr>`).join('')}
+  </table>
+  <p>Además: «Descargar» en Saldos, «Descargar kárdex» en cada persona, «Exportar» en Solicitudes, Todas y Sus vacaciones, y «Descargar papeleta» en cada solicitud o vacación.</p>
+
+  <h2>6 · Los estados</h2>
+  <div class="flujo"><b>Celular:</b> <span class="chip ambar">pendiente</span>→ aprobar →<span class="chip verde">aprobada</span>→ pasan las fechas →<span class="chip navy">tomada</span> · o <span class="chip rojo">rechazada</span> · o <span class="chip">cancelada</span></div>
+  <div class="flujo"><b>Programación:</b> <span class="chip ambar">pendiente</span>→ aprobar →<span class="chip azul">aprobada · falta confirmar</span>→ confirma →<span class="chip verde">confirmada</span>→<span class="chip navy">tomada</span> · o «No puedo» / vence →<span class="chip">anulada</span></div>
+  <div class="flujo"><b>Registro de RRHH y Excel:</b> nacen <span class="chip verde">aprobada</span> →<span class="chip navy">tomada</span></div>
+  <table><tr><th>Qué cuenta</th><th>Regla</th></tr>
+  <tr><td>Baja el saldo</td><td><code>aprobada</code> y <code>confirmada</code>, con cualquier fecha (lo futuro es «por tomar», CU-REM-264).</td></tr>
+  <tr><td>No baja el saldo</td><td><code>pendiente</code> (se muestra aparte como «pedidos»), <code>rechazada</code>, <code>cancelada</code>, <code>anulada</code>.</td></tr>
+  <tr><td>Finiquito</td><td>Igual que hoy: solo lo tomado hasta la fecha de retiro; lo aprobado después se anula con el retiro.</td></tr>
+  <tr><td>Planilla del mes</td><td>No cambia: los días de vacación se pagan completos.</td></tr>
+  <tr><td>Vencimiento</td><td>Proceso diario: programada aprobada sin confirmar al llegar <code>vence</code> → <code>anulada</code>, evento <code>vencimiento</code>, aviso.</td></tr></table>
+
+  <h2>7 · Por decidir antes de construir</h2>
+  <ol><li><b>Días enteros:</b> ¿se corta (26,56 → 26) o se baja a medio día (26,56 → 26,5)? El kárdex del Salar deja elegir «Sin redondeo · Medio día · Un día» al generarlo. La maqueta corta.</li>
+  <li>¿Cuándo vence una programada sin confirmar? (en el Salar, «30 días», sin decir desde cuándo).</li>
+  <li>¿Desde dónde aprueba cada paso de la cadena (jefe, gerente): celular, web o los dos? ¿El jefe inmediato sale de Organización o se carga aparte? ¿Qué pasa si un paso no tiene a nadie (cargo vacante): se salta o se detiene?</li>
+  <li><b>Feriados:</b> ¿Souly tendrá el calendario de feriados nacionales y departamentales? Con él, los días y el retorno salen solos; sin él, RRHH los marca a mano.</li>
+  <li>¿Vacaciones colectivas (toda una unidad, fin de año) en este aviso o después?</li>
+  <li>Los reportes de Vacaciones, ¿también aparecen en Remuneración › Reportes (el grupo general), o solo dentro de Vacaciones?</li></ol>
+
+  <h2>8 · Referencias de diseño (Refero)</h2>
+  <p>Ordenan las pantallas, no cambian la identidad: la piel, los componentes y el trato de usted son los del prototipo.</p>
+  <table><tr><th>Pantalla de Souly</th><th>Referencia</th><th>Qué se tomó</th></tr>
+  <tr><td>Registrar una vacación</td><td>Aboard HR · <a href="https://refero.design/flows/766" target="_blank">flujo 766</a></td><td>Formulario a la izquierda y desglose día por día a la derecha, con el total.</td></tr>
+  <tr><td>Una solicitud</td><td>Aboard HR · <a href="https://refero.design/flows/771" target="_blank">flujo 771</a></td><td>Quién más sale esos días en una línea de tiempo; lo pendiente separado de lo aprobado.</td></tr>
+  <tr><td>Programación</td><td>Aboard HR · <a href="https://refero.design/flows/828" target="_blank">flujo 828</a></td><td>Franja de avance del plan y grilla de personas por tiempo.</td></tr>
+  <tr><td>Kárdex de una persona</td><td>Aboard HR · perfil, pestaña de ausencias</td><td>Saldo arriba, ausencias con estado debajo, próxima ausencia a la vista.</td></tr>
+  <tr><td>Reportes</td><td>Zendesk e Intercom (biblioteca de reportes) · Aboard HR (reporte con filtros, tabla y descarga)</td><td>Lista de reportes con nombre y descripción; cada uno, filtros, vista previa y descarga.</td></tr>
+  <tr><td>App · Solicitar</td><td>SeatGeek · Wise</td><td>«Desde / Hasta» sobre el calendario y botón fijo abajo.</td></tr></table>
+  </div>`
+}
+
+/* ───────────────────────── PINTAR ───────────────────────── */
+function render() {
+  const lugar = LUGAR()
+  document.getElementById('nav').innerHTML = [['web', '#saldos', 'Web · RRHH'], ['celular', '#celular', 'Celular'], ['pro', '#pro', 'Con Asistencia Pro'], ['ti', '#ti', 'Qué cambia (para TI)']].map(([k, h, t]) => `<a href="${h}" class="${lugar === k ? 'on' : ''}">${t}</a>`).join('')
+  const PAG = { saldos: () => pSaldos(), persona: () => pPersona(R.a), registrar: pRegistrar, solicitudes: pSolicitudes, solicitud: () => pSolicitud(R.a), programacion: pProgramacion, programar: pProgramar, todas: pTodas, vacacion: () => pVacacion(R.a), reportes: pReportes, reporte: () => pReporte(R.a), config: pConfig, hoja: () => pHoja(R.a, R.b), papeleta: () => pPapeleta(R.a), lote: () => pLote(R.a) }
+  const raiz = document.getElementById('raiz')
+  if (lugar === 'celular') raiz.innerHTML = `<main class="cont solo">${pCelular()}</main>`
+  else if (lugar === 'ti') raiz.innerHTML = `<main class="cont solo">${pTI()}</main>`
+  else if (lugar === 'pro') raiz.innerHTML = `<div class="app"><aside class="lado">${menu(true)}</aside><main class="cont">${pPro()}</main></div>`
+  else raiz.innerHTML = `<div class="app"><aside class="lado">${menu(false)}</aside><main class="cont">${(PAG[R.p] || PAG.saldos)()}</main></div>`
+}
+
+/* ───────────────────────── EVENTOS ───────────────────────── */
+document.addEventListener('click', e => {
+  const t = e.target
+  if (t.closest('[data-no-ir]')) return
+  const d = t.closest('[data-desc]')
+  if (d) { d.closest('details')?.removeAttribute('open'); aviso(`Se descargó «${d.dataset.desc}».<br><span style="opacity:.7;font-size:12px">En la maqueta no se genera el archivo.</span>`); return }
+  const el = t.closest('[data-ir],[data-imprimir],[data-ver-gest],[data-cad-quitar],[data-cad-mas],[data-lote-subir],[data-lote-filtro],[data-lote-importar],[data-verdias],[data-panel],[data-ajustar],[data-reg-tipo],[data-reg-fer],[data-guardar-reg],[data-conf],[data-resp],[data-prog-vista],[data-prog-mas],[data-prog-quitar],[data-guardar-prog],[data-hecho],[data-anular],[data-rf-modo],[data-cel-dia],[data-cel-mes],[data-cel-tipo]')
+  if (!el) return
+  if (el.tagName === 'A') e.preventDefault()
+  const ds = el.dataset
+  if (ds.ir) ir(ds.ir)
+  else if (ds.imprimir !== undefined) window.print()
+  else if (ds.verGest !== undefined) { verTodasG = !verTodasG; render() }
+  else if (ds.cadQuitar) { CFG.cadena.splice(Number(ds.cadQuitar), 1); render() }
+  else if (ds.cadMas !== undefined) { CFG.cadena.push({ tipo: 'rrhh' }); render() }
+  else if (ds.loteSubir !== undefined) { lote.archivo = 'vacaciones-2027.xlsx'; lote.filtro = ''; ir('#lote/3'); aviso('Se leyó «vacaciones-2027.xlsx». Revise el resultado de cada fila.') }
+  else if (ds.loteFiltro !== undefined) { lote.filtro = ds.loteFiltro; render() }
+  else if (ds.loteImportar !== undefined) {
+    const rv = revisarLote(), filas = rv.filter(r => r.nivel === 'ok' || (lote.conAviso && r.nivel === 'aviso'))
+    lote.errores = rv.filter(r => r.nivel === 'error').length; lote.sinAviso = lote.conAviso ? 0 : rv.filter(r => r.nivel === 'aviso').length
+    lote.hecho = filas.map((r, i) => { const v = { id: Date.now() + i, pid: r.p.id, origen: 'programacion', tipo: r.medio ? 'medio' : 'dias', desde: r.desde, hasta: r.hasta, dias: r.dias, retorno: r.ret, coment: r.coment, estado: (r.accion || lote.modo) === 'ahora' ? 'aprobada' : 'pendiente', vence: masDias(r.desde, -CFG.diasVence), excepcion: r.nivel === 'aviso' && r.msgs.some(m => /más de lo que tiene|cumple el año/.test(m)), fila: r.fila,
+      ev: [['05/12/2026 ahora', 'Programación', 'Israel (RRHH)', `Por lote: ${lote.archivo}, fila ${r.fila}`], ...((r.accion || lote.modo) === 'ahora' ? [['05/12/2026 ahora', 'Aprobación', 'Israel (RRHH)', 'Aprobada automáticamente al importar']] : [])] }; V.push(v); return v })
+    ir('#lote/4'); aviso(`Se programaron ${lote.hecho.length} vacaciones.`)
+  }
+  else if (ds.verdias) { VER = ds.verdias; render() }
+  else if (ds.panel !== undefined) { panel = ds.panel || null; render() }
+  else if (ds.ajustar) {
+    const n = Number((document.getElementById('ajDias').value || '').replace(',', '.')), m = document.getElementById('ajMotivo').value.trim()
+    if (!n || m.length < 6) { aviso('Escriba los días (distinto de 0) y un motivo de al menos 6 letras.'); return }
+    AJ.push({ pid: Number(ds.ajustar), fecha: HOY, dias: n, motivo: m }); panel = null; render(); aviso(`Ajuste guardado: ${n > 0 ? '+' : ''}${dec(n, n % 1 ? 1 : 0)} días.`)
+  }
+  else if (ds.regTipo) { reg.tipo = ds.regTipo; reg.dias = null; reg.retorno = null; render() }
+  else if (ds.regFer) { const f = ds.regFer; reg.fer = reg.fer.includes(f) ? reg.fer.filter(x => x !== f) : [...reg.fer, f]; reg.dias = null; reg.retorno = null; render() }
+  else if (ds.guardarReg !== undefined) {
+    const hasta = reg.tipo === 'medio' ? reg.desde : reg.hasta, sug = desglose(reg.desde, hasta, reg.tipo, reg.fer).total
+    V.push({ id: Date.now(), pid: reg.pid, origen: 'registro', tipo: reg.tipo, desde: reg.desde, hasta, dias: reg.dias ?? sug, retorno: reg.retorno ?? retornoDe(hasta, reg.tipo, reg.fer), coment: reg.coment, estado: 'aprobada', ev: [['05/12/2026 ahora', 'Registro', 'Israel (RRHH)', reg.coment]] })
+    const quien = nombre1(pid(reg.pid)); ir(`#persona/${reg.pid}`); aviso(`Vacación registrada para ${quien}.`)
+  }
+  else if (ds.conf !== undefined) { conf = ds.conf || null; render() }
+  else if (ds.resp) {
+    const v = V.find(x => x.id === Number(ds.id)), nt = (document.getElementById('notaSol')?.value || '').trim()
+    if (ds.resp === 'rechazada' && nt.length < 6) { conf = null; render(); aviso('Para rechazar, escriba una nota para la persona (al menos 6 letras).'); return }
+    v.estado = ds.resp; if (v.estado === 'rechazada') v.motivo = nt
+    v.ev.push(['05/12/2026 ahora', v.estado === 'aprobada' ? 'Aprobación' : 'Rechazo', 'Israel (RRHH)', nt])
+    const sig = V.find(x => x.origen === 'celular' && x.estado === 'pendiente')
+    aviso(`${v.estado === 'aprobada' ? 'Aprobada' : 'Rechazada'}: ${nombre1(pid(v.pid))}. ${sig ? 'Sigue la próxima.' : 'No quedan solicitudes por aprobar.'}`)
+    ir(sig ? `#solicitud/${sig.id}` : '#solicitudes')
+  }
+  else if (ds.progVista) { progVista = ds.progVista; render() }
+  else if (ds.progMas !== undefined) { prog.filas.push({ desde: '', hasta: '', coment: '' }); render() }
+  else if (ds.progQuitar) { prog.filas.splice(Number(ds.progQuitar), 1); render() }
+  else if (ds.guardarProg !== undefined) {
+    const ok = prog.filas.filter(f => f.desde && f.hasta)
+    ok.forEach((f, i) => V.push({ id: Date.now() + i, pid: prog.pid, origen: 'programacion', tipo: 'dias', desde: f.desde, hasta: f.hasta, dias: desglose(f.desde, f.hasta, 'dias').total, retorno: retornoDe(f.hasta, 'dias'), coment: f.coment, estado: prog.modo === 'ahora' ? 'aprobada' : 'pendiente', vence: masDias(f.desde, -CFG.diasVence), ev: [['05/12/2026 ahora', 'Programación', 'Israel (RRHH)', f.coment]] }))
+    const quien = nombre1(pid(prog.pid)); ir('#programacion'); aviso(`${ok.length} ${ok.length === 1 ? 'vacación programada' : 'vacaciones programadas'} para ${quien}.`)
+  }
+  else if (ds.hecho) { panel = null; render(); aviso(ds.hecho) }
+  else if (ds.anular) { const v = V.find(x => x.id === Number(ds.anular)); v.estado = 'anulada'; v.motivo = 'Anulada por RRHH'; v.ev.push(['05/12/2026 ahora', 'Anulación', 'Israel (RRHH)', '']); panel = null; render(); aviso('Vacación anulada: los días volvieron al saldo.') }
+  else if (ds.rfModo) { rf.modo = ds.rfModo; render() }
+  else if (ds.celTipo) { cel.tipo = ds.celTipo; if (cel.tipo === 'dias' && !cel.hasta) cel.hasta = cel.desde; render() }
+  else if (ds.celMes) { const [a, m] = cel.mes.split('-').map(Number), x = new Date(Date.UTC(a, m - 1 + Number(ds.celMes), 1)); cel.mes = iso(x).slice(0, 7); render() }
+  else if (ds.celDia) { const f = ds.celDia; if (cel.tipo === 'medio') { cel.desde = f; cel.hasta = f } else if (!cel.desde || cel.hasta || f < cel.desde) { cel.desde = f; cel.hasta = null } else cel.hasta = f; render() }
+})
+document.addEventListener('change', e => {
+  const t = e.target, ds = t.dataset
+  if (ds.reg) { const k = ds.reg; reg[k] = k === 'pid' ? Number(t.value) : k === 'dias' ? Number(t.value.replace(',', '.')) : t.value; if (k === 'desde' || k === 'hasta') { reg.dias = null; reg.retorno = null } if (k !== 'coment') render() }
+  else if (ds.prog) { prog.pid = Number(t.value); render() }
+  else if (ds.progF) { prog.filas[Number(ds.progF)][ds.k] = t.value; if (ds.k !== 'coment') render() }
+  else if (ds.progModo) { prog.modo = ds.progModo; render() }
+  else if (ds.loteModo) { lote.modo = ds.loteModo; render() }
+  else if (ds.loteAviso !== undefined) { lote.conAviso = t.checked; render() }
+  else if (ds.filtroSol !== undefined) { filtroSol = t.value; render() }
+  else if (ds.filtroTodas) { filtroTodas[ds.filtroTodas] = t.value; render() }
+  else if (ds.rf) { rf[ds.rf] = t.type === 'checkbox' ? t.checked : ds.rf === 'persona' ? Number(t.value) : t.value; render() }
+  else if (ds.cfg) { const v = t.value; CFG[ds.cfg] = v === 'true' ? true : v === 'false' ? false : v; if (ds.cfg === 'verRRHH') VER = CFG.verRRHH; render() }
+  else if (ds.cfgB) { CFG[ds.cfgB] = t.checked; render() }
+  else if (ds.cadTipo) { const x = CFG.cadena[Number(ds.cadTipo)]; x.tipo = t.value; x.valor = t.value === 'cargo' ? CARGOS[0] : t.value === 'persona' ? '3' : undefined; render() }
+  else if (ds.cadValor) { CFG.cadena[Number(ds.cadValor)].valor = t.value; render() }
+})
+window.addEventListener('hashchange', leerRuta)
+leerRuta()
+</script>
+</body>
+</html>

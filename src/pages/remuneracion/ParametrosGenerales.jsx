@@ -5,6 +5,7 @@ import { useUnsavedChanges } from '../../context/UnsavedChangesContext'
 import { useUser } from '../../context/UserContext'
 import { BASES, BASES_MES, SMN_INICIAL, smnVigenteEn, CLASIFICACIONES_LABORALES, CLASIFICACION_INICIAL, clasificacionVigenteEn } from '../../data/remuneracion/parametrosGenerales'
 import CabeceraParametros from './CabeceraParametros'
+import { GrupoAjustes } from '../asistenciaPro/comunes'
 import { useAreaPlanillas } from './useRemuneracion'
 import { FilaParametro, PanelParametro, Revision, Historial } from './PanelParametro'
 import { bs, pct, fecha, hoyISO, SALTO, usePlanillasCerradas, useAviso, filasDeLista } from './parametrosComunes'
@@ -52,11 +53,10 @@ const TOCA = {
 }
 
 const PARAMETROS = [
-  { grupo: 'Cálculo', ids: ['anio', 'mes'] },
-  { grupo: 'Valores legales', ids: ['smn'] },
-  { grupo: 'Empresa ante el Ministerio', ids: ['clasif'] },
-  /* QUIÉN LLEVA LAS PLANILLAS (28/10/2026): solo nombra; no mueve ningún cálculo. */
-  { grupo: 'Quién lleva las planillas', ids: ['area'] },
+  { grupo: 'Cálculo', desc: 'Con cuántos días se cuentan el año y el mes.', ids: ['anio', 'mes'] },
+  { grupo: 'Valores legales', desc: 'Los fija el decreto, no la empresa.', ids: ['smn'] },
+  /* El área que lleva las planillas (28/10/2026) solo nombra; no mueve ningún cálculo. */
+  { grupo: 'Datos de la empresa', desc: 'Cómo aparece la empresa en la planilla y en los avisos.', ids: ['clasif', 'area'] },
 ]
 
 export default function ParametrosGenerales() {
@@ -85,21 +85,21 @@ export default function ParametrosGenerales() {
   const P = {
     anio: {
       nombre: 'Base de cálculo del año', tipo: 'elegir', opciones: BASES,
-      desc: 'Con cuántos días cuenta el año para la antigüedad.',
+      desc: 'Para la antigüedad.',
       largo: 'La ley no lo fija: las comerciales suelen usar 360 y las industriales 365.',
       actual: config.base, desde: config.desde, texto: v => BASES.find(b => b.id === v)?.dias,
       historial: config.historial.map(h => ({ v: h.base, hasta: h.hasta })),
     },
     mes: {
       nombre: 'Base de cálculo del mes', tipo: 'elegir', opciones: BASES_MES,
-      desc: 'En cuántos días se divide el sueldo para saber cuánto vale un día.',
+      desc: 'El sueldo se divide entre estos días para saber cuánto vale un día.',
       largo: 'De acá salen las faltas, los atrasos y el sueldo de quien entra o sale a mitad de mes.',
       actual: configMes.base, desde: configMes.desde, texto: v => BASES_MES.find(b => b.id === v)?.dias,
       historial: configMes.historial.map(h => ({ v: h.base, hasta: h.hasta })),
     },
     smn: {
       nombre: 'Salario mínimo nacional', tipo: 'monto', conFecha: true,
-      desc: 'Lo fija el decreto; la planilla de cada mes usa el que regía ese mes.',
+      desc: 'La planilla de cada mes usa el que regía ese mes.',
       largo: 'Lo fija el decreto, no la empresa: acá se carga el vigente. Cada valor queda con su fecha, y el anterior no se borra.',
       actual: smnVig.valor, desde: smnVig.desde, texto: v => `Bs ${bs(v)}`,
       proximo: smnProx && { v: smnProx.valor, desde: smnProx.desde },
@@ -115,7 +115,7 @@ export default function ParametrosGenerales() {
     },
     area: {
       nombre: 'Área que lleva las planillas', tipo: 'texto',
-      desc: 'Como la nombran los textos que ven las personas: quién les pide el Formulario 110, a quién se lo entregan.',
+      desc: 'El nombre que ven las personas cuando se les pide el Formulario 110.',
       largo: 'Puede ser Recursos Humanos, Contabilidad, Administración u otra: lo que use la empresa. Mientras no se cargue, los textos dicen «el área de planillas».',
       actual: area || null, texto: v => v, siVacio: 'los textos dicen «el área de planillas»', sinFecha: 'se usa en todos los textos',
     },
@@ -202,14 +202,8 @@ export default function ParametrosGenerales() {
   return (
     <div className="content-scroll">
       <CabeceraParametros>
-        Lo que se define una vez, por empresa, y de lo que cuelga el resto del módulo.
-      </CabeceraParametros>
-
-      <div className="pg-grupos">
-        {PARAMETROS.map(({ grupo, ids }) => (
-          <section key={grupo} className="pg-grupo">
-            <h2 className="pg-grupo-tit">{grupo}</h2>
-            <div className="pg-lista">
+        {PARAMETROS.map(({ grupo, desc, ids }) => (
+          <GrupoAjustes key={grupo} titulo={grupo} desc={desc} contar={false}>
               {ids.map(id => {
                 const x = P[id]
                 const hay = x.actual != null
@@ -218,6 +212,7 @@ export default function ParametrosGenerales() {
                     key={id}
                     nombre={x.nombre}
                     desc={x.desc}
+                    ayuda={x.largo}
                     vacio={!hay}
                     valor={hay ? x.texto(x.actual) : 'Sin configurar'}
                     detalle={hay ? (x.desde ? `desde el ${fecha(x.desde)}` : x.sinFecha || 'desde la apertura de la empresa') : x.siVacio || 'la columna de la planilla queda vacía'}
@@ -226,10 +221,9 @@ export default function ParametrosGenerales() {
                   />
                 )
               })}
-            </div>
-          </section>
+          </GrupoAjustes>
         ))}
-      </div>
+      </CabeceraParametros>
 
       {panel && (
         <PanelParametro

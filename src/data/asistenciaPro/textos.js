@@ -25,5 +25,6 @@ export const diasEsperando = s => Math.max(0, diaNum(hoyPro()) - diaNum((s.histo
 /* Una solicitud aprobada cuya fecha cae en un período cerrado ya está en la planilla: no se anula. */
 export const bloqueada = (s, ap) => { const p = ap.personaPorId.get(s.colabId); return s.estado === 'aprobado' && !!p && ap.fechaCerrada(s.desde, p.regionalId) }
 
-/* El aprobador según el parámetro: su jefe o RR.HH. */
-export const quienAprueba = ap => (ap.parametros.solicitudes.aprobacion === 'administrador' ? 'RR.HH.' : 'su jefe inmediato')
+/* Quién aprueba cada tipo de solicitud (Parámetros › Solicitudes): su jefe, RR.HH. o los dos, en ese orden. */
+export const reglaAprobacion = (ap, tipo) => ap.parametros.solicitudes.aprobacionPor?.[tipo] || ap.parametros.solicitudes.aprobacion || 'superior'
+export const quienAprueba = (ap, tipo) => ({ administrador: 'RR.HH.', ambos: 'su jefe y después RR.HH.' })[reglaAprobacion(ap, tipo)] || 'su jefe inmediato'

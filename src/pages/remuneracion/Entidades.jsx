@@ -9,6 +9,7 @@ import {
   etiquetaSucursal, faltaEnSucursales, sucursalDeFicha,
 } from '../../data/remuneracion/entidades'
 import CabeceraParametros from './CabeceraParametros'
+import { GrupoAjustes } from '../asistenciaPro/comunes'
 import { VentanaConfirmar } from './confirmar'
 import { useAviso } from './parametrosComunes'
 
@@ -45,11 +46,8 @@ export default function Entidades() {
   return (
     <div className="content-scroll">
       <CabeceraParametros>
-        Los datos de la empresa ante cada entidad, que la planilla y las declaraciones piden codificados.
-      </CabeceraParametros>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 18, maxWidth: 900 }}>
         {TABLAS.map(t => <TablaSucursales key={t.id} {...t} />)}
-      </div>
+      </CabeceraParametros>
     </div>
   )
 }
@@ -132,9 +130,7 @@ function TablaSucursales({ titulo, desc, nota, llave, inicial, campo, ejemplo, c
   const filas = edicion || sucursales
 
   return (
-        <section className="cfg-card">
-          <h2 className="cfg-tit">{titulo}</h2>
-          <p className="cfg-desc">{desc}</p>
+        <GrupoAjustes titulo={titulo} desc={desc} contar={false}>
           <div style={{ overflowX: 'auto' }}>
             <table className="as-table rm-tabla">
               <thead>
@@ -168,7 +164,7 @@ function TablaSucursales({ titulo, desc, nota, llave, inicial, campo, ejemplo, c
                             <option value="inactiva">Inactiva</option>
                           </select>
                         ) : (
-                          <span className={`rm-chip ${s.estado === 'activa' ? 'aprobada' : 'revision'}`}>{s.estado === 'activa' ? 'Activa' : 'Inactiva'}</span>
+                          <span className={`rm-chip ${s.estado === 'activa' ? 'aprobada' : 'gris'}`}>{s.estado === 'activa' ? 'Activa' : 'Inactiva'}</span>
                         )}
                       </td>
                       {!edicion && (
@@ -217,6 +213,6 @@ function TablaSucursales({ titulo, desc, nota, llave, inicial, campo, ejemplo, c
             </VentanaConfirmar>
           )}
           {avisoNodo}
-        </section>
+        </GrupoAjustes>
   )
 }

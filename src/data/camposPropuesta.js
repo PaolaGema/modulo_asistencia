@@ -3957,7 +3957,11 @@ export const PASOS_PROPUESTA = [
           {
             key: '3.43',
             detalle: '3.44',
-            label: '¿Aporta a la Gestora?',
+            /* «¿ESTÁ AFILIADO?» Y NO «¿APORTA?» (14/12/2026, Israel). Un jubilado que decidió no
+               aportar al SIP sigue afiliado y sigue pagando una parte (2,71 % o 1 %): «¿Aporta?»
+               le hacía contestar «no» y la planilla no le cobraba nada. Ahora se pregunta si está
+               afiliado, y cuánto paga lo dicen las tasas de abajo. El dato y su llave no cambian. */
+            label: '¿Está afiliado a la Gestora?',
             tipo: 'siNo',
             col: 'c-tercio',
             insignia: 'legal',
@@ -4056,7 +4060,7 @@ export const PASOS_PROPUESTA = [
             detalle: '3.48b',
             col: 'c-tercio',
             nivel: 'Operativo',
-            nota: 'Un jubilado que sigue trabajando cotiza distinto: la declaración a la Gestora cambia según esto.',
+            nota: 'Un jubilado que sigue trabajando cotiza distinto: la declaración a la Gestora cambia según esto. Desde el 14/12/2026 solo se pregunta si está afiliado: sin afiliación no hay jubilación que declarar.',
             traza: 'Alimenta: PL.'
           },
           {
@@ -4067,6 +4071,55 @@ export const PASOS_PROPUESTA = [
             nivel: 'Operativo',
             nota: 'La de la resolución, no la del último día trabajado.',
             traza: '↳ 3.48. Alimenta: PL.'
+          },
+          /* ── EL JUBILADO DECIDE SI SIGUE APORTANDO AL SIP (14/12/2026, D2 = C) ────────────
+             Son dos opciones con nombre y no un Sí/No: «¿Aporta?» se confundía con la afiliación.
+             «Decidió no aportar» pide desde cuándo —la fecha del trámite en la Gestora—, porque
+             desde ese mes Souly sugiere no cobrarle la renta de vejez. Las resoluciones se
+             pueden subir, pero no se exigen (P4). */
+          {
+            key: '3.48c',
+            label: 'Aporte al SIP como jubilado',
+            tipo: 'lista',
+            opciones: [
+              'Sigue aportando',
+              'Decidió no aportar'
+            ],
+            col: 'c-tercio',
+            nivel: 'Operativo',
+            nota: 'Con «Decidió no aportar» Souly sugiere no cobrarle la renta de vejez desde la fecha del trámite (2,71 %; 1 % desde los 65). RRHH confirma las tasas abajo o en Aportes especiales.',
+            traza: '↳ 3.48. Alimenta: PL (por Aportes especiales).'
+          },
+          {
+            key: '3.48d',
+            label: 'Desde (fecha del trámite)',
+            html: 'date',
+            col: 'c-tercio',
+            nivel: 'Operativo',
+            nota: 'La fecha en que hizo el trámite en la Gestora para dejar de aportar.',
+            traza: '↳ 3.48c. Alimenta: PL (por Aportes especiales).'
+          },
+          {
+            key: '3.48e',
+            label: 'Resolución de jubilación',
+            tipo: 'archivo',
+            acepta: 'application/pdf,image/*',
+            pista: 'Opcional · PDF o imagen',
+            col: 'c-tercio',
+            nivel: 'Operativo',
+            nota: 'Opcional (P4, 14/12/2026): se puede guardar sin ella.',
+            traza: '↳ 3.48. Respaldo.'
+          },
+          {
+            key: '3.48f',
+            label: 'Resolución de la Gestora',
+            tipo: 'archivo',
+            acepta: 'application/pdf,image/*',
+            pista: 'Opcional · PDF o imagen',
+            col: 'c-tercio',
+            nivel: 'Operativo',
+            nota: 'Opcional (P4, 14/12/2026).',
+            traza: '↳ 3.48c. Respaldo.'
           }
         ]
       },

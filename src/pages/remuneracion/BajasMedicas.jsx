@@ -38,7 +38,7 @@ export default function BajasMedicas() {
   const item = id => { const p = colaboradores.find(c => c.id === id); return p ? { persona: p, ub: ubicacionDe(p, nodos, porId) } : { persona: { id, name: `Persona ${id}` }, ub: null } }
   const filas = (bajas || []).filter(b => !b.anulada).map(b => ({ ...item(b.personaId), baja: b })).sort((a, b) => b.baja.desde.localeCompare(a.baja.desde))
   const vistas = filtrar(filas, filtros, busqueda, porId)
-  const pg = usePaginado(vistas, 50, `${busqueda}|${JSON.stringify(filtros)}`)
+  const pg = usePaginado(vistas, 10, `${busqueda}|${JSON.stringify(filtros)}`)
 
   function guardar(b, que) {
     const antes = bajas

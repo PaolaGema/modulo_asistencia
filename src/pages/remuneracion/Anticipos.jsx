@@ -14,6 +14,7 @@ import { useAplicarQuincena } from './useQuincenaLote'
 import { avanzar, useResolverCadena } from './useAprobacionSolicitud'
 import { cuentaParaPaso, leTocaPaso, quienAprueba } from '../../data/remuneracion/aprobacion'
 import { PorResolver } from './PorResolver'
+import { Carpeta } from '../asistenciaPro/comunes'
 import './remuneracion.css'
 
 /* DESCUENTOS › ANTICIPOS (20/10/2026; HTML «Descuentos · Ejemplo de diseño», v1 a v7).
@@ -61,12 +62,11 @@ export default function Anticipos() {
         </div>
         {tab === 'puntuales' && <button className="pl-btn-save" onClick={() => setNuevo(true)}><Plus size={14} /> Nuevo anticipo puntual</button>}
       </div>
-      <div className="dc-pest" role="tablist">
-        <button type="button" role="tab" aria-selected={tab === 'quincena'} className={tab === 'quincena' ? 'on' : ''} onClick={() => setTab('quincena')}>Quincena</button>
-        <button type="button" role="tab" aria-selected={tab === 'puntuales'} className={tab === 'puntuales' ? 'on' : ''} onClick={() => setTab('puntuales')}>Puntuales {delMes > 0 && <span className="rm-chip revision">{delMes} este mes</span>}</button>
-      </div>
+      <Carpeta className="pm-carpeta" valor={tab} onCambio={setTab} aria="Tipo de anticipo"
+        items={[['quincena', 'Quincena'], ['puntuales', <>Puntuales {delMes > 0 && <span className="pm-cuenta">{delMes} este mes</span>}</>]]}>
       <PorResolver pantalla="anticipos" />
       {tab === 'quincena' ? <Quincena per={ref} /> : <Puntuales per={ref} nuevo={nuevo} setNuevo={setNuevo} filtroInicial={params.get('filtro') === 'esperan' ? 'esperan' : 'mes'} />}
+      </Carpeta>
     </div>
   )
 }
@@ -198,7 +198,7 @@ function Quincena({ per }) {
       <table className="bc-tb">
         <thead><tr>
           <th className="bc-chk"><input type="checkbox" aria-label="Elegir las de esta página" checked={todosPag} onChange={e => setElegidos(prev => { const s = new Set(prev); for (const x of pag.visibles) { if (e.target.checked) s.add(x.it.persona.id); else s.delete(x.it.persona.id) } return s })} /></th>
-          <th>Persona</th><th>Cómo se calcula</th><th className="n">Valor</th><th className="n">{nombreMes(per).split(' ')[0].replace(/^./, c => c.toUpperCase())}</th><th />
+          <th>Colaborador</th><th>Cómo se calcula</th><th className="n">Valor</th><th className="n">{nombreMes(per).split(' ')[0].replace(/^./, c => c.toUpperCase())}</th><th />
         </tr></thead>
         <tbody>
           {pag.visibles.map(x => {
@@ -284,7 +284,7 @@ function VentanaQuincena({ accion, per, items, delMes, pagada, onCerrar, onAplic
           </div>
           <div className="bc-tabla-x" style={{ maxHeight: 220 }}>
             <table className="bc-tb dc-tb-chica">
-              <thead><tr><th>Persona</th><th className="n">Antes</th><th className="n">Después</th></tr></thead>
+              <thead><tr><th>Colaborador</th><th className="n">Antes</th><th className="n">Después</th></tr></thead>
               <tbody>{gente.map(it => {
                 const d = datosDeFicha(it.persona)
                 const antes = anticipoQuincena(d, delMes[it.persona.id] || null)
@@ -363,7 +363,7 @@ function Puntuales({ per, nuevo, setNuevo, filtroInicial = 'mes' }) {
   const base = { mes: delMes, esperan, todos: puntuales }[filtro]
   const lista = base.filter(x => !busca || sinTildes(items.find(i => i.persona.id === x.personaId)?.persona.name).includes(sinTildes(busca)))
     .slice().sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)))
-  const pag = usePaginado(lista, 25, `${filtro}|${busca}`)
+  const pag = usePaginado(lista, 10, `${filtro}|${busca}`)
   const cambiar = (id, fn, que, quien = currentUser.name) => setPuntuales(prev => prev.map(x => (x.id === id ? { ...fn(x), historial: [{ cuando: ahora(), quien, que }, ...(x.historial || [])] } : x)))
   /* LA CADENA (03/11/2026, P4): si la empresa la configuró, el anticipo recorre sus pasos antes de
      que el área de planillas lo apruebe con su monto. */
@@ -394,7 +394,7 @@ function Puntuales({ per, nuevo, setNuevo, filtroInicial = 'mes' }) {
     </div>
     <div className="bc-tabla-x">
       <table className="bc-tb">
-        <thead><tr><th>Persona</th><th>Se dio</th><th className="n">Pedido</th><th className="n">Aprobado</th><th>Se descuenta en</th><th>Estado</th><th /></tr></thead>
+        <thead><tr><th>Colaborador</th><th>Se dio</th><th className="n">Pedido</th><th className="n">Aprobado</th><th>Se descuenta en</th><th>Estado</th><th /></tr></thead>
         <tbody>
           {pag.visibles.map(x => {
             const it = items.find(i => i.persona.id === x.personaId)

@@ -471,7 +471,7 @@ export default function Layout() {
         <EncabezadoPropuesta menuAbierto={menuMovil} onMenu={() => setMenuMovil(!menuMovil)} />
         <div className="flex flex-1 overflow-hidden">
           <div className="app-modulos"><ModuleNav /></div>
-          <main className="flex-1 overflow-y-auto" style={{ padding: '1.25rem 1rem', background: 'var(--bg-app)' }}>
+          <main data-modulo={location.pathname.split('/')[1]} className="flex-1 overflow-y-auto" style={{ padding: '1.25rem 1rem', background: 'var(--bg-app)' }}>
             <RedDeSeguridad ruta={location.pathname}><Outlet /></RedDeSeguridad>
           </main>
         </div>

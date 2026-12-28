@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Bonos y descuentos · A quién le toca desde un Excel</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  td.et { background: #f7f9fa; font-weight: bold; width: 30%; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .alerta { border-left: 4px solid #C0392B; background: #FDECEA; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  code { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5; padding: 1px 4px; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Bonos y descuentos · A quién le toca desde un Excel</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Módulo de Remuneración › Bonos (o Descuentos) › Catálogo › un bono o un descuento › bloque 3 · «Desde un Excel» · Construido en el prototipo el 08/12/2026 (aviso 24) · Diseño aprobado: HTML «Bonos y descuentos · Subir la lista de a quién le toca · Ejemplo de mejora», v3 (maqueta en <code>maquetas/Propuesta - A quien le toca desde un Excel.html</code>)</p>
+
+<h2>Qué es</h2>
+<p>La cuarta forma de decir a quién le toca un bono o un descuento, junto a «Toda la empresa», «Según Organización» y «Solo con nombre». La empresa ya tiene la lista en un Excel (los que cumplieron la meta, los del turno de noche, los que firmaron el préstamo de la cooperativa) y la sube. Es la misma pieza en bonos y en descuentos: solo cambian las palabras.</p>
+<p><strong>Las filas del Excel son las personas a quienes les toca.</strong> Si el Excel trae 15 personas, el bono es para esas 15. La única excepción es la plantilla que se baja «con todo el personal»: ahí se marca «Sí» en la columna «¿Aplica?» a quien le corresponde.</p>
+<div class="nota">Se llama «Desde un Excel», nunca «por lote» (pedido de Israel): dice qué hay que tener en la mano.</div>
+
+<h2>El recorrido</h2>
+<p>Pantalla entera, sin ventanas. El formulario del bono queda guardado mientras tanto y se vuelve a él al terminar.</p>
+<table>
+  <tr><th>Paso</th><th>Qué hace</th><th>Cuándo aparece</th></tr>
+  <tr><td class="et">1 · Armar la plantilla</td><td>Se eligen las columnas: <b>CI</b> (siempre, no se puede quitar), Código, Nombre completo, los niveles de Organización que la empresa tiene encendidos (con su nombre: «Agencia», «Área organizacional») y Cargo. Y «Quién entra»: <b>todo el personal</b> (agrega la columna «¿Aplica?») o <b>vacía</b>. A la derecha se ve el Excel tal como sale. Las columnas elegidas se recuerdan para la próxima vez.</td><td>Con «Armar la plantilla»</td></tr>
+  <tr><td class="et">2 · Subir</td><td>Arrastrar o elegir el archivo (.xlsx o .csv).</td><td>Siempre</td></tr>
+  <tr><td class="et">Columnas</td><td>Decir qué es cada columna del archivo. Souly adivina por el título (CI, «Cód.», «Apellidos y nombres», «Agencia», «Depto»…) y por lo que trae (una columna con Sí/No es «¿Aplica?»). Cada columna dice «Reconocida», «Elegida» o «No se usa», con ejemplos de lo que trae; en rojo, los valores que no están en Organización.</td><td><b>Solo si es un Excel propio.</b> Si es la plantilla de Souly (todos los títulos son de Souly y está el CI) se salta.</td></tr>
+  <tr><td class="et">3 · Revisar y corregir</td><td>Una tabla con lo que se leyó, fila por fila, y lo que pasa con cada una (abajo). Nada se guarda hasta «Usar estas N personas».</td><td>Siempre</td></tr>
+</table>
+
+<h2>La plantilla que se descarga</h2>
+<ul>
+  <li><b>Tres hojas:</b> «Lista» (las columnas elegidas), «Cómo llenarla» (las instrucciones, con el nombre del bono) y «Listas de Souly» (los nombres de Organización de cada nivel y de los cargos).</li>
+  <li><b>Listas desplegables</b> en cada columna de Organización y en Cargo, que leen la hoja «Listas de Souly». Si se escribe otra cosa, Excel avisa pero deja escribirla. En «¿Aplica?», la lista «Sí, No».</li>
+  <li><b>Con todo el personal:</b> todas las personas (menos los cargos externos), ordenadas por lugar y nombre. «¿Aplica?» ya dice «Sí» a quien hoy le toca el bono.</li>
+  <li><b>Vacía:</b> solo los títulos. Todas las filas que se escriban entran.</li>
+  <li>Nombre del archivo: <code>A quién le toca · {nombre del bono} · {aaaa-mm-dd}.xlsx</code>.</li>
+</ul>
+
+<h2>Las reglas de la revisión</h2>
+<table>
+  <tr><th>Regla</th><th>Qué pasa</th></tr>
+  <tr><td class="et">El CI decide</td><td>A quién le toca lo dice el CI (o el Código, si no hay CI). Se busca sin puntos ni espacios ni mayúsculas, y también solo por los números si tiene 5 o más («4.567.890 LP» = «4567890»).</td></tr>
+  <tr><td class="et">Sucursal, área y cargo solo controlan</td><td>Sirven para ubicarse y para avisar si el CI es de otra persona. Corregirlos en la tabla cambia lo leído, <b>nunca Organización</b>.</td></tr>
+  <tr><td class="et">Mayúsculas, tildes y espacios no son error</td><td>«logistica», «LOGÍSTICA » y «Logística» son lo mismo y se aceptan sin preguntar.</td></tr>
+  <tr><td class="et">En rojo: no está como en Organización</td><td>La celda trae una lista con los nombres de Organización, el más parecido primero con ★. Se reconocen abreviaturas («Vtas» → Ventas, «Suc. 16 de Julio» → Sucursal 16 de Julio), siglas («RRHH» → Recursos Humanos) y errores de dedo. Lo corregido se ve tachado al lado del valor nuevo, con ✕ para volver atrás.</td></tr>
+  <tr><td class="et">Corregir de una vez</td><td>El mismo valor mal escrito en varias filas se agrupa («“Vtas” en 6 filas»): un clic corrige todas.</td></tr>
+  <tr><td class="et">En ámbar: existe, pero la ficha dice otro</td><td>El valor está en Organización, pero no es el de esa persona («Sucursal El Prado» y su ficha dice Casa Matriz Equipetrol). Se pregunta «¿Es ella?»: «Sí, le aplica igual» o «No, sacarla de la lista». En el área cuenta también la de arriba: quien está en «Ventas Santa Cruz» está en «Gerencia Comercial».</td></tr>
+  <tr><td class="et">CI no encontrado</td><td>Se corrige el CI ahí mismo (escribir y «Buscar») o se saca la fila.</td></tr>
+  <tr><td class="et">No entran</td><td>La misma persona en dos filas (entra la primera), los cargos de tipo Externo (no generan planilla), las filas sacadas a mano. Con «¿Aplica?», las que no dicen Sí (Sí, S, X, 1, OK) no se cuentan.</td></tr>
+  <tr><td class="et">Se puede seguir con filas por corregir</td><td>Quedan afuera y el botón dice cuántas entran. «Descargar el archivo revisado» devuelve el archivo con una columna «Estado en Souly» para arreglarlas y subirlas después con «Sumar a la lista».</td></tr>
+  <tr><td class="et">Si ya había una lista</td><td>Se elige: <b>Reemplazarla</b> (marcado) o <b>Sumar a la lista</b>.</td></tr>
+</table>
+<p>Arriba, los números: con «Sí» (si hay «¿Aplica?»), listas, por corregir y no entran. Filtros por estado y 20 filas por página.</p>
+
+<h2>Al volver al bono</h2>
+<ul>
+  <li>El aviso <b>«Se cargaron N personas desde {archivo}, con M celdas corregidas. Todavía falta guardar el bono.»</b>, con <b>Deshacer</b> (vuelve a lo que había antes de subir).</li>
+  <li>La tarjeta del archivo: nombre, quién lo subió y cuándo, filas y personas, celdas corregidas; «Subir otra vez» y «Descargar la lista» (CI, nombre y cargo de quienes quedaron).</li>
+  <li>La tabla «En la lista», con «Quitar» y «Quitar a todas».</li>
+  <li>«Así queda» dice «Le toca a las N personas de la lista {archivo}, subida el dd/mm/aaaa».</li>
+  <li>Al guardar, el historial del bono anota «Subió la lista {archivo}: N personas, M celdas corregidas».</li>
+  <li>Para guardar hace falta una lista con al menos una persona («Suba la lista desde un Excel»).</li>
+</ul>
+
+<h2>La lista es fija</h2>
+<ul>
+  <li>Le toca a quien está en la lista. Si alguien se cambia de sucursal o de área, <b>sigue</b>. Si se va de la empresa, sale solo. Los cargos Externos no entran nunca.</li>
+  <li>Si se quiere que se mueva sola cuando alguien entra a un área, eso es «Según Organización».</li>
+  <li>Las excepciones de los otros modos (agregar con nombre, excluir) no se usan: se cambia la lista misma.</li>
+  <li>La lista se guarda aparte de la de «Solo con nombre»: pasar de un modo a otro y volver no las mezcla.</li>
+  <li>En «Carga mensual», aceptar la propuesta de sumar a alguien lo agrega a la lista del Excel.</li>
+</ul>
+
+<h2>Lo que no hace</h2>
+<ul>
+  <li><b>No trae montos.</b> Solo dice a quién le toca. Los montos que cambian por persona se suben en «Carga mensual».</li>
+  <li>No crea ni cambia nada en Organización ni en las fichas.</li>
+  <li>Una fila sin CI («Ventas · Santa Cruz») no significa «toda esa gente»: eso es «Según Organización».</li>
+</ul>
+
+<h2>El dato guardado</h2>
+<div class="formula">asignacion.modo  = 'excel'
+asignacion.excel = {
+  personas:   [id de persona, …],   // la lista; es lo único que decide a quién le toca
+  archivo:    'premio-produccion-dic.xlsx',
+  fecha:      '2026-12-08T14:31:00.000Z', // cuándo se subió (ISO)
+  quien:      'Ximena Gutiérrez',
+  conSi:      25,                    // filas leídas (con «Sí», si había «¿Aplica?»)
+  corregidas: 7                      // celdas corregidas en la revisión
+}</div>
+<p>Le toca a una persona si su id está en <code>excel.personas</code> y no es de cargo Externo. Los demás campos de <code>asignacion</code> (criterios, personas, excluidas) se conservan pero no se usan mientras el modo sea <code>excel</code>.</p>
+
+<h2>Con qué se conecta</h2>
+<ul>
+  <li><strong>Organización:</strong> los niveles encendidos y sus nombres (para las columnas, las listas desplegables y el control), el árbol de unidades y los cargos.</li>
+  <li><strong>La ficha del colaborador:</strong> el CI y el código, para encontrar a cada uno; su lugar, unidad y cargo, para el ámbar.</li>
+  <li><strong>La planilla:</strong> calcula el bono o el descuento a quien está en la lista ese mes.</li>
+  <li><strong>Carga mensual:</strong> los montos de los variables siguen ahí.</li>
+</ul>
+
+<h2>Lo que falta</h2>
+<ul>
+  <li>Avisar cuando alguien de la lista se va de la empresa (hoy sale sin aviso).</li>
+  <li>Probar la plantilla abierta en Excel y en Google Sheets (las listas desplegables se revisaron en el archivo, no en Excel).</li>
+  <li>Los grupos dentro de «Según Organización» (pregunta 8 de la maqueta): después del Excel.</li>
+</ul>
+
+</body>
+</html>

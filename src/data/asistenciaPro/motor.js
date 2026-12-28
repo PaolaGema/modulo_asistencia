@@ -11,7 +11,13 @@
        se cuenta todo (o solo el exceso, según el parámetro);
      · la HE potencial suma los MINUTOS COMPLETOS de llegada anticipada y de salida tardía, menos
        el tiempo muerto del horario: ⌊(inicio − entrada − tm)/60⌋ + ⌊(salida − fin − tm)/60⌋;
-     · sin marcación (según el modo «una» o «ambas»), la jornada suma su valor de falta (0.5).
+     · jornada FLEXIBLE: no hay atraso; cuentan las horas. Si trabajó menos que lo programado, la
+       diferencia es abandono; si trabajó más, HE potencial;
+     · DESCANSO intermedio: sus minutos no son tiempo programado ni trabajado (los que caen dentro de
+       su rango y mientras la persona estaba). No pide marcación;
+     · sin ninguna marca, el tramo suma siempre su valor de falta (0.5 = medio día). Con una sola
+       marca queda «incompleta» (por revisar) y decide el parámetro `marcaIncompleta`: toda la falta,
+       la mitad o un cuarto (las de SALAR), o no descontar y completarla con la hora del horario.
 
    Todo son funciones puras: mismas entradas, mismo resultado. El tiempo se cuenta en segundos
    desde el 1/1/2026 (`ts`), así una jornada que cruza la medianoche no necesita casos especiales.
@@ -48,7 +54,11 @@ export function jornadasDelDia(horario, iso) {
     const ini = tsDe(iso, j.inicio)
     let fin = tsDe(iso, j.fin)
     if (fin <= ini) fin += 86400
-    return { ...j, n: i + 1, ini, fin }
+    /* El descanso, también en `ts`: su rango puede caer pasada la medianoche. */
+    const d = j.descanso, hayDesc = d?.hab && d.min > 0 && d.desde && d.hasta
+    const desde = t => ini + ((hmsASeg(t) - hmsASeg(j.inicio) + 86400) % 86400)
+    const desc = hayDesc ? { ini: desde(d.desde), fin: desde(d.hasta), seg: d.min * 60 } : null
+    return { ...j, n: i + 1, ini, fin, desc }
   })
 }
 
@@ -91,7 +101,7 @@ function emparejar(jornadas, marcas) {
 }
 
 /* Los minutos de [a, b] que caen en el tramo nocturno de cada día (p. ej. 20:00–06:00). */
-function minutosNocturnos(a, b, inicioRN, finRN) {
+export function minutosNocturnos(a, b, inicioRN, finRN) {
   if (a == null || b == null || b <= a) return 0
   const iniS = hmsASeg(inicioRN), finS = hmsASeg(finRN)
   let total = 0
@@ -107,31 +117,44 @@ function minutosNocturnos(a, b, inicioRN, finRN) {
 /* `p` son los parámetros generales; `h` el horario (tolerancias y tiempos muertos). Devuelve los
    valores CALCULADOS; el procesamiento los copia como EFE para que RR.HH. los ajuste. */
 export function calcularJornada(j, ent, sal, h, p) {
-  const r = { ent, sal, falta: 0, atraso: 0, abandono: 0, heMin: 0, rnMin: 0, tpMin: Math.round((j.fin - j.ini) / 60), tefMin: 0 }
-  const faltaUna = ent == null || sal == null
-  const faltaAmbas = ent == null && sal == null
-  const hayFalta = (h.deteccionFalta === 'ambas' ? faltaAmbas : faltaUna) && j.obligatoria !== false
-  if (hayFalta) {
-    const modo = p.sinMarcacion || 'falta'
+  const prog = j.fin - j.ini - (j.desc?.seg || 0)
+  const r = { ent, sal, falta: 0, atraso: 0, abandono: 0, heMin: 0, rnMin: 0, tpMin: Math.round(prog / 60), tefMin: 0 }
+  const sinNada = ent == null && sal == null
+  r.incompleta = (ent == null) !== (sal == null)
+  if (j.obligatoria !== false) {
     const valor = j.valorFalta ?? 0.5
-    r.falta = modo === 'media' ? valor / 2 : modo === 'cuarto' ? valor / 4 : modo === 'atraso' ? 0 : valor
+    // Lo guardado antes del 17 dic decía `sinMarcacion`: «atraso» era no descontar; el resto, falta.
+    const modo = p.marcaIncompleta || (p.sinMarcacion === 'atraso' ? 'nada' : 'falta')
+    if (sinNada) r.falta = valor
+    else if (r.incompleta && modo === 'falta') r.falta = valor
+    // Las de SALAR: descontar solo una parte del valor de falta.
+    else if (r.incompleta && modo === 'media') r.falta = valor / 2
+    else if (r.incompleta && modo === 'cuarto') r.falta = valor / 4
+    else if (r.incompleta && modo === 'horario') {
+      // Se da por marcada a la hora del horario la que falta: sin falta, sin atraso ni abandono por ese lado.
+      if (ent == null) ent = j.ini; else sal = j.fin
+      r.ent = ent; r.sal = sal; r.completada = true
+    }
   }
-  if (ent != null) {
+  const descansado = ent != null && sal != null && j.desc ? Math.min(j.desc.seg, Math.max(0, Math.min(sal, j.desc.fin) - Math.max(ent, j.desc.ini))) : 0
+  const trabajado = ent != null && sal != null ? Math.max(0, sal - ent - descansado) : null
+  if (ent != null && !j.flexible) {
     const seg = Math.max(0, ent - j.ini)
     const tol = (h.toleranciaAtraso || 0) * 60
     r.atraso = seg <= tol ? 0 : p.toleranciaCuenta === false ? seg - tol : seg
   }
-  if (sal != null) {
-    const seg = Math.max(0, j.fin - sal)
+  if (j.flexible ? trabajado != null : sal != null) {
+    const seg = Math.max(0, j.flexible ? prog - trabajado : j.fin - sal)
     const tol = (h.toleranciaAdelanto || 0) * 60
     r.abandono = seg <= tol ? 0 : p.toleranciaCuenta === false ? seg - tol : seg
   }
   const antes = ent != null ? Math.floor(Math.max(0, j.ini - ent - (h.tmHeEnt || 0) * 60) / 60) : 0
   const despues = sal != null ? Math.floor(Math.max(0, sal - j.fin - (h.tmHeSal || 0) * 60) / 60) : 0
-  r.heMin = antes + despues
+  r.heMin = !j.flexible ? antes + despues
+    : trabajado != null ? Math.floor(Math.max(0, trabajado - prog - ((h.tmHeEnt || 0) + (h.tmHeSal || 0)) * 60) / 60) : 0
   if (r.heMin < (p.minMinutosHE || 0)) r.heMin = 0
   if (ent != null && sal != null && sal > ent) {
-    r.tefMin = Math.floor((sal - ent) / 60)
+    r.tefMin = Math.floor(trabajado / 60)
     if (h.rn && p.rn?.habilitado) r.rnMin = minutosNocturnos(ent, sal, p.rn.inicio, p.rn.fin)
   }
   return r

@@ -44,7 +44,7 @@ export default function DescuentosIndividuales() {
   const activos = filas.filter(x => !x.terminado)
   const base = { activos, cuotas: activos.filter(x => x.d.cuotas > 1), sinRespaldo: activos.filter(x => !x.d.respaldo), terminados: filas.filter(x => x.terminado) }[filtro]
   const lista = base.filter(x => !busca || sinTildes(x.it?.persona.name).includes(sinTildes(busca)) || sinTildes(x.d.motivo).includes(sinTildes(busca)))
-  const pag = usePaginado(lista, 25, `${filtro}|${busca}`)
+  const pag = usePaginado(lista, 10, `${filtro}|${busca}`)
   const anular = () => {
     setIndividuales(prev => prev.map(x => (x.id === anulando.id ? { ...x, estado: 'anulado', historial: [{ cuando: ahora(), quien: currentUser.name, que: 'Lo anuló' }, ...(x.historial || [])] } : x)))
     setAnulando(null)
@@ -73,7 +73,7 @@ export default function DescuentosIndividuales() {
         </div>
         <div className="bc-tabla-x">
           <table className="bc-tb">
-            <thead><tr><th>Persona</th><th>Motivo</th><th>Categoría</th><th>Cómo</th><th className="n">{nombreMes(ref).split(' ')[0].replace(/^./, c => c.toUpperCase())}</th><th className="n">Saldo</th><th>Respaldo</th><th /></tr></thead>
+            <thead><tr><th>Colaborador</th><th>Motivo</th><th>Categoría</th><th>Cómo</th><th className="n">{nombreMes(ref).split(' ')[0].replace(/^./, c => c.toUpperCase())}</th><th className="n">Saldo</th><th>Respaldo</th><th /></tr></thead>
             <tbody>
               {pag.visibles.map(x => (
                 <tr key={x.d.id} className={x.terminado ? 'apagada' : ''}>

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PRD Etapa 2 · Vacaciones: submenú, solicitudes, programación y reportes</title>
+<style>
+  /* Todo va en estilos que Google Docs sepa traducir al pegar: nada de variables CSS,
+     nada de flex ni grid. Tipografías y colores planos, tablas con borde real. */
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
+         color: #1a1a1a; background: #fff; max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 19pt; margin: 0 0 4px; color: #0C2D40; }
+  h2 { font-size: 15pt; margin: 30px 0 8px; color: #0C2D40; border-bottom: 2px solid #00A86B; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin: 20px 0 6px; color: #0C2D40; }
+  p, li { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }
+  th, td { border: 1px solid #b7c3cb; padding: 6px 9px; text-align: left; vertical-align: top; font-size: 10.5pt; }
+  th { background: #eef3f6; font-weight: bold; }
+  .aviso { border-left: 4px solid #E0A800; background: #FFF9E8; padding: 10px 14px; margin: 12px 0; }
+  .nota { border-left: 4px solid #8fa3ae; background: #F4F7F9; padding: 10px 14px; margin: 12px 0; }
+  .bien { border-left: 4px solid #00A86B; background: #EAF7F1; padding: 10px 14px; margin: 12px 0; }
+  .formula { font-family: "Courier New", monospace; font-size: 10pt; background: #f2f4f5;
+             padding: 10px 12px; border: 1px solid #dde3e6; margin: 10px 0; white-space: pre-wrap; }
+  .sub { color: #5a6b76; font-size: 10pt; margin: 0 0 22px; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<h1>Vacaciones · Submenú, solicitudes, programación y reportes</h1>
+<p class="sub">Insumo para el PRD de la Etapa 2 · Remuneración › Vacaciones · Construido el 05/12/2026 · aviso 23 · Ajustes del 11/12/2026 · aviso 26 · Maqueta aprobada: <code>maquetas/Propuesta - Vacaciones reestructuradas.html</code></p>
+<div class="aviso"><b>Toca lo ya construido.</b> Reemplaza la pantalla única de Vacaciones (con ventanas) por un submenú de pantallas completas y suma la app (pedir, cancelar, confirmar). <b>El saldo y el kárdex no cambian de cálculo</b>; el finiquito lee lo mismo. Sigue valiendo <code>Vacaciones - El saldo y el kardex.html</code> para las reglas.</div>
+
+<h2>Por qué</h2>
+<ul>
+<li>Israel aprobó la maqueta el 05/12/2026: «Queda aprobada la maqueta. Puedes implementarlo en el prototipo.»</li>
+<li>Regla de diseño de Israel: <b>pantallas completas, no ventanas</b>; submenú en el menú lateral; en todo lugar donde haya días, elegir duodécimas o días enteros; los reportes con descarga.</li>
+<li>Pensado para Asistencia Pro: un solo libro de vacaciones por persona. Remuneración › Vacaciones es una forma de escribir en él; más adelante Asistencia Pro será otra. Nunca dos saldos.</li>
+</ul>
+
+<h2>Un solo libro de vacaciones</h2>
+<p>Cada vacación, venga de donde venga, es un registro con su <b>origen</b> (cargada por RRHH, programación, pedida desde el celular, importada de Excel; Asistencia Pro queda reservado), su <b>estado</b> y su <b>historial</b>. Se guardan las fechas, la forma (días completos o medio día, con mañana o tarde), los días (sugeridos con el desglose, corregibles), los feriados marcados, el retorno, el comentario, la papeleta (N° único por empresa y año: 2026-0001; desde el aviso 26, todas, no solo las del celular), la fecha límite para confirmar (las programadas), el motivo (al rechazar o anular) y si se aprobó como excepción.</p>
+<table>
+<tr><th>Qué cuenta</th><th>Regla</th></tr>
+<tr><td>Baja el saldo</td><td>Aprobada y confirmada, con cualquier fecha (lo futuro es «por tomar»).</td></tr>
+<tr><td>No baja el saldo</td><td>Por aprobar (se muestra aparte como «pedidos»), rechazada, cancelada y anulada.</td></tr>
+<tr><td>«Tomada» y «En curso»</td><td>No se guardan: salen de las fechas.</td></tr>
+<tr><td>Finiquito</td><td>Igual que antes: lo tomado hasta la fecha de retiro.</td></tr>
+<tr><td>Planilla del mes</td><td>No cambia: los días de vacación se pagan completos.</td></tr>
+<tr><td>Lo cargado antes de este aviso</td><td>Se lee como «Cargada por RRHH», aprobada (o anulada), con el retorno sugerido. No se migra nada.</td></tr>
+</table>
+<div class="nota"><b>Los estados.</b> Celular: por aprobar → aprobada → tomada; o rechazada; o cancelada por la persona. Programación: por aprobar → aprobada (falta que la confirme) → confirmada → tomada; o «No puedo» / vence → anulada. Registro de RRHH y Excel: nacen aprobadas.</div>
+
+<h2>El submenú</h2>
+<table>
+<tr><th>Menú › Vacaciones</th><th>Dirección</th><th>Qué hace</th></tr>
+<tr><td>Saldos</td><td><code>/remuneracion/vacaciones/saldos</code></td><td>Una fila por persona: ganados, tomados, por tomar, saldo, pedidos y vale hoy. «Ver en» duodécimas o días enteros. Avisos: antes del año, sin saldo inicial, acumula más de 2 gestiones, falta el ingreso. Descargar Excel o PDF.</td></tr>
+<tr><td>↳ Kárdex de una persona</td><td><code>…/saldos/:persona</code></td><td>Foto, datos, Anterior/Siguiente. Resumen con la próxima vacación, la tabla por gestión (como el Salar), sus vacaciones y los ajustes. Ajustar el saldo y saldo al empezar en Souly en un recuadro de la misma pantalla.</td></tr>
+<tr><td>↳ Kárdex descargado</td><td><code>…/saldos/:persona/kardex</code> (PDF) y <code>?formato=excel</code></td><td>A4 para firmar o Excel con los números exactos.</td></tr>
+<tr><td>↳ Registrar una vacación</td><td><code>…/registrar?persona=</code></td><td>Días completos o medio día, fechas, retorno, días (corregibles), comentario; «Así se cuentan los días» con feriados; saldo antes → después.</td></tr>
+<tr><td>Solicitudes</td><td><code>…/solicitudes</code> y <code>/:id</code></td><td>Lo pedido desde el celular. La solicitud: papeleta, «Para decidir», quién aprueba y en qué paso va, la línea de tiempo de su unidad, Anterior/Siguiente; Aprobar y Rechazar (con nota) se confirman en la franja de abajo.</td></tr>
+<tr><td>↳ Papeleta</td><td><code>…/:id/papeleta</code></td><td>El formulario «Solicitud de vacación»: por duplicado si así está configurado, con duodécimas y de qué gestión se descuenta; sello según el estado; firmas.</td></tr>
+<tr><td>Programación</td><td><code>…/programacion</code></td><td>El plan del año: cuántos ya programaron, Lista o Calendario. Programar (varias filas con saldo encadenado) y Programar por lote (Excel, 4 pasos).</td></tr>
+<tr><td>Todas las vacaciones</td><td><code>…/todas</code> y <code>/:id</code></td><td>Filtros por estado y origen, exportar, anular varias con motivo. El detalle con el historial.</td></tr>
+<tr><td>Reportes</td><td><code>…/reportes</code> y <code>/:clave</code></td><td>Siete reportes (abajo).</td></tr>
+<tr><td>Configuración</td><td><code>…/configuracion</code></td><td>Secciones A a E, con historial y deshacer.</td></tr>
+</table>
+
+<h2>Duodécimas o días enteros</h2>
+<ul>
+<li>Se guarda siempre lo exacto. «Días enteros» es solo cómo se muestra: se quita la fracción de la gestión en curso, cortando (26,56 → 26). Lo cumplido, lo tomado y los medios días quedan tal cual.</li>
+<li>Antes del año lo disponible no incluye lo que va ganando, así que no se le quita nada.</li>
+<li>El dinero (vale hoy, valor de los saldos, finiquito) usa siempre lo exacto.</li>
+<li>De entrada lo dice la Configuración › B; en cada pantalla, «Ver en» lo cambia mientras se navega.</li>
+</ul>
+
+<h2>Quién aprueba</h2>
+<p>RRHH; su jefe inmediato y después RRHH; o una cadena de 1 a 5 pasos (jefe inmediato, jefe del jefe, RRHH, un cargo o una persona). El jefe sale de Organización (el cargo al que reporta). <b>Un paso sin nadie (cargo vacante) se salta.</b> Si uno rechaza, termina ahí y la persona lee el motivo. En el prototipo, RRHH registra la respuesta de cada paso («en nombre de»). Si la Configuración no deja pedir más de lo que se tiene, no se puede aprobar; si lo deja, queda como excepción.</p>
+
+<h2>La programación y el vencimiento</h2>
+<p>Una programada aprobada la confirma la persona desde el celular. Si no la confirma, se anula sola <b>N días antes del inicio</b> (de fábrica, 7) y los días vuelven al saldo; queda el evento «Vencimiento». Programar por lote: la plantilla trae a las personas con su código (C-001), la revisión no guarda nada hasta importar y marca las filas con error (fecha pasada, se cruza con otra vacación o con otra fila, sin días hábiles…) o con aviso (pide más que su saldo, antes del año).</p>
+
+<h2>Los reportes</h2>
+<table>
+<tr><th>Reporte</th><th>Formatos</th></tr>
+<tr><td>Saldos a una fecha (con o sin detalle por gestión)</td><td>Excel · PDF</td></tr>
+<tr><td>Kárdex por persona (una o todas; Excel con una hoja por persona)</td><td>PDF · Excel</td></tr>
+<tr><td>Vacaciones en un período</td><td>Excel</td></tr>
+<tr><td>Cronograma (quién sale cada mes)</td><td>PDF · Excel</td></tr>
+<tr><td>Cumplimiento del plan, con semáforo</td><td>Excel · PDF</td></tr>
+<tr><td>Valor de los saldos (saldo × haber ÷ 30)</td><td>Excel</td></tr>
+<tr><td>Papeletas de un período</td><td>PDF</td></tr>
+</table>
+
+<h2>La app del celular</h2>
+<ul>
+<li>Mis vacaciones: lo que le queda (como diga la Configuración › B), lo aprobado por tomar y lo pedido, los días por gestión.</li>
+<li><b>Por confirmar</b>: lo que RRHH programó, con Confirmar o «No puedo» (con motivo; RRHH lo lee).</li>
+<li><b>Solicitar vacaciones</b> (si la Configuración lo permite): calendario de rango, medio día solo si la empresa lo deja, días y retorno, cómo queda el saldo, comentario. Si pide más de lo que tiene, avisa; si la empresa no lo permite, no deja enviar. No deja pedir sobre otra vacación.</li>
+<li><b>Mis solicitudes</b>: el estado de cada una, cancelar mientras está por aprobar y el motivo si se la rechazaron.</li>
+</ul>
+
+<h2>Aviso 26 · La escala, los feriados y el número de papeleta (11/12/2026)</h2>
+<p>Israel probó el aviso 23 el 11/12/2026 y pidió que los feriados y la escala se configuren: feriados «que sea parametrizable para rrhh o el usuario»; escala «en configuración debe estar la escala de vacaciones y que sea parametrizable». Con la escala configurable ya no hace falta confirmarla con Fabiola: cada empresa pone su regla.</p>
+
+<h3>La escala (Configuración › A · Días por año)</h3>
+<p>Se ve como la tabla del decreto que Israel dejó en la bandeja el 11/12 («puede ser algo como eso»).</p>
+<table>
+<tr><th>Años cumplidos de trabajo (gestión)</th><th>La ley: D.S. 17288 del 18/03/1980, art. 1.º</th></tr>
+<tr><td>De 1 a 2, de 2 a 3, de 3 a 4, de 4 a 5 (gestiones 1.ª a 4.ª)</td><td>15 días hábiles</td></tr>
+<tr><td>De 5 a 6 … de 9 a 10 (gestiones 5.ª a 9.ª)</td><td>20 días hábiles</td></tr>
+<tr><td>De 10 adelante (10.ª gestión y las siguientes)</td><td>30 días hábiles</td></tr>
+</table>
+<table>
+<tr><th>Qué</th><th>Regla</th></tr>
+<tr><td>Cómo se ve</td><td>Sin la norma arriba (Israel la pidió quitar). Una fila por año cumplido, con la columna «La ley» (en negrita donde cambia) y la columna «Su empresa», editable. Cada fila es una gestión: la de «5 a 6 años cumplidos» es la 5.ª, la que se gana al cumplir 5 años.</td></tr>
+<tr><td>De fábrica</td><td>La de la ley, que coincide con la del Salar (foto F48). El decreto confirma la 10.ª gestión, que antes estaba «por analogía». «Volver a la de la ley» la repone.</td></tr>
+<tr><td>Más, nunca menos</td><td>La empresa puede dar más días («+5 sobre la ley»), nunca menos: la fila se pone en rojo y no deja guardar.</td></tr>
+<tr><td>Más años</td><td>«+ Agregar un año» extiende la tabla para dar más desde cierta antigüedad (por ejemplo, 35 días desde los 15 años); «Quitar el último año» la acorta (nunca menos de 10 filas).</td></tr>
+<tr><td>Cómo se guarda</td><td>En tramos (desde qué gestión, cuántos días). La pantalla los muestra año por año.</td></tr>
+<tr><td>Antes de guardar</td><td>Dice cuántas personas cambian de saldo y cuánto suman los saldos antes y después.</td></tr>
+<tr><td>Al guardar</td><td>Se recalcula lo ganado de todas las gestiones: saldo, kárdex (y su nota al pie), app y finiquito. Lo usado no cambia. Queda en el historial y se puede deshacer.</td></tr>
+<tr><td>No se puede guardar</td><td>Si un tramo empieza antes o igual que el anterior, o tiene 0 días.</td></tr>
+</table>
+
+<h3>Los feriados (Configuración › A · Feriados)</h3>
+<table>
+<tr><th>Qué</th><th>Regla</th></tr>
+<tr><td>El calendario</td><td>Por año, con fecha, nombre y alcance (Nacional, Departamental o De la empresa). Se agregan (una fecha no se repite) y se quitan. De fábrica, los nacionales de Bolivia de 2026 y 2027. Carnaval, Viernes Santo y Corpus Christi cambian cada año, y un feriado trasladado por decreto se corrige aquí.</td></tr>
+<tr><td>Al elegir fechas</td><td>En Registrar, Programar, por lote, el celular y los ejemplos, Souly marca los feriados que caen («Feriado · Navidad · no se cuenta»), no los cuenta y el retorno los salta, también los que caen después de «hasta».</td></tr>
+<tr><td>Lo ya cargado</td><td>Cada vacación guarda sus feriados. Cambiar el calendario después no la toca.</td></tr>
+<tr><td>Quién marca o desmarca</td><td>Configuración › A: <b>RRHH</b>, al registrar, programar y revisar (de fábrica); <b>RRHH y también el colaborador</b> al pedir; o <b>nadie</b>, y vale solo el calendario.</td></tr>
+<tr><td>Al revisar una solicitud</td><td>«Así se cuentan los días», debajo de la papeleta. Mientras está por aprobar, RRHH marca o desmarca un día; los días, el retorno y «Para decidir» se corrigen solos, con «Deshacer», y el historial guarda «Corrección de días: 4 → 3 días».</td></tr>
+<tr><td>En el celular</td><td>Los feriados llevan un punto y la leyenda del mes. La cuenta dice qué feriado no se contó; «Ver día por día» deja marcar uno si la Configuración lo permite al colaborador.</td></tr>
+</table>
+<div class="nota"><b>Ejemplo.</b> Mario pide del lun 28/12/2026 al vie 01/01/2027: 4 días, porque el 01/01 es Año Nuevo, y vuelve el lun 04/01. Andrés pide del mié 23/12 al vie 25/12: 2 días, y vuelve el lun 28/12.</div>
+
+<h3>El número de papeleta</h3>
+<p>Toda vacación lleva un N° único por empresa y año («2026-0012»), venga del celular, de Registrar, de Programar o del Excel. Se pone al crearla, con el año de ese día. Una anulada o rechazada conserva el suyo: no se reusa. Las guardadas antes sin número lo reciben una sola vez, por orden de creación. Todas las vacaciones tiene la columna N°.</p>
+
+<h3>Otros ajustes de la revisión</h3>
+<ul>
+<li><b>App:</b> arriba dice siempre «Mis días disponibles». Antes del año, 0, y aparte «Va ganando N días: podrá usarlos desde el dd/mm/aaaa». Antes decía «Va ganando 12» arriba y «Le quedan 0» al pedir, y se leía como una contradicción.</li>
+<li><b>Programación:</b> «N personas sin programar · Ver quiénes ›» abre el filtro «Sin programar (N)», con saldo y «Programar ›». Antes listaba nombres sueltos, que se repetían. Plurales correctos («1 confirmada»).</li>
+<li><b>Cumplimiento del plan:</b> abre en el año del plan (desde octubre, el siguiente), también desde Programación. Si el año elegido no tiene nada, ofrece el que sí tiene.</li>
+<li><b>Todas las vacaciones:</b> Tipo pasa a la columna Días («medio día» debajo) y «Ver ›» ya no se corta.</li>
+</ul>
+
+<h3>La Configuración no se cambia por un clic</h3>
+<p>Israel, 11/12: «que las cosas no sean tan fáciles de cambiar, recuerda es configuración».</p>
+<table>
+<tr><th>Qué</th><th>Regla</th></tr>
+<tr><td>Al abrir</td><td>Solo para leer. Los valores se ven; los botones de editar no. Las pestañas de los años de feriados sí andan.</td></tr>
+<tr><td>Cambiar</td><td>Cada sección (A a E) tiene «Cambiar». Una sección a la vez: las demás quedan grises y bloqueadas. Abajo, fijo: «N cambios sin guardar · Cancelar · Revisar y guardar».</td></tr>
+<tr><td>Revisar</td><td>Un paso aparte: lo que cambia (antes → después), cuántas personas cambian de saldo si es la escala y el <b>motivo obligatorio</b> (al menos 10 letras). En A, además, «Entiendo que esto cambia cómo se cuentan las vacaciones de toda la empresa…».</td></tr>
+<tr><td>Historial</td><td>Cuándo, quién, la sección con lo que cambió y «Por qué». «Deshacer» en el aviso, como antes.</td></tr>
+</table>
+
+<h2>Datos de ejemplo</h2>
+<p>«Datos de la demo › Vacaciones de ejemplo» carga, sobre los siete casos de Remuneración y con fechas que salen de hoy: tres pedidas desde el celular por aprobar, una rechazada con motivo, programadas por confirmar, confirmadas y por aprobar, algunas ya tomadas y dos saldos al empezar en Souly. Cargarlo de nuevo reemplaza solo lo suyo. Desde el aviso 26, los días se cuentan con el calendario de feriados (Mario pide sobre el 1 de enero; Lucía, la semana de Carnaval) y todas llevan N° de papeleta.</p>
+
+<h2>Por decidir</h2>
+<ol>
+<li><b>¿Quién puede cambiar la Configuración?</b> Saldrá de la sección especial de roles y permisos, que se diseña después (Israel, 11/12). Mientras tanto, cualquiera con acceso a la pantalla, con motivo.</li>
+<li>Días enteros: ¿se corta o se baja a medio día? El prototipo corta.</li>
+<li>¿Desde cuándo vence una programada sin confirmar? (en el Salar, «30 días»). El prototipo: N días antes del inicio.</li>
+<li>¿Desde dónde aprueba cada paso de la cadena (celular, web o los dos)?</li>
+<li><s>Feriados: ¿Souly tendrá el calendario nacional y departamental?</s> Resuelto en el aviso 26: cada empresa tiene su calendario, con los nacionales de fábrica. Queda por decidir si un feriado departamental se aplica por sucursal o por departamento de la persona, y quién carga el calendario nacional cada año.</li>
+<li>Cambiar la escala: el prototipo recalcula todas las gestiones, también las pasadas. ¿O debería valer desde una fecha, como la escala del bono de antigüedad?</li>
+<li>El año del N° de papeleta: el del día en que se crea (prototipo) o el de la vacación.</li>
+<li>Vacaciones colectivas: después.</li>
+<li>¿Los reportes de Vacaciones también van en Remuneración › Reportes?</li>
+</ol>
+<p>Casos de QA: CU-REM-276 a 287 y, del aviso 26, CU-REM-307 a 313 (FL-REM-16 y FL-REM-21). Avisos 23 y 26 en <code>entrega-1-TI/CAMBIOS-para-TI.md</code>.</p>
+</body>
+</html>

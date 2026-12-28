@@ -142,7 +142,7 @@ export default function ConfiguracionBoleta() {
       </div>
 
       <div className="bl-conf-der">
-        <div className="bl-tabs" role="tablist">
+        <div className="ap-carpeta-tabs" role="tablist" aria-label="Vista previa">
           {[['pdf', 'Boleta'], ['mail', 'Correo'], ['cel', 'En el celular']].map(([k, t]) => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t}</button>
           ))}

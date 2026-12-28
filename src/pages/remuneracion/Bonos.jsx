@@ -6,6 +6,7 @@ import { useUser } from '../../context/UserContext'
 import { ESCALA_INICIAL, escalaVigenteEn, hastaDe, MULTIPLICADOR_INICIAL, multiplicadorVigenteEn } from '../../data/remuneracion/bonos'
 import { SMN_INICIAL, smnVigenteEn } from '../../data/remuneracion/parametrosGenerales'
 import CabeceraParametros from './CabeceraParametros'
+import { GrupoAjustes } from '../asistenciaPro/comunes'
 import { FilaParametro, PanelParametro, Revision, Historial } from './PanelParametro'
 import { bs, pct, fecha, hoyISO, SALTO, usePlanillasCerradas, useAviso, filasDeLista } from './parametrosComunes'
 
@@ -194,18 +195,13 @@ export default function Bonos() {
   return (
     <div className="content-scroll">
       <CabeceraParametros>
-        Los bonos de ley, que suman al total ganado. Por ahora el de antigüedad. Los que la empresa decide pagar están en el menú Bonos › Bonos de la empresa.
-      </CabeceraParametros>
-
-      <div className="pg-grupos">
-        <section className="pg-grupo">
-          <h2 className="pg-grupo-tit">Bono de antigüedad</h2>
-          <div className="pg-lista">
+        <GrupoAjustes titulo="Bono de antigüedad" desc="Lo obliga la ley y suma al total ganado. Los bonos de la empresa están en el menú Bonos." contar={false}>
             {/* La base va primero porque es de lo que cuelga la escala: sin saber sobre cuánto se
                 aplica el porcentaje, la escala son ocho números sueltos. */}
             <FilaParametro
               nombre="Base del bono de antigüedad"
-              desc="Sobre cuánto se aplica el porcentaje de la escala: varios salarios mínimos, no el sueldo de la persona."
+              desc="Sobre cuánto se aplica el porcentaje de la escala."
+              ayuda="Son varios salarios mínimos, no el sueldo de la persona."
               valor={`Bs ${bs(base)}`}
               detalle={`${vigente.valor} salarios mínimos de Bs ${bs(minimo.valor)}`}
               proximo={proximo ? `Desde el ${fecha(proximo.desde)}: ${textoBase(proximo.valor)}` : smnProx && `Desde el ${fecha(smnProx.desde)}: Bs ${bs(vigente.valor * smnProx.valor)}, por el mínimo de Bs ${bs(smnProx.valor)}`}
@@ -220,9 +216,8 @@ export default function Bonos() {
               onCambiar={() => abrir('escala')}
               debajo={tablaEscala}
             />
-          </div>
-        </section>
-      </div>
+        </GrupoAjustes>
+      </CabeceraParametros>
 
       {panel && (
         <PanelParametro

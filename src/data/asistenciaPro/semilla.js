@@ -13,7 +13,7 @@ export const LLAVES = {
 export const PARAMETROS_FABRICA = {
   generales: {
     // Procesamiento
-    sinMarcacion: 'falta', // falta · media · cuarto · atraso
+    marcaIncompleta: 'falta', // con una sola marca en un tramo: falta · horario (se completa) · nada
     minEntreMarcaciones: 3,
     minMinutosHE: 0,
     toleranciaValidacionHE: 10,
@@ -26,7 +26,8 @@ export const PARAMETROS_FABRICA = {
     diasLimiteRevision: 1,
     colaboradorVe: { programado: true, efectivo: true, he: true },
     // Marcación virtual
-    virtualDiasPrevios: 2, virtualDistancia: 50,
+    // (17 dic 2026) «Días previos visibles» de SALAR no se replica: el colaborador ve todo su historial.
+    virtualDistancia: 50,
     // Importación a planilla
     planilla: { faltas: true, atrasos: true, he: true, rn: true },
   },
@@ -69,6 +70,40 @@ export const HORARIOS_FABRICA = [
     dias: { 1: NOCHE, 2: NOCHE, 3: NOCHE, 4: NOCHE, 5: [], 6: [], 7: NOCHE } },
 ]
 
+/* MÁS HORARIOS PARA LA DEMO (24 dic 2026): así se ve el catálogo de una empresa con más de veinte
+   (páginas, buscador, inactivos, nombres largos, semanas disparejas). No los usa ningún grupo, para
+   no mover las marcaciones ni los cierres de ejemplo; y son «restringidos»: los asigna RR.HH. y no
+   aparecen al pedir un cambio de horario desde el celular. */
+const semana = (dias, js) => Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map(d => [d, dias.includes(d) ? js : []]))
+const LV = [1, 2, 3, 4, 5], LS = [...LV, 6]
+const corrido = (ini, fin) => [J(ini, fin, { valorFalta: 1, ventSalFin: 300 })]
+const partido = (a, b, c, d) => [J(a, b), J(c, d, { ventSalFin: 300 })]
+const demo = (codigo, nombre, dias, extra = {}) => ({ ...cabecera, id: `h-demo-${codigo.toLowerCase()}`, codigo, nombre, descripcion: '', restringido: true, dias, ...extra })
+
+export const HORARIOS_DEMO = [
+  demo('ADM40', 'Administrativo 40 h', semana(LV, partido('08:30', '12:30', '14:00', '18:00')), { toleranciaAtraso: 5 }),
+  demo('ADMC', 'Administrativo horario continuo', semana(LV, [J('08:00', '16:30', { valorFalta: 1, ventSalFin: 300, descanso: { hab: true, min: 30, desde: '12:00', hasta: '14:00' } })]), { toleranciaAtraso: 10 }),
+  demo('ATC-M', 'Atención al cliente mañana', semana(LS, corrido('07:00', '14:00'))),
+  demo('ATC-T', 'Atención al cliente tarde', semana(LS, corrido('14:00', '21:00')), { rn: true }),
+  demo('CAJ', 'Cajas fin de semana', semana([5, 6, 7], corrido('10:00', '18:00'))),
+  demo('CHO', 'Choferes de reparto', { ...semana(LV, partido('06:30', '11:30', '12:30', '15:30')), 6: corrido('06:30', '12:30') }),
+  demo('DOC', 'Docentes por horas', { 1: corrido('08:00', '12:00'), 2: corrido('14:00', '18:00'), 3: corrido('08:00', '12:00'), 4: partido('08:00', '10:00', '16:00', '19:00'), 5: [], 6: corrido('09:00', '12:00'), 7: [] }),
+  demo('GUA-D', 'Guardia de día', semana([1, 2, 3, 4], corrido('07:00', '19:00')), { regionales: ['reg-oriente'] }),
+  demo('GUA-N', 'Guardia de noche', semana([5, 6, 7], corrido('19:00', '07:00')), { rn: true, regionales: ['reg-oriente'] }),
+  demo('LAC', 'Horario de lactancia', semana(LV, partido('09:00', '12:30', '14:00', '17:30'))),
+  demo('LIM', 'Limpieza de madrugada', semana(LS, corrido('04:00', '10:00')), { rn: true }),
+  demo('MAN', 'Mantenimiento de planta y equipos de refrigeración', semana(LS, partido('07:00', '12:00', '13:00', '16:00'))),
+  demo('MED', 'Medio tiempo mañana', semana(LV, corrido('08:00', '12:00'))),
+  demo('MET', 'Medio tiempo tarde', semana(LV, corrido('14:00', '18:00'))),
+  demo('PAS', 'Pasantes', semana([1, 3, 5], [J('09:00', '13:00', { valorFalta: 1, flexible: true })])),
+  demo('PRO-1', 'Producción turno 1', semana(LS, corrido('06:00', '14:00')), { regionales: ['reg-oriente', 'reg-valles'] }),
+  demo('PRO-2', 'Producción turno 2', semana(LS, corrido('14:00', '22:00')), { rn: true, regionales: ['reg-oriente', 'reg-valles'] }),
+  demo('PRO-3', 'Producción turno 3', semana(LS, corrido('22:00', '05:00')), { rn: true, regionales: ['reg-oriente', 'reg-valles'] }),
+  demo('TIE', 'Tienda todos los días', { ...semana(LS, corrido('10:00', '17:00')), 7: corrido('10:00', '15:00') }),
+  demo('VER', 'Horario de verano 2025', semana(LV, corrido('07:00', '15:00')), { estado: 'inactivo' }),
+  demo('INV', 'Inventario anual 2025', semana([6, 7], partido('08:00', '13:00', '14:00', '18:00')), { estado: 'inactivo' }),
+]
+
 /* LOS PERÍODOS: cada uno lleva el nombre del mes de la planilla y cubre el mes anterior, como en
    SALAR («Noviembre 2026» = 01/10 – 31/10). */
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
@@ -78,7 +113,37 @@ export function periodoDeMes(anio, mes /* 1–12, el mes trabajado */) {
   const mm = String(mes).padStart(2, '0')
   return { id: `${sig.a}-${String(sig.m).padStart(2, '0')}`, nombre: `${MESES[sig.m - 1]} ${sig.a}`, inicio: `${anio}-${mm}-01`, fin: `${anio}-${mm}-${ultimo}`, regionales: [] }
 }
-export const PERIODOS_FABRICA = [periodoDeMes(2026, 9), periodoDeMes(2026, 10), periodoDeMes(2026, 11), periodoDeMes(2026, 12)]
+/* La demo simula que el sistema funciona desde enero de 2025: un período por mes, de «Enero 2025»
+   (diciembre de 2024 trabajado) a «Enero 2027» (diciembre de 2026, todavía sin procesar). */
+export const PERIODOS_FABRICA = Array.from({ length: 25 }, (_, i) => periodoDeMes(2024 + Math.floor((i + 11) / 12), ((i + 11) % 12) + 1))
+
+/* LOS CIERRES DE LA DEMO, para ver casos distintos: todo lo viejo cerrado; «Diciembre 2026» a medias
+   (una regional cerrada, otra en revisión, otra sin procesar); «Noviembre 2026» con una regional que
+   quedó en revisión; dos cierres que se reabrieron y se volvieron a cerrar (Agosto 2025 y Marzo 2026);
+   «Enero 2027» todavía sin procesar. Con más de tres regionales, el patrón se repite. */
+export function procesosDemo(periodos, regionales, quien = 'Juan Pérez Gómez') {
+  const dia = (iso, d) => { const t = new Date(`${iso}T12:00:00Z`); t.setUTCDate(t.getUTCDate() + d); return t.toISOString().slice(0, 10) }
+  const h = (iso, hora, texto, extra = {}) => ({ texto, por: quien, cuando: `${iso}T${hora}:00`, ...extra })
+  const casos = { '2026-12': ['cerrado', 'revision', 'no_iniciado'], '2026-11': ['cerrado', 'revision', 'cerrado'] }
+  const reabierto = { '2025-08': 2, '2026-03': 1 }
+  const out = {}
+  for (const p of periodos) {
+    if (p.id >= '2027-01') continue
+    regionales.forEach((r, i) => {
+      const estado = casos[p.id]?.[i % 3] ?? 'cerrado'
+      if (estado === 'no_iniciado') return
+      const proc = dia(p.fin, 3 + (i % 3)), cerr = dia(p.fin, 6 + (i % 3))
+      const historial = [h(proc, '09:40', 'Procesó')]
+      if (estado === 'cerrado') {
+        historial.push(h(cerr, '17:10', 'Cerró'))
+        if (reabierto[p.id] === i % 3) historial.push(h(dia(cerr, 3), '10:05', 'Reabrió', { motivo: 'Faltaba cargar un permiso con certificado de la CNS.' }), h(dia(cerr, 3), '10:20', 'Volvió a procesar'), h(dia(cerr, 4), '16:45', 'Cerró'))
+      }
+      const ultimoCierre = [...historial].reverse().find(x => x.texto === 'Cerró')
+      out[`${p.id}|${r.id}`] = { estado, procesadoEl: historial[0].cuando, procesadoPor: quien, ...(estado === 'cerrado' ? { cerradoEl: ultimoCierre.cuando, cerradoPor: quien, resumen: null } : {}), historial }
+    })
+  }
+  return out
+}
 
 /* FERIADOS DE BOLIVIA. Fijos (se repiten cada año) y ocasionales (los de fecha móvil y los
    departamentales, que solo valen en su regional). */
@@ -90,6 +155,13 @@ export const FERIADOS_FABRICA = {
     { dia: '12-25', nombre: 'Navidad' },
   ],
   ocasionales: [
+    { id: 'f-carn1-25', fecha: '2025-03-03', nombre: 'Carnaval', naturaleza: 'nacional', regionales: [] },
+    { id: 'f-carn2-25', fecha: '2025-03-04', nombre: 'Carnaval', naturaleza: 'nacional', regionales: [] },
+    { id: 'f-vsanto-25', fecha: '2025-04-18', nombre: 'Viernes Santo', naturaleza: 'nacional', regionales: [] },
+    { id: 'f-corpus-25', fecha: '2025-06-19', nombre: 'Corpus Christi', naturaleza: 'nacional', regionales: [] },
+    { id: 'f-lpz-25', fecha: '2025-07-16', nombre: 'Aniversario de La Paz', naturaleza: 'departamental', regionales: ['reg-occidente'] },
+    { id: 'f-cbb-25', fecha: '2025-09-14', nombre: 'Aniversario de Cochabamba', naturaleza: 'departamental', regionales: ['reg-valles'] },
+    { id: 'f-scz-25', fecha: '2025-09-24', nombre: 'Aniversario de Santa Cruz', naturaleza: 'departamental', regionales: ['reg-oriente'] },
     { id: 'f-carn1', fecha: '2026-02-16', nombre: 'Carnaval', naturaleza: 'nacional', regionales: [] },
     { id: 'f-carn2', fecha: '2026-02-17', nombre: 'Carnaval', naturaleza: 'nacional', regionales: [] },
     { id: 'f-vsanto', fecha: '2026-04-03', nombre: 'Viernes Santo', naturaleza: 'nacional', regionales: [] },
@@ -120,7 +192,7 @@ export function gruposDemo(personas, regionales) {
     const resto = deAca.filter(p => !noche.includes(p) && !ventas.includes(p))
     const g = (sufijo, nombre, lista, horarioId) => lista.length && grupos.push({
       id: `g-${r.id}-${sufijo}`, nombre: `${nombre} ${r.nombre}`, regionalId: r.id, miembros: lista.map(p => p.id),
-      asignaciones: [{ id: `a-${r.id}-${sufijo}`, horarioId, desde: '2026-01-01', hasta: null }],
+      asignaciones: [{ id: `a-${r.id}-${sufijo}`, horarioId, desde: '2025-01-01', hasta: null }],
     })
     g('adm', 'Administrativos', resto, 'h-adm48')
     g('com', 'Comerciales', ventas, 'h-com40')

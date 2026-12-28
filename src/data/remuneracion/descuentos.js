@@ -107,20 +107,27 @@ export function llevaTope(c) {
 }
 
 /* EL APORTE A LA GESTORA, COMPONENTE POR COMPONENTE (el laboral y, con sus componentes, el
-   patronal): cada uno sobre su base (la topada o el total
-   ganado entero). El total es la suma sin redondear, redondeada una sola vez; el desglose
-   redondea cada parte y deja que la última absorba la diferencia, para que sumen lo descontado.
-   Por debajo del techo las dos bases son iguales y el resultado es el de siempre: total × 12,71 %. */
+   patronal): cada uno sobre su base (la topada o el total ganado entero).
+
+   EL REDONDEO (16/12/2026, decisión de Israel con TI): CADA COMPONENTE SE REDONDEA AL CENTAVO POR
+   SEPARADO Y EL TOTAL ES SU SUMA. Antes el total se redondeaba una sola vez y el último componente
+   absorbía la diferencia: con Bs 16.495, la comisión y el aporte solidario (0,5 % cada uno, 82,475)
+   quedaban en 82,48 y 82,47. Ahora quedan los dos en 82,48 y el total da 2.096,52, no 2.096,51.
+   Por qué: es lo que construyó TI, es como ya calculaba el retroactivo (D6, la planilla de 2025 de
+   Fabiola) y cada línea de la boleta se comprueba con una calculadora. Puede dar 1 o 2 centavos
+   distintos del total × 12,71 %.
+
+   ⚠️ PENDIENTE: confirmarlo con Fabiola (cómo redondea la Gestora). Y si una empresa pide otro
+   método, A FUTURO puede ser una opción en Parámetros › Descuentos de ley («Redondeo del aporte a
+   la Gestora»): por eso el redondeo está solo acá. Hoy no existe la opción. */
 export function aporteGestora(totalGanado, techo, componentes) {
   const topada = Math.min(totalGanado, techo)
   const partes = componentes.map(c => {
     const base = llevaTope(c) ? topada : totalGanado
     return { nombre: c.nombre, pct: Number(c.pct), conTope: llevaTope(c), base, exacto: base * Number(c.pct) / 100 }
   })
-  const r2 = redondear
-  const total = r2(partes.reduce((a, x) => a + x.exacto, 0))
-  const montos = partes.map(x => r2(x.exacto))
-  if (montos.length) montos[montos.length - 1] = r2(total - montos.slice(0, -1).reduce((a, b) => a + b, 0))
+  const montos = partes.map(x => redondear(x.exacto))
+  const total = redondear(montos.reduce((a, b) => a + b, 0))
   return { total, partes: partes.map((x, i) => ({ ...x, monto: montos[i] })) }
 }
 

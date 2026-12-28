@@ -157,7 +157,7 @@
     "pctBono": 11,
     "bono": 1089,
     "totalGanado": 4589,
-    "gestora": 583.26,
+    "gestora": 583.27,
     "partesGestora": [
      {
       "nombre": "Renta de vejez",
@@ -185,15 +185,15 @@
       "pct": 0.5,
       "conTope": false,
       "base": 4589,
-      "monto": 22.94
+      "monto": 22.95
      }
     ],
     "solidario": 0,
     "rcIva": 0,
-    "descuentos": 583.26,
-    "liquido": 4005.74,
+    "descuentos": 583.27,
+    "liquido": 4005.73,
     "anticipoMonto": 0,
-    "aPagar": 4005.74,
+    "aPagar": 4005.73,
     "cajaPatronal": 458.9,
     "patronalGestora": 330.87,
     "partesPatronal": [
@@ -235,7 +235,7 @@
     "pctBono": 5,
     "bono": 495,
     "totalGanado": 6295,
-    "gestora": 800.09,
+    "gestora": 800.1,
     "partesGestora": [
      {
       "nombre": "Renta de vejez",
@@ -263,15 +263,15 @@
       "pct": 0.5,
       "conTope": false,
       "base": 6295,
-      "monto": 31.47
+      "monto": 31.48
      }
     ],
     "solidario": 0,
     "rcIva": 0,
-    "descuentos": 800.09,
-    "liquido": 5494.91,
+    "descuentos": 800.1,
+    "liquido": 5494.9,
     "anticipoMonto": 0,
-    "aPagar": 5494.91,
+    "aPagar": 5494.9,
     "cajaPatronal": 629.5,
     "patronalGestora": 453.87,
     "partesPatronal": [
@@ -658,7 +658,7 @@
     "pctBono": 0,
     "bono": 0,
     "totalGanado": 13667,
-    "gestora": 1737.08,
+    "gestora": 1737.09,
     "partesGestora": [
      {
       "nombre": "Renta de vejez",
@@ -686,17 +686,17 @@
       "pct": 0.5,
       "conTope": false,
       "base": 13667,
-      "monto": 68.33
+      "monto": 68.34
      }
     ],
     "solidario": 7.67,
     "rcIva": 262.89,
-    "descuentos": 2007.64,
-    "liquido": 11659.36,
+    "descuentos": 2007.65,
+    "liquido": 11659.35,
     "anticipoMonto": 0,
-    "aPagar": 11659.36,
+    "aPagar": 11659.35,
     "cajaPatronal": 1366.7,
-    "patronalGestora": 985.39,
+    "patronalGestora": 985.4,
     "partesPatronal": [
      {
       "nombre": "Riesgo profesional",
@@ -711,7 +711,7 @@
      {
       "nombre": "Aporte patronal solidario",
       "pct": 3.5,
-      "monto": 478.34
+      "monto": 478.35
      }
     ]
    },
@@ -814,7 +814,7 @@
     "pctBono": 5,
     "bono": 495,
     "totalGanado": 6495,
-    "gestora": 825.51,
+    "gestora": 825.52,
     "partesGestora": [
      {
       "nombre": "Renta de vejez",
@@ -842,15 +842,15 @@
       "pct": 0.5,
       "conTope": false,
       "base": 6495,
-      "monto": 32.47
+      "monto": 32.48
      }
     ],
     "solidario": 0,
     "rcIva": 0,
-    "descuentos": 825.51,
-    "liquido": 5669.49,
+    "descuentos": 825.52,
+    "liquido": 5669.48,
     "anticipoMonto": 1800,
-    "aPagar": 3869.49,
+    "aPagar": 3869.48,
     "cajaPatronal": 649.5,
     "patronalGestora": 468.29,
     "partesPatronal": [

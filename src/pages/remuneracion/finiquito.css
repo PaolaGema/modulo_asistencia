@@ -1,0 +1,109 @@
+/* FINIQUITO Y QUINQUENIO (08/12/2026): lo que agregó la maqueta «Flujos mejorados». Prefijo fq-. */
+.fq-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.fq-kpis > div { background: var(--surface-card); border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.fq-kpis b { font-size: 22px; color: var(--text-heading); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.fq-kpis span { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+.fq-kpis small { font-size: 12px; color: var(--text-muted); }
+.fq-kpis .rojo { border-color: #E8B4AE; background: #FDF1EF; } .fq-kpis .rojo b { color: #B3261E; }
+.fq-kpis .ambar { border-color: rgba(245,158,11,.45); background: #fff7e6; } .fq-kpis .ambar b { color: #B45309; }
+.fq-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.fq-plazo { display: inline-flex; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--surface-hover); color: var(--text-muted); white-space: nowrap; }
+.fq-plazo.rojo { background: #FDF1EF; color: #B3261E; } .fq-plazo.ambar { background: #fff7e6; color: #B45309; }
+.fq-paso { font-size: 12.5px; } .fq-paso b { color: var(--text-heading); }
+
+/* Página con columna lateral */
+.fq-det { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+.fq-lado { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 12px; }
+.fq-lado .cfg-card { margin: 0; }
+.fq-per { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.fq-per b { font-size: 15px; color: var(--text-heading); }
+.fq-dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 12.5px; margin: 0; }
+.fq-dl dt { color: var(--text-muted); } .fq-dl dd { margin: 0; color: var(--text-heading); font-weight: 600; text-align: right; }
+.fq-plazo-caja { border-radius: 10px; padding: 10px 12px; background: var(--surface-hover); font-size: 12.5px; color: var(--text-muted); }
+.fq-plazo-caja b { display: block; font-size: 14px; color: var(--text-heading); }
+.fq-plazo-caja.ambar { background: #fff7e6; } .fq-plazo-caja.ambar b { color: #B45309; }
+.fq-plazo-caja.rojo { background: #FDF1EF; } .fq-plazo-caja.rojo b { color: #B3261E; }
+.fq-lado h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); }
+
+/* El finiquito, ordenado como el formulario */
+.fq-rom { display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: 0 6px; margin-right: 8px; border-radius: 6px; background: var(--navy, #0C2D40); color: #fff; font-size: 11.5px; font-weight: 700; vertical-align: 1px; }
+.fq-tc { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.fq-tc th, .fq-tc td { padding: 7px 10px; border-bottom: 1px solid var(--border-soft); text-align: right; }
+.fq-tc th { font-size: 11.5px; color: var(--text-muted); font-weight: 600; background: var(--surface-hover); }
+.fq-tc th small { display: block; font-weight: 400; }
+.fq-tc th:first-child, .fq-tc td:first-child { text-align: left; }
+.fq-tc tr.tot td { font-weight: 700; border-top: 2px solid var(--border-soft); }
+.fq-tc input { width: 110px; height: 30px; border: 1px solid var(--border-soft); border-radius: 8px; padding: 0 8px; text-align: right; font: inherit; }
+.fq-prom { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: var(--green-tint, #F3FFF9); font-size: 13.5px; }
+.fq-prom b.gr { font-size: 18px; color: var(--text-heading); }
+.fq-renglon { display: grid; grid-template-columns: 30px minmax(0, 1fr) 120px 230px; gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--border-soft); font-size: 13px; }
+.fq-renglon .let { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: var(--surface-hover); font-weight: 700; font-size: 12px; color: var(--text-heading); }
+.fq-renglon .m { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-heading); }
+.fq-renglon .m.cero { color: var(--text-muted); font-weight: 500; }
+.fq-renglon .f { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.fq-renglon .ctl { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; font-size: 12.5px; }
+.fq-renglon .ctl select { max-width: 225px; }
+.fq-desg { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 12px; margin-top: 6px; font-size: 12px; color: var(--text-muted); max-width: 420px; }
+.fq-desg span:nth-child(3n) { text-align: right; color: var(--text-heading); font-variant-numeric: tabular-nums; }
+.fq-dato { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(59,130,246,.08); color: #1D4ED8; font-size: 12px; }
+.fq-subt { display: flex; justify-content: space-between; padding: 10px 0 2px; font-weight: 700; font-size: 13.5px; color: var(--text-heading); }
+.fq-liquido { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 14px; padding: 14px 16px; border-radius: 12px; background: var(--navy, #0C2D40); color: #fff; }
+.fq-liquido small { display: block; color: #A7C0CF; font-size: 12px; }
+.fq-liquido b { font-size: 24px; }
+.fq-liquido .lit { font-size: 11.5px; color: #DCE7EE; max-width: 420px; }
+
+/* Aprobar */
+.fq-cadena { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.fq-cadena li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: center; font-size: 13px; padding: 8px 10px; border-radius: 8px; background: var(--surface-hover); }
+.fq-cadena li.hecho svg { color: var(--green-fuerte); }
+.fq-cadena li.on { outline: 1px solid var(--green-fuerte); background: var(--surface-card); }
+
+/* El formulario y la carpeta */
+.fq-acc { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+.fq-carpeta { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.fq-carpeta li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 13px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-soft); }
+.fq-carpeta li.listo { background: var(--green-tint, #F3FFF9); border-color: rgba(0,135,90,.25); }
+.fq-carpeta li.listo > svg { color: var(--green-fuerte); }
+.fq-carpeta li small { display: block; color: var(--text-muted); font-size: 12px; }
+.fq-carpeta .de { font-size: 11.5px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+.fq-cuenta { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: 13px; }
+.fq-cuenta b { font-size: 16px; color: var(--text-heading); }
+.fq-campos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.fq-cierre { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
+.fq-cierre li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; }
+.fq-cierre svg { color: var(--green-fuerte); margin-top: 2px; }
+.fq-bloq { opacity: .55; }
+
+/* Registrar en pantalla entera */
+.fq-nuevo { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.fq-estima { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.fq-estima .grande { font-size: 26px; font-weight: 700; color: var(--text-heading); }
+.fq-estima .fila { display: flex; justify-content: space-between; gap: 10px; }
+.fq-estima .fila span:last-child { font-variant-numeric: tabular-nums; font-weight: 600; }
+.fq-pie { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+
+/* Quinquenio: la historia */
+.fq-hist { position: relative; height: 54px; margin: 18px 6px 26px; }
+.fq-hist .eje { position: absolute; left: 0; right: 0; top: 22px; height: 10px; border-radius: 6px; background: var(--surface-hover); }
+.fq-hist .tramo { position: absolute; top: 22px; height: 10px; border-radius: 6px; }
+.fq-hist .tramo.cobrado { background: #94A3B8; } .fq-hist .tramo.pide { background: #2563eb; } .fq-hist .tramo.suma { background: var(--green); }
+.fq-hist .marca { position: absolute; top: 0; transform: translateX(-50%); font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+.fq-hist .marca::after { content: ''; position: absolute; left: 50%; top: 16px; width: 1px; height: 22px; background: var(--border-dark, #cbd5e1); }
+/* En los bordes, la etiqueta se apoya hacia adentro para no salirse de la tarjeta (09/12). */
+.fq-hist .marca.ini { transform: none; } .fq-hist .marca.ini::after { left: 0; }
+.fq-hist .marca.fin { transform: translateX(-100%); } .fq-hist .marca.fin::after { left: auto; right: 0; }
+.fq-hist .lbl { position: absolute; top: 36px; transform: translateX(-50%); font-size: 11.5px; font-weight: 600; white-space: nowrap; color: var(--text-heading); }
+
+@media (max-width: 1100px) {
+  .fq-det, .fq-nuevo { grid-template-columns: 1fr; }
+  .fq-lado { position: static; }
+  .fq-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fq-renglon { grid-template-columns: 30px minmax(0, 1fr) 110px; }
+  .fq-renglon .ctl { grid-column: 2 / -1; }
+  .fq-campos { grid-template-columns: 1fr 1fr; }
+}
+.pll-tabla tr.rm-clic { cursor: pointer; }
+.fq-det > div { display: flex; flex-direction: column; gap: 12px; }
+.fq-det > div > .cfg-card, .fq-nuevo > div > .cfg-card { margin: 0; }
+.fq-nuevo > div { display: flex; flex-direction: column; gap: 12px; }
+.fq-lado .bc-respaldo { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-flex; }

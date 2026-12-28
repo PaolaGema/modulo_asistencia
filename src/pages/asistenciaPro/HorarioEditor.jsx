@@ -1,20 +1,78 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Plus, Trash2, CopyCheck } from 'lucide-react'
+import { ArrowLeft, Plus, Copy, CopyCheck, X } from 'lucide-react'
 import Desplegable from '../../components/layout/Desplegable'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
-import { nuevoId } from '../../data/asistenciaPro/util'
-import { NOMBRES_DIA, horasSemana, minutosJornada } from '../../data/asistenciaPro/horarios'
-import { Cabecera, Campo, Ajuste, Interruptor, Vacio, ConfirmarAccionModal } from './comunes'
+import { nuevoId, nombresTramos, fmtCuando, hoyPro } from '../../data/asistenciaPro/util'
+import { NOMBRES_DIA, horasSemana, minutosJornada, erroresSemana, valeEn, VENTANA_MINIMA } from '../../data/asistenciaPro/horarios'
+import { Cabecera, Carpeta, Campo, Ajuste, GrupoAjustes, Hora, Numero, Interruptor, Vacio, ConfirmarAccionModal } from './comunes'
 
 /* ── ASISTENCIA PRO › HORARIOS › EDITAR ────────────────────────────────────────────────────────
-   Cabecera arriba (reglas de todo el horario) y el detalle de lunes a domingo abajo. Cada día puede
-   tener una jornada continua o dos (H1/H2, con el almuerzo entre medio). La ventana dice cuánto
-   antes y cuánto después de la hora programada se acepta una marcación como de esa jornada. */
+   Arriba, cómo se reconoce (nombre, código, regionales). Abajo, carpetas como en Parámetros (la usuaria
+   eligió «La semana en una tabla», 24 dic 2026): SEMANA, un día por fila con su interruptor y hasta dos
+   tramos; REGLAS; MARCACIÓN Y DESCANSO, con los días iguales juntos; e HISTORIAL. La ventana dice cuánto
+   antes y cuánto después de la hora programada se acepta una marcación como de ese tramo. */
 
 const nuevaJornada = (inicio = '08:00', fin = '12:00') => ({ inicio, fin, flexible: false, obligatoria: true, ventIngIni: 180, ventIngFin: 180, ventSalIni: 180, ventSalFin: 180, descanso: { hab: false, min: 0 }, valorFalta: 0.5 })
-const VACIO = { codigo: '', nombre: '', descripcion: '', toleranciaAtraso: 0, toleranciaAdelanto: 0, tmHeEnt: 0, tmHeSal: 0, programarFeriados: false, rn: false, restringido: false, deteccionFalta: 'una', regionales: [], estado: 'activo', dias: { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [] } }
-const VALORES_FALTA = [{ valor: 0.25, etiqueta: '0,25 día' }, { valor: 0.5, etiqueta: '0,5 día' }, { valor: 1, etiqueta: '1 día' }]
+const DIAS = Object.keys(NOMBRES_DIA)
+/* CON QUÉ TURNO SE EMPIEZA (solo al crear; 24 dic 2026, la usuaria: «¿y si es horario nocturno? ahí solo hay mañana y
+   tarde»). Pone las horas en los días que se trabajan. De un solo tramo, faltar es faltar el día entero. */
+const TURNOS = [
+  { valor: 'partido', etiqueta: 'Mañana y tarde', js: () => [nuevaJornada(), nuevaJornada('13:00', '17:00')] },
+  { valor: 'corrido', etiqueta: 'Corrido, sin corte', js: () => [{ ...nuevaJornada('08:00', '16:00'), valorFalta: 1 }] },
+  { valor: 'noche', etiqueta: 'Nocturno', js: () => [{ ...nuevaJornada('22:00', '06:00'), valorFalta: 1 }] },
+]
+const VACIO = { codigo: '', nombre: '', descripcion: '', toleranciaAtraso: 0, toleranciaAdelanto: 0, tmHeEnt: 0, tmHeSal: 0, programarFeriados: false, rn: false, restringido: false, cambiosA: null, deteccionFalta: 'una', regionales: [], estado: 'activo', 
+  // Lo más común ya viene puesto: de lunes a viernes, mañana y tarde.
+  dias: Object.fromEntries(DIAS.map(d => [d, +d <= 5 ? [nuevaJornada(), nuevaJornada('13:00', '17:00')] : []])) }
+/* En palabras y no en decimales: «0,5 día» obligaba a hacer la cuenta para saber qué significaba. */
+const VALORES_FALTA = [{ valor: 0.25, etiqueta: 'Un cuarto de día' }, { valor: 0.5, etiqueta: 'Medio día' }, { valor: 1, etiqueta: 'Un día' }]
+
+/* Mañana y tarde (o primer y segundo tramo), según a qué hora empieza cada uno. */
+const tramos = js => nombresTramos(js.map(j => { const [hh, mm] = (j.inicio || '00:00').split(':').map(Number); return hh * 60 + (mm || 0) }))
+
+const enHoras = js => { const m = js.reduce((s, j) => s + minutosJornada(j), 0); return Number.isFinite(m) ? `${Math.floor(m / 60)} h${m % 60 ? ` ${String(Math.round(m % 60)).padStart(2, '0')}` : ''}` : '—' }
+/* «lunes a viernes» si van seguidos; si no, «lunes, miércoles y viernes». */
+const enLista = (ds, mayus) => {
+  const n = ds.map(d => NOMBRES_DIA[d].toLowerCase()), seguidos = ds.length > 2 && +ds[ds.length - 1] - +ds[0] === ds.length - 1
+  const t = seguidos ? `${n[0]} a ${n[n.length - 1]}` : n.join(', ').replace(/, ([^,]*)$/, ' y $1')
+  return mayus ? t[0].toUpperCase() + t.slice(1) : t
+}
+
+/* El segundo tramo que se propone: 13:00–17:00 después de una mañana; si no, una hora después de salir.
+   Sin lugar en el día (turno de noche o que termina tarde), no se ofrece. */
+const segundoTramo = j => {
+  if (!j?.inicio || !j.fin || j.fin <= j.inicio) return null
+  if (j.fin < '13:00') return nuevaJornada('13:00', '17:00')
+  const hh = +j.fin.slice(0, 2), mm = j.fin.slice(3), dos = n => String(n).padStart(2, '0')
+  return hh <= 19 ? nuevaJornada(`${dos(hh + 1)}:${mm}`, `${dos(hh + 4)}:${mm}`) : null
+}
+
+/* Al prender el descanso se propone media hora cerca de la mitad del tramo, sin chocar con la ventana de entrada. */
+const descansoInicial = j => {
+  const min = t => { const [a, b] = t.split(':').map(Number); return a * 60 + b }
+  const hora = m => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+  if (!j.inicio || !j.fin) return { hab: true, min: 30, desde: '', hasta: '' }
+  const ini = min(j.inicio), largo = (min(j.fin) - ini + 1440) % 1440 || 1440
+  const desde = Math.min(Math.max(Math.round(largo / 60) * 30 - 60, j.ventIngFin), Math.max(0, largo - 60))
+  return { hab: true, min: 30, desde: hora(ini + desde), hasta: hora(ini + Math.min(desde + 120, largo)) }
+}
+
+/* Un campo con varios controles adentro. No es <label>: al tocar el nombre se apretaría el primer «−». */
+const Grupo = ({ label, children }) => <div className="cfg-campo ap-campo" role="group" aria-label={label}><span>{label}</span><div className="ap-grupo-ctl">{children}</div></div>
+
+/* Elegir varios de una lista: fichas con × y un desplegable para agregar. Sin nada elegido, el desplegable dice qué vale. */
+function Varios({ valor, opciones, onCambio, vacio, agregar }) {
+  const quedan = opciones.filter(o => !valor.includes(o.valor))
+  return (
+    <div className="ap-varios">
+      {valor.length > 0 && <div className="ap-chips">
+        {valor.map(id => { const t = opciones.find(o => o.valor === id)?.etiqueta || 'Ya no existe'; return <span key={id} className="ap-miembro">{t}<button type="button" aria-label={`Quitar ${t}`} onClick={() => onCambio(valor.filter(x => x !== id))}><X size={12} /></button></span> })}
+      </div>}
+      {quedan.length > 0 && <div className="ap-desp"><Desplegable valor="" onCambio={v => onCambio([...valor, v])} placeholder={valor.length ? agregar : vacio} ariaLabel={agregar} conBuscador={quedan.length > 8} opciones={quedan} /></div>}
+    </div>
+  )
+}
 
 export default function HorarioEditor() {
   const { id } = useParams()
@@ -23,7 +81,12 @@ export default function HorarioEditor() {
   const original = id === 'nuevo' ? null : ap.horarioPorId.get(id)
   const [h, setH] = useState(() => structuredClone(original || VACIO))
   const [confirmar, setConfirmar] = useState(false)
-  const [error, setError] = useState('')
+  const [errores, setErrores] = useState([])
+  const [todo, setTodo] = useState(false)
+  const [vista, setVista] = useState('semana')
+  const [porDia, setPorDia] = useState(false)
+  const [turno, setTurno] = useState('partido')
+  const apagados = useRef({}) // las horas de un día que se apagó, por si se vuelve a prender
 
   if (id !== 'nuevo' && !original) {
     return <div className="content-scroll"><div className="dc-tarjeta"><Vacio titulo="Ese horario no existe" texto="Puede que se haya borrado la demo."><button type="button" className="dc-btn" onClick={() => navegar('/asistencia-pro/horarios')}>Volver a Horarios</button></Vacio></div></div>
@@ -31,15 +94,57 @@ export default function HorarioEditor() {
 
   const poner = (k, v) => setH(x => ({ ...x, [k]: v }))
   const ponerJ = (d, i, k, v) => setH(x => ({ ...x, dias: { ...x.dias, [d]: x.dias[d].map((j, n) => (n === i ? { ...j, [k]: v } : j)) } }))
-  const agregarJ = d => setH(x => ({ ...x, dias: { ...x.dias, [d]: [...x.dias[d], x.dias[d].length ? nuevaJornada('13:00', '17:00') : nuevaJornada()] } }))
+  const agregarJ = d => setH(x => ({ ...x, dias: { ...x.dias, [d]: [...x.dias[d], segundoTramo(x.dias[d][0])] } }))
   const quitarJ = (d, i) => setH(x => ({ ...x, dias: { ...x.dias, [d]: x.dias[d].filter((_, n) => n !== i) } }))
-  const copiarATodos = d => setH(x => ({ ...x, dias: Object.fromEntries(Object.keys(x.dias).map(k => [k, +k <= 5 ? structuredClone(x.dias[d]) : x.dias[k]])) }))
+  const ponerG = (ds, i, k, v) => setH(x => ({ ...x, dias: { ...x.dias, ...Object.fromEntries(ds.map(d => [d, x.dias[d].map((j, n) => (n === i ? { ...j, [k]: structuredClone(v) } : j))])) } }))
+
+  const primero = DIAS.find(d => h.dias[d].length)
+  // Al prender un día vuelve lo que tenía; si no tenía nada, toma las horas del primer día que se trabaja.
+  const prender = (d, si) => {
+    if (!si) apagados.current[d] = h.dias[d]
+    const js = si ? structuredClone(apagados.current[d] || (primero ? h.dias[primero] : [nuevaJornada()])) : []
+    setH(x => ({ ...x, dias: { ...x.dias, [d]: js } }))
+  }
+  const elegirTurno = v => {
+    const t = TURNOS.find(x => x.valor === v)
+    apagados.current = {}
+    setTurno(v)
+    // El nocturno lleva recargo; se puede apagar en Reglas.
+    setH(x => ({ ...x, rn: v === 'noche', dias: Object.fromEntries(DIAS.map(d => [d, x.dias[d].length ? t.js() : []])) }))
+  }
+  // Copiar respeta los días libres, y el sábado y el domingo, que casi siempre tienen otras horas.
+  const destino = DIAS.filter(d => d !== primero && h.dias[d].length && (+d <= 5 || +primero > 5))
+  const copiar = () => setH(x => ({ ...x, dias: { ...x.dias, ...Object.fromEntries(destino.map(d => [d, structuredClone(x.dias[primero])])) } }))
+
+  // «Mañana» y «Tarde» solo si las horas lo son; un turno de noche no va debajo de «Mañana».
+  const conDias = DIAS.map(d => h.dias[d]).filter(js => js.length)
+  const partido = conDias.some(js => js[1])
+  const titulos = partido && conDias.every(js => js[0].inicio < '12:00' && (!js[1] || js[1].inicio >= '12:00')) ? ['Mañana', 'Tarde'] : ['Entra y sale', partido ? 'Segundo tramo' : '']
+
+  const grupos = []
+  for (const d of DIAS) {
+    if (!h.dias[d].length) continue
+    const k = JSON.stringify(h.dias[d]), g = !porDia && grupos.find(x => x.k === k)
+    if (g) g.dias.push(d); else grupos.push({ k, dias: [d], js: h.dias[d] })
+  }
 
   const guardar = () => {
-    if (!h.codigo.trim() || !h.nombre.trim()) return setError('Pon el código y el nombre del horario.')
-    if (ap.horarios.some(x => x.codigo.toLowerCase() === h.codigo.trim().toLowerCase() && x.id !== original?.id)) return setError(`Ya hay un horario con el código ${h.codigo}.`)
-    if (!Object.values(h.dias).flat().length) return setError('El horario no tiene ninguna jornada: agrega al menos una.')
-    setError(''); setConfirmar(true)
+    const mal = []
+    // Un número borrado vale 0.
+    const limpio = { ...h, ...Object.fromEntries(['toleranciaAtraso', 'toleranciaAdelanto', 'tmHeEnt', 'tmHeSal'].map(k => [k, +h[k] || 0])) }
+    setH(limpio)
+    if (!h.codigo.trim() || !h.nombre.trim()) mal.push('Pon el código y el nombre del horario.')
+    if (ap.horarios.some(x => x.codigo.toLowerCase() === h.codigo.trim().toLowerCase() && x.id !== original?.id)) mal.push(`Ya hay un horario con el código ${h.codigo}.`)
+    if (!Object.values(h.dias).flat().length) mal.push('No hay ningún día que se trabaje: prende al menos uno.')
+    mal.push(...erroresSemana(h))
+    // No se le quita una regional a un horario que alguien usa ahí.
+    const hoy = hoyPro(), viva = a => a.horarioId === h.id && (!a.hasta || a.hasta >= hoy)
+    const enUso = original ? ap.regionales.filter(r => !valeEn(h, r.id) && (ap.grupos.some(g => g.regionalId === r.id && g.asignaciones.some(viva)) || ap.personas.some(p => p.regionalId === r.id && (ap.individuales[p.id] || []).some(viva)))) : []
+    if (enUso.length) mal.push(`Hay colaboradores con este horario en ${enUso.map(r => r.nombre).join(' y ')}. Cámbialos de horario antes de quitar la regional.`)
+    setErrores(mal)
+    // Se abre la carpeta donde está lo que hay que corregir.
+    if (mal.length) setVista(mal.every(m => /ventana|descanso/.test(m)) ? 'marcacion' : mal.some(m => /tramo|falta la hora|termina a las|ningún día/.test(m)) ? 'semana' : vista)
+    if (!mal.length) setConfirmar(true)
   }
 
   return (
@@ -50,27 +155,56 @@ export default function HorarioEditor() {
         </div>
         <Cabecera titulo={original ? original.nombre : 'Nuevo horario'} sub={`${horasSemana(h)} horas por semana`} />
 
-        <div className="cfg-card">
-          <p className="cfg-tit">Datos del horario</p>
-          <p className="cfg-desc">Lo que vale para todos los días de este horario.</p>
-          <div className="ap-form">
-            <Campo label="Código" ancho={140}><input className="pl-input" value={h.codigo} onChange={e => poner('codigo', e.target.value.toUpperCase())} placeholder="ADM48" /></Campo>
+        <section className="at-q-card ap-hed-datos">
+          <div className="ap-form ap-grupo-form">
             <Campo label="Nombre"><input className="pl-input" value={h.nombre} onChange={e => poner('nombre', e.target.value)} placeholder="Administrativo 48 h" /></Campo>
-            <Campo label="Descripción"><input className="pl-input" value={h.descripcion} onChange={e => poner('descripcion', e.target.value)} placeholder="Para qué colaboradores es" /></Campo>
+            <Campo label="Código" ancho={150}><input className="pl-input" value={h.codigo} onChange={e => poner('codigo', e.target.value.toUpperCase())} placeholder="ADM48" /></Campo>
+            <Grupo label="Regionales"><Varios valor={h.regionales || []} onCambio={v => poner('regionales', v)} vacio="Todas las regionales" agregar="Agregar regional…" opciones={ap.regionales.map(r => ({ valor: r.id, etiqueta: r.nombre }))} /></Grupo>
           </div>
-          <div style={{ marginTop: 10 }}>
+        </section>
+
+        <Carpeta valor={vista} onCambio={setVista} aria="Sección del horario" items={[['semana', 'Semana'], ['reglas', 'Reglas'], ['marcacion', 'Marcación y descanso'], ...(original ? [['historial', 'Historial']] : [])]}>
+
+        {vista === 'semana' && (
+          <div className="ap-sem">
+            {!original && <div className="ap-sem-turno">
+              <b>Turno</b><div className="ap-desp"><Desplegable valor={turno} onCambio={elegirTurno} opciones={TURNOS} ariaLabel="Turno" /></div>
+              <span>{turno === 'noche' ? (h.rn ? 'Lleva recargo nocturno. Se cambia en Reglas.' : 'Sin recargo nocturno. Se cambia en Reglas.') : 'Pone las horas; después cambie las que necesite.'}</span>
+            </div>}
+            <div className="ap-sem-fila ap-sem-cab"><span>Día</span><span>{titulos[0]}</span><span>{titulos[1]}</span><span className="ap-sem-h">Horas</span><span /></div>
+            {DIAS.map(d => {
+              const js = h.dias[d], nombre = NOMBRES_DIA[d]
+              return (
+                <div key={d} className={`ap-sem-fila${js.length ? '' : ' libre'}`} role="group" aria-label={nombre}>
+                  <label className="ap-sem-dia"><Interruptor on={js.length > 0} onCambio={v => prender(d, v)} label={`${nombre}: se trabaja`} /> {nombre}</label>
+                  {!js.length ? <span className="ap-sem-libre">Libre</span> : [0, 1].map(i => js[i] ? (
+                    <span key={i} className="ap-sem-tramo">
+                      <Hora valor={js[i].inicio} onCambio={v => ponerJ(d, i, 'inicio', v)} aria={`${nombre}, ${i ? 'segundo tramo, ' : ''}entra`} />
+                      <span>a</span>
+                      <Hora valor={js[i].fin} onCambio={v => ponerJ(d, i, 'fin', v)} aria={`${nombre}, ${i ? 'segundo tramo, ' : ''}sale`} />
+                      {i === 1 && <button type="button" className="ap-sem-ico" onClick={() => quitarJ(d, 1)} title="Quitar" aria-label={`Quitar el segundo tramo del ${nombre.toLowerCase()}`}><X size={15} /></button>}
+                      {js[i].inicio && js[i].fin && js[i].fin <= js[i].inicio && <small>sale al día siguiente</small>}
+                    </span>
+                  ) : <span key={i} className="ap-sem-tramo">{segundoTramo(js[0]) && <button type="button" className="ap-sem-mas" onClick={() => agregarJ(d)}><Plus size={14} /> {js[0].fin < '13:00' ? 'Agregar tarde' : 'Agregar tramo'}</button>}</span>)}
+                  <span className="ap-sem-h">{js.length ? enHoras(js) : '—'}</span>
+                  {d === primero && destino.length > 0 ? <button type="button" className="ap-sem-ico" onClick={copiar} title={`Copiar las horas del ${nombre.toLowerCase()} a ${enLista(destino)}`} aria-label={`Copiar las horas del ${nombre.toLowerCase()} a ${enLista(destino)}`}><Copy size={16} /></button> : <span className="ap-sem-hueco" />}
+                </div>
+              )
+            })}
+          </div>
+        )}
+
+        {vista === 'reglas' && <>
+          <GrupoAjustes titulo="Tolerancias y pagos" desc="Lo que vale para todos los días de este horario. Se puede dejar así.">
             <Ajuste titulo="Tolerancia de atraso" desc="Minutos que se perdonan al llegar. Si se pasa, cuenta según Parámetros › Atrasos.">
-              <input type="number" min="0" className="pl-input" value={h.toleranciaAtraso} onChange={e => poner('toleranciaAtraso', +e.target.value)} /><span className="ap-unidad">min</span>
+              <Numero valor={h.toleranciaAtraso} onCambio={v => poner('toleranciaAtraso', v)} unidad="min" aria="tolerancia de atraso" />
             </Ajuste>
             <Ajuste titulo="Tolerancia de salida anticipada" desc="Minutos que se perdonan al irse antes de la hora.">
-              <input type="number" min="0" className="pl-input" value={h.toleranciaAdelanto} onChange={e => poner('toleranciaAdelanto', +e.target.value)} /><span className="ap-unidad">min</span>
+              <Numero valor={h.toleranciaAdelanto} onCambio={v => poner('toleranciaAdelanto', v)} unidad="min" aria="tolerancia de salida" />
             </Ajuste>
             <Ajuste titulo="Tiempo muerto para horas extra" desc="Minutos antes de la entrada y después de la salida que no cuentan como hora extra.">
-              <input type="number" min="0" className="pl-input" value={h.tmHeEnt} onChange={e => poner('tmHeEnt', +e.target.value)} aria-label="Antes de la entrada" /><span className="ap-unidad">antes</span>
-              <input type="number" min="0" className="pl-input" value={h.tmHeSal} onChange={e => poner('tmHeSal', +e.target.value)} aria-label="Después de la salida" /><span className="ap-unidad">después</span>
-            </Ajuste>
-            <Ajuste titulo="Cuándo hay falta" desc="«Sin una marcación»: basta con que falte la entrada o la salida. «Sin ambas»: solo si no marcó ninguna de las dos.">
-              <div className="ap-desp"><Desplegable valor={h.deteccionFalta} onCambio={v => poner('deteccionFalta', v)} opciones={[{ valor: 'una', etiqueta: 'Sin una marcación' }, { valor: 'ambas', etiqueta: 'Sin ambas marcaciones' }]} ariaLabel="Cuándo hay falta" /></div>
+              <Numero valor={h.tmHeEnt} onCambio={v => poner('tmHeEnt', v)} unidad="min antes" aria="minutos antes de la entrada que no cuentan" />
+              <Numero valor={h.tmHeSal} onCambio={v => poner('tmHeSal', v)} unidad="min después" aria="minutos después de la salida que no cuentan" />
             </Ajuste>
             <Ajuste titulo="Trabajar los feriados" desc="Si está apagado, en feriado no se espera a nadie y el día no cuenta faltas.">
               <Interruptor on={h.programarFeriados} onCambio={v => poner('programarFeriados', v)} label="Trabajar los feriados" />
@@ -78,54 +212,82 @@ export default function HorarioEditor() {
             <Ajuste titulo="Recargo nocturno" desc="Las horas dentro del tramo nocturno (Parámetros › Recargo nocturno) se pagan con recargo.">
               <Interruptor on={h.rn} onCambio={v => poner('rn', v)} label="Recargo nocturno" />
             </Ajuste>
+          </GrupoAjustes>
+          <GrupoAjustes titulo="Quién lo usa" desc="Para reconocerlo y para los cambios de horario por un día.">
+            <Ajuste titulo="Descripción" desc="Para qué colaboradores es. Es opcional.">
+              <input className="pl-input ap-hed-desc" value={h.descripcion} onChange={e => poner('descripcion', e.target.value)} placeholder="Personal de oficina" aria-label="Descripción" />
+            </Ajuste>
             <Ajuste titulo="Restringido" desc="Solo RR.HH. puede asignarlo; no aparece para que un jefe lo pida en un cambio de horario.">
               <Interruptor on={h.restringido} onCambio={v => poner('restringido', v)} label="Restringido" />
             </Ajuste>
-          </div>
-        </div>
+            <Ajuste titulo="Cambios de horario permitidos" desc="A qué horarios puede pedir cambiarse, por un día, quien trabaja con este. Los restringidos nunca se ofrecen.">
+              <div className="ap-desp"><Desplegable valor={Array.isArray(h.cambiosA) ? 'algunos' : 'todos'} onCambio={v => poner('cambiosA', v === 'todos' ? null : h.cambiosA || [])} ariaLabel="Cambios de horario permitidos" opciones={[{ valor: 'todos', etiqueta: 'Cualquier horario' }, { valor: 'algunos', etiqueta: 'Solo los que elija' }]} /></div>
+            </Ajuste>
+            {Array.isArray(h.cambiosA) && (
+              <Ajuste hijo titulo="Horarios que se pueden pedir" desc="Sin ninguno, no se puede pedir cambio.">
+                <Varios valor={h.cambiosA} onCambio={v => poner('cambiosA', v)} vacio="Ninguno" agregar="Agregar horario…" opciones={ap.horarios.filter(x => x.id !== h.id && (h.cambiosA.includes(x.id) || (x.estado === 'activo' && !x.restringido))).map(x => ({ valor: x.id, etiqueta: `${x.codigo} · ${x.nombre}` }))} />
+              </Ajuste>
+            )}
+          </GrupoAjustes>
+        </>}
 
-        <div className="dc-tarjeta">
-          <div className="dc-tarjeta-cab"><h2>Detalle de la semana</h2><span className="dc-muted" style={{ fontSize: 12 }}>Hasta dos jornadas por día</span></div>
-          {Object.keys(NOMBRES_DIA).map(d => (
-            <div key={d} className="ap-dia-fila">
-              <div className="ap-dia-nom">
-                {NOMBRES_DIA[d]}
-                {d === '1' && h.dias[1].length > 0 && <button type="button" className="dc-btn dc-btn-sm dc-btn-texto" onClick={() => copiarATodos(1)} title="Copiar las jornadas del lunes de martes a viernes"><CopyCheck size={13} /> A mar.–vie.</button>}
-              </div>
-              <div className="ap-jornadas">
-                {!h.dias[d].length && <p className="ap-sin-jornada">Día libre</p>}
-                {h.dias[d].map((j, i) => (
+        {vista === 'marcacion' && (
+          <GrupoAjustes titulo="Marcación y descanso" desc="Cuándo se acepta cada marcación, cuánto vale una falta y el descanso. Los días iguales van juntos." contar={false}>
+            {!grupos.length && <p className="dc-muted ap-historial-vacio">Primero prende los días que se trabajan en «Semana».</p>}
+            {grupos.some(g => g.dias.length > 1) || porDia ? <Ajuste titulo="Configurar cada día por separado" desc="Para cuando un día necesita algo distinto."><Interruptor on={porDia} onCambio={setPorDia} label="Configurar cada día por separado" /></Ajuste> : null}
+            {grupos.map(g => (
+              <div key={g.dias[0]} className="ap-dia-fila">
+                <div className="ap-dia-nom">{enLista(g.dias, true)}</div>
+                <div className="ap-jornadas">
+                {g.js.map((j, i) => (
                   <div key={i} className="ap-jornada">
-                    <span className="ap-jornada-n">H{i + 1}</span>
-                    <Campo label="Entra"><input type="time" className="pl-input" value={j.inicio} onChange={e => ponerJ(d, i, 'inicio', e.target.value)} /></Campo>
-                    <Campo label="Sale"><input type="time" className="pl-input" value={j.fin} onChange={e => ponerJ(d, i, 'fin', e.target.value)} /></Campo>
-                    <Campo label="Ventana entrada (min)">
-                      <div style={{ display: 'flex', gap: 6 }}>
-                        <input type="number" min="0" className="pl-input" value={j.ventIngIni} onChange={e => ponerJ(d, i, 'ventIngIni', +e.target.value)} aria-label="Minutos antes de la entrada" />
-                        <input type="number" min="0" className="pl-input" value={j.ventIngFin} onChange={e => ponerJ(d, i, 'ventIngFin', +e.target.value)} aria-label="Minutos después de la entrada" />
+                    <div className="ap-jornada-linea ap-jornada-cab"><b>{g.js.length > 1 ? `${tramos(g.js)[i].titulo} · ` : ''}{j.inicio}–{j.fin}</b></div>
+                    <div className="ap-jornada-linea">
+                      <Grupo label="Ventana de entrada (min)">
+                        <Numero valor={j.ventIngIni} onCambio={v => ponerG(g.dias, i, 'ventIngIni', v)} unidad="antes" paso={5} min={VENTANA_MINIMA} aria="minutos antes de la entrada" />
+                        <Numero valor={j.ventIngFin} onCambio={v => ponerG(g.dias, i, 'ventIngFin', v)} unidad="después" paso={5} min={VENTANA_MINIMA} aria="minutos después de la entrada" />
+                      </Grupo>
+                      <Grupo label="Ventana de salida (min)">
+                        <Numero valor={j.ventSalIni} onCambio={v => ponerG(g.dias, i, 'ventSalIni', v)} unidad="antes" paso={5} min={VENTANA_MINIMA} aria="minutos antes de la salida" />
+                        <Numero valor={j.ventSalFin} onCambio={v => ponerG(g.dias, i, 'ventSalFin', v)} unidad="después" paso={5} min={VENTANA_MINIMA} aria="minutos después de la salida" />
+                      </Grupo>
+                    </div>
+                    <div className="ap-jornada-linea ap-jornada-sw">
+                      <Grupo label="Si falta, cuenta como">
+                        <div className="ap-desp" style={{ width: 170 }}><Desplegable valor={j.valorFalta} onCambio={v => ponerG(g.dias, i, 'valorFalta', v)} opciones={VALORES_FALTA} ariaLabel="Valor de falta" /></div>
+                      </Grupo>
+                      <label title="Si no marca, cuenta como falta"><Interruptor on={j.obligatoria} onCambio={v => ponerG(g.dias, i, 'obligatoria', v)} label="Obligatoria" /> Obligatoria</label>
+                      <label title="No cuenta atraso: cuentan las horas trabajadas"><Interruptor on={!!j.flexible} onCambio={v => ponerG(g.dias, i, 'flexible', v)} label="Flexible" /> Flexible</label>
+                      <label title="Minutos que no cuentan como hora trabajada"><Interruptor on={!!j.descanso?.hab} onCambio={v => ponerG(g.dias, i, 'descanso', v ? descansoInicial(j) : { hab: false, min: 0 })} label="Descanso" /> Descanso</label>
+                    </div>
+                    {j.descanso?.hab && (
+                      <div className="ap-jornada-linea">
+                        <Grupo label="Descanso"><Numero valor={j.descanso.min} onCambio={v => ponerG(g.dias, i, 'descanso', { ...j.descanso, min: v })} unidad="min" paso={5} min={5} aria="minutos de descanso" /></Grupo>
+                        <Campo label="Entre las"><Hora valor={j.descanso.desde} onCambio={v => ponerG(g.dias, i, 'descanso', { ...j.descanso, desde: v })} aria="El descanso empieza desde" /></Campo>
+                        <Campo label="y las"><Hora valor={j.descanso.hasta} onCambio={v => ponerG(g.dias, i, 'descanso', { ...j.descanso, hasta: v })} aria="El descanso termina hasta" /></Campo>
+                        <span className="ap-jornada-h">No cuenta como hora trabajada y no se marca.</span>
                       </div>
-                    </Campo>
-                    <Campo label="Ventana salida (min)">
-                      <div style={{ display: 'flex', gap: 6 }}>
-                        <input type="number" min="0" className="pl-input" value={j.ventSalIni} onChange={e => ponerJ(d, i, 'ventSalIni', +e.target.value)} aria-label="Minutos antes de la salida" />
-                        <input type="number" min="0" className="pl-input" value={j.ventSalFin} onChange={e => ponerJ(d, i, 'ventSalFin', +e.target.value)} aria-label="Minutos después de la salida" />
-                      </div>
-                    </Campo>
-                    <Campo label="Valor de falta">
-                      <div style={{ width: 120 }}><Desplegable valor={j.valorFalta} onCambio={v => ponerJ(d, i, 'valorFalta', v)} opciones={VALORES_FALTA} ariaLabel="Valor de falta" /></div>
-                    </Campo>
-                    <label className="ap-check"><input type="checkbox" checked={j.obligatoria} onChange={e => ponerJ(d, i, 'obligatoria', e.target.checked)} /> Obligatoria</label>
-                    <span className="dc-muted" style={{ fontSize: 11.5, paddingBottom: 10 }}>{Math.round(minutosJornada(j) / 6) / 10} h{minutosJornada(j) > 0 && j.fin <= j.inicio ? ' · termina al día siguiente' : ''}</span>
-                    <button type="button" className="dc-btn dc-btn-sm dc-btn-texto dc-btn-peligro" style={{ marginLeft: 'auto' }} onClick={() => quitarJ(d, i)} aria-label={`Quitar la jornada H${i + 1}`}><Trash2 size={13} /></button>
+                    )}
                   </div>
                 ))}
-                {h.dias[d].length < 2 && <div><button type="button" className="dc-btn dc-btn-sm" onClick={() => agregarJ(d)}><Plus size={13} /> {h.dias[d].length ? 'Segunda jornada' : 'Agregar jornada'}</button></div>}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </GrupoAjustes>
+        )}
 
-        {error && <div className="ap-aviso"><p>{error}</p></div>}
+        {vista === 'historial' && original && (
+          <GrupoAjustes titulo="Historial" desc="Quién cambió este horario y cuándo." contar={false}>
+            {!original.historial?.length ? <p className="dc-muted ap-historial-vacio">Todavía no tiene cambios registrados.</p> : <>
+              {[...original.historial].reverse().slice(0, todo ? undefined : 5).map((x, i) => <div key={i} className="ap-ajuste"><div><p className="ap-ajuste-tit">{x.texto}</p><p className="ap-ajuste-desc">{x.por} · {fmtCuando(x.cuando)}</p></div></div>)}
+              {!todo && original.historial.length > 5 && <button type="button" className="dc-btn dc-btn-sm dc-btn-texto ap-historial-vacio" onClick={() => setTodo(true)}>Ver los {original.historial.length} cambios</button>}
+            </>}
+          </GrupoAjustes>
+        )}
+
+        </Carpeta>
+
+        {errores.length > 0 && <div className="ap-aviso" role="alert"><div>{errores.map(e => <p key={e}>{e}</p>)}</div></div>}
         <div className="ap-pie">
           <button type="button" className="pl-btn-cancel" onClick={() => navegar('/asistencia-pro/horarios')}>Cancelar</button>
           <button type="button" className="pl-btn-save" onClick={guardar}>{original ? 'Guardar cambios' : 'Crear horario'}</button>

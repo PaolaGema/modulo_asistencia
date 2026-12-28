@@ -1,9 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, LogOut, Save, UserPlus, Users, X } from 'lucide-react'
 import { useOnboardingData } from '../../context/OnboardingDataContext'
 import { useLocalStorage } from '../../hooks/useLocalStorage'
 import { useUnsavedChanges } from '../../context/UnsavedChangesContext'
+import { useUser } from '../../context/UserContext'
+import { useAportesEspeciales, useParametrosGuardados } from '../remuneracion/useRemuneracion'
+import { parametrosDelPeriodo } from '../../data/remuneracion/planilla'
+import { BloqueTasas } from '../remuneracion/TasasGestora'
+import { BORRADOR_TASAS, estadoTasas, guardarTasas } from '../../data/remuneracion/tasasGestora'
 import { ocupanteDe, TIPOS_CARGO, nivelesDe as nivelesDeMando } from '../../data/organigramaData'
 import { descendientes, filasEje, lineaDe } from '../../data/estructuraData'
 import { esVigente, colaboradoresData } from './colaboradoresData'
@@ -127,6 +132,21 @@ export default function ColaboradorNuevo() {
      bucle serían quince renders encadenados para un clic. Va sobre `prev` y no sobre `form`:
      el borrador es lo que se guarda, y la mezcla con los valores de arranque se rehace sola. */
   const aplicar = parche => setForm(prev => ({ ...prev, ...parche }))
+
+  /* LAS TASAS DE LA GESTORA (14/12/2026, P1 y P6 de Israel). Al pie de «Datos de Gestora
+     Pública» va el mismo bloque de tasas que en Remuneración › Aportes especiales: los hechos
+     (afiliado, jubilado, si sigue aportando al SIP) son campos de la ficha; las tasas por mes se
+     guardan en la lista de Aportes especiales, que es lo que lee la planilla. Se guardan al
+     guardar la ficha, y sólo si alguien tocó algo de esto: editar el teléfono no escribe en la
+     lista. Lo de antes se compara contra la ficha guardada con sus valores de arranque, para que
+     un campo que nunca se llenó no cuente como cambio. */
+  const { currentUser } = useUser()
+  const [listaAportes, setListaAportes] = useAportesEspeciales()
+  const [tasasBorrador, setTasasBorrador] = useState(BORRADOR_TASAS)
+  const guardadosParam = useParametrosGuardados()
+  const fichaAntes = useMemo(() => alDia({ ...EN_BLANCO, ...(editando?.ficha || {}) }), [editando])
+  const estadoGestora = estadoTasas({ personaId: editando?.id ?? null, fichaAntes, ficha: form, lista: listaAportes || [], borrador: tasasBorrador })
+  const pGestora = useMemo(() => parametrosDelPeriodo(estadoGestora.desde, guardadosParam), [estadoGestora.desde, guardadosParam])
 
   /* LO QUE EL ESTUDIO NO PUEDE SABER: esta empresa.
      Los 249 campos vienen con catálogos de ejemplo para todo lo que sale de la estructura
@@ -435,7 +455,7 @@ export default function ColaboradorNuevo() {
      arranque —Bolivia, «No» en el reingreso—, no tiene nada que perder. Y no se pregunta al
      pulsar «Guardar borrador y salir» ni al dar de alta: ahí la persona ya dijo qué quiere. */
   const { setDirty, setSaveHandler, setDiscardHandler, setTextos, guardNavigate } = useUnsavedChanges()
-  const hayRegistro = editando ? fichaEditada !== editando.ficha : Object.keys(guardado || {}).some(k => {
+  const hayRegistro = editando ? fichaEditada !== editando.ficha || estadoGestora.tocado : Object.keys(guardado || {}).some(k => {
     if (k.startsWith('__')) return false
     const v = guardado[k]
     const texto = v && typeof v === 'object' ? JSON.stringify(v) : String(v ?? '').trim()
@@ -491,7 +511,23 @@ export default function ColaboradorNuevo() {
   /* GUARDAR LA EDICIÓN: la ficha vuelve entera a la persona, y con ella lo que el directorio
      enseña arriba —nombre, documento, ingreso—. El resto de la fila (estado, onboarding, rol)
      no se toca: se cambia desde sus propias acciones. */
+  const guardarGestora = personaId => {
+    const nueva = guardarTasas(listaAportes || [], { personaId, ficha: form, estado: estadoGestora, quien: currentUser?.name || 'RRHH', puerta: 'la ficha' })
+    if (nueva !== listaAportes) setListaAportes(nueva)
+  }
+  /* Si las tasas quedan distintas de lo sugerido sin motivo, no se guarda: se lleva a la persona
+     al bloque, con el aviso a la vista. */
+  const faltaGestora = () => {
+    if (!estadoGestora.falta) return false
+    setTasasBorrador(b => ({ ...b, error: estadoGestora.falta }))
+    const parte = PASOS.find(x => tarjetasDe(x.key, form, ctx, nivel).some(t => t.id === 'gestora'))
+    if (parte && parte.key !== paso) irA(parte.key)
+    return true
+  }
+
   function guardarEdicion() {
+    if (faltaGestora()) return 'diferido'
+    guardarGestora(editando.id)
     setColaboradores(prev => prev.map(c => (c.id !== editando.id ? c : {
       ...c,
       name: nombreDe(form) || c.name,
@@ -506,6 +542,7 @@ export default function ColaboradorNuevo() {
 
   function darDeAlta() {
     setConfirmaAlta(false)
+    if (faltaGestora()) return
     /* Por encima también de la semilla aunque la tabla esté vacía: si después se cargan los datos
        de ejemplo, un id propio que coincidiera con uno de ellos se confundiría con el ejemplo. */
     const id = Math.max(0, ...colaboradoresData.map(c => c.id), ...colaboradores.map(c => c.id || 0)) + 1
@@ -547,6 +584,8 @@ export default function ColaboradorNuevo() {
       ficha: form,
     }])
 
+    guardarGestora(id)
+
     /* SU ASISTENCIA: lo elegido en la parte Asistencia queda asignado en el módulo desde hoy. */
     const asistencia = asignacionDeFicha(form, at)
     if (asistencia) at.asignar([id], asistencia)
@@ -586,7 +625,13 @@ export default function ColaboradorNuevo() {
      alguien pliega o despliega algo ese paso pasa a tener una respuesta guardada. Un efecto que
      reiniciara la lista en cada cambio de paso haría lo mismo con un dibujo de más y perdería lo
      que el usuario había abierto al volver. */
-  const [abiertosPorPaso, setAbiertosPorPaso] = useState({})
+  /* DESDE OTRO MÓDULO, `?campo=3.43` abre la ficha con la sección de ese campo desplegada y lo
+     resalta, como «llevar hasta el campo que falta» de abajo (Aportes especiales, 15/12/2026). */
+  const campoPedido = params.get('campo')
+  const [abiertosPorPaso, setAbiertosPorPaso] = useState(() => {
+    const t = campoPedido && tarjetas.find(x => x.campos.some(c => c.key === campoPedido))
+    return t ? { [paso]: [t.titulo] } : {}
+  })
   const abiertos = abiertosPorPaso[paso] ?? (tarjetas[0] ? [tarjetas[0].titulo] : [])
   const alternar = titulo => setAbiertosPorPaso(prev => {
     const s = new Set(prev[paso] ?? abiertos)
@@ -600,7 +645,7 @@ export default function ColaboradorNuevo() {
      pone el cursor y se lo resalta un momento para que el ojo lo encuentre. */
   const [avisoAlta, setAvisoAlta] = useState(false)
   const [confirmaAlta, setConfirmaAlta] = useState(false)
-  const [enfocar, setEnfocar] = useState(null)
+  const [enfocar, setEnfocar] = useState(campoPedido)
   const irAlCampo = f => {
     setAvisoAlta(false)
     const suyas = tarjetasDe(f.paso, form, ctx, nivel)
@@ -878,6 +923,18 @@ export default function ColaboradorNuevo() {
                     marcarFaltas={false}
                     desnudo
                   />
+                  {t.id === 'gestora' && (
+                    <BloqueTasas
+                      estado={estadoGestora}
+                      p={pGestora}
+                      ficha={form}
+                      borrador={tasasBorrador}
+                      setBorrador={setTasasBorrador}
+                      enlace={editando
+                        ? <Link className="bc-link" to={`/remuneracion/aportes-especiales/${editando.id}`}>Remuneración › Aportes especiales</Link>
+                        : 'Remuneración › Aportes especiales, una vez dado de alta'}
+                    />
+                  )}
                 </Acordeon>
               ))}
               <p className="pl-leyenda"><b>*</b> Campo obligatorio para poder dar de alta</p>

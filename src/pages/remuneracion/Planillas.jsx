@@ -99,8 +99,6 @@ export default function Planillas() {
     </div>
   )
 
-  const pestanas = <PestanasPlanilla en="Sueldos" />
-
   if (!colaboradores.some(c => c.status !== 'desvinculado')) {
     return (
       <div className="content-scroll">
@@ -117,7 +115,7 @@ export default function Planillas() {
   return (
     <div className="content-scroll">
       {cabecera}
-      {pestanas}
+      <PestanasPlanilla>
       {!lista.length ? (
         <div className="sec-card">
           <EmptyState icon={TableProperties} title="Todavía no hay planillas"
@@ -209,6 +207,7 @@ export default function Planillas() {
           )}
         </div>
       )}
+      </PestanasPlanilla>
     </div>
   )
 }

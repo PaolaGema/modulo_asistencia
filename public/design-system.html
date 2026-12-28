@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="description" content="Sistema de diseño de Souly HR: colores, tipografía, espacios, sombras, componentes y reglas de escritura. Uso interno.">
+<title>Sistema de diseño — Souly HR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* EL SISTEMA DE DISEÑO DE SOULY HR, para verlo. La fuente para desarrollo y para la IA es DESIGN.md
+   (raíz del proyecto); esta página muestra lo mismo dibujado, con los valores reales de src/index.css.
+   Los componentes de abajo son HTML de verdad, con las mismas medidas que en el producto. */
+:root {
+  --navy: #0C2D40; --navy-alt: #1A4A63; --mint: #00E091; --mint-ink: #0A7F55; --mint-strong: #00875A; --mint-soft: #E6F7EF; --mint-tint: #F3FFF9;
+  --bg-app: #F2F5FB; --bg-phone: #F2F5FC; --surface: #FFFFFF; --surface-hover: #F1F5F9; --table-head: #DFE6EE; --table-head-txt: #475569;
+  --text-heading: #0C2D40; --text: #334155; --text-muted: #64748B; --icon-muted: #7C93A6;
+  --border: #E8ECF0; --border-soft: #DDE3EA; --border-strong: #CBD5E1; --field-border: #7E92A4; --field-empty: #E3EAEF; --field-empty-border: #C2CFD9;
+  --ok: #0F7A4F; --ok-bg: #E6F7EF; --warn: #9A5B06; --warn-bg: #FFF4DE; --danger: #B42318; --danger-bg: #FDECEA; --danger-solid: #E5484D;
+  --info: #1D5FBF; --info-bg: #E8F0FC; --violet: #6A3FC0; --violet-bg: #F1ECFC; --neutral: #4B5B6B; --neutral-bg: #EDF1F5;
+  --sh-sm: 0 1px 3px rgba(12,45,64,.06); --sh-md: 0 4px 16px rgba(12,45,64,.08);
+  --sh-float: 0 2px 6px -2px rgba(12,45,64,.16), 0 14px 30px -6px rgba(12,45,64,.28); --sh-modal: 0 24px 60px -20px rgba(12,45,64,.42);
+  --focus: #0C2D40;
+  --font: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Cascadia Mono', Consolas, ui-monospace, monospace;
+  color-scheme: light;
+}
+:root[data-tema="oscuro"] {
+  --navy: #1D4B60; --navy-alt: #2B6379; --mint-strong: #00E091; --mint-ink: #3EE8A8; --mint-soft: rgba(0,224,145,.12); --mint-tint: rgba(0,224,145,.08);
+  --bg-app: #153750; --bg-phone: #0F2A3B; --surface: #173D54; --surface-hover: #1D4B60; --table-head: #1E4A5E; --table-head-txt: #C6D9DE;
+  --text-heading: #F5F7FA; --text: #D5DEE6; --text-muted: #A9B7C6; --icon-muted: #7C8EA3;
+  --border: rgba(255,255,255,.08); --border-soft: rgba(255,255,255,.08); --border-strong: rgba(255,255,255,.14); --field-border: rgba(255,255,255,.28); --field-empty: #123344; --field-empty-border: rgba(255,255,255,.07);
+  --ok: #5EE0A6; --ok-bg: rgba(94,224,166,.13); --warn: #F7C66A; --warn-bg: rgba(247,198,106,.13); --danger: #FF9B91; --danger-bg: rgba(255,155,145,.13);
+  --info: #8DB8FF; --info-bg: rgba(141,184,255,.13); --violet: #C3A8FF; --violet-bg: rgba(195,168,255,.13); --neutral: #B7C4D1; --neutral-bg: rgba(183,196,209,.11);
+  --sh-sm: 0 1px 3px rgba(0,0,0,.2); --sh-md: 0 4px 16px rgba(0,0,0,.25);
+  --sh-float: 0 2px 6px -2px rgba(0,0,0,.55), 0 14px 30px -6px rgba(0,0,0,.7); --sh-modal: 0 24px 60px -20px rgba(0,0,0,.75);
+  --focus: #00E091; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+body { margin: 0; background: var(--bg-app); color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.55; overflow-x: clip; }
+a { color: var(--mint-ink); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+svg.i { width: 18px; height: 18px; flex: none; }
+
+/* Estructura de la página */
+.app { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
+.lado { position: sticky; top: 0; height: 100vh; overflow: auto; padding: 24px 18px; background: var(--surface); border-right: 1px solid var(--border); display: grid; align-content: start; gap: 18px; }
+.marca { display: flex; gap: 10px; align-items: center; }
+.marca .logo { width: 36px; height: 36px; border-radius: 11px; background: var(--navy); color: var(--mint); display: grid; place-items: center; font-weight: 700; font-size: 16px; }
+.marca b { display: block; color: var(--text-heading); font-size: 15px; line-height: 1.2; } .marca small { color: var(--text-muted); font-size: 11.5px; }
+.lado nav { display: grid; gap: 2px; }
+.lado nav a { text-decoration: none; color: var(--text-muted); font-weight: 500; font-size: 13px; padding: 7px 10px; border-radius: 9px; }
+.lado nav a:hover { background: var(--surface-hover); color: var(--text-heading); }
+.lado nav a.on { background: var(--mint-soft); color: var(--text-heading); font-weight: 600; }
+.lado .acc { display: grid; gap: 8px; }
+.tema { display: inline-flex; padding: 3px; border-radius: 11px; background: var(--surface-hover); gap: 2px; }
+.tema button { border: 0; background: transparent; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--text-muted); cursor: pointer; flex: 1; }
+.tema button[aria-pressed="true"] { background: var(--surface); color: var(--text-heading); box-shadow: var(--sh-sm); }
+.bajar { display: flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none; background: var(--navy); color: #fff; border-radius: 10px; padding: 9px 12px; font-size: 12.5px; font-weight: 600; }
+.volver { font-size: 12px; text-decoration: none; color: var(--text-muted); }
+
+main { padding: 40px clamp(18px, 4vw, 56px) 80px; max-width: 1180px; width: 100%; }
+.portada { display: grid; gap: 14px; padding-bottom: 30px; }
+.ceja { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--mint-ink); }
+h1 { margin: 0; font-size: clamp(30px, 4.4vw, 44px); line-height: 1.1; letter-spacing: -.02em; color: var(--text-heading); font-weight: 700; text-wrap: balance; }
+h2 { margin: 0; font-size: 24px; color: var(--text-heading); font-weight: 700; letter-spacing: -.01em; }
+h3 { margin: 0; font-size: 15px; color: var(--text-heading); font-weight: 600; }
+p { margin: 0; max-width: 72ch; }
+.lead { font-size: 16px; color: var(--text-muted); }
+.rasgos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 8px; }
+.rasgo { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 16px; padding: 16px; display: grid; gap: 6px; }
+.rasgo .ic { width: 34px; height: 34px; border-radius: 10px; background: var(--mint-soft); color: var(--mint-strong); display: grid; place-items: center; }
+.rasgo b { color: var(--text-heading); font-size: 14px; } .rasgo span { color: var(--text-muted); font-size: 13px; }
+
+section.s { display: grid; gap: 18px; padding: 36px 0; border-top: 1px solid var(--border); }
+.s-cab { display: grid; gap: 6px; }
+.s-cab p { color: var(--text-muted); }
+.sub { display: grid; gap: 12px; }
+.rot { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+code, .cod { font-family: var(--mono); font-size: 12px; background: var(--surface-hover); color: var(--text-heading); padding: 1px 6px; border-radius: 6px; }
+.lienzo { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 16px; padding: 22px; display: grid; gap: 16px; }
+.fila { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+/* Colores */
+.muestras { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.mu { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 14px; overflow: hidden; text-align: left; padding: 0; cursor: pointer; display: grid; transition: transform .15s, box-shadow .15s; }
+.mu:hover { transform: translateY(-2px); box-shadow: var(--sh-md); }
+.mu .c { height: 72px; display: flex; align-items: flex-end; padding: 8px 10px; font-size: 12px; font-weight: 600; }
+.mu .d { padding: 9px 11px 11px; display: grid; gap: 1px; }
+.mu .d b { color: var(--text-heading); font-size: 13px; } .mu .d span { font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); } .mu .d small { color: var(--text-muted); font-size: 11.5px; line-height: 1.35; }
+.mu.grande .c { height: 120px; font-size: 14px; }
+.estados { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.est { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 14px; padding: 14px; display: grid; gap: 8px; }
+.est small { color: var(--text-muted); font-size: 12px; line-height: 1.4; }
+.est .cods { font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+.aviso-copia { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--navy); color: #fff; padding: 9px 16px; border-radius: 99px; font-size: 13px; font-weight: 600; opacity: 0; transition: .2s; pointer-events: none; box-shadow: var(--sh-float); z-index: 9; }
+.aviso-copia.ver { opacity: 1; transform: translateX(-50%); }
+
+/* Tipografía */
+.tipos { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 16px; overflow: hidden; }
+.tipo { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px 20px; border-top: 1px solid var(--border); }
+.tipo:first-child { border-top: 0; }
+.tipo .m { display: grid; gap: 1px; } .tipo .m b { font-size: 12.5px; color: var(--text-heading); } .tipo .m span { font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+.tipo .e { color: var(--text-heading); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pesos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.peso { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 14px; padding: 16px; display: grid; gap: 4px; }
+.peso .aa { font-size: 40px; color: var(--text-heading); line-height: 1; } .peso small { color: var(--text-muted); font-size: 12px; }
+@media (max-width: 700px) { .tipo { grid-template-columns: minmax(0, 1fr); gap: 4px; } .pesos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Espacios, radios, sombras */
+.tres-col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 900px) { .tres-col { grid-template-columns: minmax(0, 1fr); } }
+.esc { display: grid; gap: 7px; }
+.esc div { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 10px; font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); }
+.esc i { display: block; height: 12px; border-radius: 3px; background: var(--mint); }
+.radios { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.radios div { display: grid; gap: 6px; justify-items: center; font-size: 11.5px; color: var(--text-muted); text-align: center; }
+.radios i { width: 54px; height: 54px; background: var(--mint-soft); border: 2px solid var(--mint-strong); display: block; }
+.sombras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 6px; }
+.sombras div { background: var(--surface); border-radius: 12px; height: 66px; display: grid; place-items: center; font-size: 11.5px; color: var(--text-muted); text-align: center; padding: 6px; }
+
+/* ── Componentes del producto (mismas medidas que en src/index.css) ── */
+.btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 22px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid transparent; transition: .15s; white-space: nowrap; }
+.btn svg.i { width: 15px; height: 15px; }
+.btn-menta { background: var(--mint); color: #0C2D40; } .btn-menta:hover { background: #0ec888; }
+.btn-navy { background: var(--navy); color: #fff; } .btn-navy:hover { background: #0ec888; color: #0C2D40; }
+.btn-sec { background: var(--surface); border-color: var(--border-soft); color: var(--text-muted); } .btn-sec:hover { background: var(--mint-tint); border-color: var(--mint); }
+.btn-rojo { background: var(--danger-solid); color: #fff; border-radius: 12px; }
+.btn-texto { background: none; color: var(--text-muted); padding: 9px 12px; }
+.btn-pildora { border-radius: 99px; background: var(--mint); color: #0C2D40; padding: 8px 16px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.chip::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.t-ok { color: var(--ok); background: var(--ok-bg); } .t-warn { color: var(--warn); background: var(--warn-bg); } .t-danger { color: var(--danger); background: var(--danger-bg); }
+.t-info { color: var(--info); background: var(--info-bg); } .t-violet { color: var(--violet); background: var(--violet-bg); } .t-neutral { color: var(--neutral); background: var(--neutral-bg); }
+
+.campos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 800px) { .campos { grid-template-columns: minmax(0, 1fr); } }
+.campo { display: grid; gap: 6px; } .campo > span { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.inp { width: 100%; padding: 11px 15px; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 500; color: var(--text-heading); outline: none; transition: .15s; }
+.inp.vacio { background: var(--field-empty); border: 1px solid var(--field-empty-border); color: var(--text-muted); }
+.inp.lleno { background: var(--surface); border: 1px solid var(--field-border); box-shadow: 0 1px 2px rgba(12,45,64,.07); }
+.inp:focus { border-color: var(--focus); box-shadow: 0 0 0 3px var(--mint-soft); background: var(--surface); color: var(--text-heading); }
+.campo small { font-size: 11.5px; color: var(--text-muted); }
+
+.card { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 16px; padding: 18px 20px; display: grid; gap: 14px; }
+.card-cab { display: flex; gap: 10px; align-items: center; }
+.card-cab .ico { width: 38px; height: 38px; border-radius: 11px; background: var(--mint-soft); color: var(--mint-strong); display: grid; place-items: center; flex: none; }
+.card-cab b { display: block; font-size: 15px; color: var(--text-heading); } .card-cab small { display: block; font-size: 12px; color: var(--text-muted); }
+
+.ops { display: grid; gap: 8px; }
+.op { border: 1.5px solid var(--border-soft); border-radius: 14px; background: var(--surface); padding: 12px 14px; display: flex; gap: 12px; align-items: center; text-align: left; cursor: pointer; min-height: 60px; transition: .15s; width: 100%; }
+.op:hover { border-color: var(--mint); }
+.op[aria-checked="true"] { border-color: var(--mint); background: var(--mint-soft); }
+.op .e { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; flex: none; background: var(--surface-hover); color: var(--text-muted); }
+.op[aria-checked="true"] .e { background: var(--mint); color: #0C2D40; }
+.op b { display: block; font-size: 13.5px; color: var(--text-heading); } .op small { display: block; color: var(--text-muted); font-size: 12px; line-height: 1.35; }
+.op .r { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--border-strong); margin-left: auto; flex: none; transition: .15s; }
+.op[aria-checked="true"] .r { border: 5.5px solid var(--mint); }
+.con-tel { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 22px; align-items: center; }
+@media (max-width: 760px) { .con-tel { grid-template-columns: minmax(0, 1fr); } .con-tel .tel { justify-self: center; } }
+
+/* Teléfono (los colores del teléfono no cambian con este tema: es la pantalla del colaborador en claro) */
+.tel { width: 200px; border-radius: 30px; padding: 8px; background: #0C2D40; box-shadow: 0 18px 34px -18px rgba(12,45,64,.5); }
+.tel .pan { background: #F2F5FC; border-radius: 23px; padding: 22px 9px 10px; display: grid; gap: 7px; color: #0C2D40; font-size: 10px; line-height: 1.35; min-height: 200px; align-content: start; }
+.tel .banda { border-radius: 14px; background: #0C2D40; color: #fff; padding: 9px 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 56px; }
+.tel .banda b { font-size: 16px; display: block; line-height: 1.1; } .tel .banda small { display: block; font-size: 7.4px; color: #B7CBD8; } .tel .banda small.w { color: #fff; }
+.tel .bm { background: #00E091; color: #0C2D40; border-radius: 99px; padding: 5px 9px; font-size: 8px; font-weight: 600; white-space: nowrap; }
+.tel .lin { display: flex; gap: 7px; align-items: center; background: #fff; border-radius: 12px; padding: 7px 8px; font-size: 8.2px; color: #62788A; box-shadow: inset 0 0 0 1px #C7D7FB; }
+.tel .lin i { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font-style: normal; flex: none; background: #E8F0FE; color: #1D4ED8; font-weight: 700; }
+.tel .lin.amb { box-shadow: inset 0 0 0 1px #F5D9A3; } .tel .lin.amb i { background: #FFF4DE; color: #9A5B06; }
+.tel .lin b { display: block; font-size: 9px; color: #0C2D40; }
+.tel .rel { height: 28px; border-radius: 11px; background: #fff; opacity: .7; }
+.oculto { display: none !important; }
+
+/* Tabla */
+.tabla-caja { background: var(--surface); border: none; border-radius: 26px; box-shadow: 0 1px 2px rgba(12,45,64,.04), 0 12px 32px rgba(12,45,64,.06); padding: 18px 24px 12px; overflow: auto; }
+.filtros { display: flex; gap: 10px; padding: 14px; flex-wrap: wrap; border-bottom: 1px solid var(--border); }
+.buscar { flex: 1; min-width: 180px; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--border-soft); border-radius: 10px; color: var(--text-muted); font-size: 13px; }
+.desp { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--border-soft); border-radius: 10px; font-size: 13px; font-weight: 500; color: var(--text-heading); }
+.desp .n { font-size: 11px; color: var(--text-muted); } .desp svg { width: 14px; height: 14px; color: var(--text-muted); }
+table { border-collapse: collapse; width: 100%; min-width: 620px; }
+th { background: var(--table-head); color: var(--table-head-txt); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; text-align: left; padding: 10px 14px; }
+td { padding: 11px 14px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-heading); vertical-align: middle; }
+tr:hover td { background: var(--surface-hover); }
+.per { display: flex; gap: 10px; align-items: center; }
+.av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 700; flex: none; }
+.per b { display: block; font-weight: 600; } .per small { display: block; color: var(--text-muted); font-size: 11.5px; }
+
+/* Ventanas */
+.ventanas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding: 24px; border-radius: 18px; background: linear-gradient(160deg, #5E7584, #3E5666); align-items: start; }
+@media (max-width: 1100px) { .ventanas { grid-template-columns: minmax(0, 1fr); justify-items: center; } }
+.ventanas > div { display: grid; gap: 8px; justify-items: center; width: 100%; }
+.ventanas > div > small { color: #E3ECF2; font-size: 11.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+.modal { width: 100%; max-width: 400px; background: var(--surface); border-radius: 16px; box-shadow: var(--sh-modal); overflow: hidden; }
+.modal-cab { display: flex; align-items: center; gap: 12px; padding: 16px 20px; background: linear-gradient(135deg, var(--navy) 0%, var(--navy-alt) 100%); color: #fff; }
+.modal-cab .mi { width: 32px; height: 32px; border-radius: 9px; background: rgba(255,255,255,.12); display: grid; place-items: center; }
+.modal-cab h4 { margin: 0; font-size: 15px; font-weight: 700; flex: 1; } .modal-cab .x { opacity: .7; font-size: 16px; }
+.modal-cuerpo { padding: 18px 20px; display: grid; gap: 12px; }
+.modal-pie { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--border); }
+.conf { width: 100%; max-width: 380px; background: var(--surface); border-radius: 20px; box-shadow: var(--sh-modal); padding: 26px 22px 16px; display: grid; justify-items: center; text-align: center; gap: 10px; }
+.conf .ci { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 4px; }
+.conf .ci svg { width: 26px; height: 26px; }
+.conf .ci.verde { background: var(--ok-bg); color: var(--ok); box-shadow: 0 0 0 8px color-mix(in srgb, var(--ok-bg) 55%, transparent); }
+.conf .ci.rojo { background: var(--danger-bg); color: var(--danger); box-shadow: 0 0 0 8px color-mix(in srgb, var(--danger-bg) 55%, transparent); }
+.conf b.t { font-size: 17px; color: var(--text-heading); line-height: 1.3; }
+.conf p { font-size: 13px; color: var(--text-muted); }
+.pasos { list-style: none; margin: 2px 0 0; padding: 10px 12px; width: 100%; display: grid; gap: 7px; text-align: left; background: var(--surface-hover); border-radius: 12px; }
+.pasos li { display: flex; gap: 9px; align-items: center; font-size: 12.5px; color: var(--text-heading); }
+.pasos i { font-style: normal; width: 20px; height: 20px; border-radius: 50%; background: #0C2D40; color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 700; flex: none; }
+.conf .pie { display: grid; gap: 4px; width: 100%; margin-top: 8px; }
+.conf .pie .btn { justify-content: center; height: 42px; border-radius: 12px; }
+.palabra { color: var(--danger); background: var(--danger-bg); border-radius: 6px; padding: 1px 6px; font-family: var(--mono); letter-spacing: .06em; font-size: 12px; }
+
+/* Voz */
+.voz { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 760px) { .voz { grid-template-columns: minmax(0, 1fr); } }
+.vz { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 16px; overflow: hidden; }
+.vz h3 { padding: 12px 16px; display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.vz.si h3 { background: var(--ok-bg); color: var(--ok); } .vz.no h3 { background: var(--danger-bg); color: var(--danger); }
+.vz ul { margin: 0; padding: 10px 16px 14px; list-style: none; display: grid; gap: 9px; }
+.vz li { font-size: 13.5px; color: var(--text); padding-left: 14px; position: relative; }
+.vz li::before { content: ''; position: absolute; left: 0; top: 9px; width: 5px; height: 5px; border-radius: 50%; background: var(--icon-muted); }
+.par { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; background: var(--surface); border: 1px solid var(--border-soft); border-radius: 16px; overflow: hidden; }
+.par > div { padding: 12px 16px; border-top: 1px solid var(--border); font-size: 13.5px; }
+.par > div:nth-child(-n+2) { border-top: 0; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--table-head-txt); background: var(--table-head); }
+.par > div:nth-child(odd) { color: var(--danger); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--danger) 50%, transparent); }
+.par > div:nth-child(-n+2) { text-decoration: none; }
+.par > div:nth-child(even) { color: var(--text-heading); font-weight: 500; }
+.par > div:nth-child(2) { color: var(--table-head-txt); font-weight: 700; }
+
+.pie-doc { padding-top: 30px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 12.5px; display: grid; gap: 4px; }
+
+@media (max-width: 960px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .lado { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--border); }
+  .lado nav { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* PANTALLAS DE AJUSTES Y TABLAS EN TARJETA (Asistencia Pro, 16 dic 2026). Mismas medidas que en
+   src/pages/asistenciaPro/asistenciaPro.css: Carpeta, GrupoAjustes, Numero, Desplegable, Hora, aviso. */
+.carp-tabs { display: flex; gap: 6px; }
+.carp-tabs span { padding: 10px 22px 11px; border: 1px solid var(--border-soft); border-bottom: none; border-radius: 12px 12px 0 0; background: var(--table-head); font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.carp-tabs span.on { background: var(--surface); border-color: var(--surface); color: var(--text-heading); font-weight: 700; }
+.carp-hoja { background: var(--surface); border-radius: 0 16px 16px 16px; padding: 18px; display: grid; gap: 16px; border: 1px solid var(--border-soft); border-top-color: transparent; }
+.grupo { border: 1px solid var(--border-soft); border-radius: 14px; overflow: visible; }
+.grupo-cab { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 22px; border-radius: 13px 13px 0 0; background: color-mix(in srgb, var(--table-head) 45%, var(--surface)); }
+.grupo-cab b { display: block; font-size: 15px; color: var(--text-heading); } .grupo-cab small { display: block; font-size: 12.5px; color: var(--text-muted); }
+.grupo-cab em { font-style: normal; font-size: 12.5px; color: var(--text-muted); white-space: nowrap; }
+.grupo-cuerpo { padding: 4px 22px 8px; }
+.aj { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 13px 0; border-top: 1px solid var(--border); }
+.aj:first-child { border-top: none; }
+.aj b { display: block; font-size: 13px; color: var(--text-heading); } .aj small { display: block; font-size: 11.5px; color: var(--text-muted); }
+.ctl { display: flex; align-items: center; gap: 8px; flex: none; position: relative; }
+.numero { display: inline-flex; height: 38px; border: 1px solid var(--border-soft); border-radius: 10px; overflow: hidden; }
+.numero i { width: 36px; display: grid; place-items: center; font-style: normal; color: var(--text-muted); background: var(--surface-hover); }
+.numero b { min-width: 70px; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 14px; font-weight: 600; color: var(--text-heading); border-inline: 1px solid var(--border-soft); }
+.numero b small { font-size: 12px; font-weight: 500; color: var(--text-muted); display: inline; }
+.selec { width: 220px; height: 38px; border: 1px solid var(--border-soft); border-radius: 10px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 14px; font-size: 13px; color: var(--text-heading); }
+.selec svg { width: 16px; height: 16px; color: var(--text-muted); }
+.selec.abierto { border-color: var(--mint-strong); box-shadow: 0 0 0 3px var(--mint-soft); }
+.lista { position: absolute; top: 44px; right: 0; z-index: 2; width: 220px; padding: 5px; background: var(--surface); border: 1px solid var(--border-soft); border-radius: 12px; box-shadow: var(--sh-float); display: grid; gap: 2px; }
+.lista span { padding: 8px 10px; border-radius: 8px; font-size: 13px; display: flex; justify-content: space-between; color: var(--text-heading); }
+.lista span.on { background: var(--mint-soft); color: var(--mint-ink); font-weight: 600; }
+.hora { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px 0 8px; border: 1px solid var(--border-soft); border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--text-heading); }
+.hora svg { width: 15px; height: 15px; color: var(--text-muted); }
+.hora.abierta { border-color: var(--mint-strong); box-shadow: 0 0 0 3px var(--mint-soft); }
+.hora-lista { position: absolute; top: 44px; left: 0; z-index: 2; display: flex; gap: 4px; padding: 5px; background: var(--surface); border: 1px solid var(--border-soft); border-radius: 12px; box-shadow: var(--sh-float); }
+.hora-lista span { display: grid; gap: 2px; width: 50px; }
+.hora-lista i { font-style: normal; text-align: center; padding: 6px 0; border-radius: 8px; font-size: 13px; color: var(--text-heading); }
+.hora-lista i.on { background: var(--mint-soft); color: var(--mint-ink); font-weight: 700; }
+.aviso-cambios { justify-self: center; display: inline-flex; align-items: center; gap: 14px; padding: 8px 8px 8px 18px; border-radius: 999px; background: #0C2D40; color: #fff; font-size: 13px; box-shadow: var(--sh-float); }
+.aviso-cambios .pt { width: 8px; height: 8px; border-radius: 50%; background: #F5A524; }
+.aviso-cambios .des { color: #C6D9DE; font-weight: 600; }
+.aviso-cambios .gua { background: var(--mint); color: #0C2D40; font-weight: 600; padding: 7px 16px; border-radius: 999px; }
+.tcard { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 16px; padding: 20px 24px 10px; overflow: auto; }
+.tcard-cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.tcard-cab h3 { margin: 0; font-size: 18px; color: var(--text-heading); }
+.tcard-cab .nuevo { background: var(--navy); color: #fff; font-size: 12.5px; font-weight: 600; padding: 8px 14px; border-radius: 10px; }
+.tcard td small { display: block; font-size: 11.5px; color: var(--text-muted); }
+.fcaja { width: 44px; height: 44px; border-radius: 14px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; background: var(--mint-soft); color: var(--mint-ink); line-height: 1; }
+.fcaja b { font-size: 17px; } .fcaja small { font-size: 10px !important; font-weight: 600; text-transform: uppercase; margin-top: 2px; color: inherit !important; }
+.fcaja.mes b { font-size: 13px; text-transform: uppercase; }
+.gris-txt { font-size: 12px; color: var(--text-muted); }
+.avance { display: inline-flex; align-items: center; }
+.avance i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--border-strong); background: var(--surface); }
+.avance i.ok { background: var(--ok); box-shadow: none; } .avance i.ya { background: #F5A524; box-shadow: 0 0 0 3px rgba(245,165,36,.25); }
+.avance u { width: 36px; height: 2px; background: var(--border-soft); } .avance u.ok { background: var(--ok); }
+.abiertos { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.abiertos > div { display: grid; gap: 6px; justify-items: start; }
+.abiertos .zl { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-muted); }
+.abiertos .lista, .abiertos .hora-lista { position: static; }
+.lista svg { width: 14px; height: 14px; }
+.nota-cod { font-size: 12.5px; color: var(--text-muted); } .nota-cod code { font-family: var(--mono); font-size: 12px; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-pal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a6 6 0 0 0 6-6c0-4.4-4.5-8.6-10-8.6z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-capas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></symbol>
+  <symbol id="i-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></symbol>
+  <symbol id="i-ojo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-rayo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+  <symbol id="i-candado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-buscar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-abajo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-bajar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+  <symbol id="i-reloj" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-basura" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
+</defs></svg>
+
+<div class="app">
+  <aside class="lado">
+    <div class="marca"><span class="logo">S</span><span><b>Souly HR</b><small>Sistema de diseño · v1.0</small></span></div>
+    <nav aria-label="Secciones">
+      <a href="#principios">Principios</a>
+      <a href="#color">Color</a>
+      <a href="#tipografia">Tipografía</a>
+      <a href="#espacio">Espacios, radios y sombras</a>
+      <a href="#botones">Botones y estados</a>
+      <a href="#campos">Campos y tarjetas</a>
+      <a href="#opciones">Elegir una opción</a>
+      <a href="#tablas">Tablas</a>
+      <a href="#ajustes">Pantallas de ajustes</a>
+      <a href="#tablas-tarjeta">Tablas en tarjeta</a>
+      <a href="#ventanas">Ventanas y confirmar</a>
+      <a href="#voz">Cómo escribimos</a>
+      <a href="#reglas">Sí y no</a>
+    </nav>
+    <div class="acc">
+      <span class="rot">Tema</span>
+      <div class="tema" role="group" aria-label="Tema">
+        <button type="button" data-t="claro" aria-pressed="true">Claro</button>
+        <button type="button" data-t="oscuro" aria-pressed="false">Oscuro</button>
+      </div>
+      <a class="bajar" href="/DESIGN.md" download="DESIGN.md"><svg class="i"><use href="#i-bajar"/></svg>Descargar DESIGN.md</a>
+      <a class="volver" href="documentacion.html">← Volver a la documentación</a>
+    </div>
+  </aside>
+
+  <main>
+    <header class="portada">
+      <span class="ceja">Souly HR · Sistema de diseño</span>
+      <h1>Navy, menta y una sola cosa importante por pantalla</h1>
+      <p class="lead">Los colores, letras, medidas y piezas con las que se arma Souly HR, en la web de RR.HH. y en la app del colaborador. Todo sale del código del producto. Para desarrollo y para la IA, lo mismo está en <code>DESIGN.md</code>; el teléfono tiene además su guía, <code>DISENO_MOBILE.md</code>.</p>
+      <div class="rasgos" id="principios">
+        <div class="rasgo"><span class="ic"><svg class="i"><use href="#i-pal"/></svg></span><b>El color es del estado</b><span>Verde aprobado, ámbar por aprobar, rojo rechazado. Nada más lleva color.</span></div>
+        <div class="rasgo"><span class="ic"><svg class="i"><use href="#i-rayo"/></svg></span><b>Una acción principal</b><span>Un botón menta por vista. Lo demás es secundario.</span></div>
+        <div class="rasgo"><span class="ic"><svg class="i"><use href="#i-msg"/></svg></span><b>En usted y con el resultado</b><span>«Llega 12 min tarde», no «Estado: tardanza».</span></div>
+        <div class="rasgo"><span class="ic"><svg class="i"><use href="#i-check"/></svg></span><b>Se confirma antes</b><span>Toda acción con consecuencias dice qué va a pasar y pide un «Sí».</span></div>
+      </div>
+    </header>
+
+    <!-- COLOR -->
+    <section class="s" id="color">
+      <div class="s-cab"><h2>Color</h2><p>Toque un color para copiar su valor. Cambie a «Oscuro» en el menú: cada color tiene su par, por eso en el código se usan siempre las variables.</p></div>
+      <div class="sub"><span class="rot">Marca</span>
+        <div class="muestras" id="m-marca"></div></div>
+      <div class="sub"><span class="rot">Superficies, texto y bordes</span>
+        <div class="muestras" id="m-sup"></div></div>
+      <div class="sub"><span class="rot">Estados · texto sobre su fondo</span>
+        <div class="estados" id="m-est"></div></div>
+    </section>
+
+    <!-- TIPOGRAFÍA -->
+    <section class="s" id="tipografia">
+      <div class="s-cab"><h2>Tipografía</h2><p><b>Poppins</b> en todo, con cuatro pesos. Nunca 800, nunca títulos en mayúsculas, nunca una segunda tipografía.</p></div>
+      <div class="pesos">
+        <div class="peso"><span class="aa" style="font-weight:400">Aa</span><b>400 · Regular</b><small>Texto y explicaciones</small></div>
+        <div class="peso"><span class="aa" style="font-weight:500">Aa</span><b>500 · Medium</b><small>Lo escrito en un campo</small></div>
+        <div class="peso"><span class="aa" style="font-weight:600">Aa</span><b>600 · Semibold</b><small>Botones, títulos chicos</small></div>
+        <div class="peso"><span class="aa" style="font-weight:700">Aa</span><b>700 · Bold</b><small>Títulos y cifras</small></div>
+      </div>
+      <div class="tipos">
+        <div class="tipo"><span class="m"><b>Título de página</b><span>26 · 700 · −0.2px</span></span><span class="e" style="font-size:26px;font-weight:700;letter-spacing:-.2px">Libro de asistencia</span></div>
+        <div class="tipo"><span class="m"><b>Pregunta de confirmar</b><span>17 · 700</span></span><span class="e" style="font-size:17px;font-weight:700">¿Aprobar el rostro de Sofía?</span></div>
+        <div class="tipo"><span class="m"><b>Título de tarjeta</b><span>15 · 600</span></span><span class="e" style="font-size:15px;font-weight:600">Aprobación del rostro</span></div>
+        <div class="tipo"><span class="m"><b>Texto</b><span>14 · 400 · 1.55</span></span><span class="e" style="font-size:14px">Sus marcas quedan «Por confirmar» hasta que RR.HH. lo apruebe.</span></div>
+        <div class="tipo"><span class="m"><b>Texto secundario</b><span>13 · 400 · gris</span></span><span class="e" style="font-size:13px;color:var(--text-muted)">Para que nadie registre un rostro que no es el suyo.</span></div>
+        <div class="tipo"><span class="m"><b>Botón</b><span>13 · 600</span></span><span class="e" style="font-size:13px;font-weight:600">Sí, aprobar</span></div>
+        <div class="tipo"><span class="m"><b>Rótulo · cabecera de tabla</b><span>11 · 600/700 · MAYÚS · .06em</span></span><span class="e" style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted)">Así lo ve el colaborador</span></div>
+        <div class="tipo"><span class="m"><b>Cifra grande</b><span>32 · 700</span></span><span class="e" style="font-size:32px;font-weight:700">08:27</span></div>
+      </div>
+    </section>
+
+    <!-- ESPACIO -->
+    <section class="s" id="espacio">
+      <div class="s-cab"><h2>Espacios, radios y sombras</h2><p>Escala de 4 px. Las tarjetas no llevan sombra: un borde fino alcanza. La sombra es para lo que flota (menús, ventanas).</p></div>
+      <div class="tres-col">
+        <div class="lienzo"><span class="rot">Espacios</span>
+          <div class="esc">
+            <div>4<i style="width:4px"></i></div><div>8<i style="width:8px"></i></div><div>12<i style="width:12px"></i></div><div>16<i style="width:16px"></i></div>
+            <div>20<i style="width:20px"></i></div><div>24<i style="width:24px"></i></div><div>32<i style="width:32px"></i></div><div>40<i style="width:40px"></i></div>
+          </div>
+          <small style="color:var(--text-muted);font-size:12px">Tarjeta 18 × 20 · ventana 20 × 24 · entre tarjetas 16</small>
+        </div>
+        <div class="lienzo"><span class="rot">Radios</span>
+          <div class="radios">
+            <div><i style="border-radius:10px"></i>10 · botones</div>
+            <div><i style="border-radius:12px"></i>12 · campos</div>
+            <div><i style="border-radius:16px"></i>16 · tarjetas</div>
+            <div><i style="border-radius:20px"></i>20 · confirmar</div>
+            <div><i style="border-radius:99px;width:80px;height:34px"></i>999 · chips</div>
+            <div><i style="border-radius:50%"></i>círculo · fotos</div>
+          </div>
+        </div>
+        <div class="lienzo"><span class="rot">Sombras</span>
+          <div class="sombras">
+            <div style="border:1px solid var(--border-soft)">Plano · borde<br>tarjetas</div>
+            <div style="box-shadow:var(--sh-md)">md<br>destacada</div>
+            <div style="box-shadow:var(--sh-float)">Flotante<br>menús</div>
+            <div style="box-shadow:var(--sh-modal)">Ventana</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTONES -->
+    <section class="s" id="botones">
+      <div class="s-cab"><h2>Botones y estados</h2><p>El menta es la acción principal y lleva texto navy. El navy guarda formularios. El rojo, solo para borrar o rechazar.</p></div>
+      <div class="lienzo">
+        <div class="fila">
+          <button class="btn btn-menta" type="button"><svg class="i"><use href="#i-check"/></svg>Sí, aprobar</button>
+          <button class="btn btn-navy" type="button">Guardar</button>
+          <button class="btn btn-sec" type="button">Cancelar</button>
+          <button class="btn btn-rojo" type="button"><svg class="i"><use href="#i-basura"/></svg>Borrar su rostro</button>
+          <button class="btn btn-texto" type="button">Ver más</button>
+          <button class="btn btn-pildora" type="button">Marcar entrada</button>
+          <button class="btn btn-navy" type="button" disabled>Deshabilitado</button>
+        </div>
+        <div class="fila">
+          <span class="chip t-ok">A tiempo</span><span class="chip t-warn">Por aprobar</span><span class="chip t-danger">Rechazado · debe repetirlo</span>
+          <span class="chip t-info">Por confirmar</span><span class="chip t-violet">Registre su rostro</span><span class="chip t-neutral">Cancelada</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAMPOS Y TARJETAS -->
+    <section class="s" id="campos">
+      <div class="s-cab"><h2>Campos y tarjetas</h2><p>Un campo vacío se ve gris y uno lleno, blanco con borde: se sabe qué falta sin leer. Las tarjetas son blancas, con un ícono en su cuadro menta, un título y una línea que explica.</p></div>
+      <div class="campos">
+        <label class="campo"><span>Motivo</span><input class="inp vacio" placeholder="Ej.: Tenía lentes oscuros"><small>Vacío</small></label>
+        <label class="campo"><span>Nombre del horario</span><input class="inp lleno" value="Atención al público"><small>Lleno</small></label>
+        <label class="campo"><span>Parecido mínimo</span><input class="inp lleno" value="78 %"><small>Toque para ver el foco</small></label>
+      </div>
+      <div class="card">
+        <div class="card-cab"><span class="ico"><svg class="i"><use href="#i-reloj"/></svg></span><span><b>Tolerancias</b><small>Cuánto puede pasarse cada uno sin que cuente como tarde.</small></span></div>
+        <p style="font-size:13.5px">Entrada 10 min · descanso 5 min · salida 0 min. <a href="#ventanas">Cambiar</a></p>
+      </div>
+    </section>
+
+    <!-- OPCIONES -->
+    <section class="s" id="opciones">
+      <div class="s-cab"><h2>Elegir una opción</h2><p>Cuadros grandes con ícono, título y una línea que dice qué pasa. Si la elección cambia lo que ve otra persona, al lado va <b>cómo lo verá</b>. Toque una opción.</p></div>
+      <div class="card">
+        <div class="card-cab"><span class="ico"><svg class="i"><use href="#i-user"/></svg></span><span><b>Aprobación del rostro</b><small>Para que nadie registre un rostro que no es el suyo.</small></span></div>
+        <div class="con-tel">
+          <div class="ops" role="radiogroup" aria-label="Qué pasa cuando alguien registra su rostro" id="ops">
+            <button class="op" type="button" role="radio" aria-checked="false" data-v="solo"><span class="e"><svg class="i"><use href="#i-rayo"/></svg></span><span><b>Queda activo enseguida</b><small>Puede marcar en el momento. Nadie lo revisa.</small></span><span class="r"></span></button>
+            <button class="op" type="button" role="radio" aria-checked="true" data-v="marca"><span class="e"><svg class="i"><use href="#i-ojo"/></svg></span><span><b>RR.HH. lo revisa y puede marcar</b><small>Sus marcas quedan «Por confirmar».</small></span><span class="r"></span></button>
+            <button class="op" type="button" role="radio" aria-checked="false" data-v="espera"><span class="e"><svg class="i"><use href="#i-candado"/></svg></span><span><b>RR.HH. lo revisa y espera</b><small>No marca hasta que se apruebe.</small></span><span class="r"></span></button>
+          </div>
+          <div class="tel" aria-label="Así lo ve el colaborador"><div class="pan">
+            <div class="banda"><span><small>Hoy</small><b>08:27</b><small class="w" id="t-est">Sin marcar</small></span><span class="bm" id="t-bm">Marcar entrada</span></div>
+            <div class="lin" id="t-lin"><i>◎</i><span><b id="t-lt">Su rostro está en revisión</b><span id="t-ls">RR.HH. lo confirma · puede marcar</span></span></div>
+            <div class="rel"></div><div class="rel"></div>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TABLAS -->
+    <section class="s" id="tablas">
+      <div class="s-cab"><h2>Tablas</h2><p>Los filtros en una fila arriba: buscador y desplegables con su número. La primera columna es siempre <b>«Colaborador»</b>, con foto, nombre y cargo. El estado va en un chip. <b>La caja es la tarjeta del Inicio</b>: blanca, radio 26, sombra suave, sin borde y con aire a los lados; dentro de una ventana, la tabla va liviana (borde fino, sin sombra).</p></div>
+      <div class="tabla-caja">
+        <div class="filtros">
+          <span class="buscar"><svg class="i" style="width:15px;height:15px"><use href="#i-buscar"/></svg>Buscar colaborador…</span>
+          <span class="desp">Sucursal: Todas <svg><use href="#i-abajo"/></svg></span>
+          <span class="desp">Rostro por aprobar <span class="n">3</span><svg><use href="#i-abajo"/></svg></span>
+        </div>
+        <table>
+          <thead><tr><th>Colaborador</th><th>Horario</th><th>Lugar de trabajo</th><th>Rostro</th></tr></thead>
+          <tbody>
+            <tr><td><span class="per"><span class="av" style="background:#2F6FEB">SR</span><span><b>Sofía Ramírez</b><small>Pasante Comercial · Ventas</small></span></span></td><td>Atención al público</td><td>Sucursal Sopocachi</td><td><span class="chip t-info">Por aprobar · hoy</span></td></tr>
+            <tr><td><span class="per"><span class="av" style="background:#C2410C">LP</span><span><b>Luciana Paredes</b><small>Account Manager · Ventas</small></span></span></td><td>Atención al público</td><td>Sucursal El Prado</td><td><span class="chip t-ok">Registrado</span></td></tr>
+            <tr><td><span class="per"><span class="av" style="background:#0E9F6E">TI</span><span><b>Tomás Ibáñez</b><small>Analista de Procesos · Operaciones</small></span></span></td><td>Depósito · turno mañana</td><td>Depósito Central</td><td><span class="chip t-danger">Rechazado · debe repetirlo</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PANTALLAS DE AJUSTES -->
+    <section class="s" id="ajustes">
+      <div class="s-cab"><h2>Pantallas de ajustes</h2><p>Carpetas separadas para las secciones, grupos con cabecera azul grisácea <b>sin ícono</b>, números con − y +, la lista desplegable de siempre con borde suave, la hora con su lista redondeada y el aviso que aparece <b>solo si hay cambios</b>. Toda pantalla de ajustes las reutiliza.</p></div>
+      <div>
+        <div class="carp-tabs"><span class="on">Generales</span><span>Faltas</span><span>Atrasos</span><span>Recargo nocturno</span></div>
+        <div class="carp-hoja">
+          <div class="grupo">
+            <div class="grupo-cab"><span><b>Procesamiento</b><small>Cómo lee el motor las marcaciones.</small></span><em>3 ajustes</em></div>
+            <div class="grupo-cuerpo">
+              <div class="aj"><span><b>Si falta una marcación</b><small>Qué cuenta cuando la jornada no tiene entrada o salida.</small></span><span class="ctl"><span class="selec">Falta completa<svg><use href="#i-abajo"/></svg></span></span></div>
+              <div class="aj"><span><b>Tiempo mínimo entre marcaciones</b><small>Dos marcaciones más juntas que esto son la misma.</small></span><span class="ctl"><span class="numero"><i>−</i><b>3<small>min</small></b><i>+</i></span></span></div>
+              <div class="aj"><span><b>Tramo nocturno</b><small>Se escribe la hora y los minutos, o se eligen en la lista.</small></span><span class="ctl"><span class="hora"><svg><use href="#i-reloj"/></svg>20:00</span><span class="gris-txt">a</span><span class="hora"><svg><use href="#i-reloj"/></svg>06:00</span></span></div>
+            </div>
+          </div>
+          <div class="abiertos">
+            <div><span class="zl">El selector, abierto</span><span class="selec abierto">Falta completa<svg><use href="#i-abajo"/></svg></span><span class="lista"><span class="on">Falta completa<svg><use href="#i-check"/></svg></span><span>Media falta</span><span>Atraso</span></span></div>
+            <div><span class="zl">La hora, abierta</span><span class="hora abierta"><svg><use href="#i-reloj"/></svg>20:00</span><span class="hora-lista"><span><i>19</i><i class="on">20</i><i>21</i></span><span><i>59</i><i class="on">00</i><i>01</i></span></span></div>
+            <div><span class="zl">El aviso, solo si hay cambios</span><span class="aviso-cambios" role="status"><span class="pt"></span>Tienes 2 cambios sin guardar<span class="des">Descartar</span><span class="gua">Guardar cambios</span></span></div>
+          </div>
+        </div>
+      </div>
+      <p class="nota-cod">En el código: <code>Carpeta</code>, <code>GrupoAjustes</code>, <code>Ajuste</code>, <code>Numero</code>, <code>Hora</code> en <code>src/pages/asistenciaPro/comunes.jsx</code>; el selector es <code>Desplegable</code> dentro de <code>.ap-desp</code>. Guardar pide confirmación; no hay «Valores de fábrica». <b>La semana de un horario</b> va en una tabla (<code>.ap-sem</code>): un día por fila con su interruptor, las horas de cada tramo en su columna y el total a la derecha; lo demás, en carpetas. <b>Remuneración usa las mismas carpetas</b> (<code>CarpetaRutas</code> si cada sección tiene su dirección; <code>Carpeta</code> con <code>pm-carpeta</code> si no). Los pasos numerados y los filtros no son carpetas. Lo que mueve la planilla se muestra con su valor y «Cambiar» (<code>FilaParametro</code>), que pide revisar antes de guardar.</p>
+    </section>
+
+    <!-- TABLAS EN TARJETA -->
+    <section class="s" id="tablas-tarjeta">
+      <div class="s-cab"><h2>Tablas en tarjeta</h2><p><b>Crear por pasos</b>: camino con círculos (verde lo completo, navy el actual), preguntas con tarjetas de opción, «Seguir» apagado hasta completar y un último paso «Revisar»; al lado, el resultado (modelo: Nuevo bono, <code>pasos.jsx</code>). Editar no va por pasos. <b>Cifras sobre una tabla</b>: en recuadros redondeados, con el texto gris encima y el número en 20/700; solo la principal en verde suave; lo pendiente va en su fila (modelo: Catálogo de bonos). <b>Toda tabla va como Feriados</b>: en una sola tarjeta la barra de filtros, la tabla y la paginación, de a 10 filas (<code>TablaPaginada</code>). Si la pantalla tiene secciones, van como carpetas. Para tablas cortas dentro de una página: título y su acción arriba, encabezado gris y filas aireadas. <b>El dato secundario va debajo del principal</b>, no en otra columna; lo que se repite se junta en una etiqueta; las fechas, en la cajita verde (todas en verde: lo que pasó se dice con texto).</p></div>
+      <div class="tcard">
+        <div class="tcard-cab"><h3>Ocasionales y departamentales</h3><span class="nuevo">+ Nuevo feriado</span></div>
+        <table>
+          <thead><tr><th style="width:76px">Fecha</th><th>Feriado</th><th>Alcance</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><span class="fcaja"><b>24</b><small>sep</small></span></td><td><b>Aniversario de Santa Cruz</b><small>Jue. 24/09/2026</small></td><td><span class="chip t-violet">Solo Oriente</span></td><td><span class="gris-txt">Ya pasó</span></td></tr>
+            <tr><td><span class="fcaja"><b>17</b><small>dic</small></span></td><td><b>NNJ</b><small>Jue. 17/12/2026</small></td><td><span class="chip t-violet">Solo Oriente</span></td><td><span class="chip t-warn">Mañana</span></td></tr>
+            <tr><td><span class="fcaja"><b>25</b><small>dic</small></span></td><td><b>Navidad</b><small>25 de diciembre · todos los años</small></td><td><span class="chip t-info">Nacional</span></td><td><span class="gris-txt">En 9 días</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tcard">
+        <div class="tcard-cab"><h3>Procesamiento por regional</h3><span class="selec" style="width:170px">Diciembre 2026<svg><use href="#i-abajo"/></svg></span></div>
+        <table>
+          <thead><tr><th style="width:76px">Mes</th><th>Regional</th><th>Avance</th></tr></thead>
+          <tbody>
+            <tr><td><span class="fcaja mes"><b>dic</b><small>2026</small></span></td><td><b>Oriente</b><small>Procesado · Ana Rojas · 15/12/2026</small></td><td><span class="avance"><i class="ok"></i><u class="ok"></u><i class="ya"></i><u></u><i></i><u></u><i></i></span></td></tr>
+            <tr><td><span class="fcaja mes"><b>dic</b><small>2026</small></span></td><td><b>Valles</b><small>Sin movimientos</small></td><td><span class="avance"><i class="ya"></i><u></u><i></i><u></u><i></i><u></u><i></i></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="nota-cod"><b>Semana en tabla</b> (Programación y Horarios): una fila por colaborador o por horario y un cuadro por día. En las dos, cada cuadro dice las horas exactas, la mañana y la tarde una debajo de la otra; el color dice el turno (verde «Diurno», azul «Nocturno») y «Libre» va en gris y sin fondo. El código va en su propia columna. Tocar la fila abre una ventana solo para leer, con el botón «Editar horario»: un clic nunca lleva directo a editar. En el código: <code>.ap-ficha</code>, <code>.ap-prog</code>, <code>.ap-turno</code> y <code>.ap-horarios</code>.</p>
+      <p class="nota-cod">En el código: <code>section.at-q-card</code> &gt; <code>at-q-card-cab</code> &gt; <code>table.as-table.ap-tabla</code>; la cajita es <code>.ap-inicio-fecha</code> (y <code>.ap-mes-caja</code> para meses); el avance, <code>AvanceProceso</code>. El selector de período siempre tiene un valor: se ve como campo normal.</p>
+    </section>
+
+    <!-- VENTANAS -->
+    <section class="s" id="ventanas">
+      <div class="s-cab"><h2>Ventanas y confirmar</h2><p>Dos tipos. La <b>ventana</b> (cabecera navy) es para llenar o revisar datos. La de <b>confirmar</b> (centrada, con ícono grande) pregunta antes de una acción con consecuencias y dice qué va a pasar. Si no se puede deshacer, se escribe una palabra.</p></div>
+      <div class="ventanas">
+        <div><small>Ventana · llenar datos</small>
+          <div class="modal">
+            <div class="modal-cab"><span class="mi"><svg class="i" style="width:16px;height:16px"><use href="#i-reloj"/></svg></span><h4>Nuevo horario</h4><span class="x">✕</span></div>
+            <div class="modal-cuerpo">
+              <label class="campo"><span>Nombre</span><input class="inp lleno" value="Depósito · turno mañana"></label>
+              <label class="campo"><span>Entrada y salida</span><input class="inp vacio" placeholder="08:00 a 16:00"></label>
+            </div>
+            <div class="modal-pie"><button class="btn btn-sec" type="button">Cancelar</button><button class="btn btn-navy" type="button">Guardar</button></div>
+          </div>
+        </div>
+        <div><small>Confirmar · se puede deshacer</small>
+          <div class="conf">
+            <span class="ci verde"><svg><use href="#i-check"/></svg></span>
+            <b class="t">¿Aprobar el rostro de Sofía?</b>
+            <ol class="pasos"><li><i>1</i>Desde ahora marca con este rostro</li><li><i>2</i>Sus marcas «Por confirmar» quedan normales</li><li><i>3</i>Le avisamos en su app</li></ol>
+            <div class="pie"><button class="btn btn-menta" type="button">Sí, aprobar</button><button class="btn btn-texto" type="button">Cancelar</button></div>
+          </div>
+        </div>
+        <div><small>Confirmar · no se deshace</small>
+          <div class="conf">
+            <span class="ci rojo"><svg><use href="#i-basura"/></svg></span>
+            <b class="t">¿Borrar el rostro de Carlos?</b>
+            <p>Tendrá que registrarlo de nuevo la próxima vez que marque.</p>
+            <label class="campo" style="width:100%;text-align:left"><span>Para confirmar, escriba <span class="palabra">BORRAR</span></span><input class="inp vacio" placeholder="BORRAR"></label>
+            <div class="pie"><button class="btn btn-rojo" type="button" disabled>Borrar su rostro</button><button class="btn btn-texto" type="button">Cancelar</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VOZ -->
+    <section class="s" id="voz">
+      <div class="s-cab"><h2>Cómo escribimos</h2><p>En <b>usted</b>, corto y con el resultado. Los nombres son los de la empresa: sucursal, unidad, centro de trabajo, colaborador. Siempre <b>rostro</b>, nunca «cara».</p></div>
+      <div class="par">
+        <div>No</div><div>Sí</div>
+        <div>Estado: tardanza</div><div>Llega 12 min tarde</div>
+        <div>Persona</div><div>Colaborador</div>
+        <div>Registre su cara</div><div>Registre su rostro</div>
+        <div>Sede</div><div>Sucursal · unidad · centro de trabajo</div>
+        <div>¿Estás seguro?</div><div>¿Aprobar el rostro de Sofía?</div>
+        <div>Error al procesar la solicitud</div><div>No pudimos guardar el horario. Revise la hora de salida.</div>
+        <div>OK</div><div>Sí, cambiar</div>
+      </div>
+    </section>
+
+    <!-- REGLAS -->
+    <section class="s" id="reglas">
+      <div class="s-cab"><h2>Sí y no</h2></div>
+      <div class="voz">
+        <div class="vz si"><h3><svg class="i"><use href="#i-check"/></svg>Sí</h3><ul>
+          <li>Usar las variables (<code>var(--navy)</code>, <code>var(--dc-verde)</code>): así funcionan claro y oscuro.</li>
+          <li>Copiar el componente de otro módulo antes de inventar uno.</li>
+          <li>Un solo botón principal por vista.</li>
+          <li>Confirmar toda acción con consecuencias, diciendo qué va a pasar.</li>
+          <li>Abrir en la tabla cuando también hay vista gráfica.</li>
+          <li>Proponer los cambios visuales (2 a 4 opciones) antes de aplicarlos.</li>
+        </ul></div>
+        <div class="vz no"><h3><svg class="i"><use href="#i-x"/></svg>No</h3><ul>
+          <li>Colores fijos en pantallas con tema oscuro.</li>
+          <li>Un color por tipo de cosa: el color es del estado.</li>
+          <li>Texto blanco sobre menta, o menta puro como texto.</li>
+          <li>Peso 800, títulos en mayúsculas, otra tipografía.</li>
+          <li>Botones distintos según el rol: lo propio va en «Mi espacio».</li>
+          <li>Barras pegadas abajo de la pantalla que tapan la tabla.</li>
+        </ul></div>
+      </div>
+    </section>
+
+    <footer class="pie-doc">
+      <span><b>Souly HR · Sistema de diseño 1.0</b> · 16 de diciembre de 2026 · Borrador</span>
+      <span>Fuente: <code>DESIGN.md</code> (raíz del proyecto), con los valores de <code>src/index.css</code>. El teléfono: <code>DISENO_MOBILE.md</code>.</span>
+    </footer>
+  </main>
+</div>
+<div class="aviso-copia" id="aviso" role="status" aria-live="polite"></div>
+
+<script>
+{
+  /* Muestras de color: [nombre, variable, valor claro, uso, texto encima] */
+  const MARCA = [
+    ['navy', '--navy', '#0C2D40', 'Títulos, botón oscuro, cabeceras', '#fff', true],
+    ['mint', '--mint', '#00E091', 'Botón principal, acentos', '#0C2D40', true],
+    ['mint-ink', '--mint-ink', '#0A7F55', 'Texto menta sobre blanco', '#fff'],
+    ['mint-strong', '--mint-strong', '#00875A', 'Íconos y bordes menta', '#fff'],
+    ['mint-soft', '--mint-soft', '#E6F7EF', 'Fondo de lo elegido', '#0C2D40'],
+    ['navy-alt', '--navy-alt', '#1A4A63', 'Degradado de cabeceras', '#fff'],
+  ]
+  const SUP = [
+    ['bg-app', '--bg-app', '#F2F5FB', 'Fondo de la web'],
+    ['surface', '--surface', '#FFFFFF', 'Tarjetas y ventanas'],
+    ['table-head', '--table-head', '#DFE6EE', 'Cabecera de tablas'],
+    ['field-empty', '--field-empty', '#E3EAEF', 'Campo sin llenar'],
+    ['text-heading', '--text-heading', '#0C2D40', 'Títulos y datos'],
+    ['text-muted', '--text-muted', '#64748B', 'Explicaciones'],
+    ['border-soft', '--border-soft', '#DDE3EA', 'Bordes de tarjetas'],
+    ['field-border', '--field-border', '#7E92A4', 'Borde de campo lleno'],
+  ]
+  const EST = [
+    ['Verde', 'ok', '#0F7A4F', '#E6F7EF', 'Aprobado, a tiempo, registrado'],
+    ['Ámbar', 'warn', '#9A5B06', '#FFF4DE', 'Por aprobar, llegó tarde, vence pronto'],
+    ['Rojo', 'danger', '#B42318', '#FDECEA', 'Rechazado, falta, fuera de su lugar'],
+    ['Azul', 'info', '#1D5FBF', '#E8F0FC', 'En revisión, «Por confirmar»'],
+    ['Violeta', 'violet', '#6A3FC0', '#F1ECFC', 'Algo que debe hacer el colaborador'],
+    ['Gris', 'neutral', '#4B5B6B', '#EDF1F5', 'Cancelado, sin datos, «Pronto»'],
+  ]
+  const aviso = document.getElementById('aviso'); let t
+  const copiar = v => { navigator.clipboard?.writeText(v).catch(() => {}); aviso.textContent = 'Copiado: ' + v; aviso.classList.add('ver'); clearTimeout(t); t = setTimeout(() => aviso.classList.remove('ver'), 1400) }
+  const muestra = ([n, v, hex, uso, tinta, grande]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mu' + (grande ? ' grande' : '')
+    b.innerHTML = `<span class="c" style="background:var(${v});color:${tinta || 'var(--text-heading)'}">${grande ? 'Aa' : ''}</span><span class="d"><b>${n}</b><span>${hex}</span><small>${uso}</small></span>`
+    if (!tinta && ['#FFFFFF', '#F2F5FB'].includes(hex)) b.querySelector('.c').style.borderBottom = '1px solid var(--border)'
+    b.addEventListener('click', () => copiar(hex)); return b
+  }
+  MARCA.forEach(m => document.getElementById('m-marca').appendChild(muestra(m)))
+  SUP.forEach(m => document.getElementById('m-sup').appendChild(muestra(m)))
+  EST.forEach(([n, k, tx, bg, uso]) => {
+    const d = document.createElement('div'); d.className = 'est'
+    d.innerHTML = `<span class="chip t-${k}">${n}</span><small>${uso}</small><span class="cods">${tx} / ${bg}</span>`
+    document.getElementById('m-est').appendChild(d)
+  })
+
+  /* Tema */
+  const raiz = document.documentElement
+  document.querySelectorAll('.tema button').forEach(b => b.addEventListener('click', () => {
+    raiz.dataset.tema = b.dataset.t
+    document.querySelectorAll('.tema button').forEach(x => x.setAttribute('aria-pressed', String(x === b)))
+  }))
+
+  /* Elegir una opción: el teléfono cambia */
+  const ops = document.getElementById('ops')
+  const pinta = v => {
+    const lin = document.getElementById('t-lin')
+    lin.classList.toggle('oculto', v === 'solo'); lin.classList.toggle('amb', v === 'espera')
+    document.getElementById('t-bm').classList.toggle('oculto', v === 'espera')
+    document.getElementById('t-est').textContent = v === 'espera' ? 'Todavía no puede marcar' : 'Sin marcar'
+    document.getElementById('t-lt').textContent = v === 'espera' ? 'RR.HH. revisa su rostro' : 'Su rostro está en revisión'
+    document.getElementById('t-ls').textContent = v === 'espera' ? 'Cuando lo apruebe, podrá marcar' : 'RR.HH. lo confirma · puede marcar'
+  }
+  ops.querySelectorAll('.op').forEach(b => b.addEventListener('click', () => {
+    ops.querySelectorAll('.op').forEach(x => x.setAttribute('aria-checked', String(x === b))); pinta(b.dataset.v)
+  }))
+
+  /* Menú: marca la sección que se está leyendo */
+  const enl = [...document.querySelectorAll('.lado nav a')]
+  const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) enl.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)) }), { rootMargin: '-30% 0px -60% 0px' })
+  document.querySelectorAll('section.s, #principios').forEach(s => obs.observe(s))
+}
+</script>
+</body>
+</html>

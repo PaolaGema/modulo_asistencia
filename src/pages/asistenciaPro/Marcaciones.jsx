@@ -4,7 +4,8 @@ import Desplegable from '../../components/layout/Desplegable'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { fmtFecha, fmtDia, hoyPro } from '../../data/asistenciaPro/util'
 import { sumarDias, tsDe, fechaDeTs, horaDeTs } from '../../data/asistenciaPro/motor'
-import { Cabecera, Buscador, Filtro, Pestanas, Modal, Campo, PersonaCelda, MenuAcciones, Etiqueta, Vacio, ConfirmarAccionModal, Paginacion } from './comunes'
+import SelectorFecha from '../../components/layout/SelectorFecha'
+import { Cabecera, Buscador, Filtro, Carpeta, Modal, Campo, PersonaCelda, MenuAcciones, Etiqueta, Vacio, ConfirmarAccionModal, TablaPaginada } from './comunes'
 
 /* ── ASISTENCIA PRO › MARCACIONES ──────────────────────────────────────────────────────────────
    Lo que pasó de verdad. Entran por cuatro caminos —biométrico, marcador virtual, registro manual
@@ -19,16 +20,16 @@ const ORIGENES = {
   app: { label: 'App', tono: 'verde', Icono: Smartphone },
 }
 const TIPOS = { entrada: 'Entrada', salida: 'Salida', sin_definir: 'Sin definir' }
-const POR_PAGINA = 25
 
 export default function Marcaciones() {
   const [vista, setVista] = useState('consulta')
   return (
     <div className="content-scroll">
       <div className="ap-pagina">
-        <Cabecera titulo="Marcaciones" sub="Todo lo que se marcó, venga de donde venga." />
-        <Pestanas valor={vista} onCambio={setVista} items={[['consulta', 'Consulta'], ['marcadores', 'Marcadores']]} />
-        {vista === 'consulta' ? <Consulta /> : <Marcadores />}
+        <Cabecera titulo="Registro de marcaciones" sub="Todo lo que se marcó, venga de donde venga." />
+        <Carpeta valor={vista} onCambio={setVista} items={[['consulta', 'Consulta'], ['marcadores', 'Marcadores']]} aria="Marcaciones o marcadores">
+          {vista === 'consulta' ? <Consulta /> : <Marcadores />}
+        </Carpeta>
       </div>
     </div>
   )
@@ -44,7 +45,6 @@ function Consulta() {
   const [desde, setDesde] = useState(sumarDias(hoy, -7))
   // Hasta hoy: las marcas que llegan desde la app (Parte 3) se ven en el día.
   const [hasta, setHasta] = useState(hoy)
-  const [pagina, setPagina] = useState(1)
   const [registrar, setRegistrar] = useState(false)
   const [importar, setImportar] = useState(false)
   const [anular, setAnular] = useState(null)
@@ -59,29 +59,27 @@ function Consulta() {
       .sort((a, b) => b.ts - a.ts)
   }, [ap, desde, hasta, regional, busca, origen, estado])
 
-  const reset = f => v => { f(v); setPagina(1) }
   return (
     <>
+      <section className="at-q-card ap-lista">
       <div className="ap-barra">
-        <Buscador valor={busca} onCambio={reset(setBusca)} />
-        <Filtro valor={regional} onCambio={reset(setRegional)} ph="Regional" ancho={170} opciones={[{ valor: '', etiqueta: 'Todas las regionales' }, ...ap.regionales.map(r => ({ valor: r.id, etiqueta: r.nombre }))]} />
-        <Filtro valor={origen} onCambio={reset(setOrigen)} ph="Origen" ancho={150} opciones={[{ valor: '', etiqueta: 'Todos' }, ...Object.entries(ORIGENES).map(([k, o]) => ({ valor: k, etiqueta: o.label }))]} />
-        <Filtro valor={estado} onCambio={reset(setEstado)} ph="Estado" ancho={140} opciones={[{ valor: '', etiqueta: 'Todas' }, { valor: 'vigente', etiqueta: 'Vigentes' }, { valor: 'anulada', etiqueta: 'Anuladas' }]} />
-        <input type="date" className="pl-input" style={{ width: 150, height: 36 }} value={desde} max={hasta} onChange={e => reset(setDesde)(e.target.value)} aria-label="Desde" />
-        <input type="date" className="pl-input" style={{ width: 150, height: 36 }} value={hasta} min={desde} onChange={e => reset(setHasta)(e.target.value)} aria-label="Hasta" />
+        <Buscador valor={busca} onCambio={setBusca} />
+        <Filtro valor={regional} onCambio={setRegional} ph="Regional" ancho={170} opciones={[{ valor: '', etiqueta: 'Todas las regionales' }, ...ap.regionales.map(r => ({ valor: r.id, etiqueta: r.nombre }))]} />
+        <Filtro valor={origen} onCambio={setOrigen} ph="Origen" ancho={150} opciones={[{ valor: '', etiqueta: 'Todos' }, ...Object.entries(ORIGENES).map(([k, o]) => ({ valor: k, etiqueta: o.label }))]} />
+        <Filtro base="vigente" valor={estado} onCambio={setEstado} ph="Estado" ancho={140} opciones={[{ valor: '', etiqueta: 'Todas' }, { valor: 'vigente', etiqueta: 'Vigentes' }, { valor: 'anulada', etiqueta: 'Anuladas' }]} />
+        <div className="dc-filtro" style={{ width: 150 }}><SelectorFecha valor={desde} max={hasta} onCambio={setDesde} ariaLabel="Desde" obligatorio /></div>
+        <div className="dc-filtro" style={{ width: 150 }}><SelectorFecha valor={hasta} min={desde} onCambio={setHasta} ariaLabel="Hasta" obligatorio /></div>
         <div className="ap-barra-der">
           <button type="button" className="dc-btn" onClick={() => setImportar(true)}><Upload size={14} /> Importar Excel</button>
           <button type="button" className="pl-btn-new" onClick={() => setRegistrar(true)}><Plus size={15} /> Registrar marcación</button>
         </div>
       </div>
-      <p className="ap-resultado">{filas.length.toLocaleString('es-BO')} marcaciones entre el {fmtFecha(desde)} y el {fmtFecha(hasta)}</p>
-
-      {filas.length ? (
-        <div className="as-table-wrap">
-          <table className="as-table ap-tabla">
+      <TablaPaginada lista={filas} clave={[busca, regional, origen, estado, desde, hasta].join('|')} nombre="marcaciones" nombreUno="marcación"
+        vacio={<Vacio Icono={Fingerprint} titulo="No hay marcaciones con ese filtro" texto="Prueba con otras fechas u otro filtro. La demo tiene marcaciones desde el 01/09/2026 hasta ayer." />}>
+          {visibles => <table className="as-table ap-tabla">
             <thead><tr><th>Colaborador</th><th>Fecha</th><th className="num">Hora</th><th>Tipo</th><th>Origen</th><th>Marcador</th><th>Estado</th><th /></tr></thead>
             <tbody>
-              {filas.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA).map(m => {
+              {visibles.map(m => {
                 const o = ORIGENES[m.origen] || ORIGENES.automatico
                 const cerrada = ap.fechaCerrada(fechaDeTs(m.ts), m.p.regionalId)
                 return (
@@ -103,10 +101,9 @@ function Consulta() {
                 )
               })}
             </tbody>
-          </table>
-        </div>
-      ) : <div className="dc-tarjeta"><Vacio Icono={Fingerprint} titulo="No hay marcaciones con ese filtro" texto="Prueba con otras fechas u otro filtro. La demo tiene marcaciones desde el 01/09/2026 hasta ayer." /></div>}
-      <Paginacion page={pagina} setPage={setPagina} total={filas.length} perPage={POR_PAGINA} nombre="marcaciones" nombreUno="marcación" />
+          </table>}
+      </TablaPaginada>
+      </section>
 
       {registrar && <Registrar onCerrar={() => setRegistrar(false)} />}
       {importar && <Importar onCerrar={() => setImportar(false)} />}
@@ -142,7 +139,7 @@ function Registrar({ onCerrar }) {
         <Campo label="Colaborador"><Desplegable valor={colabId} onCambio={setColabId} conBuscador placeholder="Elige al colaborador" ariaLabel="Colaborador" opciones={ap.personas.map(x => ({ valor: x.id, etiqueta: x.name, persona: x, sub: `${x.codigo} · ${x.sucursalNombre}` }))} /></Campo>
       </div>
       <div className="ap-form" style={{ marginTop: 12 }}>
-        <Campo label="Fecha"><input type="date" className="pl-input" value={fecha} max={hoyPro()} onChange={e => setFecha(e.target.value)} /></Campo>
+        <Campo label="Fecha"><SelectorFecha valor={fecha} max={hoyPro()} onCambio={setFecha} obligatorio /></Campo>
         <Campo label="Hora"><input type="time" step="1" className="pl-input" value={hora} onChange={e => setHora(e.target.value)} /></Campo>
         <Campo label="Tipo"><Desplegable valor={tipo} onCambio={setTipo} opciones={Object.entries(TIPOS).map(([k, v]) => ({ valor: k, etiqueta: v }))} ariaLabel="Tipo" /></Campo>
       </div>
@@ -208,10 +205,10 @@ function Importar({ onCerrar }) {
       {filas.length > 0 && (
         <>
           <p className="ap-modal-sec" style={{ marginTop: 14 }}>{buenas.length} listas · {filas.length - buenas.length} con error</p>
-          <div className="as-table-wrap" style={{ maxHeight: 220, overflowY: 'auto', boxShadow: 'none' }}>
-            <table className="as-table ap-tabla">
+          <TablaPaginada lista={filas} clave={texto} nombre="filas" nombreUno="fila">
+            {visibles => <table className="as-table ap-tabla">
               <thead><tr><th>Fila</th><th>Colaborador</th><th>Fecha</th><th className="num">Hora</th><th>Resultado</th></tr></thead>
-              <tbody>{filas.map(f => (
+              <tbody>{visibles.map(f => (
                 <tr key={f.n}>
                   <td className="num">{f.n}</td>
                   <td>{f.p?.name || <span className="ap-codigo">{f.cod}</span>}</td>
@@ -220,8 +217,8 @@ function Importar({ onCerrar }) {
                   <td>{f.error ? <span style={{ color: 'var(--dc-rojo)', fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 4 }}><AlertTriangle size={12} /> {f.error}</span> : <span style={{ color: 'var(--dc-verde)', fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}><CheckCircle2 size={12} /> Lista</span>}</td>
                 </tr>
               ))}</tbody>
-            </table>
-          </div>
+            </table>}
+          </TablaPaginada>
         </>
       )}
       {confirmar && (
@@ -262,14 +259,15 @@ function Marcadores() {
   const lista = ap.marcadores.filter(m => !tipo || m.tipo === tipo)
   return (
     <>
+      <section className="at-q-card ap-lista">
       <div className="ap-barra">
         <Filtro valor={tipo} onCambio={setTipo} ph="Tipo" opciones={[{ valor: '', etiqueta: 'Todos' }, { valor: 'biometrico', etiqueta: 'Biométricos' }, { valor: 'virtual', etiqueta: 'Virtuales' }]} />
       </div>
-      <div className="ap-aviso info"><MonitorSmartphone size={15} /><p>Un biométrico por sucursal y un marcador virtual (web y celular) por regional. El virtual acepta marcar hasta a {ap.parametros.generales.virtualDistancia} m de la sucursal y hasta {ap.parametros.generales.virtualDiasPrevios} días atrás.</p></div>
-      <div className="as-table-wrap">
-        <table className="as-table ap-tabla">
+      <div className="ap-aviso info"><MonitorSmartphone size={15} /><p>Un biométrico por sucursal y un marcador virtual (web y celular) por regional. El virtual acepta marcar hasta a {ap.parametros.generales.virtualDistancia} m de la sucursal, y solo en el momento: un día pasado no se marca.</p></div>
+      <TablaPaginada lista={lista} clave={tipo} nombre="marcadores" nombreUno="marcador">
+        {visibles => <table className="as-table ap-tabla">
           <thead><tr><th>Código</th><th>Marcador</th><th>Tipo</th><th>Regional</th><th>Sucursal</th><th className="num">Días para recibir</th><th>Estado</th></tr></thead>
-          <tbody>{lista.map(m => (
+          <tbody>{visibles.map(m => (
             <tr key={m.id}>
               <td className="ap-codigo">{m.codigo}</td>
               <td><strong>{m.nombre}</strong></td>
@@ -280,8 +278,9 @@ function Marcadores() {
               <td><Etiqueta tono="verde">Activo</Etiqueta></td>
             </tr>
           ))}</tbody>
-        </table>
-      </div>
+        </table>}
+      </TablaPaginada>
+      </section>
       <p className="ap-resultado" style={{ marginTop: 0 }}>Los marcadores salen de las sucursales de Organización › Estructura física.</p>
     </>
   )

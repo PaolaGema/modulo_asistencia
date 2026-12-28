@@ -1,4 +1,6 @@
+import { CADENA_INICIAL } from './aprobacion'
 import { CONFIG_RETIROS_INICIAL, calcularFiniquito, mesesDelPromedio, tiempoEntre } from './retiros'
+import { masAnios, masDias, montoQuinquenio } from './quinquenios'
 import { CONFIG_VACACIONES_INICIAL, vacacionAlRetiro } from './vacaciones'
 import { SMN_INICIAL, smnVigenteEn } from './parametrosGenerales'
 
@@ -9,7 +11,8 @@ import { SMN_INICIAL, smnVigenteEn } from './parametrosGenerales'
      650 Rodrigo   renuncia con 4 años y 7 meses        indemnización, aguinaldo y vacación · en borrador
      651 Carla     retiro forzoso con 8 años             suma el desahucio (3 promedios) · aprobado, falta pagar
      652 Jorge     renuncia con 12 años y 2 quinquenios  la indemnización cuenta desde el último (método A) · pagado y visado
-     653 Valeria   renuncia a los 2 meses y 28 días      menos de 90 días: no corresponde finiquito · solo el aviso
+     653 Valeria   renuncia a los 2 meses y 10 días      menos de 90 días: no corresponde finiquito · solo el aviso
+                   (antes 2 meses y 28 días; desde el 09/12 los 90 días se cuentan en el calendario y eso ya eran 91)
      654 Marco     más de 6 días seguidos sin ir (art. 16) sin indemnización ni desahucio · en borrador
      655 Silvia    vence su contrato a plazo fijo de 1 año la empresa decide la indemnización · solo el aviso
 
@@ -19,7 +22,10 @@ import { SMN_INICIAL, smnVigenteEn } from './parametrosGenerales'
    «planilla». Las fechas se arman alrededor del mes abierto de la planilla: los retiros caen en ese
    mes, salvo el de Jorge, que ya se pagó el mes anterior. Volver a cargarlos reemplaza los anteriores. */
 
-export const IDS_RETIROS_EJEMPLO = [650, 651, 652, 653, 654, 655]
+/* 08/12/2026, con la maqueta «Flujos mejorados», dos quinquenios en camino (siguen trabajando):
+     656 Gabriela  5 años y 3 meses: pide su quinquenio DESDE EL CELULAR · por revisar
+     657 Andrés    3 años y 2 meses: un ADELANTO DE INDEMNIZACIÓN de menos de 5 años · aprobado */
+export const IDS_RETIROS_EJEMPLO = [650, 651, 652, 653, 654, 655, 656, 657]
 const POR = 'Datos de la demo'
 const dos = n => String(n).padStart(2, '0')
 const mesMas = (per, n) => { const [a, m] = per.split('-').map(Number); const t = a * 12 + (m - 1) + n; return `${Math.floor(t / 12)}-${dos(t % 12 + 1)}` }
@@ -81,9 +87,11 @@ export function retirosDeEjemplo({ mesAbierto, smnLista = SMN_INICIAL, cfgRetiro
     persona(650, 'Rodrigo', 'Vargas Paz', 'Supervisor de Ventas', 'Ventas', 'Administrativo', 7200, ingresoPara(fr[650], 4, 7, 0)),
     persona(651, 'Carla', 'Mendoza Arias', 'Analista Contable', 'Finanzas', 'Administrativo', 6800, ingresoPara(fr[651], 8, 3, 0), { sexo: 'F · Femenino' }),
     persona(652, 'Jorge', 'Quispe Mamani', 'Jefe de Almacén', 'Operaciones', 'Administrativo', 6000, ingresoPara(fr[652], 12, 2, 0)),
-    persona(653, 'Valeria', 'Soria Rojas', 'Promotora de Ventas', 'Ventas', 'Administrativo', 3800, ingresoPara(fr[653], 0, 2, 28), { sexo: 'F · Femenino' }),
+    persona(653, 'Valeria', 'Soria Rojas', 'Promotora de Ventas', 'Ventas', 'Administrativo', 3800, ingresoPara(fr[653], 0, 2, 10), { sexo: 'F · Femenino' }),
     persona(654, 'Marco', 'Flores Cruz', 'Chofer Repartidor', 'Operaciones', 'Obrero', 4500, ingresoPara(fr[654], 3, 4, 0)),
     persona(655, 'Silvia', 'Choque Limachi', 'Asistente Administrativa', 'Administración', 'Administrativo', 4200, ingresoPara(fr[655], 1, 0, 0), { sexo: 'F · Femenino', contrato: '2 · A plazo fijo' }),
+    persona(656, 'Gabriela', 'Torres Vaca', 'Jefa de Compras', 'Operaciones', 'Administrativo', 8200, ingresoPara(dia(M, 2), 5, 3, 0), { sexo: 'F · Femenino' }),
+    persona(657, 'Andrés', 'Rojas Lima', 'Técnico de Sistemas', 'Tecnología', 'Administrativo', 6400, ingresoPara(dia(antes, 18), 3, 2, 0)),
   ]
   const p = id => personas.find(x => x.id === id)
 
@@ -98,7 +106,7 @@ export function retirosDeEjemplo({ mesAbierto, smnLista = SMN_INICIAL, cfgRetiro
   /* El saldo de vacación con el que empezaron en Souly (sin esto, Souly contaría todas las
      gestiones desde el ingreso como no usadas). */
   const vacIni = (id, desde, dias) => ({ id: `demo-v-${id}`, personaId: id, tipo: 'inicial', desde, dias, nota: 'Saldo al empezar en Souly', creado: ahora, por: POR })
-  const movsVac = [vacIni(650, dia(mesMas(M, -3), 1), 12), vacIni(651, dia(mesMas(M, -3), 1), 20), vacIni(652, dia(mesMas(antes, -3), 1), 8), vacIni(654, dia(mesMas(M, -3), 1), 4)]
+  const movsVac = [vacIni(650, dia(mesMas(M, -3), 1), 12), vacIni(651, dia(mesMas(M, -3), 1), 20), vacIni(652, dia(mesMas(antes, -3), 1), 8), vacIni(654, dia(mesMas(M, -3), 1), 4), vacIni(656, dia(mesMas(M, -3), 1), 15), vacIni(657, dia(mesMas(M, -3), 1), 9)]
 
   const retiro = (id, motivo, estado, diasAviso, extra = {}) => {
     const fechaAviso = sumarDias(fr[id], -diasAviso)
@@ -120,14 +128,45 @@ export function retirosDeEjemplo({ mesAbierto, smnLista = SMN_INICIAL, cfgRetiro
 
   const rodrigo = retiro(650, 1, 'borrador', 15, { mesesManuales: sueldos(p(650), fr[650], smnLista, [850, 1200, 640]) })
   const carla0 = retiro(651, 10, 'aprobado', 0, { mesesManuales: sueldos(p(651), fr[651], smnLista) })
-  const carla = { ...carla0, finiquito: congelar(carla0, `${sumarDias(fr[651], 2)}T16:00:00`), pago: { fecha: sumarDias(fr[651], 5), forma: 'Transferencia', banco: 'Banco Mercantil Santa Cruz' },
+  /* Carla: aprobada, en «Formulario y carpeta» (08/12/2026): el pago todavía sin preparar. */
+  const carla = { ...carla0, finiquito: congelar(carla0, `${sumarDias(fr[651], 2)}T16:00:00`), pago: { forma: 'Transferencia', banco: 'Banco Mercantil Santa Cruz' },
+    aprobacion: { cadena: CADENA_INICIAL, pasoActual: 0, aprobaciones: [{ paso: 0, nombre: CADENA_INICIAL.pasos[0].nombre, quien: POR, cuando: `${sumarDias(fr[651], 2)}T16:00:00` }] },
     historial: [hist(`${sumarDias(fr[651], 2)}T16:00:00`, 'Aprobó el finiquito'), ...carla0.historial] }
   const jorge0 = retiro(652, 1, 'pagado', 15, { mesesManuales: sueldos(p(652), fr[652], smnLista) })
-  const jorge = { ...jorge0, finiquito: congelar(jorge0, `${sumarDias(fr[652], 2)}T16:00:00`), pago: { fecha: sumarDias(fr[652], 6), forma: 'Cheque', banco: 'Banco Unión', cheque: '0045821' }, visado: sumarDias(fr[652], 5),
-    historial: [hist(`${sumarDias(fr[652], 6)}T12:00:00`, 'Marcó el finiquito como pagado'), hist(`${sumarDias(fr[652], 2)}T16:00:00`, 'Aprobó el finiquito'), ...jorge0.historial] }
+  const jorge = { ...jorge0, finiquito: congelar(jorge0, `${sumarDias(fr[652], 2)}T16:00:00`), firmado: sumarDias(fr[652], 3),
+    pago: { fecha: sumarDias(fr[652], 6), forma: 'Cheque', banco: 'Banco Unión', cheque: '0045821', preparado: `${sumarDias(fr[652], 4)}T11:00:00`, respaldo: { nombre: 'Cheque 0045821.pdf', tamano: 84000 } },
+    visado: { fecha: sumarDias(fr[652], 6), jefatura: 'Jefatura Departamental de Trabajo La Paz', tramite: 'JDT-LP 4821', archivo: { nombre: 'Finiquito visado - Jorge Quispe.pdf', tamano: 412000 } },
+    carpeta: { deposito: { nombre: 'Depósito Bs 39.pdf', tamano: 51000 }, gestora: { nombre: 'Extracto Gestora.pdf', tamano: 120000 }, folder: true, empresa: true },
+    historial: [hist(`${sumarDias(fr[652], 6)}T12:00:00`, 'Subió el finiquito visado: pagado y cerrado', 'Visado el ' + sumarDias(fr[652], 6).split('-').reverse().join('/')), hist(`${sumarDias(fr[652], 4)}T11:00:00`, 'Preparó el pago', 'Cheque · Banco Unión · N.º 0045821'), hist(`${sumarDias(fr[652], 2)}T16:00:00`, 'Aprobó el finiquito'), ...jorge0.historial] }
   const valeria = retiro(653, 1, 'avisado', 10, { mesesManuales: sueldos(p(653), fr[653], smnLista) })
-  const marco = retiro(654, 7, 'borrador', 0, { mesesManuales: sueldos(p(654), fr[654], smnLista) })
+  /* Marco: el finiquito enviado a aprobar (la cadena de Parámetros › Aprobación). */
+  const marco0 = retiro(654, 7, 'revision', 0, { mesesManuales: sueldos(p(654), fr[654], smnLista) })
+  const marco = { ...marco0, finiquito: { ...congelar(marco0, undefined), aprobado: undefined, enviado: `${sumarDias(fr[654], 1)}T10:00:00` },
+    aprobacion: { cadena: CADENA_INICIAL, pasoActual: 0, aprobaciones: [], envioId: 99, envioPor: POR },
+    historial: [hist(`${sumarDias(fr[654], 1)}T10:00:00`, 'Envió el finiquito a aprobar'), ...marco0.historial] }
   const silvia = retiro(655, 2, 'avisado', 30, { mesesManuales: sueldos(p(655), fr[655], smnLista) })
+
+  /* Los dos quinquenios en camino: el promedio, escrito como en los retiros; el monto, como lo calcula Souly. */
+  const pedido = (id, tipo, carta, desde, hasta, extra) => {
+    const sue = sueldos(p(id), carta, smnLista)
+    const meses = Object.entries(sue).map(([per, monto]) => ({ per, monto, de: 'escrito' }))
+    const c = montoQuinquenio(tipo, meses, desde, hasta)
+    return { id: `demo-q-${id}`, personaId: id, tipo, desde, hasta, carta, promedio: c.promedio, monto: c.monto, tiempo: c.tiempo, meses, creado: `${carta}T09:00:00`, por: POR, ...extra(c) }
+  }
+  const ingG = p(656).ficha['3.25']
+  quinquenios.push(pedido(656, 'quinquenio', dia(M, 2), ingG, masDias(masAnios(ingG, 5), -1), c => ({
+    estado: 'solicitado', origen: 'celular', por: 'Gabriela Torres Vaca', aprobacion: { cadena: CADENA_INICIAL, pasoActual: 0, aprobaciones: [], envioId: null },
+    respaldo: { nombre: 'Carta de solicitud - Gabriela Torres.pdf', tamano: 96000 },
+    historial: [hist(`${dia(M, 2)}T09:00:00`, 'Pidió su quinquenio desde el celular', `Bs ${c.monto.toLocaleString('es-ES', { minimumFractionDigits: 2, useGrouping: 'always' })}`)].map(h => ({ ...h, quien: 'Gabriela Torres Vaca (colaboradora)' })),
+  })))
+  const ingA = p(657).ficha['3.25']
+  const cartaA = dia(antes, 18)
+  quinquenios.push(pedido(657, 'adelanto', cartaA, ingA, masDias(cartaA, -1), () => ({
+    estado: 'aprobado', origen: 'pantalla', aprobado: `${sumarDias(cartaA, 3)}T15:00:00`, aprobadoPor: POR,
+    aprobacion: { cadena: CADENA_INICIAL, pasoActual: 0, aprobaciones: [{ paso: 0, nombre: CADENA_INICIAL.pasos[0].nombre, quien: POR, cuando: `${sumarDias(cartaA, 3)}T15:00:00` }] },
+    respaldo: { nombre: 'Carta de solicitud de adelanto - Andrés Rojas.pdf', tamano: 88000 },
+    historial: [hist(`${sumarDias(cartaA, 3)}T15:00:00`, 'Aprobó el adelanto'), hist(`${cartaA}T09:00:00`, 'Registró adelanto de indemnización (menos de 5 años)')],
+  })))
 
   return { personas, retiros: [rodrigo, carla, jorge, valeria, marco, silvia], quinquenios, movsVac }
 }

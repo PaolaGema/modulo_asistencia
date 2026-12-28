@@ -103,7 +103,7 @@ function ListaVerComo({ users, currentUser, onElegir }) {
   )
 }
 
-function MenuDatosDemo({ onCargar, onCasos, onGrande, onBonos, onDescuentos, onRetiros, onResetear }) {
+function MenuDatosDemo({ onCargar, onCasos, onGrande, onBonos, onDescuentos, onRetiros, onVacaciones, onJubilados, onResetear }) {
   const fila = {
     width: '100%', display: 'flex', alignItems: 'center', gap: 10,
     padding: '10px 12px', borderRadius: 8, border: 'none',
@@ -175,7 +175,30 @@ function MenuDatosDemo({ onCargar, onCasos, onGrande, onBonos, onDescuentos, onR
         <Banknote size={14} style={{ color: 'var(--blue)', flexShrink: 0 }} />
         <div>
           <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-heading)' }}>Casos de finiquito</div>
-          <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Seis retiros: renuncia, retiro forzoso, con quinquenios, menos de 90 días, abandono y fin de contrato</div>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Seis retiros y dos quinquenios: renuncia, retiro forzoso, con quinquenios, menos de 90 días, abandono, fin de contrato, el quinquenio de Gabriela y el adelanto de Andrés</div>
+        </div>
+      </button>
+      <button
+        onClick={onVacaciones} style={fila}
+        onMouseEnter={e => e.currentTarget.style.background = 'var(--surface-hover)'}
+        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+      >
+        <Banknote size={14} style={{ color: 'var(--blue)', flexShrink: 0 }} />
+        <div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-heading)' }}>Vacaciones de ejemplo</div>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Solicitudes por aprobar, programadas, una rechazada y algunas ya tomadas, para los siete casos</div>
+        </div>
+      </button>
+      {/* 14/12/2026 (aviso 27): un caso por persona para probar con Fabiola la Gestora del jubilado. */}
+      <button
+        onClick={onJubilados} style={fila}
+        onMouseEnter={e => e.currentTarget.style.background = 'var(--surface-hover)'}
+        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+      >
+        <Banknote size={14} style={{ color: 'var(--blue)', flexShrink: 0 }} />
+        <div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-heading)' }}>Jubilados y mayores de 65 de ejemplo</div>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Siete casos de la Gestora para probar con Fabiola: no aporta, cumple 65, sigue aportando, ya en la lista, más de Bs 13.000, trámite atrasado y faltan datos</div>
         </div>
       </button>
       <button
@@ -361,11 +384,22 @@ export default function Sidebar() {
   const location = useLocation()
   const { currentUser, setCurrentUser, users } = useUser()
   const { theme } = useTheme()
-  const { resetDemo, loadSampleData, loadCasosRemuneracion, loadEmpresaGrande, loadBonosEjemplo, loadDescuentosEjemplo, loadRetirosEjemplo } = useOnboardingData()
+  const { resetDemo, loadSampleData, loadRemuneracionCompleta, loadCasosRemuneracion, loadEmpresaGrande, loadBonosEjemplo, loadDescuentosEjemplo, loadRetirosEjemplo, loadVacacionesEjemplo, loadJubiladosEjemplo } = useOnboardingData()
   /* Los bonos se escriben directo en el almacenamiento: se recarga en la pantalla de bonos, con
      un respiro para que los casos, si hubo que cargarlos, terminen de guardarse. */
+  /* Todo el sistema, Planillas y salarios incluido (24/12/2026). Asistencia va primero: borra lo suyo y
+     deja lugar en el navegador. */
+  const cargarTodo = () => {
+    setShowLoadConfirm(false)
+    loadSampleData()
+    cargarDemoAsistencia()
+    if (!loadRemuneracionCompleta()) window.alert('No entró todo: el navegador ya no tiene espacio para los datos de Planillas y salarios. Use «Resetear demo» y vuelva a cargar los datos de ejemplo.')
+    setTimeout(() => { window.location.href = '/asistencia' }, 250)
+  }
   const cargarBonos = () => { setShowDemoMenu(false); loadBonosEjemplo(); setTimeout(() => { window.location.href = '/remuneracion/bonos/catalogo' }, 250) }
   const cargarRetiros = () => { setShowDemoMenu(false); loadRetirosEjemplo(); setTimeout(() => { window.location.href = '/remuneracion/retiros' }, 250) }
+  const cargarVacaciones = () => { setShowDemoMenu(false); loadVacacionesEjemplo(); setTimeout(() => { window.location.href = '/remuneracion/vacaciones/solicitudes' }, 250) }
+  const cargarJubilados = () => { setShowDemoMenu(false); loadJubiladosEjemplo(); setTimeout(() => { window.location.href = '/remuneracion/aportes-especiales' }, 250) }
   const cargarDescuentos = () => { setShowDemoMenu(false); loadDescuentosEjemplo(); setTimeout(() => { window.location.href = '/remuneracion/descuentos/catalogo' }, 250) }
   const { guardNavigate } = useUnsavedChanges()
   const { moduloAsistencia } = useConfig()
@@ -524,7 +558,7 @@ export default function Sidebar() {
                   >
                     <Database size={14} />
                   </button>
-                  {showDemoMenu && <MenuDatosDemo onCargar={() => { setShowDemoMenu(false); setShowLoadConfirm(true) }} onCasos={() => { setShowDemoMenu(false); loadCasosRemuneracion(); go('/remuneracion/planilla') }} onGrande={() => { setShowDemoMenu(false); loadEmpresaGrande(); go('/organizacion/organigrama') }} onBonos={cargarBonos} onDescuentos={cargarDescuentos} onRetiros={cargarRetiros} onResetear={() => { setShowDemoMenu(false); setShowResetConfirm(true) }} />}
+                  {showDemoMenu && <MenuDatosDemo onCargar={() => { setShowDemoMenu(false); setShowLoadConfirm(true) }} onCasos={() => { setShowDemoMenu(false); loadCasosRemuneracion(); go('/remuneracion/planilla') }} onGrande={() => { setShowDemoMenu(false); loadEmpresaGrande(); go('/organizacion/organigrama') }} onBonos={cargarBonos} onDescuentos={cargarDescuentos} onRetiros={cargarRetiros} onVacaciones={cargarVacaciones} onJubilados={cargarJubilados} onResetear={() => { setShowDemoMenu(false); setShowResetConfirm(true) }} />}
                 </div>
               )}
               {/* LA DOCUMENTACIÓN DE PRODUCTO. Tercer botón de la misma fila porque es de la misma
@@ -595,7 +629,7 @@ export default function Sidebar() {
               <div className="relative" ref={demoRef}>
                 <NavItem icon={Database} label="Datos de la demo" expanded={false}
                   onClick={() => { setShowDemoMenu(!showDemoMenu); setShowVerComo(false) }} />
-                {showDemoMenu && <MenuDatosDemo onCargar={() => { setShowDemoMenu(false); setShowLoadConfirm(true) }} onCasos={() => { setShowDemoMenu(false); loadCasosRemuneracion(); go('/remuneracion/planilla') }} onGrande={() => { setShowDemoMenu(false); loadEmpresaGrande(); go('/organizacion/organigrama') }} onBonos={cargarBonos} onDescuentos={cargarDescuentos} onRetiros={cargarRetiros} onResetear={() => { setShowDemoMenu(false); setShowResetConfirm(true) }} />}
+                {showDemoMenu && <MenuDatosDemo onCargar={() => { setShowDemoMenu(false); setShowLoadConfirm(true) }} onCasos={() => { setShowDemoMenu(false); loadCasosRemuneracion(); go('/remuneracion/planilla') }} onGrande={() => { setShowDemoMenu(false); loadEmpresaGrande(); go('/organizacion/organigrama') }} onBonos={cargarBonos} onDescuentos={cargarDescuentos} onRetiros={cargarRetiros} onVacaciones={cargarVacaciones} onJubilados={cargarJubilados} onResetear={() => { setShowDemoMenu(false); setShowResetConfirm(true) }} />}
               </div>
             )}
             <NavItem
@@ -654,10 +688,13 @@ export default function Sidebar() {
               Se cargarán 10 rutas, 14 asignaciones, 8 recursos y la configuración activa de ejemplo.
               Asistencia queda simulando un viernes a las 16:10, con la semana y el mes ya marcados: tardanzas, descansos, horas extra, solicitudes y justificaciones por responder, y el mes anterior cerrado.
             </p>
+            <p style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6, margin: '10px 0 0' }}>
+              Planillas y salarios queda con un año de planillas y boletas, el mes de hoy en borrador, y con aguinaldo, prima, retroactivo, bonos, descuentos, préstamos, anticipos, RC-IVA, vacaciones, subsidios, retiros y quinquenios.
+            </p>
           </div>
           <div className="pl-modal-footer">
             <button className="pl-btn-cancel" onClick={() => setShowLoadConfirm(false)}>Cancelar</button>
-            <button onClick={() => { loadSampleData(); cargarDemoAsistencia(); window.location.href = '/asistencia' }} style={{ padding: '9px 20px', borderRadius: 10, border: 'none', background: '#3b82f6', color: '#fff', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, fontWeight: 700 }}>
+            <button onClick={cargarTodo} style={{ padding: '9px 20px', borderRadius: 10, border: 'none', background: '#3b82f6', color: '#fff', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, fontWeight: 700 }}>
               Cargar datos
             </button>
           </div>

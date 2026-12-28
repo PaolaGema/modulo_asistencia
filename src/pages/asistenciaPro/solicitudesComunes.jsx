@@ -5,7 +5,7 @@ import { TIPOS, ESTADOS_SOLICITUD } from '../../data/asistenciaPro/solicitudes'
 import { fmtHHMM } from '../../data/asistenciaPro/motor'
 import { fmtFecha, fmtCuando } from '../../data/asistenciaPro/util'
 import { fmtRango, detalleDe, diasEsperando, bloqueada } from '../../data/asistenciaPro/textos'
-import { Buscador, Filtro, Modal, Campo, PersonaCelda, MenuAcciones, Etiqueta, Vacio, ConfirmarAccionModal, Paginacion, Pestanas } from './comunes'
+import { Buscador, Filtro, Modal, Campo, PersonaCelda, MenuAcciones, Etiqueta, Vacio, ConfirmarAccionModal, TablaPaginada, Pestanas } from './comunes'
 
 /* ── LAS SOLICITUDES DE ASISTENCIA PRO: LAS PIEZAS COMUNES ─────────────────────────────────────
    Un solo modelo para los cinco tipos, así que una sola tabla, un solo detalle y una sola forma de
@@ -24,10 +24,8 @@ export function ListaSolicitudes({ tipo, soloPendientes = false, columna, accion
   const [regional, setRegional] = useState('')
   const [estado, setEstado] = useState(soloPendientes ? '' : '')
   const [tipoF, setTipoF] = useState('')
-  const [pagina, setPagina] = useState(1)
   const [ver, setVer] = useState(null)
   const [decidir, setDecidir] = useState(null)
-  const POR = 15
 
   const lista = useMemo(() => ap.solicitudes
     .filter(s => (!tipo || s.tipo === tipo) && (!tipoF || s.tipo === tipoF) && (soloPendientes ? s.estado === 'pendiente' : !estado || s.estado === estado))
@@ -35,20 +33,19 @@ export function ListaSolicitudes({ tipo, soloPendientes = false, columna, accion
     .filter(({ p }) => p && (!regional || p.regionalId === regional) && `${p.name} ${p.codigo}`.toLowerCase().includes(busca.toLowerCase()))
     .sort((a, b) => (soloPendientes ? a.s.creada.localeCompare(b.s.creada) : b.s.desde.localeCompare(a.s.desde))), [ap, tipo, tipoF, soloPendientes, estado, regional, busca])
 
-  const reset = f => v => { f(v); setPagina(1) }
   return (
     <>
+      <section className="at-q-card ap-lista">
       <div className="ap-barra">
-        <Buscador valor={busca} onCambio={reset(setBusca)} />
-        <Filtro valor={regional} onCambio={reset(setRegional)} ph="Regional" ancho={170} opciones={[{ valor: '', etiqueta: 'Todas las regionales' }, ...ap.regionales.map(r => ({ valor: r.id, etiqueta: r.nombre }))]} />
-        {!tipo && <Filtro valor={tipoF} onCambio={reset(setTipoF)} ph="Tipo" ancho={200} opciones={[{ valor: '', etiqueta: 'Todos los tipos' }, ...Object.entries(TIPOS).map(([k, t]) => ({ valor: k, etiqueta: t.plural }))]} />}
-        {!soloPendientes && <Filtro valor={estado} onCambio={reset(setEstado)} ph="Estado" ancho={160} opciones={[{ valor: '', etiqueta: 'Todos' }, ...Object.entries(ESTADOS_SOLICITUD).filter(([k]) => k !== 'vencida' && (tipo === 'vacacion' || k !== 'programada')).map(([k, e]) => ({ valor: k, etiqueta: e.label }))]} />}
+        <Buscador valor={busca} onCambio={setBusca} />
+        <Filtro valor={regional} onCambio={setRegional} ph="Regional" ancho={170} opciones={[{ valor: '', etiqueta: 'Todas las regionales' }, ...ap.regionales.map(r => ({ valor: r.id, etiqueta: r.nombre }))]} />
+        {!tipo && <Filtro valor={tipoF} onCambio={setTipoF} ph="Tipo" ancho={200} opciones={[{ valor: '', etiqueta: 'Todos los tipos' }, ...Object.entries(TIPOS).map(([k, t]) => ({ valor: k, etiqueta: t.plural }))]} />}
+        {!soloPendientes && <Filtro valor={estado} onCambio={setEstado} ph="Estado" ancho={160} opciones={[{ valor: '', etiqueta: 'Todos' }, ...Object.entries(ESTADOS_SOLICITUD).filter(([k]) => k !== 'vencida' && (tipo === 'vacacion' || k !== 'programada')).map(([k, e]) => ({ valor: k, etiqueta: e.label }))]} />}
         {acciones && <div className="ap-barra-der">{acciones}</div>}
       </div>
-      <p className="ap-resultado">{lista.length} {lista.length === 1 ? 'solicitud' : 'solicitudes'}</p>
-      {lista.length ? (
-        <div className="as-table-wrap">
-          <table className="as-table ap-tabla">
+      <TablaPaginada lista={lista} clave={[tipo, busca, regional, tipoF, estado].join('|')} nombre="solicitudes" nombreUno="solicitud"
+        vacio={<Vacio Icono={FileText} titulo={soloPendientes ? 'Nada por aprobar' : 'No hay solicitudes con ese filtro'} texto={soloPendientes ? 'Todo lo que llegó ya tiene respuesta.' : 'Prueba con otro estado u otra regional.'} />}>
+          {visibles => <table className="as-table ap-tabla">
             <thead>
               <tr>
                 <th>Colaborador</th>
@@ -61,7 +58,7 @@ export function ListaSolicitudes({ tipo, soloPendientes = false, columna, accion
               </tr>
             </thead>
             <tbody>
-              {lista.slice((pagina - 1) * POR, pagina * POR).map(({ s, p }) => {
+              {visibles.map(({ s, p }) => {
                 const espera = diasEsperando(s)
                 const recordar = s.estado === 'pendiente' && espera >= ap.parametros.solicitudes.recordatorioDias
                 return (
@@ -71,24 +68,23 @@ export function ListaSolicitudes({ tipo, soloPendientes = false, columna, accion
                     <td style={{ whiteSpace: 'nowrap' }}>{fmtRango(s)}</td>
                     <td style={{ fontSize: 12.5 }}>{detalleDe(s, ap)}{s.adjunto && <Paperclip size={12} className="dc-muted" style={{ marginLeft: 6, verticalAlign: -1 }} aria-label="Con adjunto" />}</td>
                     <td style={{ whiteSpace: 'nowrap' }}>{soloPendientes ? <>{espera === 0 ? 'Hoy' : `${espera} ${espera === 1 ? 'día' : 'días'}`}{recordar && <> <Etiqueta tono="rojo" titulo="Ya pasó el plazo de recordatorio">Recordatorio</Etiqueta></>}</> : fmtFecha(s.creada)}</td>
-                    <td><EstadoSolicitud estado={s.estado} />{s.estado === 'programada' && s.vence && <div className="dc-muted" style={{ fontSize: 11, marginTop: 3 }}>Vence el {fmtFecha(s.vence)}</div>}</td>
+                    <td><EstadoSolicitud estado={s.estado} />{s.estado === 'pendiente' && s.aprobJefe && <div className="dc-muted" style={{ fontSize: 11, marginTop: 3 }}>Aprobó su jefe · falta RR.HH.</div>}{s.despues && <div className="dc-muted" style={{ fontSize: 11, marginTop: 3 }}>Pedidas después de trabajarlas</div>}{s.origen === 'revision' && <div className="dc-muted" style={{ fontSize: 11, marginTop: 3 }}>Desde la revisión</div>}{s.estado === 'programada' && s.vence && <div className="dc-muted" style={{ fontSize: 11, marginTop: 3 }}>Vence el {fmtFecha(s.vence)}</div>}</td>
                     <td onClick={e => e.stopPropagation()} style={{ width: 44 }}>
                       <MenuAcciones items={[
                         { label: 'Ver detalle', Icono: Eye, onClick: () => setVer(s) },
                         s.estado === 'pendiente' && { label: 'Aprobar', Icono: Check, onClick: () => setDecidir({ s, accion: 'aprobar' }) },
                         s.estado === 'pendiente' && { label: 'Rechazar', Icono: X, peligro: true, onClick: () => setDecidir({ s, accion: 'rechazar' }) },
                         s.estado === 'programada' && { label: 'Confirmar y pedir', Icono: CalendarCheck, onClick: () => setDecidir({ s, accion: 'confirmar' }) },
-                        ['pendiente', 'aprobado', 'programada'].includes(s.estado) && { label: 'Anular', Icono: Ban, peligro: true, onClick: () => setDecidir({ s, accion: 'anular' }), disabled: bloqueada(s, ap), titulo: bloqueada(s, ap) ? 'Cae en un período cerrado' : undefined },
+                        ['pendiente', 'aprobado', 'programada', 'propuesta'].includes(s.estado) && { label: s.estado === 'propuesta' ? 'Retirar la propuesta' : 'Anular', Icono: Ban, peligro: true, onClick: () => setDecidir({ s, accion: 'anular' }), disabled: bloqueada(s, ap), titulo: bloqueada(s, ap) ? 'Cae en un período cerrado' : undefined },
                       ]} />
                     </td>
                   </tr>
                 )
               })}
             </tbody>
-          </table>
-        </div>
-      ) : <div className="dc-tarjeta"><Vacio Icono={FileText} titulo={soloPendientes ? 'Nada por aprobar' : 'No hay solicitudes con ese filtro'} texto={soloPendientes ? 'Todo lo que llegó ya tiene respuesta.' : 'Prueba con otro estado u otra regional.'} /></div>}
-      <Paginacion page={pagina} setPage={setPagina} total={lista.length} perPage={POR} nombre="solicitudes" nombreUno="solicitud" />
+          </table>}
+      </TablaPaginada>
+      </section>
       {ver && <DetalleSolicitud s={ap.solicitudes.find(x => x.id === ver.id) || ver} onCerrar={() => setVer(null)} onDecidir={accion => { setDecidir({ s: ver, accion }); setVer(null) }} />}
       {decidir && <Decidir {...decidir} onCerrar={() => setDecidir(null)} />}
     </>
@@ -105,6 +101,8 @@ export function DetalleSolicitud({ s, onCerrar, onDecidir }) {
     ['Detalle', detalleDe(s, ap)],
     s.tipo === 'permiso' && ['Con goce de haber', ap.motivoPorId.get(s.motivoId)?.goce === false ? 'No: se descuenta como falta con licencia' : 'Sí'],
     s.tipo === 'he' && s.sugeridos > 0 && ['Sugeridas por marcaciones', `${fmtHHMM(s.sugeridos)} h`],
+    s.tipo === 'vacacion' && s.retorno && ['Vuelve a trabajar', fmtFecha(s.retorno)],
+    s.tipo === 'vacacion' && s.papeleta && ['N.° de papeleta', s.papeleta],
     s.adjunto && ['Adjunto', s.adjunto],
     s.obs && ['Observaciones', s.obs],
     ['Pedida por', s.solicitante],
@@ -137,12 +135,13 @@ const TEXTOS = {
 function efecto(accion, s, ap) {
   const p = ap.personaPorId.get(s.colabId)
   const quien = p?.name || 'El colaborador'
+  const libre = s.tipo === 'vacacion' && accion === 'aprobar' ? ap.saldoVacaciones(s.colabId).enteros - s.dias : 0
   if (accion === 'confirmar') return `${quien} pide las vacaciones del ${fmtRango(s)}. Pasa a pendiente de aprobación.`
   if (accion === 'rechazar') return `${quien} verá el rechazo con tu motivo. No justifica nada en la asistencia.`
   if (accion === 'anular') return s.estado === 'aprobado' ? `Deja de justificar el ${fmtRango(s)}: al volver a procesar, esos días se calculan sin ella.` : 'Queda anulada con tu motivo.'
   return {
     permiso: `Justifica el ${fmtRango(s)} de ${quien}: no cuenta falta, atraso ni abandono en lo que cubre.`,
-    vacacion: `Descuenta ${String(s.dias).replace('.', ',')} días del saldo de ${quien} y justifica esas fechas.`,
+    vacacion: `Descuenta ${String(s.dias).replace('.', ',')} días del saldo de ${quien} y justifica esas fechas.${libre < 0 ? ` Ojo: no le alcanza, su saldo queda en ${String(Math.round(libre * 100) / 100).replace('.', ',')} días.` : ''}`,
     he: `Las ${fmtHHMM(s.minutos)} h pasan a «HE aprobada» del ${fmtFecha(s.desde)}, hasta lo que respalden las marcaciones.`,
     compensacion: `Suma ${fmtHHMM(s.minutos)} h al saldo por compensar de ${quien}.`,
     cambio: `El ${fmtFecha(s.desde)} ${quien} trabaja con el horario nuevo y se calcula con él.`,

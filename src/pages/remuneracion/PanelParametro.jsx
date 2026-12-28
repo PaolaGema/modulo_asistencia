@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Check, ChevronRight, Clock, Pencil, X } from 'lucide-react'
 import { nombreMes } from '../../data/remuneracion/periodos'
+import AyudaCampo from '../../components/personas/AyudaCampo'
 import { fecha, hoyISO, pctTasa } from './parametrosComunes'
 
 /* LAS PIEZAS COMUNES DE LAS PESTAÑAS DE PARÁMETROS (17/10/2026). Nacieron en Generales y se
@@ -13,14 +14,14 @@ import { fecha, hoyISO, pctTasa } from './parametrosComunes'
    mes con la planilla aprobada; cerrar con algo cargado pregunta; y «Deshacer» durante 8 s. */
 
 /* UNA FILA: el nombre, para qué sirve y el valor que rige. Solo el botón abre la edición: un clic
-   en la fila no hace nada. `debajo` es para lo que se lee entero, como la escala del bono. */
-export function FilaParametro({ nombre, desc, valor, detalle, vacio, proximo, onCambiar, debajo, accion, icono: Icono = Pencil }) {
+   en la fila no hace nada. `ayuda` es la explicación larga, detrás del «?». `debajo` es para lo que se lee entero, como la escala del bono. */
+export function FilaParametro({ nombre, desc, ayuda, valor, detalle, vacio, proximo, onCambiar, debajo, accion, icono: Icono = Pencil }) {
   const etiqueta = accion || (vacio ? 'Configurar' : 'Cambiar')
   return (
     <div className="pg-fila-caja">
       <div className="pg-fila">
         <div>
-          <div className="pg-fila-nom">{nombre}</div>
+          <div className="pg-fila-nom">{nombre}{ayuda && <AyudaCampo ancho={300}>{ayuda}</AyudaCampo>}</div>
           <div className="pg-fila-desc">{desc}</div>
         </div>
         <div className={`pg-fila-val${vacio ? ' vacio' : ''}`}>

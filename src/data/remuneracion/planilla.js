@@ -137,7 +137,8 @@ export function parametrosDelPeriodo(periodo, guardados) {
     novedades: normalizarConfigNovedades(guardados.novedadesConfig),
     // Los retiros (Remuneración › Retiros, 23/11/2026): quien se retira este mes cobra hasta su día.
     retiros: Object.fromEntries((guardados.retiros || []).filter(r => r.estado !== 'anulado' && r.fechaRetiro && r.fechaRetiro.slice(0, 7) === periodo).map(r => [r.personaId, r])),
-    bonoProrrateo: guardados.configRetiros?.bonoProrrateo ?? null,
+    // De fábrica se prorratea (15/12/2026); solo va entero si la empresa lo eligió.
+    bonoProrrateo: guardados.configRetiros?.bonoProrrateo ?? true,
   }
 }
 
@@ -212,9 +213,10 @@ export function calcularFila(persona, ajuste, p, bonosEmp = [], desc = null, rcC
     avisos.push('Sin fecha de ingreso: no se le puede calcular el bono de antigüedad')
   }
   const bonoEntero = redondear(p.smn * p.multiplicador * pctBono / 100)
-  /* El bono solo se prorratea en el mes de retiro, y solo si la empresa lo eligió (Fabiola, 12/09:
-     «solo el bono de antigüedad lo podés disminuir siempre y cuando sean retiros»). */
-  const bono = retiro && p.bonoProrrateo === true ? redondear(bonoEntero / p.diasMes * dias) : bonoEntero
+  /* El bono solo se prorratea en el mes de retiro (Fabiola, 12/09: «solo el bono de antigüedad lo
+     podés disminuir siempre y cuando sean retiros»). De fábrica, prorrateado (Israel, 15/12/2026);
+     va entero solo si la empresa lo eligió en Configuración de retiros. */
+  const bono = retiro && p.bonoProrrateo !== false ? redondear(bonoEntero / p.diasMes * dias) : bonoEntero
 
   /* LOS BONOS DE LA EMPRESA. Todo bono va al total ganado: cotiza y entra al RC-IVA (Ley 065; no
      hay bonos «no cotizables»). Y todos van a «Otros bonos y pagos» (Fabiola, 19/10/2026), aunque

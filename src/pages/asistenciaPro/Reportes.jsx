@@ -3,8 +3,9 @@ import { useSearchParams, useNavigate } from 'react-router-dom'
 import { Download, FileBarChart, Fingerprint } from 'lucide-react'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { fmtMMSS, fmtHHMM, fmtFalta, horaDeTs, sumarDias } from '../../data/asistenciaPro/motor'
-import { fmtFecha, fmtDia, hoyPro, descargarCsv } from '../../data/asistenciaPro/util'
-import { Cabecera, Pestanas, Buscador, Filtro, PersonaCelda, Vacio, Etiqueta, EstadoProceso, Paginacion } from './comunes'
+import { fmtFecha, fmtDia, hoyPro, descargarCsv, etiquetaTramo } from '../../data/asistenciaPro/util'
+import SelectorFecha from '../../components/layout/SelectorFecha'
+import { Cabecera, Carpeta, Buscador, Filtro, PersonaCelda, Vacio, Etiqueta, EstadoProceso, TablaPaginada, Numero } from './comunes'
 
 /* ── ASISTENCIA PRO › REPORTES ─────────────────────────────────────────────────────────────────
    Los reportes de SALAR que más se usan, en seis pestañas. Como en Documentación › Reportes, todo
@@ -21,7 +22,6 @@ const PESTANAS = [
   ['he', 'Horas extra'],
   ['resultados', 'Resultados por período'],
 ]
-const POR_PAGINA = 25
 const hhmm = ts => (ts == null ? '—' : horaDeTs(ts, false))
 
 export default function Reportes() {
@@ -31,8 +31,9 @@ export default function Reportes() {
     <div className="content-scroll">
       <div className="ap-pagina">
         <Cabecera titulo="Reportes" sub="Todo se ve en pantalla antes de exportarse; el archivo sale con los mismos filtros." />
-        <Pestanas valor={ver} onCambio={k => setParams(k === 'control' ? {} : { ver: k })} items={PESTANAS} aria="Reportes" />
-        {ver === 'resultados' ? <Resultados key="r" /> : <Seguimiento key={ver} ver={ver} />}
+        <Carpeta valor={ver} onCambio={k => setParams(k === 'control' ? {} : { ver: k })} items={PESTANAS} aria="Reportes">
+          {ver === 'resultados' ? <Resultados key="r" /> : <Seguimiento key={ver} ver={ver} />}
+        </Carpeta>
       </div>
     </div>
   )
@@ -65,8 +66,6 @@ function Seguimiento({ ver }) {
   const [busca, setBusca] = useState('')
   const [regional, setRegional] = useState('')
   const [solo, setSolo] = useState('con')
-  const [pagina, setPagina] = useState(1)
-  const reset = f => v => { f(v); setPagina(1) }
 
   const gente = useMemo(() => ap.personas.filter(p => (!regional || p.regionalId === regional) && `${p.name} ${p.codigo}`.toLowerCase().includes(busca.toLowerCase())), [ap.personas, regional, busca])
   /* Lo que calcula el motor para cada colaborador en el rango (CAL). */
@@ -86,49 +85,49 @@ function Seguimiento({ ver }) {
 
   return (
     <>
+      <section className="at-q-card ap-lista">
       <div className="ap-barra">
-        <Buscador valor={busca} onCambio={reset(setBusca)} />
-        <Filtro valor={regional} onCambio={reset(setRegional)} ph="Regional" ancho={170} opciones={[{ valor: '', etiqueta: 'Todas las regionales' }, ...ap.regionales.map(x => ({ valor: x.id, etiqueta: x.nombre }))]} />
-        <Filtro valor={r.atajo} onCambio={v => { r.elegir(v); setPagina(1) }} ph="Fechas" ancho={210} opciones={r.opciones} />
-        <input type="date" className="pl-input" style={{ width: 150, height: 36 }} value={r.desde} max={r.hasta} onChange={e => { r.setDesde(e.target.value); setPagina(1) }} aria-label="Desde" />
-        <input type="date" className="pl-input" style={{ width: 150, height: 36 }} value={r.hasta} min={r.desde} max={sumarDias(hoyPro(), -1)} onChange={e => { r.setHasta(e.target.value); setPagina(1) }} aria-label="Hasta" />
-        {def.conAlgo && <Filtro valor={solo} onCambio={reset(setSolo)} ph="Mostrar" ancho={170} opciones={[{ valor: 'con', etiqueta: def.soloCon }, { valor: '', etiqueta: 'Todos' }]} />}
+        <Buscador valor={busca} onCambio={setBusca} />
+        <Filtro valor={regional} onCambio={setRegional} ph="Regional" ancho={170} opciones={[{ valor: '', etiqueta: 'Todas las regionales' }, ...ap.regionales.map(x => ({ valor: x.id, etiqueta: x.nombre }))]} />
+        <Filtro valor={r.atajo} onCambio={v => { r.elegir(v) }} ph="Fechas" ancho={210} opciones={r.opciones} />
+        <div className="dc-filtro" style={{ width: 150 }}><SelectorFecha valor={r.desde} max={r.hasta} onCambio={v => { r.setDesde(v) }} ariaLabel="Desde" obligatorio /></div>
+        <div className="dc-filtro" style={{ width: 150 }}><SelectorFecha valor={r.hasta} min={r.desde} max={sumarDias(hoyPro(), -1)} onCambio={v => { r.setHasta(v) }} ariaLabel="Hasta" obligatorio /></div>
+        {def.conAlgo && <Filtro base="con" valor={solo} onCambio={setSolo} ph="Mostrar" ancho={170} opciones={[{ valor: 'con', etiqueta: def.soloCon }, { valor: '', etiqueta: 'Todos' }]} />}
         <div className="ap-barra-der">
           {ver === 'faltantes' && <button type="button" className="dc-btn" onClick={() => navegar('/asistencia-pro/marcaciones')}><Fingerprint size={14} /> Ir a Marcaciones</button>}
           <button type="button" className="pl-btn-new" disabled={!filas.length} onClick={exportar}><Download size={14} /> Exportar a Excel</button>
         </div>
       </div>
       <p className="ap-resultado">{def.cuenta(filas)} · del {fmtFecha(r.desde)} al {fmtFecha(r.hasta)}. {def.nota}</p>
-      <Tabla cols={def.cols} filas={filas} pagina={pagina} vacio={def.vacio} clave={def.clave} />
-      <Paginacion page={pagina} setPage={setPagina} total={filas.length} perPage={POR_PAGINA} nombre="filas" nombreUno="fila" />
+      <Tabla cols={def.cols} filas={filas} filtros={[busca, regional, solo, r.desde, r.hasta].join('|')} vacio={def.vacio} clave={def.clave} />
+      </section>
     </>
   )
 }
 
-function Tabla({ cols, filas, pagina, vacio, clave }) {
+function Tabla({ cols, filas, filtros, vacio, clave }) {
   return (
-    <div className="as-table-wrap">
-      <table className="as-table ap-tabla">
+    <TablaPaginada lista={filas} clave={filtros} nombre="filas" nombreUno="fila" vacio={<Vacio Icono={FileBarChart} titulo={vacio} texto="Pruebe con otras fechas, otra regional o «Mostrar: Todos»." />}>
+      {visibles => <table className="as-table ap-tabla">
         <thead><tr>{cols.map(c => <th key={c.t} className={c.num ? 'num' : undefined}>{c.t}</th>)}</tr></thead>
-        <tbody>{filas.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA).map(f => (
+        <tbody>{visibles.map(f => (
           <tr key={clave(f)}>{cols.map(c => <td key={c.t} className={c.num ? `num${c.cero?.(f) ? ' ap-cero' : ''}` : undefined}>{c.ver ? c.ver(f) : c.v(f)}</td>)}</tr>
         ))}</tbody>
-      </table>
-      {!filas.length && <Vacio Icono={FileBarChart} titulo={vacio} texto="Pruebe con otras fechas, otra regional o «Mostrar: Todos»." />}
-    </div>
+      </table>}
+    </TablaPaginada>
   )
 }
 
 const colab = { t: 'Colaborador', v: f => f.p.name, ver: f => <PersonaCelda persona={f.p} sub={`${f.p.codigo} · ${f.p.regionalNombre}`} size={28} />, csv: f => `${f.p.codigo} · ${f.p.name}` }
 const jornadas = res => res.flatMap(x => x.filas.filter(f => !f.sinJornada).map(f => ({ ...f, p: x.persona })))
-const tramo = f => `${f.n > 1 ? 'H2 ' : ''}${hhmm(f.progEnt)}–${hhmm(f.progSal)}`
+const tramo = f => `${f.n > 1 ? `${etiquetaTramo(f.n, f.progEnt)} ` : ''}${hhmm(f.progEnt)}–${hhmm(f.progSal)}`
 const diasDe = (fs, cond) => new Set(fs.filter(cond).map(f => f.fecha)).size
 
 /* La definición de cada reporte de seguimiento: cómo arma sus filas y qué columnas muestra. */
 const REPORTES = {
   control: {
-    titulo: 'Control de asistencia', vacio: 'No hay jornadas en esas fechas', nota: 'Lo calculado por el sistema, antes de los ajustes de RR.HH.',
-    cuenta: fs => `${fs.length.toLocaleString('es-BO')} jornadas`,
+    titulo: 'Control de asistencia', vacio: 'No hay registros en esas fechas', nota: 'Lo calculado por el sistema, antes de los ajustes de RR.HH.',
+    cuenta: fs => `${fs.length.toLocaleString('es-BO')} registros`,
     clave: f => `${f.p.id}|${f.fecha}|${f.n}`,
     filas: res => jornadas(res).sort((a, b) => b.fecha.localeCompare(a.fecha) || a.p.name.localeCompare(b.p.name) || a.n - b.n),
     cols: [
@@ -145,7 +144,7 @@ const REPORTES = {
     ],
   },
   faltantes: {
-    titulo: 'Marcaciones faltantes', vacio: 'No falta ninguna marca', nota: 'Jornadas con una sola marca, sin permiso ni vacación que las cubra: conviene corregirlas antes de cerrar.',
+    titulo: 'Marcaciones faltantes', vacio: 'No falta ninguna marca', nota: 'Tramos con una sola marca (mañana o tarde), sin permiso ni vacación que los cubra: conviene corregirlos antes de cerrar.',
     cuenta: fs => `${fs.length.toLocaleString('es-BO')} marcas faltantes`,
     clave: f => `${f.p.id}|${f.fecha}|${f.n}`,
     filas: res => jornadas(res).filter(f => (f.ent == null) !== (f.sal == null) && !f.justificada).sort((a, b) => b.fecha.localeCompare(a.fecha) || a.p.name.localeCompare(b.p.name)),
@@ -180,7 +179,7 @@ const REPORTES = {
     ],
   },
   ausencias: {
-    titulo: 'Ausencias', vacio: 'Nadie faltó', nota: 'Días con al menos una jornada de cada tipo.', soloCon: 'Con ausencias',
+    titulo: 'Ausencias', vacio: 'Nadie faltó', nota: 'Días con al menos un tramo de cada tipo.', soloCon: 'Con ausencias',
     cuenta: fs => `${fs.length} colaboradores`,
     clave: f => f.p.id,
     conAlgo: f => f.faltas || f.vac || f.conGoce || f.sinGoce || f.faltantes,
@@ -240,9 +239,7 @@ function Resultados() {
   const [regional, setRegional] = useState('')
   const [busca, setBusca] = useState('')
   const [minAtraso, setMinAtraso] = useState(0)
-  const [pagina, setPagina] = useState(1)
   const periodo = ap.periodos.find(p => p.id === periodoId)
-  const reset = f => v => { f(v); setPagina(1) }
 
   const filas = useMemo(() => {
     if (!periodo) return []
@@ -266,28 +263,30 @@ function Resultados() {
 
   return (
     <>
+      <section className="at-q-card ap-lista">
       <div className="ap-barra">
-        <Buscador valor={busca} onCambio={reset(setBusca)} />
-        <Filtro valor={periodoId} onCambio={reset(setPeriodoId)} ph="Período" ancho={200} opciones={ap.periodos.map(p => ({ valor: p.id, etiqueta: p.nombre }))} />
-        <Filtro valor={regional} onCambio={reset(setRegional)} ph="Regional" ancho={170} opciones={[{ valor: '', etiqueta: 'Todas las regionales' }, ...ap.regionales.map(x => ({ valor: x.id, etiqueta: x.nombre }))]} />
-        <label className="ap-unidad" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+        <Buscador valor={busca} onCambio={setBusca} />
+        <Filtro valor={periodoId} onCambio={setPeriodoId} ph="Período" ancho={200} opciones={ap.periodos.map(p => ({ valor: p.id, etiqueta: p.nombre }))} />
+        <Filtro valor={regional} onCambio={setRegional} ph="Regional" ancho={170} opciones={[{ valor: '', etiqueta: 'Todas las regionales' }, ...ap.regionales.map(x => ({ valor: x.id, etiqueta: x.nombre }))]} />
+        <span className="ap-unidad" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
           Atraso a disminuir
-          <input type="number" min="0" className="pl-input" style={{ width: 70, height: 36 }} value={minAtraso} onChange={e => reset(setMinAtraso)(Math.max(0, +e.target.value || 0))} aria-label="Minutos de atraso a disminuir" /> min
-        </label>
+          <Numero valor={minAtraso} onCambio={v => setMinAtraso(Math.max(0, +v || 0))} unidad="min" aria="minutos de atraso a disminuir" />
+        </span>
         <div className="ap-barra-der">
           <button type="button" className="pl-btn-new" disabled={!filas.some(f => f.estado !== 'no_iniciado')} onClick={exportar}><Download size={14} /> Exportar a Excel</button>
         </div>
       </div>
-      <p className="ap-resultado">{filas.length} colaboradores · {periodo?.nombre} ({fmtFecha(periodo?.inicio)} – {fmtFecha(periodo?.fin)}). Lo que va a planilla, con los ajustes de RR.HH.</p>
+      <p className="ap-resultado">{periodo?.nombre} ({fmtFecha(periodo?.inicio)} – {fmtFecha(periodo?.fin)}). Lo que va a planilla, con los ajustes de RR.HH.</p>
       {sinProcesar.size > 0 && (
         <div className="ap-aviso info">
           <p>{[...sinProcesar].join(', ')} todavía no {sinProcesar.size === 1 ? 'se procesó' : 'se procesaron'} en este período: sus colaboradores salen sin cifras. <button type="button" className="ap-enlace" onClick={() => navegar(`/asistencia-pro/procesamiento?periodo=${periodo.id}`)}>Ir a Procesamiento</button></p>
         </div>
       )}
-      <div className="as-table-wrap">
-        <table className="as-table ap-tabla">
+      <TablaPaginada lista={filas} clave={`${periodoId}|${busca}|${regional}`} nombre="colaboradores" nombreUno="colaborador"
+        vacio={<Vacio Icono={FileBarChart} titulo="Nadie coincide con esos filtros" texto="Pruebe con otra regional o borre la búsqueda." />}>
+        {visibles => <table className="as-table ap-tabla">
           <thead><tr><th>Colaborador</th><th>Estado</th><th className="num">Faltas (días)</th><th className="num">Atraso (min)</th><th className="num">Abandono (min)</th><th className="num">HE aprobadas</th><th className="num">Recargo nocturno</th><th className="num">Ajustes</th></tr></thead>
-          <tbody>{filas.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA).map(f => (
+          <tbody>{visibles.map(f => (
             <tr key={f.p.id}>
               <td><PersonaCelda persona={f.p} sub={`${f.p.codigo} · ${f.p.regionalNombre}`} size={28} /></td>
               <td><EstadoProceso estado={f.estado} /></td>
@@ -303,10 +302,9 @@ function Resultados() {
                 </>}
             </tr>
           ))}</tbody>
-        </table>
-        {!filas.length && <Vacio Icono={FileBarChart} titulo="Nadie coincide con esos filtros" texto="Pruebe con otra regional o borre la búsqueda." />}
-      </div>
-      <Paginacion page={pagina} setPage={setPagina} total={filas.length} perPage={POR_PAGINA} nombre="colaboradores" nombreUno="colaborador" />
+        </table>}
+      </TablaPaginada>
+      </section>
     </>
   )
 }

@@ -1,9 +1,11 @@
-import { useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
+import { abrirPeriodos, cerrarPeriodos } from '../../data/remuneracion/guardarPeriodos'
 import { LLAVE_APORTES_ESPECIALES } from '../../data/remuneracion/aportesEspeciales'
 import { CONFIG_NOVEDADES_INICIAL, LLAVE_CONFIG_NOVEDADES } from '../../data/remuneracion/novedades'
-import { CONFIG_VACACIONES_INICIAL, LLAVE_CONFIG_VACACIONES, LLAVE_VACACIONES } from '../../data/remuneracion/vacaciones'
+import { CONFIG_VACACIONES_INICIAL, LLAVE_CONFIG_VACACIONES, LLAVE_VACACIONES, normalizarConfigVacaciones } from '../../data/remuneracion/vacaciones'
 import { CONFIG_RETIROS_INICIAL, LLAVE_CONFIG_RETIROS, LLAVE_QUINQUENIOS, LLAVE_RETIROS } from '../../data/remuneracion/retiros'
 import { useLocalStorage } from '../../hooks/useLocalStorage'
+import { useAlmacenCompartido } from '../../hooks/useAlmacenCompartido'
 import { SMN_INICIAL, CLASIFICACION_INICIAL, smnVigenteEn } from '../../data/remuneracion/parametrosGenerales'
 import { CONFIG_SUBSIDIOS_INICIAL, LLAVE_BAJAS, LLAVE_CONFIG_SUBSIDIOS, LLAVE_MATERNIDAD, LLAVE_SEPELIOS, normalizarConfigSubsidios } from '../../data/remuneracion/subsidios'
 import { ESCALA_INICIAL, MULTIPLICADOR_INICIAL } from '../../data/remuneracion/bonos'
@@ -65,8 +67,15 @@ export function useConfigRetiros() { return useLocalStorage(LLAVE_CONFIG_RETIROS
 export function useQuinquenios() { return useLocalStorage(LLAVE_QUINQUENIOS, []) }
 
 /* Vacaciones: los movimientos (vacaciones tomadas, ajustes, saldo inicial) y la configuración. */
-export function useVacaciones() { return useLocalStorage(LLAVE_VACACIONES, []) }
-export function useConfigVacaciones() { return useLocalStorage(LLAVE_CONFIG_VACACIONES, CONFIG_VACACIONES_INICIAL) }
+/* UN SOLO REGISTRO DE VACACIONES (24/12/2026): lo escriben Remuneración y Asistencia Pro. Por eso van en
+   el almacén compartido: lo que aprueba uno lo ve el otro en el momento. La configuración se lee
+   siempre completa: lo guardado antes trae solo el sábado y «antes del año». */
+const SIN_MOVIMIENTOS = []
+export function useVacaciones() { return useAlmacenCompartido(LLAVE_VACACIONES, SIN_MOVIMIENTOS) }
+export function useConfigVacaciones() {
+  const [cfg, setCfg] = useAlmacenCompartido(LLAVE_CONFIG_VACACIONES, CONFIG_VACACIONES_INICIAL)
+  return [useMemo(() => normalizarConfigVacaciones(cfg), [cfg]), setCfg]
+}
 
 /* Horas y faltas: la configuración y su escritura. */
 export function useConfigNovedades() {
@@ -96,7 +105,10 @@ export function useCajasSalud() {
 
 /* Los meses generados y sus estados, y lo que se ajustó a mano en cada uno. */
 export function usePeriodos() {
-  const [periodos, setPeriodos] = useLocalStorage('remuneracion_periodos', {})
+  // Lo que se repite de un mes a otro se guarda una sola vez (`guardarPeriodos.js`): acá se arma completo.
+  const [guardado, setGuardado] = useLocalStorage('remuneracion_periodos', {})
+  const periodos = useMemo(() => abrirPeriodos(guardado), [guardado])
+  const setPeriodos = useCallback(v => setGuardado(prev => cerrarPeriodos(typeof v === 'function' ? v(abrirPeriodos(prev)) : v)), [setGuardado])
   /* Las planillas aprobadas antes del 03/11/2026 guardaban la foto y la ficha dos veces: se alivian
      solas la primera vez que se leen (`aliviarPeriodos`). No cambia ningún monto. */
   useEffect(() => {

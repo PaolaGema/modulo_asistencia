@@ -76,11 +76,29 @@ Jubilado que no aporta, 16.000:   16.000 × 1 % = 160,00 + Aporte Nacional Solid
 <li><b>Quitar:</b> pide confirmar y desde qué mes; desde ahí vuelve lo de la ficha.</li>
 </ul>
 
+<h2>Aviso 27 · 14/12/2026 · Ficha y Aportes especiales conectados</h2>
+<div class="aviso"><b>Reemplaza</b> lo que esta página dice de la ventana «Agregar o editar», de «Otro caso» y de la franja «Para revisar». Decisiones de Israel P1 a P7 (HTML «Ficha y Aportes especiales conectados · Flujos y pantallas», 14/12/2026).</div>
+<table>
+<tr><th>Código</th><th>Qué se decidió</th><th>Cómo quedó</th></tr>
+<tr><td>G1 · P1</td><td>Una información, dos puertas</td><td>Los hechos viven en la ficha (3.43 afiliado, 3.48 jubilado, 3.48b fecha, 3.48c aporte al SIP, 3.48d fecha del trámite). Las tasas por mes, en la lista de Aportes especiales, que es lo que lee la planilla. Lo que se guarda en un lado se ve en el otro.</td></tr>
+<tr><td>G2</td><td>«¿Está afiliado a la Gestora?»</td><td>3.43 deja de ser «¿Aporta?». Con No se esconden las preguntas de jubilado y las tasas.</td></tr>
+<tr><td>G3</td><td>Sigue aportando / Decidió no aportar</td><td>Con «Decidió no aportar» se pide la fecha del trámite: desde ese mes Souly sugiere no cobrar la renta de vejez.</td></tr>
+<tr><td>G4 · P4</td><td>Resoluciones opcionales</td><td>«Resolución de jubilación» y «Resolución de la Gestora» se pueden subir; no se exigen.</td></tr>
+<tr><td>G5 · P2</td><td>Souly sugiere, RRHH guarda</td><td>Nada cambia solo. Si se cambian los hechos, las casillas siguen la sugerencia; si no, se ve lo guardado y, si difiere, «Usar lo sugerido».</td></tr>
+<tr><td>G6 · P6</td><td>El mismo bloque en las dos puertas</td><td>«Tasas de la Gestora»: siete casillas, «Se cobran desde», chip «Sugerido por Souly» / «Ajustado por RRHH», y hoy guardado → al guardar.</td></tr>
+<tr><td>G7 · P7</td><td>Distinto de lo sugerido → motivo</td><td>Motivo obligatorio. Ya no hay «Otro caso». Con motivo, Souly no vuelve a avisar por esa persona.</td></tr>
+<tr><td>G8 · P5</td><td>El aviso de 65, cada mes</td><td>Mientras no se resuelva, también para quien ya está en la lista. «Ahora no» lo esconde solo ese mes.</td></tr>
+<tr><td>G9</td><td>Desde un mes</td><td>Lo anterior no cambia: la entrada que regía se cierra el mes anterior (<code>hasta</code>).</td></tr>
+<tr><td>G11</td><td>Aporte Nacional Solidario</td><td>Se cobra siempre, sin casilla.</td></tr>
+<tr><td>Alerta</td><td>«Que sea un botón de alerta»</td><td>Una línea arriba de la lista lleva a «Para revisar»: filtros, búsqueda, «Ahora no», «Revisar y guardar» y «Aplicar lo sugerido» a varias personas a la vez.</td></tr>
+</table>
+<p><b>Pantallas nuevas:</b> <code>/remuneracion/aportes-especiales/revisar</code>, <code>/agregar</code> y <code>/:personaId</code> (páginas, no ventanas). La página de la persona va en dos columnas: a la izquierda la situación en la Gestora (con los respaldos en una línea), las tasas y el historial; a la derecha, fija al bajar, «Al guardar» con hoy → al guardar y los botones. En la ficha: 2.3 › Datos de Gestora Pública. <b>Datos guardados a la antigua</b> (3.43 = no y 3.48 = sí, como Mario) no se convierten solos: salen en «Faltan datos» para que RRHH los corrija. El cálculo de la planilla no cambió. Casos de QA: CU-REM-314 a 318.</p>
+
 <h2>Lo que falta</h2>
 <ul>
-<li>Pasar el dato a la ficha, con los desarrolladores (ficha en producción: se avisa antes).</li>
+<li><s>Pasar el dato a la ficha</s>: hecho en el prototipo el 14/12 (aviso 27). La ficha está en producción: TI lo lleva con el aviso.</li>
 <li>El retroactivo todavía recalcula la Gestora de cada mes con lo de la ficha: falta que use la lista.</li>
-<li>La planilla del Ministerio sigue diciendo «aporta / no aporta» según la ficha.</li>
+<li>La planilla del Ministerio sigue diciendo «aporta / no aporta» según la ficha (pregunta F5 para Fabiola: qué poner para el jubilado que decidió no aportar).</li>
 <li>Los tipos de asegurado (minero, estacional, consultor), aparte.</li>
 </ul>
 <p>Casos de QA: CU-REM-231 a 235 (FL-REM-14).</p>

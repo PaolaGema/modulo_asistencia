@@ -2,9 +2,10 @@ import { useMemo } from 'react'
 import { useOnboardingData } from '../../context/OnboardingDataContext'
 import { datosBoleta, enLetras, estadoBoleta } from '../../data/remuneracion/boletas'
 import { ahora, diaLocal, mesAnterior, nombreMes, ordenados } from '../../data/remuneracion/periodos'
-import { kardex } from '../../data/remuneracion/vacaciones'
+import { faltaConfirmar, kardex, siguientePapeleta, vistaVac } from '../../data/remuneracion/vacaciones'
 import { cronograma, cuotaDelMes, deudasDeAnticipo, anticipoQuincena, estadoPrestamo, pagadoPorPlanilla, saldoDe, totalDeDeuda } from '../../data/remuneracion/descuentosEmpresa'
 import { aprobadasDe } from '../../data/remuneracion/mes'
+import { redondear } from '../../data/remuneracion/redondeo'
 import { datosDeFicha } from '../../data/remuneracion/planilla'
 import { datosBoletaAguinaldo, leerCongelada } from '../../data/remuneracion/aguinaldo'
 import { datosBoletaPrima, leerCongeladaPrima, tituloPrima } from '../../data/remuneracion/prima'
@@ -153,17 +154,35 @@ export function useMiRcIva(currentUser) {
 }
 
 /* ── MIS VACACIONES (26/11/2026): el mismo kárdex que ve RRHH en Remuneración › Vacaciones, con las
-   vacaciones registradas por adelantado ya descontadas, como en esa pantalla. ───────────────────── */
+   vacaciones registradas por adelantado ya descontadas, como en esa pantalla.
+   05/12/2026 (aviso 23): además PIDE vacaciones (si la empresa lo permite: Configuración › C), las
+   CANCELA mientras están por aprobar y CONFIRMA lo que RRHH programó (o dice «No puedo», con motivo).
+   Todo va al mismo libro de vacaciones que lee RRHH en Solicitudes y Todas las vacaciones. ───────── */
 export function useMisVacaciones(yo) {
   const { colaboradores } = useOnboardingData()
-  const [movs] = useVacaciones()
+  const [movs, setMovs] = useVacaciones()
   const [cfg] = useConfigVacaciones()
   const hoy = diaLocal()
   const persona = (colaboradores || []).find(c => c.id === yo) || null
   const k = useMemo(() => (persona ? kardex(persona, movs, hoy, cfg, { conProgramadas: true }) : null), [persona, movs, hoy, cfg])
   // El día en que puede empezar a usarla: el primer aniversario.
   const desdeCuando = k?.ingreso ? (([a, m, d]) => `${a + 1}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`)(k.ingreso.split('-').map(Number)) : null
-  return { k, hoy, desdeCuando, antesDelAnio: !!cfg.antesDelAnio }
+  // Todas sus vacaciones, de cualquier origen y estado, la más nueva primero.
+  const mias = useMemo(() => (movs || []).filter(m => m.tipo === 'tomada' && m.personaId === yo).map(m => vistaVac(m, cfg)).sort((a, b) => b.desde.localeCompare(a.desde)), [movs, yo, cfg])
+  const porConfirmar = mias.filter(v => faltaConfirmar(v, hoy, cfg))
+  const quien = `${persona?.name || 'Colaborador'} (colaborador)`
+  const ev = (que, coment = '') => ({ cuando: ahora(), que, quien, coment })
+  const cambiar = (id, fn) => setMovs(prev => (prev || []).map(m => (m.id === id ? fn(vistaVac(m, cfg)) : m)))
+  const solicitar = ({ forma, parte, desde, hasta, dias, retorno, feriados = [], nota }) => setMovs(prev => [...(prev || []), {
+    id: `va${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, tipo: 'tomada', personaId: yo, origen: 'celular',
+    forma, parte: forma === 'medio' ? parte : undefined, desde, hasta, dias, retorno, feriados, nota, estado: 'pendiente',
+    pap: siguientePapeleta(prev, hoy.slice(0, 4)), pedido: hoy, creado: ahora(), por: persona?.name || '',
+    aprobaciones: [], eventos: [ev('Solicitud', nota)],
+  }])
+  const cancelar = id => cambiar(id, v => ({ ...v, estado: 'cancelada', motivo: 'La canceló la persona', eventos: [...v.eventos, ev('Cancelación')] }))
+  const confirmar = id => cambiar(id, v => ({ ...v, estado: 'confirmada', eventos: [...v.eventos, ev('Confirmación')] }))
+  const noPuedo = (id, motivo) => cambiar(id, v => ({ ...v, estado: 'anulada', motivo: `No puede: ${motivo}`, eventos: [...v.eventos, ev('No puedo', motivo)] }))
+  return { k, hoy, desdeCuando, antesDelAnio: !!cfg.antesDelAnio, cfg, persona, mias, porConfirmar, solicitar, cancelar, confirmar, noPuedo }
 }
 
 /* ── MIS PRÉSTAMOS Y ANTICIPOS (26/11/2026): lo que le prestó o adelantó la empresa. Lo pagado no
@@ -182,8 +201,12 @@ export function useMisPrestamos(yo) {
     const mios = (prestamos || []).filter(pr => pr.personaId === yo && pr.estado !== 'anulado').map(pr => {
       const pag = pagado.get(`p:${pr.id}`) || 0
       const plan = cronograma(pr)
-      const total = totalDeDeuda(pr)
-      return { pr, total, saldo: saldoDe(pr, pag), pagado: Math.max(0, total - saldoDe(pr, pag)), cuota: cuotaDelMes(pr, ref, pag), plan, estado: estadoPrestamo(pr, pag, ref), termina: plan[plan.length - 1]?.per || null }
+      // Uno que viene de antes de Souly (aviso 30): el total y lo pagado cuentan lo de antes, y las
+      // cuotas en total, las que ya se pagaron.
+      const antes = Number(pr.deAntes?.pagado) > 0 ? Number(pr.deAntes.pagado) : 0
+      const total = redondear(totalDeDeuda(pr) + antes)
+      const saldo = saldoDe(pr, pag)
+      return { pr, total, saldo, pagado: Math.max(0, redondear(total - saldo)), cuota: cuotaDelMes(pr, ref, pag), plan, cuotasEnTotal: plan.length ? plan[0].de : 0, estado: estadoPrestamo(pr, pag, ref), termina: plan[plan.length - 1]?.per || null }
     })
     // Los descuentos «a una persona» en cuotas (un daño, una deuda puntual): también son una deuda.
     const enCuotas = (individuales || []).filter(d => d.personaId === yo && d.estado === 'activo' && Number(d.cuotas) > 1).map(d => {

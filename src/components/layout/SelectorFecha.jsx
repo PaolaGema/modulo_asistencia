@@ -39,7 +39,11 @@ const mismoDia = (x, y) => x && y && x.a === y.a && x.m === y.m && x.d === y.d
    forma larga no entra sin recortarse. La larga se usa al leer la ficha, donde sí hay sitio. */
 const corta = p => `${p.d} ${MESES_CORTOS[p.m]} ${p.a}`
 
-export default function SelectorFecha({ id, valor, onCambio, placeholder = 'Elegir fecha', ariaLabel }) {
+/* min y max ('AAAA-MM-DD', opcionales) apagan los días fuera de rango, como en un input de fecha:
+   «Hasta» no puede ir antes de «Desde». obligatorio quita la cruz y «Quitar fecha»: un campo que
+   no puede quedar vacío no debe ofrecer vaciarlo. */
+export default function SelectorFecha({ id, valor, onCambio, placeholder = 'Elegir fecha', ariaLabel, min, max, obligatorio }) {
+  const fueraDeRango = (a, m, d) => { const c = aCadena(a, m, d); return (min && c < min) || (max && c > max) }
   const elegida = aPartes(valor)
   const hoyD = new Date()
   const hoy = { a: hoyD.getFullYear(), m: hoyD.getMonth(), d: hoyD.getDate() }
@@ -62,20 +66,34 @@ export default function SelectorFecha({ id, valor, onCambio, placeholder = 'Eleg
   const botonRef = useRef(null)
   const popRef = useRef(null)
 
-  useLayoutEffect(() => {
-    if (!abierto) return
+  /* EN COORDENADAS DE VENTANA (`fixed`), como `Desplegable`: colgado en absoluto del campo, dentro
+     de un modal lo recortaba `.pl-modal-body` y el calendario salía cortado a la mitad. */
+  const medir = () => {
     const t = botonRef.current?.getBoundingClientRect()
     const c = popRef.current?.getBoundingClientRect()
-    if (!t || !c) return
+    if (!t || !c) return null
     const abajo = window.innerHeight - t.bottom - 10
     const encima = t.top - 10
-    setSitio({
-      // Hacia arriba solo si abajo no cabe Y arriba se está mejor: si no cabe en ningún lado,
-      // abajo, que es donde uno lo busca.
-      arriba: c.height > abajo && encima > abajo,
-      der: t.left + c.width > window.innerWidth - 12,
-      listo: true,
-    })
+    // Hacia arriba solo si abajo no cabe Y arriba se está mejor: si no cabe en ningún lado,
+    // abajo, que es donde uno lo busca.
+    const arriba = c.height > abajo && encima > abajo
+    const der = t.left + c.width > window.innerWidth - 12
+    return {
+      arriba, der, listo: true,
+      pos: {
+        position: 'fixed', right: 'auto',
+        left: der ? Math.max(8, t.right - c.width) : t.left,
+        ...(arriba ? { top: 'auto', bottom: window.innerHeight - t.top + 6 } : { top: t.bottom + 6, bottom: 'auto' }),
+      },
+    }
+  }
+
+  useLayoutEffect(() => {
+    if (!abierto) return
+    const m = medir()
+    // Medir el DOM y colocar el panel es justo para lo que existe useLayoutEffect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (m) setSitio(m)
     /* Solo al abrir: la vista de meses es más baja que la de días y recalcular al cambiar de
        nivel haría saltar el panel de lado bajo el cursor. La de días es la más alta, así que
        midiendo esa se acierta para las tres. */
@@ -84,8 +102,21 @@ export default function SelectorFecha({ id, valor, onCambio, placeholder = 'Eleg
   useEffect(() => {
     if (!abierto) return
     const fuera = e => { if (cajaRef.current && !cajaRef.current.contains(e.target)) setAbierto(false) }
+    // Fijo en la ventana, al desplazar sigue al campo; si el campo se fue de la pantalla, se cierra.
+    const seguir = () => {
+      const t = botonRef.current?.getBoundingClientRect()
+      if (!t || t.bottom < 0 || t.top > window.innerHeight) { setAbierto(false); return }
+      const m = medir()
+      if (m) setSitio(m)
+    }
     document.addEventListener('mousedown', fuera)
-    return () => document.removeEventListener('mousedown', fuera)
+    window.addEventListener('scroll', seguir, true)
+    window.addEventListener('resize', seguir)
+    return () => {
+      document.removeEventListener('mousedown', fuera)
+      window.removeEventListener('scroll', seguir, true)
+      window.removeEventListener('resize', seguir)
+    }
   }, [abierto])
 
   function abrir() {
@@ -145,7 +176,7 @@ export default function SelectorFecha({ id, valor, onCambio, placeholder = 'Eleg
         </span>
         {/* La cruz solo cuando hay algo que quitar. Una fecha puesta por error, sin esto, no se
             podía borrar: cualquier clic en el calendario pone otra, ninguno lo deja vacío. */}
-        {elegida && (
+        {elegida && !obligatorio && (
           <span
             role="button"
             tabIndex={0}
@@ -165,7 +196,7 @@ export default function SelectorFecha({ id, valor, onCambio, placeholder = 'Eleg
           className={`cal-pop${sitio.arriba ? ' up' : ''}${sitio.der ? ' der' : ''}`}
           role="dialog"
           // Invisible mientras se mide: un fotograma en el lado equivocado se ve como un salto.
-          style={sitio.listo ? undefined : { visibility: 'hidden' }}
+          style={sitio.listo ? sitio.pos : { visibility: 'hidden' }}
         >
           <div className="cal-cabecera">
             <button type="button" className="cal-flecha" aria-label="Anterior"
@@ -204,6 +235,7 @@ export default function SelectorFecha({ id, valor, onCambio, placeholder = 'Eleg
                       className={`cal-dia${c.fuera ? ' fuera' : ''}${puesta ? ' puesta' : ''}${mismoDia(c, hoy) ? ' hoy' : ''}`}
                       aria-label={`${c.d} de ${MESES[c.m]} de ${c.a}`}
                       aria-pressed={puesta}
+                      disabled={!!fueraDeRango(c.a, c.m, c.d)}
                       onClick={() => elegir(c.a, c.m, c.d)}
                     >
                       {c.d}
@@ -245,11 +277,11 @@ export default function SelectorFecha({ id, valor, onCambio, placeholder = 'Eleg
           )}
 
           <div className="cal-pie">
-            <button type="button" className="cal-pie-btn"
+            <button type="button" className="cal-pie-btn" disabled={!!fueraDeRango(hoy.a, hoy.m, hoy.d)}
               onClick={() => elegir(hoy.a, hoy.m, hoy.d)}>
               Hoy
             </button>
-            {elegida && (
+            {elegida && !obligatorio && (
               <button type="button" className="cal-pie-btn cal-pie-quitar"
                 onClick={() => { onCambio(''); setAbierto(false) }}>
                 Quitar fecha

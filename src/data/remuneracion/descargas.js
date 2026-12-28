@@ -53,13 +53,15 @@ function crc32(bytes) {
 }
 
 /* Un zip sin comprimir: alcanza para un .xlsx y no necesita ninguna librería. */
+/* Cada parte puede ser texto o bytes (08/12/2026: el formulario del Ministerio lleva imágenes). */
+export const zipPartes = archivos => zip(archivos)
 function zip(archivos) {
   const enc = new TextEncoder()
   const partes = []
   const central = []
   let offset = 0
   for (const { nombre, contenido } of archivos) {
-    const datos = enc.encode(contenido)
+    const datos = typeof contenido === 'string' ? enc.encode(contenido) : contenido
     const nom = enc.encode(nombre)
     const crc = crc32(datos)
     const local = new DataView(new ArrayBuffer(30))
@@ -85,9 +87,13 @@ function zip(archivos) {
    `otras`: hojas más, cada una { hoja, titulos, filas, numericas } —la planilla tributaria lleva
    una hoja «DATOS» con el período y las UFV, como la real `[F15]`—.
    `arriba`: filas de encabezado antes de los títulos —empresa, mes, ciudad—, como las lleva la
-   planilla de sueldos que se arma a mano. Los títulos quedan debajo y la vista se congela ahí. */
-export function xlsx(titulos, filas, { hoja = 'Hoja1', numericas = new Set(), otras = [], arriba = [] } = {}) {
-  const hojaXml = (tit, fil, num, arr = []) => {
+   planilla de sueldos que se arma a mano. Los títulos quedan debajo y la vista se congela ahí.
+   `validaciones` (08/12/2026, «Desde un Excel»): listas desplegables en la primera hoja, cada una
+   { col, formula, filas }: `formula` es un rango de otra hoja ('Listas de Souly'!$A$2:$A$9) o una
+   lista entre comillas ("Sí,No"). Avisa si se escribe otra cosa, pero deja escribirla. */
+export function xlsx(titulos, filas, { hoja = 'Hoja1', numericas = new Set(), otras = [], arriba = [], validaciones = [] } = {}) {
+  const listas = (vals, desde) => (vals.length ? `<dataValidations count="${vals.length}">` + vals.map(v => `<dataValidation type="list" allowBlank="1" showErrorMessage="1" errorStyle="warning" errorTitle="No está en la lista" error="Ese valor no está como en Souly. Elíjalo de la lista." sqref="${columnaLetra(v.col)}${desde}:${columnaLetra(v.col)}${desde + Math.max(v.filas || 0, 500)}"><formula1>${xml(v.formula)}</formula1></dataValidation>`).join('') + '</dataValidations>' : '')
+  const hojaXml = (tit, fil, num, arr = [], vals = []) => {
     const fila = (valores, r, esTitulo) => `<row r="${r}">` + valores.map((v, c) => {
       const ref = `${columnaLetra(c)}${r}`
       const vacio = v === null || v === undefined || v === ''
@@ -100,9 +106,9 @@ export function xlsx(titulos, filas, { hoja = 'Hoja1', numericas = new Set(), ot
       + `<sheetViews><sheetView workbookViewId="0"><pane ySplit="${arr.length + 1}" topLeftCell="A${arr.length + 2}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`
       + `<cols><col min="1" max="${Math.max(1, tit.length)}" width="16" customWidth="1"/></cols>`
       + '<sheetData>' + arr.map((f, i) => fila(f, i + 1, true)).join('') + fila(tit, arr.length + 1, true)
-      + fil.map((f, i) => fila(f, arr.length + i + 2, false)).join('') + '</sheetData></worksheet>'
+      + fil.map((f, i) => fila(f, arr.length + i + 2, false)).join('') + '</sheetData>' + listas(vals, arr.length + 2) + '</worksheet>'
   }
-  const hojas = [{ hoja, titulos, filas, numericas, arriba }, ...otras.map(o => ({ numericas: new Set(), ...o }))]
+  const hojas = [{ hoja, titulos, filas, numericas, arriba, validaciones }, ...otras.map(o => ({ numericas: new Set(), ...o }))]
   const n = hojas.length
   const tipos = hojas.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')
   const lista = hojas.map((h, i) => `<sheet name="${xml(h.hoja).slice(0, 31)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')
@@ -113,7 +119,7 @@ export function xlsx(titulos, filas, { hoja = 'Hoja1', numericas = new Set(), ot
     { nombre: 'xl/workbook.xml', contenido: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${lista}</sheets></workbook>` },
     { nombre: 'xl/_rels/workbook.xml.rels', contenido: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels}<Relationship Id="rId${n + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
     { nombre: 'xl/styles.xml', contenido: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>' },
-    ...hojas.map((h, i) => ({ nombre: `xl/worksheets/sheet${i + 1}.xml`, contenido: hojaXml(h.titulos, h.filas, h.numericas, h.arriba) })),
+    ...hojas.map((h, i) => ({ nombre: `xl/worksheets/sheet${i + 1}.xml`, contenido: hojaXml(h.titulos, h.filas, h.numericas, h.arriba, h.validaciones) })),
   ])
 }
 export function descargarXLSX(nombre, titulos, filas, opciones) {

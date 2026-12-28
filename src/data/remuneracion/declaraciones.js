@@ -13,8 +13,8 @@
    ahí se compone cada forma (libro, «Los tres formatos del nombre»).
 
    LO QUE TODAVÍA NO SALE:
-     · Novedades del SIP: solo «I», el ingreso del mes con su fecha. «R» (retiro) llega con el
-       finiquito; «L» y «S» (licencia, suspensión) no se registran todavía por mes.
+     · Novedades del SIP: «I», el ingreso del mes, y «R», el retiro del mes (desde el 08/12/2026),
+       con su fecha; «L» y «S» (licencia, suspensión) no se registran todavía por mes.
      · Tipo de asegurado: solo D, el dependiente; los demás esperan sus tasas.
      · Cotización adicional: 0, la ficha no la tiene.
      · (Desde el 22/10/2026 la tributaria lleva la casilla 693 y los saldos a favor de la planilla:
@@ -69,7 +69,9 @@ const NUMERICAS_SIP = new Set([0, 12, 14, 15])
 export function planillaSIP(filas, periodo) {
   const salida = filas.filter(r => !r.sinCalculo && r.datos?.aportaGestora).map((r, i) => {
     const id = identificacion(r)
-    const nov = ingresoDelMes(r.f, periodo) ? ['I', r.f['3.25']] : ['', '']
+    // «R», el retiro del mes con su fecha (08/12/2026, con el finiquito). Si entró y se fue el mismo
+    // mes, va la «R»: la Gestora pide una novedad por fila y la del retiro es la que cierra.
+    const nov = r.retiro?.fecha ? ['R', r.retiro.fecha] : ingresoDelMes(r.f, periodo) ? ['I', r.f['3.25']] : ['', '']
     const tipo = String(r.f['3.47'] || 'D').split(' · ')[0].trim() || 'D'
     if (tipo !== 'D') id.avisos.push(`tipo de asegurado «${tipo}»: el aporte se calculó con la tasa del dependiente`)
     return { persona: r.persona, valores: [String(i + 1), ...id.valores, ...nov, String(r.dias), tipo, numero(r.totalGanado), '0'], errores: id.errores, avisos: id.avisos }

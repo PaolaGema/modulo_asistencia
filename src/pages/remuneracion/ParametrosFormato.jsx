@@ -7,7 +7,9 @@ import { CAMPOS_NOVEDADES } from '../../data/remuneracion/novedades'
 import { FORMATO_INICIAL, LLAVE_FORMATO_NOVEDADES, UNIDADES, normalizarFormato } from '../../data/remuneracion/formatoNovedades'
 import { descargarXLSX } from '../../data/remuneracion/descargas'
 import { ahora } from '../../data/remuneracion/periodos'
-import CabeceraParametros from './CabeceraParametros'
+import Desplegable from '../../components/layout/Desplegable'
+import { GrupoAjustes, Ajuste } from '../asistenciaPro/comunes'
+import CabeceraParametros, { AvisoCambios, HistorialParametros } from './CabeceraParametros'
 import { usePersonasConUbicacion } from './bonosComunes'
 import { useAviso } from './parametrosComunes'
 import { VentanaConfirmar } from './confirmar'
@@ -56,21 +58,16 @@ export default function ParametrosFormato() {
 
   return (
     <div className="content-scroll">
-      <CabeceraParametros>
-        Cómo viene el Excel de su reloj biométrico (o el que arma a mano) para subir las novedades del mes. Souly lee cantidades: horas, días y minutos.
-      </CabeceraParametros>
-      <div className="pg-grupos">
-        <section className="cfg-card">
-          <h2 className="cfg-tit">Cómo se reconoce a cada persona</h2>
-          <div className="dc-dos">
-            <label className="bc-campo"><span>Por</span>
-              <select value={f.identificador} onChange={e => setF({ ...f, identificador: e.target.value })}><option value="ci">Carnet de identidad</option><option value="codigo">Código de empleado</option></select>
-            </label>
-            <label className="bc-campo"><span>Título de esa columna en su archivo</span><input value={f.columnaId} onChange={e => setF({ ...f, columnaId: e.target.value })} /></label>
-          </div>
-        </section>
-        <section className="cfg-card">
-          <h2 className="cfg-tit">Cada dato: cómo se llama en su archivo y en qué viene</h2>
+      <CabeceraParametros pie={<AvisoCambios n={cambios.length} error={error} onDescartar={() => setF(f0)} onGuardar={() => setConfirmar(true)} />}>
+        <GrupoAjustes titulo="Cómo se reconoce a cada persona" desc="En el Excel de su reloj biométrico, o el que arma a mano, para subir las novedades del mes." contar={false}>
+          <Ajuste titulo="Se busca por" desc="El dato que identifica a cada persona en su archivo.">
+            <div className="ap-desp"><Desplegable valor={f.identificador} onCambio={v => setF({ ...f, identificador: v })} opciones={[{ valor: 'ci', etiqueta: 'Carnet de identidad' }, { valor: 'codigo', etiqueta: 'Código de empleado' }]} ariaLabel="Se busca por" /></div>
+          </Ajuste>
+          <Ajuste titulo="Título de esa columna" desc="Tal como está escrito en su archivo.">
+            <input className="pl-input pm-texto" value={f.columnaId} onChange={e => setF({ ...f, columnaId: e.target.value })} aria-label="Título de esa columna en su archivo" />
+          </Ajuste>
+        </GrupoAjustes>
+        <GrupoAjustes titulo="Los datos del archivo" desc="Cómo se llama cada dato en su archivo y en qué viene: horas, días o minutos. Deje vacío lo que su archivo no trae; las columnas que sobran se ignoran." contar={false}>
           <div className="as-table-wrap" style={{ overflowX: 'auto' }}>
             <table className="as-table rm-tabla pll-tabla">
               <thead><tr><th>Dato de Souly</th><th style={{ width: 280 }}>Título en su archivo</th><th style={{ width: 240 }}>Viene en</th></tr></thead>
@@ -87,27 +84,18 @@ export default function ParametrosFormato() {
               </tbody>
             </table>
           </div>
-          <p className="ag-nota">Deje vacío el título de lo que su archivo no trae: no se lee. Las columnas que sobran en su archivo se ignoran.</p>
-        </section>
-        <section className="cfg-card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-            <h2 className="cfg-tit" style={{ margin: 0 }}>Así se vería su archivo</h2>
-            <button className="pl-btn-cancel bc-chico" onClick={plantilla}><Download size={13} /> Bajar la plantilla con su gente</button>
-          </div>
+        </GrupoAjustes>
+        <GrupoAjustes titulo="Así se vería su archivo" desc="Un ejemplo con los títulos de arriba." contar={false}>
           <div className="as-table-wrap" style={{ overflowX: 'auto', marginTop: 10 }}>
             <table className="as-table rm-tabla pll-tabla fm-ejemplo">
               <thead><tr><th>{f.columnaId || '—'}</th><th>Nombre</th>{usados.map(c => <th key={c.k}>{f.campos[c.k].columna}</th>)}</tr></thead>
               <tbody><tr><td>{f.identificador === 'codigo' ? 'E-0123' : '4512330'}</td><td>Rosa Choque</td>{usados.map(c => <td key={c.k}>{{ horas: '7,5', hhmm: c.u === 'minutos' ? '02:10' : '07:30', minutos: c.u === 'minutos' ? '130' : '450', dias: '1' }[f.campos[c.k].unidad]}</td>)}</tr></tbody>
             </table>
           </div>
-        </section>
-      </div>
-      <div className="rm-acciones" style={{ position: 'sticky', bottom: 0, background: 'var(--bg-page, #f6f8fa)', padding: '12px 0' }}>
-        <span className="bc-tenue" style={{ marginRight: 'auto', fontSize: 12.5 }}>{error || (cambios.length ? `${cambios.length} ${cambios.length === 1 ? 'cambio' : 'cambios'} sin guardar` : 'Sin cambios')}</span>
-        {cambios.length > 0 && <button className="pl-btn-cancel" onClick={() => setF(f0)}>Descartar</button>}
-        <button className="pl-btn-save" disabled={!cambios.length || !!error} onClick={() => setConfirmar(true)}>Guardar</button>
-      </div>
-      {f0.historial?.length > 0 && <section className="cfg-card" style={{ marginTop: 14 }}><h2 className="cfg-tit">Historial</h2><ul className="ae-hist">{f0.historial.slice(0, 20).map((h, i) => <li key={i}><b>{h.quien}</b> · {h.cuando.slice(0, 10).split('-').reverse().join('/')}{h.cambios.map((c, j) => <div key={j} className="bc-tenue">{c}</div>)}</li>)}</ul></section>}
+          <div className="pg-pie"><button type="button" className="pl-btn-cancel bc-chico" onClick={plantilla}><Download size={13} /> Bajar la plantilla con su gente</button></div>
+        </GrupoAjustes>
+        <HistorialParametros filas={f0.historial} />
+      </CabeceraParametros>
       {confirmar && (
         <VentanaConfirmar titulo="Guardar el formato" no="Cancelar" si="Guardar" peligro={false} onNo={() => setConfirmar(false)} onSi={guardar}>
           <ul style={{ margin: '0 0 8px 18px', padding: 0 }}>{cambios.map(c => <li key={c}>{c}</li>)}</ul>

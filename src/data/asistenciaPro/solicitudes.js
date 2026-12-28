@@ -20,6 +20,7 @@ export const TIPOS = {
 
 export const ESTADOS_SOLICITUD = {
   programada: { label: 'Programada', tono: 'gris' },
+  propuesta: { label: 'Espera al colaborador', tono: 'violeta' }, // horas extra que propone el jefe
   pendiente: { label: 'Pendiente', tono: 'ambar' },
   aprobado: { label: 'Aprobado', tono: 'verde' },
   rechazado: { label: 'Rechazado', tono: 'rojo' },
@@ -52,7 +53,9 @@ export const MOTIVOS_FABRICA = [
 export const nombreMotivo = m => (m ? `${m.grupo} · ${m.nombre}` : '—')
 
 export const PARAMETROS_SOLICITUDES = {
-  aprobacion: 'superior', // superior · administrador
+  aprobacion: 'superior', // la regla de antes, para todas (se lee si un tipo no tiene la suya)
+  // Quién aprueba cada tipo: superior (su jefe) · administrador (RR.HH.) · ambos (su jefe y después RR.HH.)
+  aprobacionPor: { permiso: 'superior', vacacion: 'superior', he: 'superior', compensacion: 'superior', cambio: 'superior' },
   recordatorioDias: 3,
   permitirMedioDia: true,
   permitirPorHora: true,
@@ -63,30 +66,6 @@ export const PARAMETROS_SOLICITUDES = {
   bloquearConHePendientes: true,
   movimientosDespuesDeProcesar: true,
 }
-
-// ── Vacaciones: días por antigüedad (Ley General del Trabajo, art. 44 y DS 17288) ─────────────
-export const diasPorAntiguedad = anios => (anios >= 10 ? 30 : anios >= 5 ? 20 : anios >= 1 ? 15 : 0)
-
-/* Las gestiones de un colaborador: cada año cumplido desde su ingreso le da sus días. Se cuentan
-   las dos últimas (las anteriores prescriben) y la que corre, en duodécimas. */
-export function gestionesDe(ingreso, hoy) {
-  if (!ingreso) return []
-  const out = []
-  let n = 1
-  for (;;) {
-    const desde = sumarAnios(ingreso, n - 1), hasta = sumarAnios(ingreso, n)
-    if (desde > hoy) break
-    const completa = hasta <= hoy
-    const dias = diasPorAntiguedad(n)
-    const meses = completa ? 12 : mesesEntre(desde, hoy)
-    out.push({ n, desde, hasta: sumarDias(hasta, -1), completa, dias: completa ? dias : Math.floor((diasPorAntiguedad(Math.max(n, 1)) * meses) / 12 * 2) / 2 })
-    n++
-    if (n > 60) break
-  }
-  return out.slice(-3)
-}
-const sumarAnios = (iso, n) => `${+iso.slice(0, 4) + n}${iso.slice(4)}`
-const mesesEntre = (a, b) => (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5, 7) - +a.slice(5, 7)) - (+b.slice(8, 10) < +a.slice(8, 10) ? 1 : 0)
 
 /* Días hábiles de una vacación: sin domingos ni feriados; sábado cuenta si el horario lo trabaja. */
 export function diasHabiles(desde, hasta, { feriadoDe, trabajaSabado = true, medioDia = false }) {
@@ -100,6 +79,14 @@ export const minutosEntre = (ini, fin) => { if (!ini || !fin) return 0; const a 
 
 /* ¿Cubre esta solicitud la fecha `iso`? */
 export const cubre = (s, iso) => s.desde <= iso && (s.hasta || s.desde) >= iso
+
+/* Para una vacación de ejemplo: alguien que ya cumplió el año en esa fecha y no tiene otra ausencia de
+   ejemplo pegada. Sin nadie así, null y no se crea. */
+function conDerecho(ps, i, desde, ya) {
+  const cerca = (a, b) => Math.abs(new Date(a) - new Date(b)) < 60 * 86400000
+  const sirve = x => x.ingreso && `${+x.ingreso.slice(0, 4) + 1}${x.ingreso.slice(4)}` <= desde && !ya.some(s => s.colabId === x.id && (s.tipo === 'vacacion' || cerca(s.desde, desde)))
+  return ps.map((_, k) => ps[(i + k) % ps.length]).find(sirve) || null
+}
 
 // ── Las solicitudes de la demo ────────────────────────────────────────────────────────────────
 function semilla(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 }
@@ -137,13 +124,13 @@ export function solicitudesDemo(personas, hoy, jefe = 'Juan Pérez Gómez') {
   add('permiso', p(9), 'pendiente', { desde: sumarDias(hoy, -5), hasta: sumarDias(hoy, -5), porHora: false, motivoId: 'm-olvido', obs: 'No marqué la entrada, llegué 07:55.' }, sumarDias(hoy, -4))
   add('permiso', p(10), 'pendiente', { desde: sumarDias(hoy, 6), hasta: sumarDias(hoy, 8), porHora: false, motivoId: 'm-matrimonio', adjunto: 'certificado-matrimonio.pdf', obs: '' }, sumarDias(hoy, -2))
   // Vacaciones
-  add('vacacion', p(11), 'aprobado', { desde: '2026-10-19', hasta: '2026-10-23', medioDia: false, dias: 5, obs: '' })
-  add('vacacion', p(12), 'aprobado', { desde: '2026-11-09', hasta: '2026-11-13', medioDia: false, dias: 5, obs: 'Viaje a Samaipata.' })
-  add('vacacion', p(13), 'aprobado', { desde: '2026-12-01', hasta: '2026-12-01', medioDia: true, dias: 0.5, obs: 'Medio día por la mañana.' })
-  add('vacacion', p(14), 'pendiente', { desde: '2026-12-21', hasta: '2026-12-31', medioDia: false, dias: 9, obs: 'Fiestas de fin de año.' }, sumarDias(hoy, -6))
-  add('vacacion', p(15), 'pendiente', { desde: '2027-01-11', hasta: '2027-01-15', medioDia: false, dias: 5, obs: '' }, sumarDias(hoy, -1))
-  add('vacacion', p(16), 'programada', { desde: '2027-02-08', hasta: '2027-02-19', medioDia: false, dias: 10, obs: 'Plan anual.', vence: sumarDias(hoy, 18) }, sumarDias(hoy, -12))
-  add('vacacion', p(17), 'programada', { desde: '2027-03-01', hasta: '2027-03-05', medioDia: false, dias: 5, obs: 'Plan anual.', vence: sumarDias(hoy, 25) }, sumarDias(hoy, -5))
+  add('vacacion', conDerecho(ps, 11, '2026-10-19', out), 'aprobado', { desde: '2026-10-19', hasta: '2026-10-23', medioDia: false, dias: 5, obs: '' })
+  add('vacacion', conDerecho(ps, 12, '2026-11-09', out), 'aprobado', { desde: '2026-11-09', hasta: '2026-11-13', medioDia: false, dias: 5, obs: 'Viaje a Samaipata.' })
+  add('vacacion', conDerecho(ps, 13, '2026-12-01', out), 'aprobado', { desde: '2026-12-01', hasta: '2026-12-01', medioDia: true, dias: 0.5, obs: 'Medio día por la mañana.' })
+  add('vacacion', conDerecho(ps, 14, '2026-12-21', out), 'pendiente', { desde: '2026-12-21', hasta: '2026-12-31', medioDia: false, dias: 9, obs: 'Fiestas de fin de año.' }, sumarDias(hoy, -6))
+  add('vacacion', conDerecho(ps, 15, '2027-01-11', out), 'pendiente', { desde: '2027-01-11', hasta: '2027-01-15', medioDia: false, dias: 5, obs: '' }, sumarDias(hoy, -1))
+  add('vacacion', conDerecho(ps, 16, '2027-02-08', out), 'programada', { desde: '2027-02-08', hasta: '2027-02-19', medioDia: false, dias: 10, obs: 'Plan anual.', vence: sumarDias(hoy, 18) }, sumarDias(hoy, -12))
+  add('vacacion', conDerecho(ps, 17, '2027-03-01', out), 'programada', { desde: '2027-03-01', hasta: '2027-03-05', medioDia: false, dias: 5, obs: 'Plan anual.', vence: sumarDias(hoy, 25) }, sumarDias(hoy, -5))
   // Horas extra (con respaldo de marcaciones: la fecha la elige el ejemplo, las horas las sugiere el motor)
   add('he', p(18), 'aprobado', { desde: '2026-10-13', hasta: '2026-10-13', minutos: 180, sugeridos: 0, obs: 'Cierre de inventario.' })
   add('he', p(19), 'aprobado', { desde: '2026-11-03', hasta: '2026-11-03', minutos: 120, sugeridos: 0, obs: 'Auditoría externa.' })
@@ -159,5 +146,39 @@ export function solicitudesDemo(personas, hoy, jefe = 'Juan Pérez Gómez') {
   // Cambios de horario
   add('cambio', p(27), 'aprobado', { desde: '2026-10-24', hasta: '2026-10-24', horarioId: 'h-com40', obs: 'Cubre a una compañera en caja.' })
   add('cambio', p(28), 'pendiente', { desde: sumarDias(hoy, 3), hasta: sumarDias(hoy, 3), horarioId: 'h-com40', obs: 'Capacitación por la tarde.' }, sumarDias(hoy, -1))
+  return out
+}
+
+/* LA HISTORIA DE LA DEMO (2025 y la primera mitad de 2026), para ver solicitudes viejas de todos los
+   tipos y estados. Tienen ids propios: se suman a las guardadas sin pisarlas. */
+export function solicitudesHistoricas(personas, jefe = 'Juan Pérez Gómez') {
+  const out = []
+  const ps = [...personas].sort((a, b) => semilla(String(a.id)) - semilla(String(b.id)))
+  if (!ps.length) return out
+  const p = i => ps[i % ps.length]
+  let k = 0
+  const add = (tipo, persona, estado, campos) => {
+    if (!persona) return
+    const c = sumarDias(campos.desde, -4)
+    const h = [{ texto: 'Pidió', por: persona.name, cuando: `${c}T09:12:00` }]
+    if (estado === 'aprobado') h.push({ texto: 'Aprobó', por: jefe, cuando: `${sumarDias(c, 1)}T10:30:00` })
+    if (estado === 'rechazado') h.push({ texto: 'Rechazó', por: jefe, cuando: `${sumarDias(c, 1)}T10:30:00`, motivo: campos.motivoRechazo })
+    if (estado === 'anulado') h.push({ texto: 'Anuló', por: persona.name, cuando: `${sumarDias(c, 2)}T08:00:00`, motivo: 'Ya no lo necesita.' })
+    out.push({ id: `s-hist-${++k}`, tipo, colabId: persona.id, estado, creada: `${c}T09:12:00`, solicitante: persona.name, historial: h, ...campos })
+  }
+  add('permiso', p(30), 'aprobado', { desde: '2025-02-10', hasta: '2025-02-11', porHora: false, motivoId: 'm-baja', adjunto: 'certificado-cns.pdf', obs: 'Amigdalitis.' })
+  add('permiso', p(31), 'rechazado', { desde: '2025-03-20', hasta: '2025-03-20', porHora: false, motivoId: 'm-tramite', obs: 'Trámite personal.', motivoRechazo: 'Pídelo como permiso sin goce.' })
+  add('vacacion', conDerecho(ps, 32, '2025-04-21', out), 'aprobado', { desde: '2025-04-21', hasta: '2025-04-25', medioDia: false, dias: 5, obs: 'Semana Santa extendida.' })
+  add('he', p(33), 'aprobado', { desde: '2025-05-15', hasta: '2025-05-15', minutos: 120, sugeridos: 0, obs: 'Inventario de medio año.' })
+  add('compensacion', p(34), 'aprobado', { desde: '2025-06-08', hasta: '2025-06-08', horaIni: '09:00', horaFin: '13:00', minutos: 240, obs: 'Domingo de feria.' })
+  add('permiso', p(35), 'anulado', { desde: '2025-07-03', hasta: '2025-07-03', porHora: true, horaIni: '14:00', horaFin: '16:00', motivoId: 'm-examen', obs: '' })
+  add('vacacion', conDerecho(ps, 36, '2025-09-15', out), 'aprobado', { desde: '2025-09-15', hasta: '2025-09-26', medioDia: false, dias: 10, obs: 'Viaje a Uyuni.' })
+  add('he', p(37), 'rechazado', { desde: '2025-10-07', hasta: '2025-10-07', minutos: 90, sugeridos: 0, obs: '', motivoRechazo: 'No estaba autorizado con anticipación.' })
+  add('cambio', p(38), 'aprobado', { desde: '2025-11-12', hasta: '2025-11-12', horarioId: 'h-com40', obs: 'Cubre la caja de la tarde.' })
+  add('vacacion', conDerecho(ps, 39, '2025-12-22', out), 'aprobado', { desde: '2025-12-22', hasta: '2025-12-31', medioDia: false, dias: 8, obs: 'Fiestas de fin de año.' })
+  add('permiso', p(40), 'aprobado', { desde: '2026-02-05', hasta: '2026-02-05', porHora: true, horaIni: '08:00', horaFin: '10:00', motivoId: 'm-cns', adjunto: 'boleta-cns.pdf', obs: 'Control médico.' })
+  add('he', p(41), 'aprobado', { desde: '2026-03-12', hasta: '2026-03-12', minutos: 180, sugeridos: 0, obs: 'Cierre de trimestre.' })
+  add('vacacion', conDerecho(ps, 42, '2026-07-20', out), 'aprobado', { desde: '2026-07-20', hasta: '2026-07-24', medioDia: false, dias: 5, obs: '' })
+  add('permiso', p(43), 'aprobado', { desde: '2026-08-18', hasta: '2026-08-20', porHora: false, motivoId: 'm-duelo', adjunto: 'certificado.pdf', obs: '' })
   return out
 }

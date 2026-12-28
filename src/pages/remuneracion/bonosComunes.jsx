@@ -65,6 +65,10 @@ export function textoRegla(bono, ctx, { corto = false } = {}) {
   const a = normalizarBono(bono).asignacion
   const lista = l => (l.length <= 1 ? l.join('') : `${l.slice(0, -1).join(', ')} o ${l[l.length - 1]}`)
   const exc = []
+  if (a.modo === 'excel') {
+    const n = a.excel?.personas?.length || 0
+    return n ? `${n} ${n === 1 ? 'persona' : 'personas'} de una lista de Excel${a.excel.archivo && !corto ? ` (${a.excel.archivo})` : ''}` : 'Nadie todavía: falta subir el Excel'
+  }
   if (a.modo !== 'nombre' && a.personas.length) exc.push(`más ${a.personas.length} con nombre`)
   if (a.excluidas.length) exc.push(`menos ${a.excluidas.length}`)
   const cola = exc.length ? `; ${exc.join(', ')}` : ''
@@ -86,6 +90,7 @@ export function textoRegla(bono, ctx, { corto = false } = {}) {
 }
 
 /* LA VIGENCIA EN PALABRAS: «Desde oct 2026», «oct 2026 – mar 2027», «Solo nov 2026». */
+export const mayuscula = t => t.charAt(0).toUpperCase() + t.slice(1)
 export function textoVigencia(v, { largo = false } = {}) {
   const m = largo ? nombreMes : mesCorto
   if (!v?.desde) return '—'

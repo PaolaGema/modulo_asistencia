@@ -22,6 +22,7 @@
      D5  (supuesto A, falta Fabiola) QUIEN SE RETIRA DESPUÉS DEL DECRETO cobra en esta planilla,
          como quien se fue antes (Fernando): con su fecha de retiro, Gestora y el 13 % directo.
      D6  LA GESTORA, MES POR MES Y POR CADA PARTE del 12,71 %, como su planilla de 2025. A validar.
+         Desde el 16/12/2026 la planilla de sueldos redondea igual, cada parte (`descuentos.js`).
 
    EL CÁLCULO, por persona y por cada mes que se debe (de «rige desde» al mes antes de «se paga
    desde»):

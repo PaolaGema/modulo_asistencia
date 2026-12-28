@@ -2,8 +2,8 @@ Souly HR · Módulo Asistencia Pro · Casos para desarrollo
 
 # Casos de Asistencia Pro
 
-- **Versión del módulo:** 1.0
-- **Fecha:** 15 de diciembre de 2026
+- **Versión del módulo:** 1.1
+- **Fecha:** 17 de diciembre de 2026
 - **Documento del módulo:** modulo-asistencia-pro.html
 
 Cada situación real de Asistencia Pro en una ficha, para construirla igual que en el prototipo. La ficha dice la situación («Dado que · Cuando · Entonces»), los datos, lo que calcula el sistema, cómo verlo en la maqueta, dónde está en el código del prototipo y las capturas de la web de RR.HH. y del teléfono. Las reglas no se repiten aquí: cada ficha nombra las suyas (BR‑ASP) y su pantalla (W‑ASP) del documento del módulo.
@@ -34,15 +34,16 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 
 ## 2 · Planificar
 
-### CASO-ASP-02 · Un día con dos jornadas
+### CASO-ASP-02 · Una jornada partida en mañana y tarde
 
 - **Reglas:** BR‑ASP‑003, BR‑ASP‑009 · W‑ASP‑03
-- **Situación:** **Dado que** el administrativo trabaja mañana y tarde · **Cuando** se arma su horario · **Entonces** cada día de lunes a viernes tiene H1 08:00–12:00 y H2 13:00–17:30, cada una con su ventana y su valor de falta, y el sábado una sola jornada 08:00–13:30.
-- **Datos:** Administrativo 48 h (`h-adm48`) · ventana 180 min antes y después · la última salida del día busca hasta 300 min después · falta 0,5 por jornada; el sábado, 1.
+- **Situación:** **Dado que** el administrativo trabaja mañana y tarde · **Cuando** se arma su horario · **Entonces** cada día de lunes a viernes tiene la jornada en dos tramos, **Mañana** 08:00–12:00 y **Tarde** 13:00–17:30, cada uno con su ventana y «Si falta, cuenta como: Medio día», y el sábado un solo tramo 08:00–13:30 que vale «Un día».
+- **Datos:** Administrativo 48 h (`h-adm48`) · ventana 180 min antes y después · la última salida del día busca hasta 300 min después · cada tramo vale medio día; el sábado, un día.
 - **Calcula:** `horas por semana = (4 + 4,5) × 5 + 5,5 = 48 h`
+  `nombres: 2 tramos → Mañana / Tarde (según la hora); 1 tramo → sin nombre`
 - **Para probarlo:** Planificar › Horarios › Administrativo 48 h.
-- **En el código:** `pages/asistenciaPro/HorarioEditor.jsx`, `data/asistenciaPro/semilla.js › HORARIOS_FABRICA`, `data/asistenciaPro/motor.js › jornadasDelDia()`.
-- **Qué mirar:** la cabecera arriba (tolerancias, tiempos muertos, detección de falta) y el detalle de lunes a domingo abajo.
+- **En el código:** `pages/asistenciaPro/HorarioEditor.jsx`, `data/asistenciaPro/util.js › nombresTramos()`, `data/asistenciaPro/semilla.js › HORARIOS_FABRICA`, `data/asistenciaPro/motor.js › jornadasDelDia()`.
+- **Qué mirar:** nunca «H1» ni «H2» en pantalla; el botón «Agregar tramo (después del almuerzo)»; el editor ya no tiene «Cuándo hay falta».
 - ![Web · Editar horario Administrativo 48 h](public/assets/casos-pro/03-horario.png)
 
 ### CASO-ASP-03 · Qué horario manda un día
@@ -101,9 +102,9 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - **Reglas:** BR‑ASP‑009, BR‑ASP‑010, BR‑ASP‑011
 - **Situación:** **Dado que** el horario es 08:00–12:00 y 13:00–17:30 · **Cuando** marca 07:49:19, 12:01:21, 13:01:45 y 17:42:20 · **Entonces** 12:01:21 es la salida de la mañana (a 1 min de las 12:00) y no la entrada de la tarde (a 59 min de las 13:00), aunque cae en las dos ventanas.
 - **Datos:** viernes 2 oct 2026 · relevamiento de SALAR.
-- **Calcula:** `pares por cercanía: (sal H1, 12:01:21) d = 81 s · (ent H2, 13:01:45) d = 105 s · …`
-  `H2: atraso = 13:01:45 − 13:00:00 = 01:45`
-  `H2: HE = ⌊(17:42:20 − 17:30:00)/60⌋ = 12 min → 00:12`
+- **Calcula:** `pares por cercanía: (sal. mañana, 12:01:21) d = 81 s · (ent. tarde, 13:01:45) d = 105 s · …`
+  `Tarde: atraso = 13:01:45 − 13:00:00 = 01:45`
+  `Tarde: HE = ⌊(17:42:20 − 17:30:00)/60⌋ = 12 min → 00:12`
 - **Para probarlo:** `node herramientas/probar-motor-pro.mjs` (línea del 2026‑10‑02).
 - **En el código:** `data/asistenciaPro/motor.js › emparejar()` y `calcularJornada()`.
 - **Qué mirar:** «esperado: Atraso 01:45 · HE 00:12».
@@ -136,23 +137,26 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - **Reglas:** BR‑ASP‑011
 - **Situación:** **Dado que** la tarde termina a las 17:30 · **Cuando** marca 07:50:00, 12:01:00, 12:47:50 y 21:17:24 · **Entonces** la HE potencial de la tarde es 03:59.
 - **Datos:** martes 13 oct 2026 · relevamiento de SALAR.
-- **Calcula:** `H2: antes = ⌊(13:00:00 − 12:47:50)/60⌋ = 12 min`
-  `H2: después = ⌊(21:17:24 − 17:30:00)/60⌋ = 227 min`
-  `HE potencial H2 = 239 min = 03:59`
+- **Calcula:** `Tarde: antes = ⌊(13:00:00 − 12:47:50)/60⌋ = 12 min`
+  `Tarde: después = ⌊(21:17:24 − 17:30:00)/60⌋ = 227 min`
+  `HE potencial de la tarde = 239 min = 03:59`
 - **Para probarlo:** `node herramientas/probar-motor-pro.mjs` (línea del 2026‑10‑13).
 - **En el código:** `data/asistenciaPro/motor.js`.
 - **Qué mirar:** llegar antes de la tarde también suma.
 
-### CASO-ASP-11 · Solo marcó la entrada de la mañana
+### CASO-ASP-11 · Le falta una marcación
 
-- **Reglas:** BR‑ASP‑013
-- **Situación:** **Dado que** el día tiene dos jornadas y la falta se detecta con una marcación faltante · **Cuando** solo marca 07:55 · **Entonces** la mañana y la tarde suman 0,5 de falta cada una.
-- **Datos:** lunes 5 oct 2026 · valor de falta 0,5 por jornada · parámetro «sin marcación» = falta.
-- **Calcula:** `H1: falta la salida → falta 0,5`
-  `H2: sin marcas → falta 0,5`
-- **Para probarlo:** `node herramientas/probar-motor-pro.mjs` (última línea).
-- **En el código:** `data/asistenciaPro/motor.js › calcularJornada()` (modo de falta).
-- **Qué mirar:** con «media» o «cuarto» en Parámetros, el valor baja a la mitad o a un cuarto.
+- **Reglas:** BR‑ASP‑013 · RF‑ASP‑065
+- **Situación:** **Dado que** la tarde de Ana es de 14:00 a 18:00 y vale medio día · **Cuando** marca la entrada de la tarde pero no la salida, y nadie lo corrige antes del cierre · **Entonces** la revisión muestra «Falta una marca» y lo que se descuenta lo decide Parámetros › «¿Se descuenta si le falta una marcación?».
+- **Datos:** de fábrica, interruptor prendido y «¿Cuánto se descuenta?» = Toda la falta (`marcaIncompleta = 'falta'`). Sin ninguna marca en el tramo, es falta siempre.
+- **Calcula:** `una sola marca → modo = marcaIncompleta`
+  `'falta' → 0,5 · 'media' → 0,25 · 'cuarto' → 0,125 · 'horario' (apagado) → la marca que falta toma la hora del horario (18:00, o 14:00 si faltaba la entrada) y falta 0`
+  `sin marcas → 0,5 siempre`
+- **Para probarlo:** `node herramientas/probar-motor-pro.mjs` (última línea) y Parámetros › Generales; en la revisión, la fila «· tarde».
+- **En el código:** `data/asistenciaPro/motor.js › calcularJornada()`, `pages/asistenciaPro/Parametros.jsx`, `pages/asistenciaPro/Revisar.jsx` (etiquetas «Falta una marca» y «Completada con el horario»), `context/AsistenciaProContext.jsx` (convierte lo guardado antes: «solo atraso» → apagado).
+- **Qué mirar:** con el interruptor apagado, «¿Cuánto se descuenta?» desaparece; el «?» explica los dos casos (sin salida y sin entrada).
+- ![Web · Parámetros › Procesamiento](public/assets/casos-pro/35-param-marca.png)
+- ![Web · El «?» de la marca faltante](public/assets/casos-pro/35-param-ayuda.png)
 
 ## 5 · Justificar
 
@@ -195,12 +199,13 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 ### CASO-ASP-15 · Horas extra con respaldo
 
 - **Reglas:** BR‑ASP‑019 · W‑ASP‑10
-- **Situación:** **Dado que** Diego marcó 07:42 · 12:02 · 12:51 · 17:34 el 14 de diciembre · **Cuando** RR.HH. registra sus horas extra · **Entonces** el sistema sugiere 00:31 y no deja guardar más de 00:41.
-- **Datos:** Diego Morales · Administrativo 48 h · margen de validación 10 min.
+- **Situación:** **Dado que** Diego marcó 07:42 · 12:02 · 12:51 · 17:34 el 14 de diciembre · **Cuando** RR.HH. registra sus horas extra con «Ya las trabajó» · **Entonces** el sistema sugiere 00:31 y no deja guardar más de 00:41.
+- **Datos:** Diego Morales · Administrativo 48 h · «Horas extra de más que se pueden pedir» 10 min.
 - **Calcula:** `sugeridas = HE potencial del día según el motor, con los segundos de cada marca = 00:31`
   `máximo = 00:31 + 10 min = 00:41`
-- **Para probarlo:** Horas extra › Registrar horas extra › Diego.
-- **En el código:** `pages/asistenciaPro/HorasExtra.jsx` (sugeridas y margen).
+  `al procesar: se paga min(aprobado, potencial)`
+- **Para probarlo:** Horas extra › Registrar horas extra › Ya las trabajó › Diego.
+- **En el código:** `pages/asistenciaPro/HorasExtra.jsx` (sugeridas y margen), `context/AsistenciaProContext.jsx` (`heApr = min(heDia, heMin, potDia)`).
 - **Qué mirar:** «Lo que muestran las marcaciones» y «Usar las sugeridas».
 - ![Web · Horas extra](public/assets/casos-pro/16-horas-extra.png)
 - ![Web · Registrar horas extra con las sugeridas](public/assets/casos-pro/16-he-sugeridas.png)
@@ -247,10 +252,10 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 ### CASO-ASP-19 · Las HE pendientes no dejan procesar
 
 - **Reglas:** BR‑ASP‑020 · W‑ASP‑13
-- **Situación:** **Dado que** Diciembre 2026 · Oriente tiene 2 solicitudes de HE pendientes · **Cuando** RR.HH. toca «Procesar» · **Entonces** la ventana dice que hay que aprobarlas o rechazarlas antes y el botón es «Ir a Por aprobar».
-- **Datos:** Diciembre 2026 = 01/11/2026 – 30/11/2026 · Oriente · 30 colaboradores · 3 marcadores.
+- **Situación:** **Dado que** Enero 2027 · Occidente (diciembre trabajado) tiene 1 solicitud de HE pendiente · **Cuando** RR.HH. toca «Procesar» · **Entonces** la ventana dice que hay que aprobarlas o rechazarlas antes y el botón es «Ir a Por aprobar».
+- **Datos:** Enero 2027 = 01/12/2026 – 31/12/2026 · Occidente · 19 colaboradores · la HE de Andrea Pinto del 14/12.
 - **Calcula:** `HE pendientes en el período y la regional > 0 && bloquearConHePendientes → no procesa`
-- **Para probarlo:** Procesamiento › Diciembre 2026 › Oriente › Procesar.
+- **Para probarlo:** Procesamiento › Enero 2027 › Occidente › Procesar.
 - **En el código:** `pages/asistenciaPro/Procesamiento.jsx` (la lista «Antes de procesar», ítem `bloquea`).
 - **Qué mirar:** el ícono rojo en la línea de las HE; las otras dos líneas en verde.
 - ![Web · Procesar bloqueado por HE pendientes](public/assets/casos-pro/09-bloqueo-he.png)
@@ -260,11 +265,11 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - **Reglas:** BR‑ASP‑024, BR‑ASP‑025 · W‑ASP‑14
 - **Situación:** **Dado que** el período está en revisión · **Cuando** RR.HH. abre a Camila y toca la mañana del viernes 2 · **Entonces** ve sus marcaciones del día y, por concepto, CAL al lado de un campo EFE; guardar un ajuste pide motivo y confirmación, y el ajuste se pinta en azul.
 - **Datos:** Camila Herrera · 1015838 · Ejecutiva Comercial · Comercial 40 h (09:00–13:00 y 14:30–18:30) · octubre: atraso 47:39, abandono 61:04, HE potencial 14:36, trabajado 188:53 de 176:00.
-- **Calcula:** `viernes 2 · H1: entrada 08:30:50, salida 13:01:19 → atraso 0 · abandono 0 · HE pot. 00:30`
+- **Calcula:** `viernes 2 · mañana: entrada 08:30:50, salida 13:01:19 → atraso 0 · abandono 0 · HE pot. 00:30`
   `EFE nuevo ≠ CAL → ajuste { valores, motivo, por, cuándo }; «Ajustes» +1`
 - **Para probarlo:** Procesamiento › Noviembre 2026 › Occidente › Camila Herrera › tocar «Vie. 2».
 - **En el código:** `pages/asistenciaPro/Revisar.jsx › AjustarJornada`, `context/AsistenciaProContext.jsx › editarEfe()`.
-- **Qué mirar:** «Jue. 1» y «Jue. 1 · H2» en dos filas; sábado y domingo «Libre»; «1 de 19» y las flechas para pasar al siguiente.
+- **Qué mirar:** «Jue. 1 · mañana» y «Jue. 1 · tarde» en dos filas; sábado y domingo «Libre»; «1 de 19» y las flechas para pasar al siguiente.
 - ![Web · Revisar asistencia de Camila](public/assets/casos-pro/06-revisar.png)
 - ![Web · Ajustar jornada](public/assets/casos-pro/07-ajustar.png)
 
@@ -332,3 +337,71 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - ![Teléfono · Mi mes](public/assets/casos-pro/31-cel-mes.png)
 - ![Teléfono · Mis solicitudes](public/assets/casos-pro/32-cel-solicitudes.png)
 - ![Web · Por aprobar con lo de Carlos](public/assets/casos-pro/33-bandeja-carlos.png)
+
+## 8 · Versión 1.1
+
+### CASO-ASP-25 · El jefe propone horas extra y el colaborador acepta
+
+- **Reglas:** BR‑ASP‑031, BR‑ASP‑033 · RF‑ASP‑059, 060, 064
+- **Situación:** **Dado que** horas extra se aprueban con «Su jefe y después RR.HH.» · **Cuando** RR.HH. propone a Juan 2 h hoy (18:00–20:00, «Cierre de inventario») y Juan toca «Acepto» · **Entonces** la solicitud pasa de «Espera al colaborador» a Pendiente con «Aceptó el colaborador · falta RR.HH.», y la aprobación de RR.HH. la deja Aprobada. Con «No puedo» queda Rechazada con «No aceptó el colaborador».
+- **Datos:** propuesta = `{ tipo: 'he', estado: 'propuesta', propuesta: { por }, horaIni, horaFin, minutos }`.
+- **Calcula:** `responderPropuesta(id, acepta)`
+  `no acepta → 'rechazado' · acepta y regla 'ambos' → 'pendiente' + aprobJefe · acepta → 'aprobado'`
+- **Para probarlo:** Parámetros › Solicitudes › Horas extra = «Su jefe y después RR.HH.» › Guardar; Horas extra › Registrar › «Proponer al colaborador»; Mi espacio › Mi asistencia › «Ver» › «Acepto»; Por aprobar.
+- **En el código:** `pages/asistenciaPro/HorasExtra.jsx (RegistrarHE)`, `components/asistenciaPro/PedidosPro.jsx (ResponderPropuestaPro)`, `components/asistenciaPro/MarcadorPro.jsx (AvisoHorasExtra)`, `context/AsistenciaProContext.jsx (responderPropuesta, aprobar)`.
+- **Qué mirar:** sin el sí del colaborador no hay hora extra; la propuesta se puede retirar desde el «···»; en la web y el teléfono es una sola línea arriba del reloj.
+- ![Web · Proponer al colaborador](public/assets/casos-pro/39-he-proponer.png)
+- ![Web · La lista con «Espera al colaborador»](public/assets/casos-pro/39-he-lista.png)
+- ![Web · La línea en Mi asistencia](public/assets/casos-pro/40-web-aviso-propuesta.png)
+- ![Web · Responder la propuesta](public/assets/casos-pro/40-web-propuesta.png)
+
+### CASO-ASP-26 · Pedir horas extra después de trabajarlas
+
+- **Reglas:** BR‑ASP‑032, BR‑ASP‑034 · RF‑ASP‑061, 071
+- **Situación:** **Dado que** su salida era 17:30 y ayer marcó 18:45, porque su jefe se lo pidió de palabra · **Cuando** abre Mi asistencia · **Entonces** ve «Ayer marcó su salida a las 18:45. Si fueron horas extra, pídalas antes del cierre» y «Pedirlas» abre «Ya las trabajé» con «Serían 1 h 15 min de horas extra».
+- **Datos:** la línea sale con 15 min o más (o el «Tiempo mínimo para contar horas extra», si es mayor), sin nada pedido para ese día y con el mes abierto.
+- **Calcula:** `deMas = última marca − hora de salida del último tramo`
+  `mes cerrado → no se envía · deMas ≤ 0 → «primero corrija la marcación» · deMas < tiempo mínimo → no cuenta`
+- **Para probarlo:** Mi espacio › Mi asistencia › «+» › Pedir horas extra › Ya las trabajé.
+- **En el código:** `components/asistenciaPro/PedidosPro.jsx (PedirExtraPro, cuando='despues')`, `components/asistenciaPro/MarcadorPro.jsx (AvisoHorasExtra)`.
+- **Qué mirar:** las horas no se escriben, salen de la marca; en la lista de RR.HH. llevan «Pedidas después de trabajarlas».
+- ![Web · Ya las trabajé](public/assets/casos-pro/41-web-ya-trabaje.png)
+
+### CASO-ASP-27 · Quién aprueba, por tipo
+
+- **Reglas:** BR‑ASP‑033 · RF‑ASP‑063, 064
+- **Situación:** **Dado que** cada tipo tiene su regla · **Cuando** se elige «Su jefe y después RR.HH.» para horas extra y «Su jefe inmediato» para lo demás · **Entonces** una HE necesita dos aprobaciones (la primera deja «Aprobó su jefe · falta RR.HH.») y un permiso, una.
+- **Datos:** `parametros.solicitudes.aprobacionPor = { permiso, vacacion, he, compensacion, cambio }` con `'superior' | 'administrador' | 'ambos'`; lo guardado antes en `aprobacion` pasa a cada tipo.
+- **Calcula:** `aprobar: regla 'ambos' && !aprobJefe → pendiente + aprobJefe; si no → aprobado`
+- **Para probarlo:** Parámetros › Solicitudes › grupo Aprobación.
+- **En el código:** `pages/asistenciaPro/Parametros.jsx`, `data/asistenciaPro/textos.js (reglaAprobacion, quienAprueba)`, `context/AsistenciaProContext.jsx (aprobar)`.
+- **Qué mirar:** cada pantalla de solicitudes dice en su cabecera quién aprueba ese tipo.
+- ![Web · Aprobación por tipo](public/assets/casos-pro/36-param-aprobacion.png)
+
+### CASO-ASP-28 · Períodos y feriados
+
+- **Reglas:** BR‑ASP‑014, BR‑ASP‑026 · RF‑ASP‑067, 068, 069
+- **Situación:** **Dado que** Año Nuevo y Navidad son de todos los años · **Cuando** se elimina Año Nuevo «Solo en 2026» · **Entonces** 2025 y 2027 lo siguen teniendo y 2026 no; con «Desde 2027 en adelante», 2025 y 2026 lo conservan.
+- **Datos:** un feriado fijo guarda desde qué año vale, hasta cuál y los años quitados; `fijoVale(f, año)`.
+- **Calcula:** `vale = año ≥ desde && (!hasta || año ≤ hasta) && !quitados.includes(año)`
+- **Para probarlo:** Configurar › Períodos y feriados › Feriados › «···» › Eliminar.
+- **En el código:** `pages/asistenciaPro/Calendario.jsx`, `data/asistenciaPro/util.js (fijoVale, claveFijo)`, `context/AsistenciaProContext.jsx (feriadoDe)`, `components/layout/ConfirmarAccionModal.jsx` (opciones dentro de la confirmación).
+- **Qué mirar:** Períodos con los años separados por una línea y solo lo pendiente con «1 de 3»; Feriados en una tabla con filtros, abierta en la página del próximo y lo pasado con la cajita gris.
+- ![Web · Períodos](public/assets/casos-pro/37-periodos.png)
+- ![Web · Feriados](public/assets/casos-pro/38-feriados.png)
+- ![Web · Eliminar un feriado de todos los años](public/assets/casos-pro/38-feriado-eliminar.png)
+
+### CASO-ASP-29 · Convertir la HE potencial desde la revisión
+
+- **Reglas:** BR‑ASP‑019, BR‑ASP‑020 · RF‑ASP‑072, 073 · W‑ASP‑14
+- **Situación:** **Dado que** Camila Herrera el jueves 1 de octubre marcó 08:50 · 13:03 · 14:34 · 18:30, con horario 09:00–13:00 · 14:30–18:30, el motor le da 00:12 de HE potencial y no tiene horas extra pedidas · **Cuando** RR.HH. revisa Noviembre 2026 · Occidente, toca esa jornada y elige «Convertir en horas extra» · **Entonces** la ventana trae los dos tramos del día, lo que marcó y la potencial (00:12) ya puesta en las horas; con «Para qué fueron» se envía a aprobación o se aprueba directamente. Aprobada, «Apr.» la muestra al momento; pendiente, va a Por aprobar y bloquea volver a procesar.
+- **Datos:** la solicitud nace como las de «Ya las trabajó», con `origen: 'revision'`: `{ tipo: 'he', colabId, desde, hasta, minutos, sugeridos: potencial del día, obs, origen: 'revision' }`.
+- **Calcula:** `potencial del día = Σ cal.heMin de sus tramos`
+  `minutos > potencial + toleranciaValidacionHE → no se envía · ya hay HE pendiente, propuesta o aprobada ese día → no se ofrece`
+  `historial: 'Envió desde la revisión' · 'Registró y aprobó desde la revisión'`
+- **Para probarlo:** Procesamiento › Noviembre 2026 · Occidente › Procesar › un colaborador › tocar una jornada con «Pot.» › Convertir en horas extra.
+- **En el código:** `pages/asistenciaPro/Revisar.jsx (heDelDia, heViva, AjustarJornada, ConvertirHE)`, `context/AsistenciaProContext.jsx (crearSolicitud)`, `pages/asistenciaPro/solicitudesComunes.jsx` («Desde la revisión» en la lista).
+- **Qué mirar:** la potencial sola nunca se paga: hace falta convertirla y que se apruebe; el ajuste directo del EFE «HE aprobadas» sigue existiendo para corregir, con motivo.
+- ![Web · Ajustar jornada con horas extra sin pedir](public/assets/casos-pro/42-ajustar-he.png)
+- ![Web · Convertir en horas extra](public/assets/casos-pro/42-convertir-he.png)
+- ![Web · Confirmar el envío](public/assets/casos-pro/42-convertir-confirmar.png)

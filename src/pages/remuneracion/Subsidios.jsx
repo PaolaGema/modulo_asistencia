@@ -73,7 +73,7 @@ export default function Subsidios() {
       <div className="pl-header">
         <div>
           <h1 className="pl-title">Subsidios</h1>
-          <p className="pl-subtitle">Los subsidios de maternidad: un caso por embarazo, con su línea de tiempo (prenatal, natalidad, lactancia) y la inamovilidad. No cambian lo que se paga en la planilla de sueldos. Las bajas médicas están en Planilla de sueldos › Bajas médicas.</p>
+          <p className="pl-subtitle">Los subsidios de maternidad: un caso por embarazo, con su línea de tiempo (prenatal, natalidad, lactancia) y la inamovilidad. No cambian lo que se paga en la planilla de sueldos. Las bajas médicas van aparte, en Datos del mes › Bajas médicas.</p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <Link className="pl-btn-cancel" to="/remuneracion/subsidios/configuracion"><Settings size={14} /> Configuración</Link>
@@ -83,7 +83,7 @@ export default function Subsidios() {
           </>}
         </div>
       </div>
-      {TABS.length > 1 && <div className="dc-pest" role="tablist" aria-label="Subsidios">
+      {TABS.length > 1 && <div className="ap-carpeta-tabs" role="tablist" aria-label="Subsidios">
         {TABS.map(t => (
           <button key={t.k} type="button" role="tab" aria-selected={actual === t.k} className={actual === t.k ? 'on' : ''} onClick={() => navigate(`/remuneracion/subsidios/${t.k}`)}>
             {t.t}{cuenta(t.k) > 0 && <span className="rm-chip borrador">{cuenta(t.k)}</span>}
@@ -159,7 +159,7 @@ function TabBajas() {
   const filas = useMemo(() => (bajas || []).map(b => { const it = item(b.personaId); const calc = calcularBaja(b, it.persona, cfg); return { ...it, baja: b, calc, estado: estadoBaja(b, hoy, calc) } })
     .sort((a, b) => b.baja.desde.localeCompare(a.baja.desde)), [bajas, cfg, hoy]) // eslint-disable-line react-hooks/exhaustive-deps
   const vistas = filtrar(filas, filtros, busqueda, porId).filter(x => estado === 'todas' || x.estado.k === estado)
-  const pg = usePaginado(vistas, 50, `${estado}|${busqueda}|${JSON.stringify(filtros)}`)
+  const pg = usePaginado(vistas, 10, `${estado}|${busqueda}|${JSON.stringify(filtros)}`)
   const n = k => filas.filter(x => x.estado.k === k).length
 
   /* Un cambio de una baja, con su línea en el historial y «Deshacer». */
