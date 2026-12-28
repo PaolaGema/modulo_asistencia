@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Clock, FileText, House, Paperclip } from 'lu
 import { useAsistencia } from '../../context/AsistenciaContext'
 import { useProColaborador } from '../../hooks/useProColaborador'
 import { primerDiaPermiso } from '../../data/asistenciaPro/solicitudes'
+import { permisoFueraDeHorario } from '../../data/asistenciaPro/motor'
 import { motivoProDe, SUBTIPO_COMPENSA } from '../../data/asistenciaPro/colaborador'
 import { useOnboardingData } from '../../context/OnboardingDataContext'
 import BarraVolver from './BarraVolver'
@@ -100,11 +101,14 @@ export default function SolicitarPermisoPhone({ onVolver, volverA = 'Inicio', on
   // Las horas son de un permiso de un solo día; con varios días, son días enteros.
   const unDia = elegidos.length === 1
   // El día de cumpleaños es un día entero: no tiene horas.
-  const conHoras = !licencia && unDia && porHoras && tipo !== 'cumpleanos'
+  const reglas = pro?.yo ? pro.ap.parametros.solicitudes : null
+  const dejaHoras = !reglas || reglas.permitirPorHora
+  const conHoras = !licencia && unDia && porHoras && dejaHoras && tipo !== 'cumpleanos'
   const regreso = desde && licencia ? habilSiguiente(fin, h) : null
   const horasOk = !conHoras || aMin(horaHasta) > aMin(horaDesde)
+  const noCae = conHoras && horasOk && reglas?.porHoraEnHorario ? permisoFueraDeHorario(pro.ap.programacionDe(pro.yo.id, desde).horario, desde, horaDesde, horaHasta, +reglas.porHoraMargen || 0) : ''
   const choque = elegidos.map(d => ocupados.dias.get(d)).find(Boolean) || null
-  const listo = !!desde && !choque && (licencia ? n > 0 : horasOk)
+  const listo = !!desde && !choque && (licencia ? n > 0 : horasOk && !noCae)
   const ir = p => { setPaso(p); arriba() }
 
   const elegirTipo = k => { setTipo(k); if (ym < mesDe(minimoDe(k))) setYm(mesDe(minimoDe(k))); el.limpiar(); setRespaldo(null); setPorHoras(!subtipos.find(s => s.key === k)?.licencia); ir('fechas') }
@@ -215,6 +219,7 @@ export default function SolicitarPermisoPhone({ onVolver, volverA = 'Inicio', on
   const ayuda = choque ? `Entre esos días está su ${nombreOcupado(choque).toLowerCase()}. Elija otros días.`
     : !desde && antes ? `Se pide con al menos ${antes} ${antes === 1 ? 'día' : 'días'} de anticipación.`
     : !desde ? (info.dias ? `Toque el primer día: la ley da ${info.linea}.` : 'Toque cada día que necesita, o arrastre sobre varios. Otro toque lo desmarca.')
+    : noCae ? `Elija horas dentro de su jornada: ${noCae}.`
     : info.dias ? `Vuelve a trabajar el ${largo(regreso).toLowerCase()}.`
       : 'Toque otro día para sumarlo, o uno marcado para quitarlo.'
   const fechas = (
@@ -234,11 +239,11 @@ export default function SolicitarPermisoPhone({ onVolver, volverA = 'Inicio', on
             {INICIALES.map((l, i) => <span key={i} style={{ fontSize: 7, fontWeight: 600, letterSpacing: '.06em', opacity: 0.45, paddingBottom: 2 }}>{l}</span>)}
             {celdas.map((d, i) => <Dia key={d} d={d} col={i % 7} sel={new Set(elegidos)} habil={esHabil(d, h)} off={d < minimo || cerrado(d) || (!corridos && !esHabil(d, h))} ocupado={ocupados.dias.get(d)} vecino={!d.startsWith(ym)} onTocar={tocar} />)}
           </div>
-          {ayuda && <p style={{ margin: '8px 0 0', fontSize: 7.8, color: choque ? 'var(--in-rojo)' : C.mute, textAlign: 'center', lineHeight: 1.5 }}>{ayuda}</p>}
+          {ayuda && <p style={{ margin: '8px 0 0', fontSize: 7.8, color: choque || noCae ? 'var(--in-rojo)' : C.mute, textAlign: 'center', lineHeight: 1.5 }}>{ayuda}</p>}
         </div>
 
         {/* Un permiso de un día: entero o unas horas, con la hora del teléfono. */}
-        {!licencia && unDia && tipo !== 'cumpleanos' && (
+        {!licencia && unDia && dejaHoras && tipo !== 'cumpleanos' && (
           <>
             <div role="group" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 3, background: 'var(--in-fondo)', borderRadius: 99, padding: 3 }}>
               {[[false, 'Todo el día'], [true, 'Unas horas']].map(([v, t]) => (

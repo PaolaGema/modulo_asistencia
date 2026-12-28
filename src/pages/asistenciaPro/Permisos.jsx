@@ -3,7 +3,7 @@ import { Plus, Pencil, Power, FileText, AlertTriangle, Tags } from 'lucide-react
 import Desplegable from '../../components/layout/Desplegable'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { nombreMotivo, minutosEntre, diasHabiles, fueraDePlazo } from '../../data/asistenciaPro/solicitudes'
-import { fmtHHMM, fechasEntre } from '../../data/asistenciaPro/motor'
+import { fmtHHMM, fechasEntre, permisoFueraDeHorario } from '../../data/asistenciaPro/motor'
 import { fmtFecha, hoyPro, nuevoId } from '../../data/asistenciaPro/util'
 import { Cabecera, Carpeta, Pestanas, Modal, Campo, Interruptor, Etiqueta, MenuAcciones, ConfirmarAccionModal, Filtro, TablaPaginada } from './comunes'
 import { ListaSolicitudes, ModoEnvio } from './solicitudesComunes'
@@ -62,6 +62,8 @@ export function RegistrarPermiso({ onCerrar, colabFijo }) {
     const e = []
     if (!porHora && hasta < desde) e.push('La fecha final es anterior a la inicial.')
     if (porHora && minutos <= 0) e.push('La hora final tiene que ser posterior a la inicial.')
+    const s = ap.parametros.solicitudes, noCae = porHora && minutos > 0 && s.porHoraEnHorario ? permisoFueraDeHorario(ap.programacionDe(p.id, desde).horario, desde, horaIni, horaFin, +s.porHoraMargen || 0) : ''
+    if (noCae) e.push(`El permiso cae fuera de su horario: ${noCae}.`)
     const cruce = ap.seCruza(p.id, desde, fin)
     if (cruce) e.push(`Se cruza con ${cruce.tipo === 'vacacion' ? 'una vacación' : 'otro permiso'} del ${fmtFecha(cruce.desde)} (${cruce.estado}).`)
     if (fechasEntre(desde, fin).some(d => ap.fechaCerrada(d, p.regionalId))) e.push('Alguna fecha cae en un período cerrado.')
@@ -69,7 +71,7 @@ export function RegistrarPermiso({ onCerrar, colabFijo }) {
     if (m.maxDias && dias > m.maxDias) e.push(`«${m.nombre}» es de hasta ${m.maxDias} ${m.maxDias === 1 ? 'día' : 'días'}.`)
     if (saldoCmp && usaCmp > saldoCmp.saldo) e.push(`No le alcanza el saldo por compensar: tiene ${fmtHHMM(saldoCmp.saldo)} h y pide ${fmtHHMM(usaCmp)} h.`)
     return e
-  }, [ap, p, m, desde, hasta, fin, porHora, minutos, adjunto, dias, saldoCmp, usaCmp])
+  }, [ap, p, m, desde, hasta, fin, porHora, minutos, horaIni, horaFin, adjunto, dias, saldoCmp, usaCmp])
   const listo = p && m && !errores.length
   /* El plazo es para el colaborador: a RR.HH. solo le avisa. */
   const tarde = m ? fueraDePlazo(m, desde, ap.parametros.solicitudes, hoy) : ''

@@ -98,6 +98,7 @@ export default function Parametros() {
                 <Numero valor={b.faltas.multSinLicencia.domingo} paso={0.5} unidad="días" aria="Falta sin licencia en domingo o feriado" onCambio={v => pon('faltas', 'multSinLicencia', { ...b.faltas.multSinLicencia, domingo: v, feriado: v })} />
               </Ajuste>
               <Ajuste titulo="Falta con licencia sin goce" ayuda={{"que":"Cuántos días se descuentan cuando alguien pidió permiso sin goce de haber: tuvo permiso, pero ese día no se le paga.","caso":"Luis pide un día sin goce para un trámite. Valor: 1 día.","si":[["Resultado","Se le descuenta 1 día, sin dominical."]]}}>{num('faltas', 'multConLicencia', 'días')}</Ajuste>
+              <Ajuste titulo="Máximo de días que se descuentan" ayuda={{"que":"El tope de días que se descuentan en un período por faltas sin licencia. Las licencias sin goce y los dominicales van aparte.","caso":"Pedro faltó 12 días sin licencia en el mes.","si":[["Con 10","Se le descuentan 10 días."],["Con 99","Se le descuentan los 12."]]}} desc="Por período, solo faltas sin licencia. Con 99, en la práctica no hay tope.">{num('faltas', 'limiteDias', 'días')}</Ajuste>
             </GrupoAjustes>
             <GrupoAjustes titulo="Cuando le falta una marcación" desc="Vino, pero solo tiene la entrada o solo la salida.">
               {/* Sin ninguna marca, el tramo es falta siempre (no es un ajuste). Con una sola, queda por revisar en
@@ -253,6 +254,10 @@ export default function Parametros() {
             </GrupoAjustes>
             <GrupoAjustes titulo="Permisos y vacaciones" desc="Qué se puede pedir.">
               <Ajuste titulo="Permisos por hora" ayuda={{"que":"Permite pedir permiso por unas horas, no solo por días completos.","caso":"Ana necesita salir de 10:00 a 12:00 para un trámite.","si":[["Prendido","Pide permiso solo por esas 2 horas."],["Apagado","Tiene que pedir el día completo."]]}}>{sw('solicitudes', 'permitirPorHora', 'Permisos por hora')}</Ajuste>
+              {b.solicitudes.permitirPorHora && (
+                <Ajuste titulo="Solo dentro de su horario" ayuda={{"que":"Un permiso por horas tiene que caer dentro del horario de ese día, con unos minutos de margen a cada lado.","caso":"Ana trabaja de 08:00 a 17:00. Margen: 2 min.","si":[["Pide de 10:00 a 12:00","Sí puede."],["Pide de 17:30 a 18:30","No puede: ya salió."]]}}>{sw('solicitudes', 'porHoraEnHorario', 'Solo dentro de su horario')}</Ajuste>
+              )}
+              {b.solicitudes.permitirPorHora && b.solicitudes.porHoraEnHorario && <Ajuste titulo="Margen antes y después de su horario">{num('solicitudes', 'porHoraMargen', 'min')}</Ajuste>}
               <Ajuste titulo="Vacaciones de medio día" ayuda={{"que":"Permite pedir vacación solo por la mañana o solo por la tarde.","caso":"Luis quiere la tarde del viernes libre.","si":[["Prendido","Usa medio día de vacación."],["Apagado","Tiene que usar el día completo."]]}}>{sw('solicitudes', 'permitirMedioDia', 'Medio día')}</Ajuste>
               <Ajuste titulo="Vencimiento de la vacación programada" ayuda={{"que":"Cuando alguien programa sus vacaciones con anticipación, tiene este plazo para confirmarlas.","caso":"Ana programa sus vacaciones el 1 de marzo. Plazo: 30 días.","si":[["Confirma antes del 31","Sus vacaciones quedan firmes."],["No confirma","El plan vence y tiene que pedirlas de nuevo."]]}} desc="Si no se confirma en este plazo, el plan vence.">{num('solicitudes', 'vencimientoProgramacion', 'días')}</Ajuste>
             </GrupoAjustes>

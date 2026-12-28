@@ -35,9 +35,9 @@ Asistencia Pro lleva la asistencia *del horario a la planilla*: lo que cada cola
 | roles con su vista | 2 |
 | pasos de la cadena | 5 |
 | reglas de negocio | 38 |
-| requisitos funcionales | 99 |
+| requisitos funcionales | 102 |
 | historias de usuario | 14 |
-| pruebas para QA (documento aparte) | 197 |
+| pruebas para QA (documento aparte) | 201 |
 | casos para desarrollo (documento aparte) | 33 |
 | pantallas | 24 |
 
@@ -369,6 +369,8 @@ Ocho pestañas: **Generales**, **Faltas**, **Atrasos**, **Horas extra**, **Recar
 - **Feriados**: si el feriado que cae en día de trabajo suma las horas de ese día (prendido). La lista de fechas sigue en Períodos y feriados.
 - **Plazo para pedir permisos** (Solicitudes): días de **anticipación** (0 de fábrica: el mismo día; no aplica a licencias, tampoco a nacimiento ni matrimonio) y días para pedirlo **después** de la fecha (7 de fábrica; 0 = no se puede). Si se pide anticipación, después de la fecha solo se piden licencias. Corregir una marcación no tiene plazo: va hasta el cierre del mes. A RR.HH. solo le avisa.
 - **Aviso por muchas horas extra** (Horas extra): el tope del mes, 16 h, se lee de Remuneración › Horas y faltas. Suma las aprobadas y las pendientes del período. Avisa, no lo impide.
+- **Máximo de días que se descuentan** (Faltas): el tope por período de las faltas sin licencia; 99 de fábrica, como SALAR. Las licencias sin goce y los dominicales van aparte.
+- **Solo dentro de su horario** (Solicitudes, prendido): un permiso por horas cae entre la primera entrada y la última salida de ese día, con 2 min de margen. Un horario flexible no se revisa.
 - **Aprobación**, una lista por tipo: Permisos, Vacaciones, Horas extra, Trabajos por compensar y Cambios de horario, cada una con «Su jefe inmediato», «RR.HH.» o «Su jefe y después RR.HH.».
 
 | Código | Requisito | Prioridad | Criterio |
@@ -376,7 +378,7 @@ Ocho pestañas: **Generales**, **Faltas**, **Atrasos**, **Horas extra**, **Recar
 | RF‑ASP‑052 | Lo que cambia vale desde el próximo procesamiento; lo cerrado no se mueve | Oblig. | — |
 | RF‑ASP‑063 | Quién aprueba se elige por tipo de solicitud, con la opción de las dos aprobaciones | Oblig. | Horas extra: «Su jefe y después RR.HH.»; permisos: su jefe |
 | RF‑ASP‑065 | La marca faltante se decide con un interruptor y, si se descuenta, cuánto | Oblig. | Apagado: «¿Cuánto se descuenta?» no aparece |
-| RF‑ASP‑066 | Cada ajuste tiene un «?» con qué hace, un ejemplo y una fila por opción | Import. | 40 globos de ayuda |
+| RF‑ASP‑066 | Cada ajuste tiene un «?» con qué hace, un ejemplo y una fila por opción | Import. | 42 globos de ayuda |
 | RF‑ASP‑080 | Horas extra, Domingos y Feriados tienen su propia pestaña | Oblig. | Ocho pestañas |
 | RF‑ASP‑081 | Cuánto se paga cada hora se define solo en Remuneración; en Parámetros se lee y se llega con un botón | Oblig. | Cambiar × 3 por × 2 en Remuneración se ve al volver |
 | RF‑ASP‑082 | Las horas extra aprobadas se separan en día normal, de noche, domingo y feriado | Oblig. | Los cuatro tipos suman las HE aprobadas |
@@ -397,6 +399,9 @@ Ocho pestañas: **Generales**, **Faltas**, **Atrasos**, **Horas extra**, **Recar
 | RF‑ASP‑097 | El colaborador pide permisos dentro del plazo de Parámetros › Solicitudes | Oblig. | Anticipación 2: ni hoy ni mañana. Las licencias, sin anticipación y hasta 7 días después |
 | RF‑ASP‑098 | RR.HH. puede registrar un permiso fuera de plazo, con un aviso | Import. | La confirmación dice «está fuera de plazo» |
 | RF‑ASP‑099 | Al registrar, proponer, convertir o aprobar horas extra, avisa si el período pasa el tope de Remuneración | Import. | Tope 16 h: con 17 h avisa y deja seguir |
+| RF‑ASP‑100 | Las faltas sin licencia de un período no descuentan más que el máximo | Oblig. | 12 faltas con tope 10: 10 días |
+| RF‑ASP‑101 | Un permiso por horas cae dentro del horario de ese día, con el margen | Oblig. | Horario 08:00–16:00: 07:58 sí, 07:57 no |
+| RF‑ASP‑102 | Con «Permisos por hora» apagado, el celular solo ofrece el día completo | Oblig. | — |
 
 ### 3.16 Períodos y feriados
 
@@ -1804,7 +1809,7 @@ Para desarrollo, cada situación del módulo está en fichas con capturas de la 
 | --- | --- | --- |
 | **1.0** | 15 dic 2026 | **Primera versión.** Asistencia Pro como módulo aparte, que se elige en Configuración › Módulos (nunca junto con Asistencia). **Parte 1**: parámetros, horarios con dos jornadas, grupos y asignación, programación, marcaciones por cuatro caminos, el motor verificado con los cinco casos reales del informe de SALAR, procesamiento por período y regional con CAL/EFE, cierre y reapertura. **Parte 2**: un solo modelo de solicitud para permisos, vacaciones, horas extra, trabajos por compensar y cambios de horario, la bandeja Por aprobar y el bloqueo por HE pendientes. **Parte 3**: seis reportes y el lado del colaborador (opciones A1, B1 y C1): el botón con la marca que sigue, el día que viene con lo que le toca y los pedidos nuevos desde el teléfono. 30 reglas BR‑ASP, 58 requisitos, 14 historias y 24 pantallas |
 | **1.1** | 17 dic 2026 | **Revisión pantalla por pantalla.** **Jornada** pasa a ser el día y sus partes, **tramos** (Mañana y Tarde; nunca H1/H2); «Si falta, cuenta como: Medio día / Un día». **Marca faltante**: sin marcas es falta siempre; con una, «Falta una marca» para corregir, y en Parámetros «¿Se descuenta…?» con «¿Cuánto?» (se conservan las tres de SALAR); sale «Cuándo hay falta» del horario. **Parámetros**: un «?» con ejemplo en los 32 ajustes; quién aprueba por tipo, con «Su jefe y después RR.HH.». **Horas extra como acuerdo**: el jefe propone y el colaborador acepta, el colaborador pide después hasta el cierre, línea de aviso en su Inicio. **Períodos y feriados**: años separados con línea, meses con viñeta y solo lo que falta, feriados en una tabla con filtros y 10 por página, eliminar un feriado fijo solo un año o desde un año. **En todo el módulo**: filtros siempre en lista desplegable en la barra de siempre, fechas con el calendario del sistema, el «+» verde en los botones de crear y un selector para revisar el módulo por partes. **Revisar asistencia**: la HE potencial de un día sin horas extra pedidas se convierte en horas extra desde «Ajustar jornada». Reglas nuevas BR‑ASP‑031 a 034; requisitos RF‑ASP‑059 a 074. **Marcador virtual**: se quita «Días previos visibles» de SALAR; el colaborador ve todo su historial y nunca marca un día pasado. |
-| **1.2** | 28 dic 2026 | **Parámetros por tema.** Pestañas nuevas **Horas extra**, **Domingos** y **Feriados**, y «Lo que pasa del tope» en Recargo nocturno. Cuánto se paga cada hora se define solo en Remuneración. **El cálculo**: horas extra separadas por tipo, dominical por semana, tope de noche aplicado y recargo solo dentro del horario. Sale el multiplicador único de horas extra. **Valor de falta en número**, como en SALAR: en el horario se escribe (0,5) y en Parámetros se ve el resultado de cada opción. Columnas nuevas en Procesamiento, Resultados y el resumen para planilla. Reglas BR‑ASP‑035 y 036; requisitos RF‑ASP‑080 a 084. **Quién asume las horas extra**: la empresa, un cliente o compartido entre varios, con su lista de clientes y el reporte «Por cliente» (BR‑ASP‑037; RF‑ASP‑085 a 088). **Atrasos**: sus ajustes ya calculan el descuento del mes; «Atraso a disminuir» sale de Resultados porque lo reemplaza la tolerancia del mes (BR‑ASP‑038; RF‑ASP‑089 a 091). **Generales y Faltas** ordenadas: la marcación que falta pasa a Faltas y todos los ajustes tienen efecto; salen «¿De qué sueldo sale el descuento?» y «Si hay permiso, no hay falta», que ya pasa siempre con goce (RF‑ASP‑092 a 096). **Plazo para pedir permisos** y **aviso por muchas horas extra** (RF‑ASP‑097 a 099). |
+| **1.2** | 28 dic 2026 | **Parámetros por tema.** Pestañas nuevas **Horas extra**, **Domingos** y **Feriados**, y «Lo que pasa del tope» en Recargo nocturno. Cuánto se paga cada hora se define solo en Remuneración. **El cálculo**: horas extra separadas por tipo, dominical por semana, tope de noche aplicado y recargo solo dentro del horario. Sale el multiplicador único de horas extra. **Valor de falta en número**, como en SALAR: en el horario se escribe (0,5) y en Parámetros se ve el resultado de cada opción. Columnas nuevas en Procesamiento, Resultados y el resumen para planilla. Reglas BR‑ASP‑035 y 036; requisitos RF‑ASP‑080 a 084. **Quién asume las horas extra**: la empresa, un cliente o compartido entre varios, con su lista de clientes y el reporte «Por cliente» (BR‑ASP‑037; RF‑ASP‑085 a 088). **Atrasos**: sus ajustes ya calculan el descuento del mes; «Atraso a disminuir» sale de Resultados porque lo reemplaza la tolerancia del mes (BR‑ASP‑038; RF‑ASP‑089 a 091). **Generales y Faltas** ordenadas: la marcación que falta pasa a Faltas y todos los ajustes tienen efecto; salen «¿De qué sueldo sale el descuento?» y «Si hay permiso, no hay falta», que ya pasa siempre con goce (RF‑ASP‑092 a 096). **Plazo para pedir permisos** y **aviso por muchas horas extra** (RF‑ASP‑097 a 099). **Máximo de días que se descuentan** y **permiso por horas dentro del horario**, como SALAR (RF‑ASP‑100 a 102). |
 
 ## Anexo · Por qué decidimos así
 

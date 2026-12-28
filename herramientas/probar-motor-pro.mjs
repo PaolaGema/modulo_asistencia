@@ -5,7 +5,7 @@ import { erroresSemana, horasSemana, horariosParaCambio, valeEn } from '../src/d
 import { repartir, horasDeClientes, totalDeClientes } from '../src/data/asistenciaPro/clientes.js'
 import { avisoSemana, pasanDelTope } from '../src/data/asistenciaPro/horarios.js'
 import { separarDominical } from '../src/data/asistenciaPro/semilla.js'
-import { procesarDia, tsDe, fmtMMSS, fmtHHMM, fmtFalta, diaSemana, separarHE, dominicalesPerdidos, diasDescuento, descuentoAtrasos, textoDescuentoAtrasos, errorAtrasos, tiempoTrabajado } from '../src/data/asistenciaPro/motor.js'
+import { procesarDia, tsDe, fmtMMSS, fmtHHMM, fmtFalta, diaSemana, separarHE, dominicalesPerdidos, diasDescuento, descuentoAtrasos, textoDescuentoAtrasos, errorAtrasos, tiempoTrabajado, permisoFueraDeHorario } from '../src/data/asistenciaPro/motor.js'
 const J = (inicio, fin, extra = {}) => ({ inicio, fin, valorFalta: 0.5, ...extra })
 const L = [J('08:00', '12:00'), J('13:00', '17:30', { ventSalFin: 300 })]
 const h = { toleranciaAtraso: 0, toleranciaAdelanto: 0, tmHeEnt: 0, tmHeSal: 0, deteccionFalta: 'una', dias: { 1: L, 2: L, 3: L, 4: L, 5: L, 6: [J('08:00', '13:30', { ventSalFin: 300 })] } }
@@ -121,3 +121,9 @@ igual('plazo: 7 días después; el octavo, no', [fueraDePlazo(tol, '2026-03-01',
 igual('plazo: 2 días de anticipación, salvo licencias; corregir marcas, sin plazo', [primerDiaPermiso(tol, g2, '2026-02-27'), primerDiaPermiso(lic, g2, '2026-03-08'), primerDiaPermiso({ id: 'm-nacimiento', grupo: 'Beneficio' }, g2, '2026-03-08'), primerDiaPermiso(aju, g2, '2026-03-08')], ['2026-03-01', '2026-03-01', '2026-03-01', null])
 const ex = (id, estado, desde, minutos, colabId = 1) => ({ id, tipo: 'he', estado, desde, minutos, colabId })
 igual('horas extra del período: aprobadas y pendientes, sin la propia', minutosExtra([ex('a', 'aprobado', '2026-03-02', 60), ex('b', 'pendiente', '2026-03-31', 30), ex('c', 'rechazado', '2026-03-05', 500), ex('d', 'aprobado', '2026-04-01', 500), ex('e', 'aprobado', '2026-03-05', 500, 2), ex('f', 'pendiente', '2026-03-06', 99)], 1, { inicio: '2026-03-01', fin: '2026-03-31' }, 'f'), 90)
+
+/* Tope de faltas y permiso por horas dentro del horario (28 dic 2026). */
+const f12 = Array.from({ length: 12 }, (_, i) => ({ fecha: `2026-10-${String(i + 5).padStart(2, '0')}`, falta: 1 })), fT = n => ({ multSinLicencia: { regular: 1, domingo: 1, feriado: 1 }, multConLicencia: 1, limiteDias: n })
+igual('tope de faltas: 12 con 99 y con 10; licencia y dominical van aparte', [diasDescuento(f12, fT(99)), diasDescuento(f12, fT(10)), diasDescuento([...f12, { fecha: '2026-10-20', falta: 1, conLicencia: true }], fT(10), 2), diasDescuento(f12, fT(''))], [12, 10, 13, 12])
+const hN = { dias: { 1: [J('22:00', '06:00')] } }, lu = '2026-03-02'
+igual('permiso por horas: dentro, margen de 2, fuera, turno de noche, sin horario', [permisoFueraDeHorario(h48, lu, '10:00', '12:00', 2), permisoFueraDeHorario(h48, lu, '07:58', '09:00', 2), permisoFueraDeHorario(h48, lu, '07:57', '09:00', 2), permisoFueraDeHorario(hN, lu, '02:00', '04:00', 2), permisoFueraDeHorario(null, lu, '10:00', '11:00', 2)], ['', '', 'su horario ese día es de 08:00 a 16:00', '', 'ese día no tiene horario'])

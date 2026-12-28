@@ -63,6 +63,17 @@ export function jornadasDelDia(horario, iso) {
   })
 }
 
+/* UN PERMISO POR HORAS cae dentro del horario de ese día, con `margen` minutos a cada lado (SALAR: 2). Devuelve
+   por qué no, o ''. Un horario flexible no tiene horas fijas: no se revisa. */
+export function permisoFueraDeHorario(horario, iso, desde, hasta, margen = 0) {
+  const js = jornadasDelDia(horario, iso)
+  if (!js.length) return 'ese día no tiene horario'
+  if (js.some(j => j.flexible)) return ''
+  const ini = js[0].ini - margen * 60, fin = js[js.length - 1].fin + margen * 60, a = tsDe(iso, desde), b = tsDe(iso, hasta)
+  // (un turno que pasa la medianoche: las 02:00 son del día siguiente)
+  return [0, 86400].some(k => a + k >= ini && b + k <= fin) ? '' : `su horario ese día es de ${horaDeTs(js[0].ini, false)} a ${horaDeTs(js[js.length - 1].fin, false)}`
+}
+
 // ── Las marcaciones ───────────────────────────────────────────────────────────────────────────
 /* Ordenadas y sin duplicadas: una marcación a menos de `minSeg` de la anterior que quedó se ignora. */
 export function limpiarMarcas(tsList, minSeg = 180) {
@@ -229,11 +240,17 @@ export function dominicalesPerdidos(dias, reglas, desde, hasta) {
   return [...semanas].map(([lunes, s]) => ({ lunes, valor: Math.min(1, s.faltas + (reglas.pierdePorAtrasos && s.atraso > (reglas.minutosAtraso || 0) * 60 ? 1 : 0)) })).filter(s => s.valor > 0)
 }
 
-/* Los días de sueldo que se descuentan por faltas: cada una por su valor de Parámetros, más los dominicales. */
+/* Los días de sueldo que se descuentan por faltas: cada una por su valor de Parámetros, más los dominicales.
+   Las faltas sin licencia no pasan de `faltas.limiteDias` en el período; las licencias y los dominicales van aparte. */
 export function diasDescuento(dias, faltas, dominical = 0) {
   const m = faltas.multSinLicencia
-  const total = dias.reduce((t, d) => t + (d.falta || 0) * (d.conLicencia ? faltas.multConLicencia : d.feriado ? m.feriado : diaSemana(d.fecha) === 7 ? m.domingo : m.regular), dominical)
-  return Math.round(total * 1000) / 1000
+  let sin = 0, con = 0
+  for (const d of dias) {
+    if (d.conLicencia) con += (d.falta || 0) * faltas.multConLicencia
+    else sin += (d.falta || 0) * (d.feriado ? m.feriado : diaSemana(d.fecha) === 7 ? m.domingo : m.regular)
+  }
+  const limite = faltas.limiteDias === '' || faltas.limiteDias == null ? Infinity : +faltas.limiteDias
+  return Math.round((Math.min(sin, limite) + con + dominical) * 1000) / 1000
 }
 
 /* CUÁNTO SE DESCUENTA POR LOS ATRASOS DEL PERÍODO (28 dic 2026). `atraso` y `abandono` en segundos; `r` =

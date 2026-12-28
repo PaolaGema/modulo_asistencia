@@ -258,6 +258,10 @@ El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué 
 | QA‑ASP‑195 | Mes cerrado | Pedir un permiso para un día de un período cerrado, dentro de los 7 días | El día no se puede tocar | RF‑ASP‑097 |   |
 | QA‑ASP‑196 | RR.HH. fuera de plazo | Permisos › Registrar permiso con fecha de hace 10 días, en un período abierto | La confirmación avisa que está fuera de plazo y deja registrar | RF‑ASP‑098 |   |
 | QA‑ASP‑197 | Muchas horas extra | Proponer 17 h a una persona, o aprobar horas que pasen de 16 en el período | La confirmación dice cuánto suma y que pasa el aviso de 16 h; deja seguir | RF‑ASP‑099 |   |
+| QA‑ASP‑198 | Máximo de faltas | Parámetros › Faltas › Máximo: 1; mirar en Reportes a alguien con más faltas sin licencia en un período en revisión | Se descuenta 1 día por faltas, más sus dominicales | RF‑ASP‑100 |   |
+| QA‑ASP‑199 | Permiso fuera del horario, RR.HH. | Registrar permiso por hora de 22:00 a 23:00 a alguien del Administrativo | Dice cuál es su horario y no deja enviar | RF‑ASP‑101 |   |
+| QA‑ASP‑200 | Permiso fuera del horario, celular | Pedir unas horas de 22:00 a 23:00 | «Elija horas dentro de su jornada», y Continuar apagado | RF‑ASP‑101 |   |
+| QA‑ASP‑201 | Sin permisos por hora | Apagar «Permisos por hora» y pedir un permiso en el celular | No aparece «Unas horas» | RF‑ASP‑102 |   |
 | QA‑ASP‑122 | Sin marcas siempre es falta | Un día sin ninguna marca en la tarde, con el interruptor apagado | Igual suma 0,5 de falta | BR‑ASP‑013 |   |
 | QA‑ASP‑123 | Quién aprueba, por tipo | Solicitudes › grupo «Aprobación» | Cinco listas (Permisos, Vacaciones, Horas extra, Trabajos por compensar, Cambios de horario), cada una con Su jefe inmediato, RR.HH. y Su jefe y después RR.HH. | RF‑ASP‑063 · BR‑ASP‑033 |   |
 | QA‑ASP‑124 | Dos aprobaciones | Horas extra en «Su jefe y después RR.HH.», guardar; aprobar una HE pendiente | Sigue Pendiente con «Aprobó su jefe · falta RR.HH.»; la segunda aprobación la deja Aprobada | RF‑ASP‑064 · BR‑ASP‑033 |   |

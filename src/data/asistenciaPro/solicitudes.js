@@ -59,6 +59,8 @@ export const PARAMETROS_SOLICITUDES = {
   recordatorioDias: 3,
   permitirMedioDia: true,
   permitirPorHora: true,
+  porHoraEnHorario: true, // un permiso por horas cae dentro de su horario
+  porHoraMargen: 2, // minutos a cada lado
   permisoAntes: 0, // con cuántos días de anticipación se pide un permiso (0 = el mismo día)
   permisoDespues: 7, // hasta cuántos días después de la fecha se puede pedir
   vencimientoProgramacion: 30,
