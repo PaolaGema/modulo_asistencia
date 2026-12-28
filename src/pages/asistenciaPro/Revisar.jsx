@@ -9,6 +9,7 @@ import { EstadoSolicitud, ModoEnvio } from './solicitudesComunes'
 import QuienAsume from './QuienAsume'
 import { ASUME_EMPRESA, asumeDe, asumeListo } from '../../data/asistenciaPro/clientes'
 import { quienAprueba } from '../../data/asistenciaPro/textos'
+import { useAvisoHE } from '../../hooks/useAvisoHE'
 
 /* ── ASISTENCIA PRO › REVISAR ASISTENCIA DE UN COLABORADOR ─────────────────────────────────────
    El corazón del módulo (informe SALAR, §8). Una fila por jornada con lo PROGRAMADO al lado de lo
@@ -244,6 +245,7 @@ function AjustarJornada({ f, periodo, persona, heDia, onCerrar, onConvertir }) {
    volver a procesar el período hasta que se decidan (BR‑ASP‑020). */
 function ConvertirHE({ f, persona, heDia, horario, onCerrar }) {
   const ap = useAsistenciaPro()
+  const avisoHE = useAvisoHE()
   const [horas, setHoras] = useState(fmtHHMM(heDia))
   const [obs, setObs] = useState('')
   const [modo, setModo] = useState('enviar')
@@ -278,7 +280,7 @@ function ConvertirHE({ f, persona, heDia, horario, onCerrar }) {
       {confirmar && (
         <ConfirmarAccionModal tono="normal" icono={Timer} zIndex={1100}
           titulo={modo === 'auto' ? '¿Registrar y aprobar las horas extra?' : '¿Enviar las horas extra a aprobación?'}
-          descripcion={`${fmtHHMM(min)} h de ${persona.name} el ${fmtFecha(f.fecha)}. ${modo === 'auto' ? 'Pasan a «HE aprobada» en esta revisión.' : `Las aprueba ${quienAprueba(ap, 'he')}. Mientras estén pendientes, el período no se puede volver a procesar.`}`}
+          descripcion={`${fmtHHMM(min)} h de ${persona.name} el ${fmtFecha(f.fecha)}. ${modo === 'auto' ? 'Pasan a «HE aprobada» en esta revisión.' : `Las aprueba ${quienAprueba(ap, 'he')}. Mientras estén pendientes, el período no se puede volver a procesar.`}${avisoHE(persona.id, f.fecha, min)}`}
           textoConfirmar={modo === 'auto' ? 'Sí, aprobar' : 'Sí, enviar'} onCancelar={() => setConfirmar(false)}
           onConfirmar={() => { ap.crearSolicitud({ tipo: 'he', colabId: persona.id, desde: f.fecha, hasta: f.fecha, minutos: min, sugeridos: heDia, obs: obs.trim(), origen: 'revision', ...(reparto ? { asume: reparto } : {}) }, modo === 'auto'); onCerrar() }} />
       )}

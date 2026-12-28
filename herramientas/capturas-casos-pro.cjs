@@ -160,6 +160,16 @@ const espera = ms => new Promise(r => setTimeout(r, ms))
       await p.getByRole('tab', { name: t, exact: true }).click(); await espera(300); await foto(p.locator('.ap-carpeta').first(), `43-param-${n}`)
     }
   })
+  await intentar('46-plazo', async () => {
+    await ir('/asistencia-pro/parametros'); await p.getByRole('tab', { name: 'Solicitudes', exact: true }).click(); await espera(300)
+    const g46 = p.locator('.ap-grupo', { hasText: 'Plazo para pedir permisos' }).first(); await g46.scrollIntoViewIfNeeded(); await foto(g46, '46-param-plazo')
+    await ir('/asistencia-pro/horas-extra'); await boton(/Registrar horas extra/).click(); await espera(300)
+    await p.getByRole('tab', { name: 'Proponer al colaborador' }).click()
+    await p.getByRole('button', { name: 'Colaborador', exact: true }).click(); await p.getByRole('option').first().click()
+    for (const [k, v] of [['Desde', '05:00'], ['Hasta', '22:00']]) { const i = p.getByLabel(k, { exact: true }).last(); await i.fill(v); await i.press('Tab') }
+    await modal().locator('textarea').fill('Cierre de inventario'); await boton('Proponer').last().click(); await espera(300)
+    const av = p.locator('.modal, [role="dialog"]').last(); console.log('  aviso:', (await p.getByText(/Ojo: con estas/).innerText()).slice(-130)); await foto(av, '46-aviso-he')
+  })
   await intentar('45-param-atrasos', async () => {
     await ir('/asistencia-pro/parametros'); await p.getByRole('tab', { name: 'Atrasos', exact: true }).click(); await espera(300)
     await foto(p.locator('.ap-carpeta').first(), '45-param-atrasos')

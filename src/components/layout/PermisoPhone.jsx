@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Clock, FileText, House, Paperclip } from 'lucide-react'
 import { useAsistencia } from '../../context/AsistenciaContext'
 import { useProColaborador } from '../../hooks/useProColaborador'
+import { primerDiaPermiso } from '../../data/asistenciaPro/solicitudes'
 import { motivoProDe, SUBTIPO_COMPENSA } from '../../data/asistenciaPro/colaborador'
 import { useOnboardingData } from '../../context/OnboardingDataContext'
 import BarraVolver from './BarraVolver'
@@ -81,12 +82,16 @@ export default function SolicitarPermisoPhone({ onVolver, volverA = 'Inicio', on
   const info = INFO[tipo] || (tipo === 'compensa' ? SUBTIPO_COMPENSA.info : {})
   const licencia = !!sub?.licencia
   // Una licencia médica puede empezar unos días atrás: el reposo ya corre cuando se avisa.
-  const minimo = tipo === 'lic-medica' ? sumarDias(at.hoy, -7) : at.hoy
+  // Con Asistencia Pro, el plazo es el de Parámetros › Solicitudes (28 dic 2026), y un mes cerrado ya no se toca.
+  const minimoDe = k => (pro?.yo && k ? primerDiaPermiso(pro.ap.motivoPorId.get(motivoProDe(k)), pro.ap.parametros.solicitudes, at.hoy) || at.hoy : k === 'lic-medica' ? sumarDias(at.hoy, -7) : at.hoy)
+  const minimo = minimoDe(tipo)
+  const cerrado = d => !!pro?.yo && d < at.hoy && pro.ap.fechaCerrada(d, pro.yo.regionalId)
+  const antes = minimo > at.hoy ? Math.round((aFecha(minimo) - aFecha(at.hoy)) / 864e5) : 0
   const corridos = licencia && !info.habiles && (info.dias || info.corridos)
   const ocupados = ocupadosDe(at.solicitudes, yo.id)
   /* LOS DÍAS (días sueltos, opción A, 5 nov 2026): un toque marca el día, otro toque lo desmarca; arrastrar marca
      varios. Las licencias de ley con días fijos se completan solas desde el primer día. */
-  const el = useDiasElegidos({ puede: d => d >= minimo && !ocupados.dias.get(d) && (corridos || esHabil(d, h)) })
+  const el = useDiasElegidos({ puede: d => d >= minimo && !cerrado(d) && !ocupados.dias.get(d) && (corridos || esHabil(d, h)) })
   const { sel: elegidos } = el
   const desde = elegidos[0] || null
   const fin = elegidos[elegidos.length - 1] || null
@@ -102,7 +107,7 @@ export default function SolicitarPermisoPhone({ onVolver, volverA = 'Inicio', on
   const listo = !!desde && !choque && (licencia ? n > 0 : horasOk)
   const ir = p => { setPaso(p); arriba() }
 
-  const elegirTipo = k => { setTipo(k); el.limpiar(); setRespaldo(null); setPorHoras(!subtipos.find(s => s.key === k)?.licencia); ir('fechas') }
+  const elegirTipo = k => { setTipo(k); if (ym < mesDe(minimoDe(k))) setYm(mesDe(minimoDe(k))); el.limpiar(); setRespaldo(null); setPorHoras(!subtipos.find(s => s.key === k)?.licencia); ir('fechas') }
 
   /* Una licencia con días de ley: el primero y el resto se cuentan solos. Un permiso o una licencia
      médica: el primero y, si son varios, el último, como la vacación. */
@@ -208,6 +213,7 @@ export default function SolicitarPermisoPhone({ onVolver, volverA = 'Inicio', on
   const celdas = semanasDe(ym)
   const primerMes = ym <= mesDe(minimo)
   const ayuda = choque ? `Entre esos días está su ${nombreOcupado(choque).toLowerCase()}. Elija otros días.`
+    : !desde && antes ? `Se pide con al menos ${antes} ${antes === 1 ? 'día' : 'días'} de anticipación.`
     : !desde ? (info.dias ? `Toque el primer día: la ley da ${info.linea}.` : 'Toque cada día que necesita, o arrastre sobre varios. Otro toque lo desmarca.')
     : info.dias ? `Vuelve a trabajar el ${largo(regreso).toLowerCase()}.`
       : 'Toque otro día para sumarlo, o uno marcado para quitarlo.'
@@ -226,7 +232,7 @@ export default function SolicitarPermisoPhone({ onVolver, volverA = 'Inicio', on
           </div>
           <div {...(info.dias ? {} : el.eventos)} style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', rowGap: 6, textAlign: 'center', touchAction: 'none' }}>
             {INICIALES.map((l, i) => <span key={i} style={{ fontSize: 7, fontWeight: 600, letterSpacing: '.06em', opacity: 0.45, paddingBottom: 2 }}>{l}</span>)}
-            {celdas.map((d, i) => <Dia key={d} d={d} col={i % 7} sel={new Set(elegidos)} habil={esHabil(d, h)} off={d < minimo || (!corridos && !esHabil(d, h))} ocupado={ocupados.dias.get(d)} vecino={!d.startsWith(ym)} onTocar={tocar} />)}
+            {celdas.map((d, i) => <Dia key={d} d={d} col={i % 7} sel={new Set(elegidos)} habil={esHabil(d, h)} off={d < minimo || cerrado(d) || (!corridos && !esHabil(d, h))} ocupado={ocupados.dias.get(d)} vecino={!d.startsWith(ym)} onTocar={tocar} />)}
           </div>
           {ayuda && <p style={{ margin: '8px 0 0', fontSize: 7.8, color: choque ? 'var(--in-rojo)' : C.mute, textAlign: 'center', lineHeight: 1.5 }}>{ayuda}</p>}
         </div>

@@ -7,6 +7,7 @@ import { fmtFecha, fmtCuando } from '../../data/asistenciaPro/util'
 import { fmtRango, detalleDe, diasEsperando, bloqueada } from '../../data/asistenciaPro/textos'
 import { textoAsume, resumenAsume } from '../../data/asistenciaPro/clientes'
 import { CambiarAsume } from './QuienAsume'
+import { useAvisoHE } from '../../hooks/useAvisoHE'
 import { Buscador, Filtro, Modal, Campo, PersonaCelda, MenuAcciones, Etiqueta, Vacio, ConfirmarAccionModal, TablaPaginada, Pestanas } from './comunes'
 
 /* ── LAS SOLICITUDES DE ASISTENCIA PRO: LAS PIEZAS COMUNES ─────────────────────────────────────
@@ -162,6 +163,8 @@ export function Decidir({ s, accion, onCerrar }) {
   const t = TEXTOS[accion]
   const [motivo, setMotivo] = useState('')
   const [confirmar, setConfirmar] = useState(!t.motivo)
+  const avisoHE = useAvisoHE()
+  const muchas = accion === 'aprobar' && s.tipo === 'he' ? avisoHE(s.colabId, s.desde, s.minutos, s.id) : ''
   const hacer = () => {
     if (accion === 'aprobar') ap.aprobar(s.id, motivo.trim())
     if (accion === 'rechazar') ap.rechazar(s.id, motivo.trim())
@@ -170,7 +173,7 @@ export function Decidir({ s, accion, onCerrar }) {
     onCerrar()
   }
   if (confirmar) {
-    return <ConfirmarAccionModal tono={accion === 'aprobar' || accion === 'confirmar' ? 'normal' : 'peligro'} icono={t.Icono} titulo={t.tit} descripcion={efecto(accion, s, ap)} textoConfirmar={t.boton} onCancelar={onCerrar} onConfirmar={hacer} />
+    return <ConfirmarAccionModal tono={accion === 'aprobar' || accion === 'confirmar' ? 'normal' : 'peligro'} icono={t.Icono} titulo={t.tit} descripcion={efecto(accion, s, ap) + muchas} textoConfirmar={t.boton} onCancelar={onCerrar} onConfirmar={hacer} />
   }
   return (
     <Modal titulo={accion === 'rechazar' ? 'Rechazar solicitud' : 'Anular solicitud'} Icono={t.Icono} onCerrar={onCerrar}

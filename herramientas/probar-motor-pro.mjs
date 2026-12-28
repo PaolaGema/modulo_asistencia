@@ -1,3 +1,4 @@
+import { fueraDePlazo, primerDiaPermiso, minutosExtra } from '../src/data/asistenciaPro/solicitudes.js'
 /* Prueba el motor de Asistencia Pro con los 5 casos reales del relevamiento de SALAR (12/12/2026).
    Desde la raíz: node herramientas/probar-motor-pro.mjs — cada línea tiene que dar lo «esperado». */
 import { erroresSemana, horasSemana, horariosParaCambio, valeEn } from '../src/data/asistenciaPro/horarios.js'
@@ -113,3 +114,10 @@ igual('TEF: marcaciones y horario; sin venir, 0', [tiempoTrabajado(jt, false, gm
 igual('TEF: vacación suma, apagado no; permiso de 2 h; nunca pasa lo programado', [tiempoTrabajado(nada, true, gm), tiempoTrabajado(nada, true, { ...gm, sumarVacPermisos: false }), tiempoTrabajado({ ...jt, tefMin: 300 }, true, gm, 120), tiempoTrabajado(jt, true, gm, 120)], [480, 0, 420, 480])
 const h48 = { dias: { 1: [J('08:00', '16:00')], 2: [J('08:00', '16:00')], 3: [J('08:00', '16:00')], 4: [J('08:00', '16:00')], 5: [J('08:00', '16:00')], 6: [J('08:00', '16:00')], 7: [] } }, tope = { horasSemanaHombres: 48, horasSemanaMujeres: 40 }
 igual('tope: 48 h pasa solo para mujeres; sin ficha no se sabe', [avisoSemana(h48, tope), pasanDelTope(h48, [{ id: 1, ficha: { '1.27': 'F · Femenino' } }, { id: 2, ficha: { '1.27': 'M · Masculino' } }, { id: 3 }], tope).map(x => x.id)], ['pasa el tope de 40 h para mujeres', [1]])
+
+/* Plazo para pedir permisos y suma de horas extra (28 dic 2026). */
+const lic = { grupo: 'Licencia' }, tol = { grupo: 'Tolerancia' }, aju = { grupo: 'Ajuste de asistencia' }, g0 = { permisoAntes: 0, permisoDespues: 7 }, g2 = { permisoAntes: 2, permisoDespues: 7 }
+igual('plazo: 7 días después; el octavo, no', [fueraDePlazo(tol, '2026-03-01', g0, '2026-03-08'), fueraDePlazo(tol, '2026-03-01', g0, '2026-03-09')], ['', 'se pide hasta 7 días después de la fecha'])
+igual('plazo: 2 días de anticipación, salvo licencias; corregir marcas, sin plazo', [primerDiaPermiso(tol, g2, '2026-02-27'), primerDiaPermiso(lic, g2, '2026-03-08'), primerDiaPermiso({ id: 'm-nacimiento', grupo: 'Beneficio' }, g2, '2026-03-08'), primerDiaPermiso(aju, g2, '2026-03-08')], ['2026-03-01', '2026-03-01', '2026-03-01', null])
+const ex = (id, estado, desde, minutos, colabId = 1) => ({ id, tipo: 'he', estado, desde, minutos, colabId })
+igual('horas extra del período: aprobadas y pendientes, sin la propia', minutosExtra([ex('a', 'aprobado', '2026-03-02', 60), ex('b', 'pendiente', '2026-03-31', 30), ex('c', 'rechazado', '2026-03-05', 500), ex('d', 'aprobado', '2026-04-01', 500), ex('e', 'aprobado', '2026-03-05', 500, 2), ex('f', 'pendiente', '2026-03-06', 99)], 1, { inicio: '2026-03-01', fin: '2026-03-31' }, 'f'), 90)

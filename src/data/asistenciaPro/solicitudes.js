@@ -8,7 +8,7 @@
    el atraso o el abandono que cubren; una HE aprobada llena la columna «HE aprobada»; un cambio de
    horario reemplaza la programación de esa fecha. */
 
-import { diaSemana, fechasEntre, hmsASeg, sumarDias } from './motor'
+import { diaSemana, fechasEntre, hmsASeg, sumarDias } from './motor.js'
 
 export const TIPOS = {
   permiso: { label: 'Permiso', plural: 'Permisos', ruta: '/asistencia-pro/permisos', tono: 'azul' },
@@ -59,7 +59,8 @@ export const PARAMETROS_SOLICITUDES = {
   recordatorioDias: 3,
   permitirMedioDia: true,
   permitirPorHora: true,
-  diasPrevios: 30,
+  permisoAntes: 0, // con cuántos días de anticipación se pide un permiso (0 = el mismo día)
+  permisoDespues: 7, // hasta cuántos días después de la fecha se puede pedir
   vencimientoProgramacion: 30,
   coefCompensacion: { regular: 1, domingo: 1, feriado: 1 },
   bloquearConHePendientes: true,
@@ -185,3 +186,26 @@ export function solicitudesHistoricas(personas, jefe = 'Juan Pérez Gómez') {
   add('permiso', p(43), 'aprobado', { desde: '2026-08-18', hasta: '2026-08-20', porHora: false, motivoId: 'm-duelo', adjunto: 'certificado.pdf', obs: '' })
   return out
 }
+
+/* EL PLAZO PARA PEDIR PERMISOS (Parámetros › Solicitudes): desde qué fecha se puede pedir, contando desde hoy.
+   Las licencias no necesitan anticipación (nadie avisa una enfermedad); las correcciones de marcación no tienen
+   plazo: van hasta el cierre del mes (null). `g` = parametros.solicitudes. */
+// (nacimiento y matrimonio están en «Beneficio», como en SALAR, pero son licencias)
+const esLicencia = m => m?.grupo === 'Licencia' || ['m-nacimiento', 'm-matrimonio'].includes(m?.id)
+const anticipacion = (motivo, g) => (esLicencia(motivo) ? 0 : Math.max(0, +g.permisoAntes || 0))
+export function primerDiaPermiso(motivo, g, hoy) {
+  if (motivo?.grupo === 'Ajuste de asistencia') return null
+  const antes = anticipacion(motivo, g)
+  return antes ? sumarDias(hoy, antes) : sumarDias(hoy, -Math.max(0, +g.permisoDespues || 0))
+}
+const nDias = n => `${n} ${n === 1 ? 'día' : 'días'}`
+export function fueraDePlazo(motivo, desde, g, hoy) {
+  const primero = primerDiaPermiso(motivo, g, hoy)
+  if (!primero || !desde || desde >= primero) return ''
+  const antes = anticipacion(motivo, g), despues = Math.max(0, +g.permisoDespues || 0)
+  return antes ? `se pide con al menos ${nDias(antes)} de anticipación` : despues ? `se pide hasta ${nDias(despues)} después de la fecha` : 'no se pide después de la fecha'
+}
+
+/* MUCHAS HORAS EXTRA: los minutos pedidos o aprobados de una persona en un período, sin contar `menosId`. */
+export const minutosExtra = (solicitudes, colabId, periodo, menosId) => solicitudes.reduce((t, s) =>
+  (s.tipo === 'he' && s.colabId === colabId && s.id !== menosId && ['pendiente', 'aprobado'].includes(s.estado) && s.desde >= periodo.inicio && s.desde <= periodo.fin ? t + (s.minutos || 0) : t), 0)

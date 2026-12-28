@@ -450,3 +450,16 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - **Qué mirar:** la planilla recibe los minutos ya decididos y no vuelve a aplicar tolerancia. Solo una de las tres formas trae valor.
 - ![Web · Parámetros › Atrasos](public/assets/casos-pro/45-param-atrasos.png)
 - ![Web · Reportes › Resultados por período](public/assets/casos-pro/19-reportes-resultados.png)
+
+### CASO-ASP-33 · El plazo para pedir un permiso y el aviso de horas extra
+
+- **Reglas:** RF‑ASP‑097 a 099
+- **Situación:** **Dado que** la anticipación es de 2 días · **Cuando** alguien pide un permiso hoy, 1 de marzo · **Entonces** lo puede pedir desde el 3; una licencia, desde el 22 de febrero (7 días atrás).
+- **Datos:** `solicitudes: { permisoAntes: 0, permisoDespues: 7 }`; el tope de horas extra es `topeHoras: 16`, de Remuneración.
+- **Calcula:** `primer día = anticipación > 0 y no es licencia ? hoy + anticipación : hoy − permisoDespues`
+  `total = horas extra aprobadas y pendientes del período + las nuevas → avisa si total > tope`
+- **Para probarlo:** `node herramientas/probar-motor-pro.mjs` (líneas «plazo» y «horas extra del período»).
+- **En el código:** `data/asistenciaPro/solicitudes.js (primerDiaPermiso, fueraDePlazo, minutosExtra)`, `hooks/useAvisoHE.js`, `components/layout/PermisoPhone.jsx`.
+- **Qué mirar:** el plazo bloquea al colaborador y a RR.HH. solo le avisa. Corregir una marcación no tiene plazo.
+- ![Web · Parámetros › Solicitudes](public/assets/casos-pro/46-param-plazo.png)
+- ![Web · El aviso al proponer horas extra](public/assets/casos-pro/46-aviso-he.png)

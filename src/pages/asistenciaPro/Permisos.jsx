@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Plus, Pencil, Power, FileText, AlertTriangle, Tags } from 'lucide-react'
 import Desplegable from '../../components/layout/Desplegable'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
-import { nombreMotivo, minutosEntre, diasHabiles } from '../../data/asistenciaPro/solicitudes'
+import { nombreMotivo, minutosEntre, diasHabiles, fueraDePlazo } from '../../data/asistenciaPro/solicitudes'
 import { fmtHHMM, fechasEntre } from '../../data/asistenciaPro/motor'
 import { fmtFecha, hoyPro, nuevoId } from '../../data/asistenciaPro/util'
 import { Cabecera, Carpeta, Pestanas, Modal, Campo, Interruptor, Etiqueta, MenuAcciones, ConfirmarAccionModal, Filtro, TablaPaginada } from './comunes'
@@ -71,6 +71,8 @@ export function RegistrarPermiso({ onCerrar, colabFijo }) {
     return e
   }, [ap, p, m, desde, hasta, fin, porHora, minutos, adjunto, dias, saldoCmp, usaCmp])
   const listo = p && m && !errores.length
+  /* El plazo es para el colaborador: a RR.HH. solo le avisa. */
+  const tarde = m ? fueraDePlazo(m, desde, ap.parametros.solicitudes, hoy) : ''
 
   const opcionesMotivo = ap.motivos.filter(x => x.estado === 'activo').map(x => ({ valor: x.id, etiqueta: nombreMotivo(x) }))
   return (
@@ -104,7 +106,7 @@ export function RegistrarPermiso({ onCerrar, colabFijo }) {
       {confirmar && (
         <ConfirmarAccionModal tono="normal" icono={FileText} zIndex={1100}
           titulo={modo === 'auto' ? '¿Registrar y aprobar el permiso?' : '¿Enviar el permiso a aprobación?'}
-          descripcion={`${m.nombre} para ${p.name}, ${porHora ? `el ${fmtFecha(desde)} de ${horaIni} a ${horaFin}` : `del ${fmtFecha(desde)} al ${fmtFecha(fin)}`}. ${modo === 'auto' ? 'Queda aprobado y justifica esas fechas desde el próximo procesamiento.' : `Lo aprueba ${quienAprueba(ap, 'permiso')}.`}`}
+          descripcion={`${m.nombre} para ${p.name}, ${porHora ? `el ${fmtFecha(desde)} de ${horaIni} a ${horaFin}` : `del ${fmtFecha(desde)} al ${fmtFecha(fin)}`}. ${modo === 'auto' ? 'Queda aprobado y justifica esas fechas desde el próximo procesamiento.' : `Lo aprueba ${quienAprueba(ap, 'permiso')}.`}${tarde && ` Ojo: está fuera de plazo, ${tarde}.`}`}
           textoConfirmar={modo === 'auto' ? 'Sí, aprobar' : 'Sí, enviar'} onCancelar={() => setConfirmar(false)}
           onConfirmar={() => { ap.crearSolicitud({ tipo: 'permiso', colabId: p.id, desde, hasta: fin, porHora, horaIni: porHora ? horaIni : null, horaFin: porHora ? horaFin : null, motivoId, adjunto, obs: obs.trim(), dias }, modo === 'auto'); onCerrar() }} />
       )}

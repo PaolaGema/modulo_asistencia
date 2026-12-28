@@ -172,6 +172,9 @@ export default function Parametros() {
                 </div>
               </section>
             )}
+            <GrupoPago titulo="Aviso por muchas horas extra" desc="Avisa al registrar o aprobar horas extra. No lo impide." sinGuardar={cambios > 0}>
+              <Ajuste titulo="Avisar cuando alguien pase de" desc="Suma las aprobadas y las pendientes del período."><Valor>{Number(pago.topeHoras) ? `${String(pago.topeHoras).replace('.', ',')} h` : 'No avisa'}</Valor></Ajuste>
+            </GrupoPago>
             <GrupoPago titulo="Cuánto se paga cada hora extra" desc="Asistencia Pro cuenta las horas y las separa; la planilla las paga con estos valores." sinGuardar={cambios > 0}>
               <Ajuste titulo="En día normal" desc="De lunes a sábado."><Valor>{veces(pago.factorHE)}</Valor></Ajuste>
               <Ajuste titulo="De noche" desc="La hora extra más el recargo nocturno."><Valor>{deNoche}</Valor></Ajuste>
@@ -243,6 +246,10 @@ export default function Parametros() {
                 </Ajuste>
               ))}
               <Ajuste titulo="Recordatorio al aprobador" ayuda={{"que":"Si una solicitud lleva estos días sin respuesta, se resalta para que no se olvide.","caso":"Ana pide un permiso el lunes. Plazo: 3 días.","si":[["Jueves","Si nadie respondió, aparece resaltada en «Por aprobar»."]]}} desc="Pasado este plazo, la solicitud se marca en «Por aprobar».">{num('solicitudes', 'recordatorioDias', 'días')}</Ajuste>
+            </GrupoAjustes>
+            <GrupoAjustes titulo="Plazo para pedir permisos" desc="Cuándo puede pedirlos el colaborador. RR.HH. puede registrarlos fuera de plazo, con un aviso.">
+              <Ajuste titulo="Anticipación para pedir un permiso" ayuda={{"que":"Cuántos días antes tiene que pedir el permiso. Las licencias (enfermedad, duelo, maternidad) no necesitan anticipación.","caso":"Ana pide permiso el lunes 1. Anticipación: 2 días.","si":[["Para el martes 2","No puede: es muy pronto."],["Desde el miércoles 3","Sí puede pedirlo."]]}} desc="Con 0, se puede pedir para el mismo día. No aplica a licencias.">{num('solicitudes', 'permisoAntes', 'días')}</Ajuste>
+              <Ajuste titulo="Días para pedirlo después" ayuda={{"que":"Hasta cuántos días después de haber faltado se puede pedir el permiso o la licencia. Si se pide anticipación, después de la fecha solo se piden licencias. Corregir una marcación no tiene este plazo: se puede hasta el cierre del mes.","caso":"Luis se enfermó el 1 de marzo. Plazo: 7 días.","si":[["Hasta el 8 de marzo","Puede pedir la licencia."],["Desde el 9","Ya no puede. La registra RR.HH."]]}} desc="Con 0, no se puede pedir después de la fecha.">{num('solicitudes', 'permisoDespues', 'días')}</Ajuste>
             </GrupoAjustes>
             <GrupoAjustes titulo="Permisos y vacaciones" desc="Qué se puede pedir.">
               <Ajuste titulo="Permisos por hora" ayuda={{"que":"Permite pedir permiso por unas horas, no solo por días completos.","caso":"Ana necesita salir de 10:00 a 12:00 para un trámite.","si":[["Prendido","Pide permiso solo por esas 2 horas."],["Apagado","Tiene que pedir el día completo."]]}}>{sw('solicitudes', 'permitirPorHora', 'Permisos por hora')}</Ajuste>

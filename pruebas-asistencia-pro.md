@@ -252,6 +252,12 @@ El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué 
 | QA‑ASP‑189 | Plazo de revisión | Procesar una regional y cerrarla el mismo día | Dice hasta cuándo hay para revisar; la confirmación avisa y deja cerrar | RF‑ASP‑094 |   |
 | QA‑ASP‑190 | Marcar desde lejos | En el celular, marcar › «Demo: probar desde lejos» | «Está fuera de su lugar», con la distancia y el límite de Parámetros; solo «Volver a intentar» y «Cancelar». No queda marca | RF‑ASP‑095 |   |
 | QA‑ASP‑191 | Valor del día | Parámetros › Faltas | «Haber básico ÷ 30» solo se lee; «Cambiar en Remuneración» lleva a donde se cambia | RF‑ASP‑096 |   |
+| QA‑ASP‑192 | Anticipación | Solicitudes › Anticipación: 2. En el celular, pedir un permiso personal | Hoy y mañana no se pueden tocar; dice «Se pide con al menos 2 días de anticipación» | RF‑ASP‑097 |   |
+| QA‑ASP‑193 | Licencia sin anticipación | Con lo anterior, pedir una licencia médica | Se puede desde 7 días atrás | RF‑ASP‑097 |   |
+| QA‑ASP‑194 | Después de la fecha en 0 | Anticipación 0 y «Días para pedirlo después» en 0; pedir un permiso en el celular | Solo desde hoy | RF‑ASP‑097 |   |
+| QA‑ASP‑195 | Mes cerrado | Pedir un permiso para un día de un período cerrado, dentro de los 7 días | El día no se puede tocar | RF‑ASP‑097 |   |
+| QA‑ASP‑196 | RR.HH. fuera de plazo | Permisos › Registrar permiso con fecha de hace 10 días, en un período abierto | La confirmación avisa que está fuera de plazo y deja registrar | RF‑ASP‑098 |   |
+| QA‑ASP‑197 | Muchas horas extra | Proponer 17 h a una persona, o aprobar horas que pasen de 16 en el período | La confirmación dice cuánto suma y que pasa el aviso de 16 h; deja seguir | RF‑ASP‑099 |   |
 | QA‑ASP‑122 | Sin marcas siempre es falta | Un día sin ninguna marca en la tarde, con el interruptor apagado | Igual suma 0,5 de falta | BR‑ASP‑013 |   |
 | QA‑ASP‑123 | Quién aprueba, por tipo | Solicitudes › grupo «Aprobación» | Cinco listas (Permisos, Vacaciones, Horas extra, Trabajos por compensar, Cambios de horario), cada una con Su jefe inmediato, RR.HH. y Su jefe y después RR.HH. | RF‑ASP‑063 · BR‑ASP‑033 |   |
 | QA‑ASP‑124 | Dos aprobaciones | Horas extra en «Su jefe y después RR.HH.», guardar; aprobar una HE pendiente | Sigue Pendiente con «Aprobó su jefe · falta RR.HH.»; la segunda aprobación la deja Aprobada | RF‑ASP‑064 · BR‑ASP‑033 |   |
