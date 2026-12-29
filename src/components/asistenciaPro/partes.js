@@ -6,7 +6,7 @@ import { useSyncExternalStore } from 'react'
    módulo» deja el menú como siempre. Inicio se ve en todas porque resume el mes entero. */
 export const PARTES = [
   { valor: '', etiqueta: 'Todo el módulo' },
-  { valor: '1', etiqueta: 'Parte 1 · La base', rutas: ['horarios', 'grupos', 'programacion', 'marcaciones', 'procesamiento', 'parametros', 'calendario'] },
+  { valor: '1', etiqueta: 'Parte 1 · La base', rutas: ['horarios', 'grupos', 'programacion', 'marcaciones', 'procesamiento', 'parametros', 'calendario', 'marcadores'] },
   { valor: '2', etiqueta: 'Parte 2 · Solicitudes', rutas: ['bandeja', 'permisos', 'vacaciones', 'horas-extra', 'compensaciones', 'cambios'] },
   { valor: '3', etiqueta: 'Parte 3 · Reportes y colaborador', rutas: ['reportes'] },
 ]

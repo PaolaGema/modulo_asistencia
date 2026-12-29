@@ -114,3 +114,28 @@ export function textoPasan(h, personas, g) {
   const nombres = l.slice(0, 2).map(p => p.name).join(l.length === 2 ? ' y ' : ', ') + (l.length > 2 ? ` y ${l.length - 2} más` : '')
   return ` Ojo: con ${String(horasSemana(h)).replace('.', ',')} h por semana, ${l.length === 1 ? 'pasa su tope' : 'pasan su tope'} ${nombres}.`
 }
+
+/* ── CUÁNTAS VECES SE MARCA AL DÍA ──
+   4: entra, sale al descanso, vuelve y sale (dos tramos). 2: solo entra y sale (un tramo; el descanso, si hay, se resta sin marcarlo). */
+const aMin = t => hmsASeg(t) / 60, aHora = m => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.round(m % 60)).padStart(2, '0')}`
+export const marcacionesDe = js => js.length * 2
+/* De noche el descanso caería pasada la medianoche, y dos tramos no pueden cruzarla. */
+export const admiteCuatro = js => js.length === 2 || (js.length === 1 && !!js[0].inicio && !!js[0].fin && js[0].fin > js[0].inicio)
+/* Dos tramos → uno. Lo que duraba el descanso se sigue restando, así las horas de la semana no cambian. */
+export function aDosMarcaciones(js) {
+  if (js.length < 2) return js
+  const [a, b] = js, corte = aMin(b.inicio) - aMin(a.fin), hastaDescanso = aMin(a.fin) - aMin(a.inicio)
+  return [{ ...a, fin: b.fin, ventSalIni: b.ventSalIni, ventSalFin: b.ventSalFin, ventIngFin: Math.min(a.ventIngFin ?? 180, Math.max(VENTANA_MINIMA, hastaDescanso)),
+    valorFalta: Math.min(1, (+a.valorFalta || 0) + (+b.valorFalta || 0)) || 1, descanso: corte > 0 ? { hab: true, min: corte, desde: a.fin, hasta: b.inicio } : { hab: false, min: 0 } }]
+}
+/* Un tramo → dos. El corte es su descanso; si no tenía, de 12:00 a 13:00, o una hora a la mitad si eso no cae dentro. */
+export function aCuatroMarcaciones(js) {
+  if (js.length !== 1 || !admiteCuatro(js)) return js
+  const j = js[0], ini = aMin(j.inicio), fin = aMin(j.fin), d = j.descanso
+  if (fin - ini < 180) return js
+  const largo = d?.hab && d.min > 0 ? d.min : 60
+  let sale = d?.hab && d.desde ? aMin(d.desde) : 720
+  if (sale - ini < 60 || fin - (sale + largo) < 60) sale = Math.round((ini + (fin - ini - largo) / 2) / 30) * 30
+  const parte = { ...j, descanso: { hab: false, min: 0 }, valorFalta: 0.5 }
+  return [{ ...parte, fin: aHora(sale) }, { ...parte, inicio: aHora(sale + largo) }]
+}

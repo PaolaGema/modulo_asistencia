@@ -45,6 +45,13 @@ const espera = ms => new Promise(r => setTimeout(r, ms))
   await ir('/')
 
   await intentar('01-modulos', async () => { await ir('/configuracion/modulos'); await foto(p.locator('main').first(), '01-modulos') })
+  await intentar('48-indicadores', async () => {
+    await ir('/asistencia-pro?ver=indicadores'); await p.waitForSelector('.ind-temas'); await p.setViewportSize({ width: 1440, height: 900 }); await espera(500); await foto(pagina(), '48-indicadores')
+    await p.locator('.ind-tema').nth(3).click(); await p.locator('.ind-escena').evaluate(e => e.scrollIntoView({ block: 'start' })); await espera(400); await foto(pagina(), '48-indicadores-tarde')
+    await p.locator('.ind-barras button').first().click(); await espera(400); await foto(modal(), '48-indicadores-quienes'); await cerrar()
+    const ra = p.locator('.ra'); await ra.scrollIntoViewIfNeeded(); await espera(500); await foto(ra, '48-indicadores-reconocer')
+    await ra.getByRole('button', { name: 'Sin vacaciones' }).click(); await espera(300); await foto(ra, '48-indicadores-vacaciones')
+  })
   await intentar('02-inicio', async () => { await ir('/asistencia-pro'); await foto(pagina(), '02-inicio') })
   await intentar('03-horario', async () => { await ir('/asistencia-pro/horarios/h-adm48'); await foto(pagina(), '03-horario') })
   await intentar('04-programacion', async () => { await ir('/asistencia-pro/programacion'); await foto(pagina(), '04-programacion') })
@@ -55,11 +62,15 @@ const espera = ms => new Promise(r => setTimeout(r, ms))
     await ir(proc)
     if (await boton(/^Procesar$/).count()) { await boton(/^Procesar$/).click(); await espera(300); await foto(modal(), '05-procesar-confirmar'); await boton(/Sí, procesar/).click(); await espera(1200) }
     await foto(pagina(), '05-procesar')
+    await ir(`${proc}&ver=marcaciones`); await foto(pagina(), '49-cierre-marcaciones')
+    if (await boton(/^Completar$/).count()) { await boton(/^Completar$/).click(); await espera(400); await foto(modal(), '49-cierre-completar'); await cerrar() }
+    await ir(proc); await p.locator('.pc-tabla tr.ap-clic').first().click(); await espera(400); await foto(modal(), '49-cierre-descuentos')
+    const diaMes = p.locator('.pc-cal button').first(); if (await diaMes.count()) { await diaMes.click(); await espera(400); await foto(modal(), '49-cierre-dias') } await cerrar()
   })
   await intentar('06-revisar', async () => {
     await ir(proc)
-    await p.locator('tr.ap-clic').first().click(); await espera(1200)
-    await foto(pagina(), '06-revisar')
+    await p.locator('.pc-tabla tr.ap-clic').first().click(); await boton(/Revisar y ajustar/).click(); await espera(1200)
+    await foto(pagina(), '06-revisar'); await boton(/Todos los días/).click(); await espera(300)
     /* Tocar una jornada abre «Ajustar jornada». */
     await p.locator('.ap-pagina tbody tr.ap-clic').nth(2).click(); await espera(400); await foto(modal(), '07-ajustar'); await cerrar()
   })
@@ -68,7 +79,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms))
   await intentar('42-convertir', async () => {
     await ir(proc)
     if (await boton(/^Procesar$/).count()) { await boton(/^Procesar$/).click(); await espera(300); await boton(/Sí, procesar/).click(); await espera(1200) }
-    await p.locator('tr.ap-clic').first().click(); await espera(1200)
+    await ir(proc); await p.locator('.pc-tabla tr.ap-clic').first().click(); await boton(/Revisar y ajustar/).click(); await espera(1200)
     for (let c = 0; c < 30; c++) {
       const filas = p.locator('.ap-pagina tbody tr.ap-clic')
       const n = await filas.count()
@@ -94,7 +105,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms))
   })
   await intentar('08-cerrar', async () => {
     await ir(proc)
-    if (await boton(/Cerrar período/).count()) { await boton(/Cerrar período/).click(); await espera(400); await foto(modal(), '08-cerrar-confirmar'); await p.locator('.pl-modal .pl-btn-save').last().click(); await espera(800) }
+    if (await boton(/Cerrar período/).count()) { await boton(/Cerrar período/).click(); await espera(400); if (await p.locator('.pc-entiendo input').count()) await p.locator('.pc-entiendo input').check(); await foto(modal(), '08-cerrar-confirmar'); await p.locator('.pl-modal .pl-btn-save').last().click(); await espera(800) }
     await foto(pagina(), '08-cerrado')
   })
   /* Enero 2027 en Occidente (diciembre trabajado): la HE pendiente de Andrea no deja procesar. */
@@ -138,6 +149,8 @@ const espera = ms => new Promise(r => setTimeout(r, ms))
   await intentar('17-compensaciones', async () => { await ir('/asistencia-pro/compensaciones'); await foto(pagina(), '17-compensaciones') })
   await intentar('18-cambios', async () => { await ir('/asistencia-pro/cambios'); await foto(pagina(), '18-cambios') })
   await intentar('19-reportes', async () => {
+    await ir('/asistencia-pro/reportes'); await p.waitForSelector('.rk-res', { timeout: 40000 }); await p.locator('.rk-preg button').nth(2).click(); await espera(300); await foto(pagina(), '19-reportes-ranking')
+    await p.locator('.rk-preg button').nth(7).click(); await espera(300); await foto(pagina(), '19-reportes-ranking-puntuales')
     await ir('/asistencia-pro/reportes?ver=atrasos'); await foto(pagina(), '19-reportes-atrasos')
     await ir('/asistencia-pro/reportes?ver=faltantes'); await foto(pagina(), '19-reportes-faltantes')
     await ir('/asistencia-pro/reportes?ver=resultados'); await foto(pagina(), '19-reportes-resultados')
@@ -160,9 +173,13 @@ const espera = ms => new Promise(r => setTimeout(r, ms))
       await p.getByRole('tab', { name: t, exact: true }).click(); await espera(300); await foto(p.locator('.ap-carpeta').first(), `43-param-${n}`)
     }
   })
+  await intentar('47-planilla', async () => {
+    await ir('/asistencia-pro/parametros'); await p.getByRole('tab', { name: 'Planilla', exact: true }).click(); await espera(300)
+    await foto(p.locator('.ap-carpeta').first(), '47-param-planilla')
+  })
   await intentar('46-plazo', async () => {
     await ir('/asistencia-pro/parametros'); await p.getByRole('tab', { name: 'Solicitudes', exact: true }).click(); await espera(300)
-    const g46 = p.locator('.ap-grupo', { hasText: 'Plazo para pedir permisos' }).first(); await g46.scrollIntoViewIfNeeded(); await foto(g46, '46-param-plazo')
+    const g46 = p.locator('.ap-grupo', { hasText: 'Plazo para pedir permisos' }).first(); await g46.getByRole('switch').first().click(); await g46.scrollIntoViewIfNeeded(); await foto(g46, '46-param-plazo')
     await ir('/asistencia-pro/horas-extra'); await boton(/Registrar horas extra/).click(); await espera(300)
     await p.getByRole('tab', { name: 'Proponer al colaborador' }).click()
     await p.getByRole('button', { name: 'Colaborador', exact: true }).click(); await p.getByRole('option').first().click()

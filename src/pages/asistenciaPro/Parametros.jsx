@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { SlidersHorizontal, AlertTriangle, Plus, Trash2 } from 'lucide-react'
+import { SlidersHorizontal, AlertTriangle, Plus, Trash2, ArrowUp, ArrowDown } from 'lucide-react'
 import Desplegable from '../../components/layout/Desplegable'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { useConfigNovedades } from '../remuneracion/useRemuneracion'
 import { RUBROS, factorHENDe, normalizarConfigNovedades } from '../../data/remuneracion/novedades'
 import { errorAtrasos } from '../../data/asistenciaPro/motor'
 import { errorClientes } from '../../data/asistenciaPro/clientes'
+import { columnasDe } from '../../data/asistenciaPro/planilla'
 import { nuevoId } from '../../data/asistenciaPro/util'
 import { Cabecera, Carpeta, Numero, Hora, Ajuste, GrupoAjustes, Interruptor, ConfirmarAccionModal } from './comunes'
 
@@ -35,6 +36,9 @@ function GrupoPago({ titulo, desc, sinGuardar, children }) {
 
 const APRUEBA = [{ valor: 'superior', etiqueta: 'Su jefe inmediato' }, { valor: 'administrador', etiqueta: 'RR.HH.' }, { valor: 'ambos', etiqueta: 'Su jefe y después RR.HH.' }]
 
+const CADA = [{ valor: 0, etiqueta: 'No redondear' }, { valor: 5, etiqueta: 'Cada 5 min' }, { valor: 10, etiqueta: 'Cada 10 min' }, { valor: 15, etiqueta: 'Cada 15 min' }, { valor: 30, etiqueta: 'Cada 30 min' }]
+const HACIA = [{ valor: 'abajo', etiqueta: 'Hacia abajo' }, { valor: 'cercano', etiqueta: 'Al más cercano' }, { valor: 'arriba', etiqueta: 'Hacia arriba' }]
+
 export default function Parametros() {
   const ap = useAsistenciaPro()
   const [vista, setVista] = useState('generales')
@@ -51,7 +55,12 @@ export default function Parametros() {
   const domPierde = b.domingos.pierdeSinLicencia
 
   const clientes = b.clientes.lista
-  const error = errorAtrasos(b.atrasos) || (b.clientes.activo ? errorClientes(clientes) : null)
+  const clasif = b.clasificaciones.lista, nombres = clasif.map(c => c.nombre.trim().toLowerCase())
+  const errorClasif = nombres.some(n => !n) ? 'Escribe el nombre de cada clasificación.' : new Set(nombres).size < nombres.length ? 'Hay dos clasificaciones con el mismo nombre.' : null
+  const columnas = columnasDe(b.planilla.columnas)
+  const ponColumnas = l => pon('planilla', 'columnas', l.map(c => ({ id: c.id, on: c.on })))
+  const mover = (i, d) => { const l = [...columnas]; [l[i], l[i + d]] = [l[i + d], l[i]]; ponColumnas(l) }
+  const error = errorAtrasos(b.atrasos) || (b.clientes.activo ? errorClientes(clientes) : null) || errorClasif
   const ponCliente = (id, campos) => pon('clientes', 'lista', clientes.map(c => (c.id === id ? { ...c, ...campos } : c)))
 
   const pon = (sec, k, v) => setB(x => ({ ...x, [sec]: { ...x[sec], [k]: v } }))
@@ -64,7 +73,7 @@ export default function Parametros() {
     <div className="content-scroll">
       <div className="ap-pagina">
         <Cabecera titulo="Parámetros" sub="Las reglas con las que se calculan faltas, atrasos, horas extra, noche, domingos y feriados." />
-        <Carpeta valor={vista} onCambio={setVista} aria="Sección de parámetros" items={[['generales', 'Generales'], ['faltas', 'Faltas'], ['atrasos', 'Atrasos'], ['he', 'Horas extra'], ['rn', 'Recargo nocturno'], ['domingos', 'Domingos'], ['feriados', 'Feriados'], ['solicitudes', 'Solicitudes']]}>
+        <Carpeta valor={vista} onCambio={setVista} aria="Sección de parámetros" items={[['generales', 'Generales'], ['faltas', 'Faltas'], ['atrasos', 'Atrasos'], ['he', 'Horas extra'], ['rn', 'Recargo nocturno'], ['domingos', 'Domingos'], ['feriados', 'Feriados'], ['solicitudes', 'Solicitudes'], ['planilla', 'Planilla']]}>
 
         {vista === 'generales' && (
           <>
@@ -150,6 +159,25 @@ export default function Parametros() {
               <Ajuste titulo="Horas extra de más que se pueden pedir" ayuda={{"que":"Al registrar horas extra, el sistema compara con lo que muestran las marcaciones. No deja pedir más que eso, salvo este margen. Con 0, no se puede pedir ni un minuto de más.","caso":"Pedro se quedó 1 h 50 min después de su salida, según sus marcaciones. Margen: 10 min.","si":[["Pide 1 h 50 min","Se acepta."],["Pide 2 h","Se acepta: son 10 min de más."],["Pide 2 h 30 min","No se acepta: pasa del margen."]]}} desc="Cuánto más de lo marcado se acepta al pedir horas extra.">{num('generales', 'toleranciaValidacionHE', 'min')}</Ajuste>
               <Ajuste titulo="No procesar con horas extra pendientes" ayuda={{"que":"Obliga a aprobar o rechazar todas las horas extra antes de procesar el mes, para que ninguna quede afuera.","caso":"Quedan 2 horas extra de Pedro sin decidir.","si":[["Prendido","No se puede procesar el mes hasta decidirlas."],["Apagado","Se procesa igual; esas horas quedan pendientes."]]}} desc="Obliga a decidir las HE antes de procesar el período, como en SALAR.">{sw('solicitudes', 'bloquearConHePendientes', 'Bloquear con HE pendientes')}</Ajuste>
             </GrupoAjustes>
+            <GrupoAjustes titulo="Redondeo" desc="Cómo se redondean los minutos de horas extra de cada día.">
+              <Ajuste titulo="Redondear las horas extra" ayuda={{"que":"Lleva los minutos de más de cada día a un múltiplo fijo, antes de sugerirlos o pagarlos.","caso":"Pedro se quedó 1 h 50 min. Redondeo: cada 15 min.","si":[["Hacia abajo","1 h 45 min."],["Al más cercano","1 h 45 min."],["Hacia arriba","2 h."]]}}>{desp('generales', 'redondeoHE', CADA)}</Ajuste>
+              {b.generales.redondeoHE > 0 && <Ajuste hijo titulo="Hacia dónde">{desp('generales', 'redondeoHEModo', HACIA)}</Ajuste>}
+            </GrupoAjustes>
+            <section className="cfg-card ap-grupo">
+              <div className="ap-grupo-cab">
+                <div><p className="ap-grupo-tit">Clasificaciones</p><p className="ap-grupo-desc">De qué tipo son las horas extra. Se elige al registrarlas y es opcional.</p></div>
+                <button type="button" className="pl-btn-new" onClick={() => pon('clasificaciones', 'lista', [...clasif, { id: nuevoId('cla'), nombre: '' }])}><Plus size={15} /> Agregar clasificación</button>
+              </div>
+              <div className="ap-grupo-cuerpo">
+                {!clasif.length && <p className="ap-ajuste-desc" style={{ padding: '14px 0' }}>Todavía no hay clasificaciones: no se pregunta al registrar.</p>}
+                {clasif.map(c => (
+                  <div key={c.id} className="ap-ajuste ap-cliente">
+                    <input className="pl-input" value={c.nombre} autoFocus={!c.nombre} onChange={e => pon('clasificaciones', 'lista', clasif.map(y => (y.id === c.id ? { ...y, nombre: e.target.value } : y)))} placeholder="Nombre de la clasificación" aria-label="Nombre de la clasificación" />
+                    <button type="button" className="ap-cliente-quitar" title="Quitar de la lista" aria-label={`Quitar ${c.nombre || 'clasificación'}`} onClick={() => pon('clasificaciones', 'lista', clasif.filter(y => y.id !== c.id))}><Trash2 size={15} /></button>
+                  </div>
+                ))}
+              </div>
+            </section>
             <GrupoAjustes titulo="Quién asume las horas extra" desc="Cuando se trabaja para un cliente, él puede asumir todas las horas o una parte.">
               <Ajuste titulo="Repartir horas extra con clientes" ayuda={{"que":"Al registrar horas extra aparece la pregunta «¿Quién asume estas horas?»: la empresa, un cliente o los dos. Solo sirve para saber a quién cobrarlas.","caso":"Pedro hace 4 horas extra para un cliente que asume el 60 %.","si":[["Asume el cliente","2 h 24 min."],["Asume la empresa","1 h 36 min."],["A Pedro","Se le pagan sus 4 horas igual."]]}} desc="Al registrar horas extra se elige quién las asume. Al colaborador se le pagan todas igual.">{sw('clientes', 'activo', 'Repartir horas extra con clientes')}</Ajuste>
             </GrupoAjustes>
@@ -198,6 +226,8 @@ export default function Parametros() {
             <Ajuste hijo titulo="Lo que pasa del tope" ayuda={{"que":"Qué se hace con las horas de noche de su horario que superan el tope del día.","caso":"Tope: 7 horas. Pedro trabaja 8 horas de noche.","si":[["Hora extra normal","7 con recargo y 1 como hora extra normal."],["Hora extra de noche","7 con recargo y 1 como hora extra de noche, que se paga más."]]}} desc="Cómo se cuentan las horas de noche que superan el tope.">
               {desp('rn', 'pasaTope', [{ valor: 'extra', etiqueta: 'Hora extra normal' }, { valor: 'noche', etiqueta: 'Hora extra de noche' }])}
             </Ajuste>
+            <Ajuste titulo="Redondear las horas de noche" ayuda={{"que":"Lleva los minutos con recargo nocturno de cada día a un múltiplo fijo.","caso":"Pedro hizo 3 h 50 min de noche. Redondeo: cada 30 min, hacia abajo.","si":[["Resultado","Cuentan 3 h 30 min con recargo."]]}}>{desp('generales', 'redondeoRN', CADA)}</Ajuste>
+            {b.generales.redondeoRN > 0 && <Ajuste hijo titulo="Hacia dónde">{desp('generales', 'redondeoRNModo', HACIA)}</Ajuste>}
           </GrupoAjustes>
           <GrupoPago titulo="Cuánto se paga" desc={`Según el rubro de la empresa: ${rubro}.`} sinGuardar={cambios > 0}>
             <Ajuste titulo="Hora de noche dentro de su horario" desc={`Se agrega a su hora normal.${mujeres}`}><Valor>+ {recargo} %</Valor></Ajuste>
@@ -249,8 +279,19 @@ export default function Parametros() {
               <Ajuste titulo="Recordatorio al aprobador" ayuda={{"que":"Si una solicitud lleva estos días sin respuesta, se resalta para que no se olvide.","caso":"Ana pide un permiso el lunes. Plazo: 3 días.","si":[["Jueves","Si nadie respondió, aparece resaltada en «Por aprobar»."]]}} desc="Pasado este plazo, la solicitud se marca en «Por aprobar».">{num('solicitudes', 'recordatorioDias', 'días')}</Ajuste>
             </GrupoAjustes>
             <GrupoAjustes titulo="Plazo para pedir permisos" desc="Cuándo puede pedirlos el colaborador. RR.HH. puede registrarlos fuera de plazo, con un aviso.">
-              <Ajuste titulo="Anticipación para pedir un permiso" ayuda={{"que":"Cuántos días antes tiene que pedir el permiso. Las licencias (enfermedad, duelo, maternidad) no necesitan anticipación.","caso":"Ana pide permiso el lunes 1. Anticipación: 2 días.","si":[["Para el martes 2","No puede: es muy pronto."],["Desde el miércoles 3","Sí puede pedirlo."]]}} desc="Con 0, se puede pedir para el mismo día. No aplica a licencias.">{num('solicitudes', 'permisoAntes', 'días')}</Ajuste>
-              <Ajuste titulo="Días para pedirlo después" ayuda={{"que":"Hasta cuántos días después de haber faltado se puede pedir el permiso o la licencia. Si se pide anticipación, después de la fecha solo se piden licencias. Corregir una marcación no tiene este plazo: se puede hasta el cierre del mes.","caso":"Luis se enfermó el 1 de marzo. Plazo: 7 días.","si":[["Hasta el 8 de marzo","Puede pedir la licencia."],["Desde el 9","Ya no puede. La registra RR.HH."]]}} desc="Con 0, no se puede pedir después de la fecha.">{num('solicitudes', 'permisoDespues', 'días')}</Ajuste>
+              <Ajuste titulo="Limitar cuándo se piden" desc="Apagado: se pueden pedir hasta que se cierre el período.">{sw('solicitudes', 'restringirPlazo', 'Limitar cuándo se piden')}</Ajuste>
+              {b.solicitudes.restringirPlazo && <Ajuste hijo titulo="Anticipación para pedir un permiso" ayuda={{"que":"Cuántos días antes tiene que pedir el permiso. Las licencias (enfermedad, duelo, maternidad) no necesitan anticipación.","caso":"Ana pide permiso el lunes 1. Anticipación: 2 días.","si":[["Para el martes 2","No puede: es muy pronto."],["Desde el miércoles 3","Sí puede pedirlo."]]}} desc="Con 0, se puede pedir para el mismo día. No aplica a licencias.">{num('solicitudes', 'permisoAntes', 'días')}</Ajuste>}
+              {b.solicitudes.restringirPlazo && <Ajuste hijo titulo="Días para pedirlo después" ayuda={{"que":"Hasta cuántos días después de haber faltado se puede pedir el permiso o la licencia. Si se pide anticipación, después de la fecha solo se piden licencias. Corregir una marcación no tiene este plazo: se puede hasta el cierre del mes.","caso":"Luis se enfermó el 1 de marzo. Plazo: 7 días.","si":[["Hasta el 8 de marzo","Puede pedir la licencia."],["Desde el 9","Ya no puede. La registra RR.HH."]]}} desc="Con 0, no se puede pedir después de la fecha.">{num('solicitudes', 'permisoDespues', 'días')}</Ajuste>}
+            </GrupoAjustes>
+            <GrupoAjustes titulo="Fecha límite del período" desc="Para permisos, correcciones, horas extra y trabajos por compensar. A RR.HH. solo le avisa.">
+              <Ajuste titulo="Poner fecha límite para pedir" ayuda={{"que":"Después de esta fecha, el colaborador ya no puede pedir nada de ese período, aunque siga abierto.","caso":"El período termina el 30 de noviembre. Límite: 3 días.","si":[["Hasta el 3 de diciembre","Puede pedir."],["Desde el 4","Ya no. Lo registra RR.HH."]]}} desc="Apagado: se puede pedir hasta que se cierre el período.">{sw('solicitudes', 'limitePedir', 'Poner fecha límite para pedir')}</Ajuste>
+              {b.solicitudes.limitePedir && <Ajuste hijo titulo="Días después de que termina el período">{num('solicitudes', 'limitePedirDias', 'días')}</Ajuste>}
+              <Ajuste titulo="Poner fecha límite para aprobar" desc="Pasada la fecha, avisa al aprobar. No lo impide.">{sw('solicitudes', 'limiteAprobar', 'Poner fecha límite para aprobar')}</Ajuste>
+              {b.solicitudes.limiteAprobar && <Ajuste hijo titulo="Días después de que termina el período">{num('solicitudes', 'limiteAprobarDias', 'días')}</Ajuste>}
+            </GrupoAjustes>
+            <GrupoAjustes titulo="Documento de la solicitud" desc="La hoja formal que se ve al abrir una solicitud, para imprimir y firmar.">
+              <Ajuste titulo="Título de los permisos"><input className="pl-input ap-texto" value={b.solicitudes.papeletaTitulo} onChange={e => pon('solicitudes', 'papeletaTitulo', e.target.value)} aria-label="Título de la papeleta" /></Ajuste>
+              <Ajuste titulo="Quién firma" desc="Además del colaborador y Recursos Humanos. Vale para todas las solicitudes."><input className="pl-input ap-texto" value={b.solicitudes.papeletaFirma} onChange={e => pon('solicitudes', 'papeletaFirma', e.target.value)} aria-label="Quién firma la papeleta" /></Ajuste>
             </GrupoAjustes>
             <GrupoAjustes titulo="Permisos y vacaciones" desc="Qué se puede pedir.">
               <Ajuste titulo="Permisos por hora" ayuda={{"que":"Permite pedir permiso por unas horas, no solo por días completos.","caso":"Ana necesita salir de 10:00 a 12:00 para un trámite.","si":[["Prendido","Pide permiso solo por esas 2 horas."],["Apagado","Tiene que pedir el día completo."]]}}>{sw('solicitudes', 'permitirPorHora', 'Permisos por hora')}</Ajuste>
@@ -274,6 +315,17 @@ export default function Parametros() {
               </Ajuste>
             </GrupoAjustes>
           </>
+        )}
+        {vista === 'planilla' && (
+          <GrupoAjustes titulo="Columnas del resumen para planilla" desc="Qué lleva el archivo que se baja al cerrar un período, y en qué orden. Los datos del colaborador van siempre primero." contar={false}>
+            {columnas.map((c, i) => (
+              <Ajuste key={c.id} titulo={c.titulo}>
+                <button type="button" className="ap-cliente-quitar" disabled={!i} title="Subir" aria-label={`Subir ${c.titulo}`} onClick={() => mover(i, -1)}><ArrowUp size={15} /></button>
+                <button type="button" className="ap-cliente-quitar" disabled={i === columnas.length - 1} title="Bajar" aria-label={`Bajar ${c.titulo}`} onClick={() => mover(i, 1)}><ArrowDown size={15} /></button>
+                <Interruptor on={c.on} onCambio={v => ponColumnas(columnas.map(y => (y.id === c.id ? { ...y, on: v } : y)))} label={c.titulo} />
+              </Ajuste>
+            ))}
+          </GrupoAjustes>
         )}
         </Carpeta>
 

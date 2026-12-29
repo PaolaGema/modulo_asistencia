@@ -1,13 +1,14 @@
-import { Fragment, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Check, ChevronRight, ArrowRight, Inbox, PartyPopper } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Check, ArrowRight, Inbox, PartyPopper } from 'lucide-react'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { useUser } from '../../context/UserContext'
 import { fmtFecha, fmtDia, fmtCuando, hoyPro, fijoVale } from '../../data/asistenciaPro/util'
 import { TIPOS } from '../../data/asistenciaPro/solicitudes'
 import { diasEsperando } from '../../data/asistenciaPro/textos'
 import Avatar from '../../components/personas/Avatar'
-import { Etiqueta, Filtro, AvanceProceso, TablaPaginada } from './comunes'
+import Indicadores from './Indicadores'
+import { Carpeta, Etiqueta, Filtro, AvanceProceso, TablaPaginada } from './comunes'
 import viaSaludando from '../../assets/imagenes/via_saludando.png'
 import '../../components/asistencia/asistencia.css'
 
@@ -27,7 +28,24 @@ const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`
 /* El avance de una regional en el período: el paso en curso según su estado de proceso. */
 const accionDeEstado = { no_iniciado: 'Procesar', revision: 'Revisar', cerrado: 'Ver resumen' }
 
+/* DOS PESTAÑAS (28 dic 2026): «El mes», lo de siempre, para trabajar el cierre; «Indicadores», para decidir. */
+const PESTANAS = [['mes', 'El mes'], ['indicadores', 'Indicadores']]
 export default function InicioPro() {
+  const [params, setParams] = useSearchParams()
+  const ver = params.get('ver') === 'indicadores' ? 'indicadores' : 'mes'
+  return (
+    <div className="content-scroll at-q">
+      <div className="at-q-barra">
+        <h1 className="pl-title">Inicio</h1>
+      </div>
+      <Carpeta valor={ver} onCambio={k => setParams(k === 'mes' ? {} : { ver: k })} items={PESTANAS} aria="Inicio" className="ap-inicio-mes">
+        {ver === 'mes' ? <ElMes /> : <Indicadores />}
+      </Carpeta>
+    </div>
+  )
+}
+
+function ElMes() {
   const ap = useAsistenciaPro()
   const { currentUser } = useUser()
   const navegar = useNavigate()
@@ -39,8 +57,8 @@ export default function InicioPro() {
 
   const sinHorario = useMemo(() => ap.personas.filter(p => ap.programacionDe(p.id, hoy).origen === null), [ap, hoy])
   const deHoy = useMemo(() => ap.manuales.filter(m => m.cuando?.slice(0, 10) === hoy).length, [ap.manuales, hoy])
-  /* Lo que espera respuesta, el que más espera primero. */
-  const pendientes = useMemo(() => ap.solicitudes.filter(s => s.estado === 'pendiente')
+  /* Lo que espera respuesta, el que más espera primero. Sin las de quien ya no está en la empresa. */
+  const pendientes = useMemo(() => ap.solicitudes.filter(s => s.estado === 'pendiente' && ap.personaPorId.has(s.colabId))
     .map(s => ({ s, p: ap.personaPorId.get(s.colabId), espera: diasEsperando(s) }))
     .sort((a, b) => b.espera - a.espera), [ap.solicitudes, ap.personaPorId])
   const n = ap.regionales.length
@@ -53,7 +71,7 @@ export default function InicioPro() {
   const pasos = [
     { tit: 'Ajustes', dato: `${ap.periodos.length} períodos · ${ap.feriados.fijos.length + ap.feriados.ocasionales.length} feriados`, ir: '/asistencia-pro/parametros' },
     { tit: 'Turnos', dato: sinHorario.length ? `${plural(sinHorario.length, 'colaborador', 'colaboradores')} sin horario` : `${ap.horarios.filter(h => h.estado === 'activo').length} horarios · ${ap.grupos.length} grupos`, ir: sinHorario.length ? '/asistencia-pro/grupos' : '/asistencia-pro/horarios' },
-    { tit: 'Marcaciones', dato: `${ap.marcadores.length} marcadores · ${deHoy} a mano hoy`, ir: '/asistencia-pro/marcaciones' },
+    { tit: 'Marcaciones', dato: `${ap.marcadores.filter(m => m.estado === 'activo').length} marcadores · ${deHoy} a mano hoy`, ir: '/asistencia-pro/marcaciones' },
     { tit: 'Solicitudes', dato: `${pendientes.length} por aprobar`, ir: '/asistencia-pro/bandeja' },
     { tit: 'Cierre del mes', dato: `${cerrados} de ${n} regionales cerradas`, ir: '/asistencia-pro/procesamiento' },
   ]
@@ -79,11 +97,6 @@ export default function InicioPro() {
   const irProceso = r => navegar(`/asistencia-pro/procesamiento?periodo=${periodo.id}&regional=${r.id}`)
 
   return (
-    <div className="content-scroll at-q">
-      <div className="at-q-barra">
-        <h1 className="pl-title">Inicio</h1>
-      </div>
-
       <div className="two-col at-q-cols">
         <div className="at-q-izq">
           <section className="welcome-banner at-q-banner ap-camino-banner">
@@ -203,6 +216,5 @@ export default function InicioPro() {
           </section>
         </aside>
       </div>
-    </div>
   )
 }

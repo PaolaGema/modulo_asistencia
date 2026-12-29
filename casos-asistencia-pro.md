@@ -52,7 +52,7 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - **Situación:** **Dado que** un colaborador está en un grupo · **Cuando** RR.HH. le reprograma un día o se le aprueba un cambio de horario · **Entonces** ese día manda lo reprogramado o el cambio, sobre su horario individual y el del grupo.
 - **Datos:** orden: cambio aprobado › reprogramación › individual › grupo vigente en la fecha.
 - **Calcula:** `programacionDe(colab, fecha) → { horario, origen: cambio | reprogramado | individual | grupo, libre }`
-- **Para probarlo:** Planificar › Programación; tocar una celda › Reprogramar.
+- **Para probarlo:** Planificar › Programación; tocar un día › Reprogramar este día.
 - **En el código:** `context/AsistenciaProContext.jsx › programacionDe()`, `pages/asistenciaPro/Programacion.jsx`.
 - **Qué mirar:** lo reprogramado en violeta; el día libre dice «Libre».
 - ![Web · Programación de la semana](public/assets/casos-pro/04-programacion.png)
@@ -244,7 +244,7 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
   `EFE = CAL (o el ajuste de RR.HH., si lo hay)`
 - **Para probarlo:** Liquidar › Procesamiento › Noviembre 2026 › Occidente › Procesar.
 - **En el código:** `pages/asistenciaPro/Procesamiento.jsx`, `context/AsistenciaProContext.jsx › procesar()` y `resultadoDe()`.
-- **Qué mirar:** «Antes de procesar» con sus marcas verdes; después, las cifras del período.
+- **Qué mirar:** «Antes de procesar» con sus marcas verdes; después, «Cerrar período» con lo que falta a su lado, y la tabla, con los totales en la primera fila.
 - ![Web · Procesar asistencia](public/assets/casos-pro/05-procesar-confirmar.png)
 - ![Web · El período en revisión](public/assets/casos-pro/05-procesar.png)
 - ![Web · Parámetros](public/assets/casos-pro/20-parametros.png)
@@ -281,8 +281,12 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - **Calcula:** `cerrar → resumen congelado { EFE, CAL, HE aprobada, ajustes } por colaborador`
   `fechaCerrada(fecha, regional) → registrar, anular, reprogramar, pedir y ajustar: apagados`
 - **Para probarlo:** Procesamiento › Cerrar período; después, Resumen para planilla y Reabrir.
-- **En el código:** `pages/asistenciaPro/Procesamiento.jsx › confirmarCierre`, `context/AsistenciaProContext.jsx › cerrar()` y `fechaCerrada()`.
+- **En el código:** `pages/asistenciaPro/TablaCierre.jsx`, `Procesamiento.jsx › confirmarCierre`, `context/AsistenciaProContext.jsx › cerrar()` y `fechaCerrada()`.
 - **Qué mirar:** «Cerrado por Juan Pérez Gómez el…» y los botones Historial, Resumen para planilla y Reabrir.
+- ![Web · Completar una marcación](public/assets/casos-pro/49-cierre-completar.png)
+- ![Web · Por qué se le descuenta](public/assets/casos-pro/49-cierre-descuentos.png)
+- ![Web · Un día elegido en su mes](public/assets/casos-pro/49-cierre-dias.png)
+- ![Web · Marcaciones por revisar](public/assets/casos-pro/49-cierre-marcaciones.png)
 - ![Web · Cerrar período](public/assets/casos-pro/08-cerrar-confirmar.png)
 - ![Web · Período cerrado](public/assets/casos-pro/08-cerrado.png)
 
@@ -296,6 +300,9 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - **Para probarlo:** Liquidar › Reportes.
 - **En el código:** `pages/asistenciaPro/Reportes.jsx`.
 - **Qué mirar:** el filtro de fechas (últimos 7, últimos 30, un período o un rango) y «Exportar».
+- **Ranking:** **Dado que** gerencia pide los colaboradores que más faltaron en el año · **Cuando** RR.HH. abre Reportes y toca «Quiénes faltan más sin permiso» · **Entonces** ve el promedio de cada área y la lista de más a menos, la filtra por sexo o edad y la baja en PDF. En el código: `pages/asistenciaPro/Ranking.jsx`.
+- ![Web · Reportes › Ranking · Quiénes faltan más](public/assets/casos-pro/19-reportes-ranking.png)
+- ![Web · Reportes › Ranking · Quiénes son más puntuales](public/assets/casos-pro/19-reportes-ranking-puntuales.png)
 - ![Web · Reportes › Atrasos](public/assets/casos-pro/19-reportes-atrasos.png)
 - ![Web · Reportes › Marcaciones faltantes](public/assets/casos-pro/19-reportes-faltantes.png)
 - ![Web · Reportes › Resultados por período](public/assets/casos-pro/19-reportes-resultados.png)
@@ -454,8 +461,8 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 ### CASO-ASP-33 · El plazo para pedir un permiso y el aviso de horas extra
 
 - **Reglas:** RF‑ASP‑097 a 099
-- **Situación:** **Dado que** la anticipación es de 2 días · **Cuando** alguien pide un permiso hoy, 1 de marzo · **Entonces** lo puede pedir desde el 3; una licencia, desde el 22 de febrero (7 días atrás).
-- **Datos:** `solicitudes: { permisoAntes: 0, permisoDespues: 7 }`; el tope de horas extra es `topeHoras: 16`, de Remuneración.
+- **Situación:** **Dado que** el límite está prendido y la anticipación es de 2 días · **Cuando** alguien pide un permiso hoy, 1 de marzo · **Entonces** lo puede pedir desde el 3; una licencia, desde el 22 de febrero (7 días atrás).
+- **Datos:** `solicitudes: { restringirPlazo: false (apagado: sin plazo), permisoAntes: 0, permisoDespues: 7 }`; el tope de horas extra es `topeHoras: 16`, de Remuneración.
 - **Calcula:** `primer día = anticipación > 0 y no es licencia ? hoy + anticipación : hoy − permisoDespues`
   `total = horas extra aprobadas y pendientes del período + las nuevas → avisa si total > tope`
 - **Para probarlo:** `node herramientas/probar-motor-pro.mjs` (líneas «plazo» y «horas extra del período»).
@@ -463,3 +470,33 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - **Qué mirar:** el plazo bloquea al colaborador y a RR.HH. solo le avisa. Corregir una marcación no tiene plazo.
 - ![Web · Parámetros › Solicitudes](public/assets/casos-pro/46-param-plazo.png)
 - ![Web · El aviso al proponer horas extra](public/assets/casos-pro/46-aviso-he.png)
+
+### CASO-ASP-34 · El resumen para planilla con las columnas elegidas
+
+- **Reglas:** RF‑ASP‑105, 108
+- **Situación:** **Dado que** la empresa apagó una columna y subió otra · **Cuando** baja el resumen de una regional cerrada · **Entonces** el archivo trae solo las prendidas, en ese orden, después de los datos del colaborador.
+- **Datos:** `planilla: { columnas: [{ id, on }] }`; vacía = las 19 de fábrica. Una columna nueva se agrega al final, prendida.
+- **Para probarlo:** Parámetros › Planilla y Procesamiento › «Resumen para planilla».
+- **En el código:** `data/asistenciaPro/planilla.js (COLUMNAS_PLANILLA, columnasDe, filasPlanilla)`.
+- **Qué mirar:** solo cambia el archivo; Remuneración no se toca.
+- ![Web · Parámetros › Planilla](public/assets/casos-pro/47-param-planilla.png)
+
+### CASO-ASP-35 · El tablero de Indicadores
+
+- **Reglas:** RF‑ASP‑116 a 124, 137 y 138
+- **Situación:** **Dado que** alguien faltó un día sin permiso, estuvo un día de baja y un día con permiso sin goce, en una semana con una vacación y un feriado · **Cuando** RR.HH. abre Indicadores · **Entonces** su ausentismo es 3 días de 4 (75 %): la vacación y el feriado no son días que debía trabajar.
+- **Datos:** sale de `resultadoDe` (EFE), de las solicitudes aprobadas y de `remuneracion_bajas_medicas` (solo se lee). La demo trae bajas y permisos de ejemplo de enero de 2025 a diciembre de 2026; el sexo y la edad de los colaboradores de muestra que no los tienen en la ficha también son de ejemplo. A los 93 inventados de la empresa grande se les pone una foto de muestra (`fotosEjemplo.js`); a alguien real sin foto se le ven las iniciales.
+- **Calcula:** `ausentismo % = (faltas sin permiso + bajas + permisos) ÷ días que debía trabajar × 100`
+  `llegadas tarde = por cada 100 días que debía trabajar · horas de más = por colaborador al mes`
+  `un día de baja en Pro y en Remuneración = 1 día`
+  `puntualidad % = días que vino y llegó a tiempo ÷ (días que debía trabajar − bajas − permisos) × 100`
+  `racha = días seguidos sin atraso ni falta, desde el último del período hacia atrás; bajas y permisos no la cortan ni suman`
+  `sin vacaciones = año cumplido, saldo mayor que 0 y ninguna vacación en los últimos 12 meses`
+- **Para probarlo:** `node herramientas/probar-motor-pro.mjs` (líneas «indicadores», «reconocer» y «atender»); en pantalla, Inicio › Indicadores.
+- **En el código:** `data/asistenciaPro/indicadores.js (hechosDe, sumar, tasa, hallazgos, losMejores, noSalio)`, `pages/asistenciaPro/Indicadores.jsx`, `ReconocerAtender.jsx`.
+- **Qué mirar:** al abrir solo se calcula el mes en curso y, después, el anterior para comparar; cada mes se calcula una vez y se guarda mientras no cambien los datos; los filtros no recalculan. Los hallazgos no señalan sexo, edad ni grupos de menos de 5.
+- ![Web · Inicio › Indicadores](public/assets/casos-pro/48-indicadores.png)
+- ![Web · Indicadores por llegadas tarde](public/assets/casos-pro/48-indicadores-tarde.png)
+- ![Web · Quiénes son](public/assets/casos-pro/48-indicadores-quienes.png)
+- ![Web · Para reconocer y Para atender](public/assets/casos-pro/48-indicadores-reconocer.png)
+- ![Web · Sin vacaciones](public/assets/casos-pro/48-indicadores-vacaciones.png)

@@ -36,12 +36,11 @@ export const PARAMETROS_FABRICA = {
     sumarVacPermisos: true,
     // Revisión
     diasLimiteRevision: 1,
-    colaboradorVe: { programado: true, efectivo: true, he: true },
     // Marcación virtual
     // (17 dic 2026) «Días previos visibles» de SALAR no se replica: el colaborador ve todo su historial.
     virtualDistancia: 50,
-    // Importación a planilla
-    planilla: { faltas: true, atrasos: true, he: true, rn: true },
+    // Redondeo de horas extra y recargo nocturno: cada cuántos minutos (0 = no) y hacia dónde
+    redondeoHE: 0, redondeoHEModo: 'abajo', redondeoRN: 0, redondeoRNModo: 'abajo',
   },
   faltas: {
     multSinLicencia: { regular: 1, domingo: 1, feriado: 1 }, // sin el dominical: ese va aparte, en `domingos`
@@ -65,6 +64,10 @@ export const PARAMETROS_FABRICA = {
   feriados: { cuentaTrabajado: true },
   // Quién asume las horas extra: los clientes con los que se reparten y su parte de siempre.
   clientes: { activo: true, lista: CLIENTES_DEMO },
+  // Para qué fueron las horas extra: una lista para elegir al registrarlas. Vacía, no se pregunta (en SALAR solo está «No especificado»).
+  clasificaciones: { lista: [] },
+  // Las columnas del resumen para planilla, en orden (planilla.js); vacía = las de fábrica.
+  planilla: { columnas: [] },
 }
 
 /* LOS HORARIOS DE EJEMPLO. El administrativo es el del caso verificado (48 h: L–V 08:00–12:00 y

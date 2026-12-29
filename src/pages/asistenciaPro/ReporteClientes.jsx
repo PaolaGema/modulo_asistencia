@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
-import { ChevronRight, Download, Handshake } from 'lucide-react'
+import { ChevronRight, Handshake } from 'lucide-react'
 import SelectorFecha from '../../components/layout/SelectorFecha'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { fmtHHMM, sumarDias } from '../../data/asistenciaPro/motor'
-import { fmtFecha, descargarCsv, hoyPro } from '../../data/asistenciaPro/util'
+import { fmtFecha, hoyPro, coincide } from '../../data/asistenciaPro/util'
 import { horasDeClientes, totalDeClientes, nombreCliente, fmtPct } from '../../data/asistenciaPro/clientes'
+import BotonExportar from './BotonExportar'
 import { Buscador, Filtro, PersonaCelda, TablaPaginada, Vacio } from './comunes'
 
 /* REPORTES › POR CLIENTE. Todas: cuánto asume cada cliente. Con uno elegido (o al tocar su fila), el detalle
@@ -22,17 +23,20 @@ export default function ReporteClientes({ rango: r }) {
     return horasDeClientes(res, ap.solicitudes, r.desde, r.hasta).map(f => ({ ...f, nombre: nombreCliente(f.parte, lista) })).sort((a, b) => a.fecha.localeCompare(b.fecha))
   }, [ap, r.desde, r.hasta, lista])
   const nombres = [...new Map([...lista.map(c => [c.id, c.nombre]), ...lineas.map(f => [f.parte.clienteId, f.nombre])])]
-  const visibles = lineas.filter(f => (!cliente || f.parte.clienteId === cliente) && `${f.p.name} ${f.p.codigo}`.toLowerCase().includes(busca.toLowerCase()))
+  const visibles = lineas.filter(f => (!cliente || f.parte.clienteId === cliente) && coincide(`${f.p.name} ${f.p.codigo}`, busca))
   /* La columna de los otros clientes, solo si hay horas repartidas entre varios. */
   const varios = visibles.some(f => f.otros > 0)
   const grupos = nombres.map(([id, nombre]) => ({ id, nombre, fs: visibles.filter(f => f.parte.clienteId === id) })).filter(g => g.fs.length).map(g => ({ ...g, t: totalDeClientes(g.fs) })).sort((a, b) => b.t.cliente - a.t.cliente)
   const total = totalDeClientes(visibles)
   const filas = cliente ? visibles : grupos
-  const exportar = () => descargarCsv(`asistencia-pro-horas-por-cliente-${r.desde}-a-${r.hasta}.csv`, [
-    [`Horas extra por cliente · ${fmtFecha(r.desde)} a ${fmtFecha(r.hasta)}`],
-    ['Cliente', 'Código', 'Colaborador', 'Fecha', 'Horas extra', 'Parte del cliente', 'Asume el cliente', 'Asumen otros clientes', 'Asume la empresa', 'Para qué fueron'],
-    ...visibles.map(f => [f.nombre, f.p.codigo, f.p.name, fmtFecha(f.fecha), fmtHHMM(f.minutos), fmtPct(f.parte.pct), fmtHHMM(f.cliente), fmtHHMM(f.otros), fmtHHMM(f.empresa), f.obs || '']),
-  ])
+  const reporte = () => ({
+    archivo: `asistencia-pro-horas-por-cliente-${r.desde}-a-${r.hasta}`, titulo: 'Horas extra por cliente',
+    detalle: [`${fmtFecha(r.desde)} a ${fmtFecha(r.hasta)}`, cliente && nombres.find(([id]) => id === cliente)?.[1], busca && `«${busca}»`].filter(Boolean).join(' · '),
+    cols: ['Cliente', 'Código', 'Colaborador', 'Fecha', 'Horas extra', 'Parte del cliente', 'Asume el cliente', 'Asumen otros clientes', 'Asume la empresa', 'Para qué fueron'],
+    filas: visibles.map(f => [f.nombre, f.p.codigo, f.p.name, fmtFecha(f.fecha), fmtHHMM(f.minutos), fmtPct(f.parte.pct), fmtHHMM(f.cliente), fmtHHMM(f.otros), fmtHHMM(f.empresa), f.obs || '']),
+    // Las horas compartidas entre varios clientes se cuentan una sola vez en el total.
+    total: ['Total', '', '', '', fmtHHMM(total.minutos), '', fmtHHMM(total.cliente), '', fmtHHMM(total.empresa), ''],
+  })
   const cero = n => <td className={`num${n ? '' : ' ap-cero'}`}>{fmtHHMM(n)}</td>
   const cifras = f => <><td className="num">{fmtHHMM(f.minutos)}</td><td className="num"><strong>{fmtHHMM(f.cliente)}</strong></td>{varios && (f === total && !cliente ? <td /> : cero(f.otros))}{cero(f.empresa)}</>
   return (
@@ -43,7 +47,7 @@ export default function ReporteClientes({ rango: r }) {
         <Filtro valor={r.atajo} onCambio={r.elegir} ph="Fechas" ancho={190} opciones={r.opciones} />
         <div className="dc-filtro" style={{ width: 132 }}><SelectorFecha valor={r.desde} max={r.hasta} onCambio={r.setDesde} ariaLabel="Desde" obligatorio /></div>
         <div className="dc-filtro" style={{ width: 132 }}><SelectorFecha valor={r.hasta} min={r.desde} max={sumarDias(hoyPro(), -1)} onCambio={r.setHasta} ariaLabel="Hasta" obligatorio /></div>
-        <div className="ap-barra-der"><button type="button" className="pl-btn-new" disabled={!visibles.length} onClick={exportar}><Download size={14} /> Exportar a Excel</button></div>
+        <div className="ap-barra-der"><BotonExportar disabled={!visibles.length} reporte={reporte} /></div>
       </div>
       <p className="ap-resultado">Horas extra que se pagan y asume un cliente, del {fmtFecha(r.desde)} al {fmtFecha(r.hasta)}. Las que asume solo la empresa no salen aquí.{varios && !cliente && ' Las que comparten varios clientes se cuentan una sola vez en el total.'}</p>
       <TablaPaginada lista={filas} clave={[busca, cliente, r.desde, r.hasta].join('|')} nombre={cliente ? 'registros' : 'clientes'} nombreUno={cliente ? 'registro' : 'cliente'}

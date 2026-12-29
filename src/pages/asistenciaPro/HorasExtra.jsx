@@ -5,11 +5,11 @@ import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { fmtHHMM, sumarDias, procesarDia, horaDeTs } from '../../data/asistenciaPro/motor'
 import { fmtFecha, hoyPro } from '../../data/asistenciaPro/util'
 import { Cabecera, Modal, Campo, ConfirmarAccionModal, Pestanas, Hora } from './comunes'
-import { ListaSolicitudes, ModoEnvio } from './solicitudesComunes'
+import { ListaSolicitudes, ModoEnvio, CampoClasificacion } from './solicitudesComunes'
 import QuienAsume from './QuienAsume'
 import { ASUME_EMPRESA, asumeDe, asumeListo, textoAsume } from '../../data/asistenciaPro/clientes'
 import SelectorFecha from '../../components/layout/SelectorFecha'
-import { quienAprueba } from '../../data/asistenciaPro/textos'
+import { quienAprueba, avisoLimite } from '../../data/asistenciaPro/textos'
 import { useAvisoHE } from '../../hooks/useAvisoHE'
 
 /* ── ASISTENCIA PRO › HORAS EXTRA ──────────────────────────────────────────────────────────────
@@ -46,6 +46,7 @@ function RegistrarHE({ onCerrar }) {
   const [hIni, setHIni] = useState('18:00')
   const [hFin, setHFin] = useState('20:00')
   const [asume, setAsume] = useState(ASUME_EMPRESA)
+  const [clasif, setClasif] = useState('')
   const [confirmar, setConfirmar] = useState(false)
   const p = ap.personaPorId.get(colabId)
   const proponer = cuando === 'antes'
@@ -70,9 +71,9 @@ function RegistrarHE({ onCerrar }) {
   if (p && ap.fechaCerrada(fecha, p.regionalId)) errores.push('Esa fecha cae en un período cerrado.')
   if (p && ap.solicitudes.some(s => s.tipo === 'he' && s.colabId === p.id && s.desde === fecha && ['pendiente', 'aprobado', 'propuesta'].includes(s.estado))) errores.push('Ya hay horas extra pedidas o propuestas para ese día.')
   const avisoHE = useAvisoHE()
-  const muchas = p ? avisoHE(p.id, fecha, proponer ? minProp : min) : ''
+  const muchas = p ? avisoHE(p.id, fecha, proponer ? minProp : min) + avisoLimite(ap, fecha) : ''
   const reparto = asumeDe(asume, ap.parametros.clientes.lista)
-  const conReparto = reparto ? { asume: reparto } : {}
+  const conReparto = { ...(reparto ? { asume: reparto } : {}), ...(clasif ? { clasif } : {}) }
   const listo = asumeListo(asume) && (proponer ? p && minProp > 0 && obs.trim().length >= 4 && !errores.length : p && sug && min > 0 && !errores.length)
   const boton = proponer ? 'Proponer' : modo === 'auto' ? 'Registrar y aprobar' : 'Enviar a aprobación'
   const elegir = v => { setCuando(v); setFecha(v === 'antes' ? hoyPro() : sumarDias(hoyPro(), -1)); setEfectivas('') }
@@ -107,6 +108,7 @@ function RegistrarHE({ onCerrar }) {
         </>
       )}
       {ap.parametros.clientes.activo && <QuienAsume valor={asume} onCambio={setAsume} minutos={proponer ? minProp : min} />}
+      <CampoClasificacion valor={clasif} onCambio={setClasif} />
       <div className="ap-form" style={{ marginTop: 12 }}>
         <Campo label={proponer ? 'Para qué' : 'Para qué fueron'}><textarea className="pl-input ap-textarea" value={obs} onChange={e => setObs(e.target.value)} placeholder="Cierre de inventario, entrega de pedidos…" /></Campo>
       </div>

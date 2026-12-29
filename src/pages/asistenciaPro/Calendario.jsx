@@ -3,7 +3,7 @@ import { Plus, Trash2, CalendarDays, PartyPopper, ChevronDown } from 'lucide-rea
 import { useNavigate } from 'react-router-dom'
 import Desplegable from '../../components/layout/Desplegable'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
-import { fmtFecha, fmtDia, fmtCuando, nuevoId, hoyPro, fijoVale, claveFijo } from '../../data/asistenciaPro/util'
+import { fmtFecha, fmtDia, fmtCuando, nuevoId, hoyPro, fijoVale, claveFijo, coincide } from '../../data/asistenciaPro/util'
 import { periodoDeMes } from '../../data/asistenciaPro/semilla'
 import SelectorFecha from '../../components/layout/SelectorFecha'
 import { Cabecera, Carpeta, Modal, Campo, Etiqueta, MenuAcciones, EstadoProceso, AvanceProceso, Buscador, Filtro, ConfirmarAccionModal, Paginacion, TablaPaginada } from './comunes'
@@ -52,7 +52,7 @@ function Periodos() {
   const estados = p => ap.regionales.map(r => ap.procesoDe(p.id, r.id).estado)
   const anios = [...new Set(orden.map(p => p.id.slice(0, 4)))]
   const filas = elegido ? ap.regionales.map(r => ({ r, pr: ap.procesoDe(elegido.id, r.id) })) : []
-    const visibles = filas.filter(f => (!filtro || f.pr.estado === filtro) && f.r.nombre.toLowerCase().includes(busca.trim().toLowerCase()))
+    const visibles = filas.filter(f => (!filtro || f.pr.estado === filtro) && coincide(f.r.nombre, busca))
   const ESTADOS = [['', 'Todos los estados'], ['cerrado', 'Cerradas'], ['revision', 'En revisión'], ['no_iniciado', 'Sin procesar']]
   return (
     <>
@@ -184,7 +184,7 @@ function Feriados() {
   ].sort((a, b) => a.fecha.localeCompare(b.fecha))
   const TIPOS = [['', 'Todos los tipos'], ['fijos', 'Todos los años'], ['ocasionales', 'Ocasionales']]
   const deAlcance = x => !alcance || (alcance === 'nacional' ? !x.f.regionales?.length : !!x.f.regionales?.includes(alcance))
-  const visibles = filas.filter(x => (!tipo || x.fijo === (tipo === 'fijos')) && deAlcance(x) && x.f.nombre.toLowerCase().includes(busca.trim().toLowerCase()))
+  const visibles = filas.filter(x => (!tipo || x.fijo === (tipo === 'fijos')) && deAlcance(x) && coincide(x.f.nombre, busca))
   const hoy = hoyPro()
   const iProximo = anio === actual ? visibles.findIndex(x => x.fecha >= hoy) : -1
   const pagina = paginaElegida ?? (iProximo > 0 ? Math.floor(iProximo / POR_PAGINA_FER) + 1 : 1)

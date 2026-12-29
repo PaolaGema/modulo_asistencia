@@ -35,11 +35,11 @@ Asistencia Pro lleva la asistencia *del horario a la planilla*: lo que cada cola
 | roles con su vista | 2 |
 | pasos de la cadena | 5 |
 | reglas de negocio | 38 |
-| requisitos funcionales | 102 |
+| requisitos funcionales | 115 |
 | historias de usuario | 14 |
-| pruebas para QA (documento aparte) | 201 |
-| casos para desarrollo (documento aparte) | 33 |
-| pantallas | 24 |
+| pruebas para QA (documento aparte) | 220 |
+| casos para desarrollo (documento aparte) | 34 |
+| pantallas | 25 |
 
 > **El módulo, de un vistazo.** Asistencia Pro es una cadena de cinco pasos. **Configurar**: las reglas de la empresa (faltas, atrasos, recargo nocturno), los períodos y los feriados. **Planificar**: los horarios —cada día con una o dos jornadas, H1 y H2—, los grupos que comparten horario y la programación de cada día. **Capturar**: las marcaciones, que entran por el biométrico, el marcador virtual (la app), el registro manual o un Excel, y nunca se borran: se anulan con motivo. **Justificar**: permisos, vacaciones, horas extra, trabajos por compensar y cambios de horario, todos con el mismo modelo de solicitud y una sola bandeja «Por aprobar». **Liquidar**: se procesa por período y regional, RR.HH. revisa cada jornada con lo que calculó el motor (**CAL**) al lado de lo que va a planilla (**EFE**), cierra y baja el resumen para planilla. El colaborador marca y pide desde Mi espacio, en el teléfono y en la web.
 
@@ -173,22 +173,47 @@ Al cerrar un período, su **resumen para planilla** (faltas, dominical perdido, 
 
 ### Para Recursos Humanos
 
-Las pantallas del menú de Asistencia Pro: Inicio; Planificar (Horarios, Grupos y asignación, Programación); Capturar (Marcaciones); Justificar (Por aprobar, Permisos, Vacaciones, Horas extra, Trabajos por compensar, Cambios de horario); Liquidar (Procesamiento, Reportes); y Configurar (Parámetros, Períodos y feriados).
+Las pantallas del menú de Asistencia Pro: Inicio; Planificar (Horarios, Grupos y asignación, Programación); Capturar (Marcaciones); Justificar (Por aprobar, Permisos, Vacaciones, Horas extra, Trabajos por compensar, Cambios de horario); Liquidar (Procesamiento, Reportes); y Configurar (Parámetros, Períodos y feriados, Puntos de marcación).
 
 ### 3.1 Inicio
 
-La cadena entera en una mirada: cinco tarjetas —Configurar, Planificar, Capturar, Justificar y Liquidar—, cada una con su cifra (períodos y feriados; horarios y grupos; marcadores y registradas a mano hoy; solicitudes por aprobar; regionales cerradas) y que lleva a su pantalla. Debajo, **Procesamiento por regional** del período elegido, con fechas, colaboradores, estado y último movimiento.
+Dos pestañas: **El mes**, para trabajar el cierre, e **Indicadores**, para decidir.
+
+**El mes.** En el banner, los cinco pasos del mes (Ajustes, Turnos, Marcaciones, Solicitudes y Cierre del mes), cada uno con su cifra y el enlace a su pantalla; el que toca va resaltado. Debajo, **Procesamiento por regional** del período elegido; a la derecha, las solicitudes por aprobar y los próximos feriados.
+
+**Indicadores.** Un tablero para decidir. Arriba va **a quién reconocer y a quién atender**; debajo, los seis temas en una fila, para ver **uno a la vez**, cada uno con su cifra (Ausentismo, Faltas sin permiso, Bajas médicas, Llegadas tarde, Horas de más y Vacaciones sin tomar): el que se toca pone su color en toda la pantalla. **Al abrir muestra solo el mes en curso, hasta ayer**; los demás meses se calculan recién cuando se eligen, para que abra rápido. **Los filtros** mandan en todo: período (el mes en curso, uno terminado, o los últimos 3, 6 o 12), regional, área, sexo, edad y antigüedad, y en «Más filtros», sucursal y cargo; cada opción dice a cuántos colaboradores llega. **Tocar** una barra, una celda, las fotos o el aviso muestra quiénes son, y desde ahí «Ver solo este grupo» filtra todo.
+
+Arriba, **la noticia**: Vía cuenta qué mejoró y qué empeoró frente al período anterior, y el botón lleva a ese tema. Se compara en proporción a los días que debían trabajar, así que tener más colaboradores no es noticia; hace falta un cambio de 5 % o más. El mes en curso, que está a medias, se compara en porcentaje. Debajo de los temas, la cifra en grande con las fechas que cuenta y su curva: un mes se ve día por día (sin los domingos y feriados en que casi nadie trabaja); con varios meses, mes a mes, y tocar uno lo pone como período. «Ver 12 meses» está al pie. Las vacaciones sin tomar siempre se ven por mes y quiénes suman más. Debajo del gráfico, en una franja, **el aviso** con lo que conviene saber de ese tema.
+
+El detalle va en cuatro vistas: **Dónde y quiénes** (compara grupos por el dato que se elija, con el promedio marcado, y muestra a los seis primeros); **Cómo se reparte** (por qué faltaron, cuántas horas están aprobadas o cuántos colaboradores hay en cada tramo; y qué día de la semana, o quiénes salen pronto si el tema es Vacaciones); **Cruzar dos datos** (por ejemplo, área por antigüedad); y **Todos los colaboradores**, que se ordena por cualquier columna, muestra grupos a seguir y se descarga con los filtros puestos. Tocar a alguien muestra sus 12 meses.
+
+**Para reconocer y Para atender.** Debajo de la noticia van dos tarjetas para decidir con nombres; siguen el período y los filtros, no el tema elegido. **Para reconocer**: el podio de los **Más puntuales** o de **Mejor asistencia**, y los colaboradores con más días seguidos sin atrasos ni faltas. **Para atender**: quiénes tienen más **Faltas** sin permiso, más **Llegadas tarde** o están **Sin vacaciones**, con el promedio marcado. «Ver a todos» abre la lista completa, y tocar a alguien muestra sus 12 meses. Las bajas y los permisos no bajan el puntaje ni cortan la racha; faltar sin permiso sí. Entra al podio quien debía venir al menos la mitad de los días del que más debía venir; si empatan, va primero la racha más larga, y si siguen iguales comparten el puesto. **Sin vacaciones** es quien cumplió el año, tiene días sin tomar y no salió en los últimos 12 meses: dice cuándo salió por última vez o, si ya tiene fecha, cuándo sale. Es a hoy, sin importar el período.
+
+**Qué se cuenta.** Ausentismo = faltas sin permiso + bajas médicas + permisos de día completo, sobre los días que debía trabajar. Las vacaciones y los feriados no entran. Las bajas salen de los permisos de Asistencia Pro y de Remuneración › Bajas médicas; un día que está en las dos se cuenta una vez. Las horas de más son las de las marcaciones, aprobadas o no. El saldo de vacaciones es el de hoy. Los rangos de 3, 6 y 12 meses usan solo meses terminados. «Faltaron tres meses seguidos» se avisa al elegir uno de esos rangos.
 
 | Código | Requisito | Prioridad | Criterio |
 | --- | --- | --- | --- |
-| RF‑ASP‑001 | Cada paso de la cadena lleva a su pantalla y muestra su cifra | Oblig. | «10 por aprobar» lleva a Por aprobar |
+| RF‑ASP‑001 | Cada paso del mes lleva a su pantalla y muestra su cifra | Oblig. | «10 por aprobar» lleva a Por aprobar |
 | RF‑ASP‑002 | El estado de cada regional en el período elegido | Oblig. | Al cambiar de período, cambian los estados |
+| RF‑ASP‑116 | Ver ausentismo, faltas, bajas médicas, llegadas tarde, horas de más y vacaciones, comparados con el período anterior | Oblig. | Tocar una cifra cambia el tema de todos los gráficos |
+| RF‑ASP‑117 | Filtrar todo por período, regional, sucursal, área, cargo, sexo, edad y antigüedad | Oblig. | Cambian cifras, gráficos, hallazgos, tabla y archivo; sin el dato en la ficha, dice «Sin dato» |
+| RF‑ASP‑118 | Comparar un tema por un dato, y cruzar dos | Oblig. | Cada grupo muestra su cifra y cuántos colaboradores tiene |
+| RF‑ASP‑119 | De cualquier cifra, llegar a quiénes son y a los 12 meses de cada uno | Oblig. | Nunca se muestra el diagnóstico, solo los días |
+| RF‑ASP‑120 | Señalar solo lo que conviene saber del grupo que se está viendo | Import. | No señala grupos de menos de 5, ni por sexo o edad |
+| RF‑ASP‑121 | Un día de baja registrado en Asistencia Pro y en Remuneración se cuenta una vez | Oblig. | Con la baja en los dos lados, los días no se duplican |
+| RF‑ASP‑122 | Contar en una frase qué mejoró y qué empeoró frente al período anterior, en proporción a los días que debían trabajar | Import. | Si nada cambió 5 % o más, dice que todo sigue parecido |
+| RF‑ASP‑123 | Al abrir, calcular solo el mes en curso; lo demás, a pedido | Oblig. | Con 160 colaboradores abre en menos de 1 segundo |
+| RF‑ASP‑137 | Mostrar a quién reconocer (puntualidad, asistencia y racha) y a quién atender (faltas, llegadas tarde y sin vacaciones), con el período y los filtros puestos | Import. | Una baja o un permiso no bajan el puntaje ni cortan la racha |
+| RF‑ASP‑138 | Decir quién cumplió el año y no salió de vacaciones en los últimos 12 meses | Import. | Muestra los días sin tomar y la última salida o la próxima |
+| RF‑ASP‑124 | Las solicitudes de quien ya no está en la empresa no cuentan ni se listan como pendientes | Oblig. | Inicio, Por aprobar y el menú muestran el mismo número |
 
 ### 3.2 Horarios
 
 El catálogo de horarios en una tabla **como la de Programación**: un horario por fila y un cuadro por día con sus horas exactas (la mañana y la tarde), o «Libre». El código, las horas por semana y cuántos colaboradores lo usan tienen su columna. El color dice el turno: **verde el diurno, azul el nocturno** (es nocturno cuando la mayor parte de sus horas cae en el tramo nocturno de Parámetros). Va de a 10 por página, se busca por código o nombre, con o sin tildes, y se filtra por regional y por estado; si un horario no vale en todas, la línea dice en cuáles («Solo Oriente y Valles»). Tocar una fila abre una ventana **solo para leer**, con la semana y las reglas, y el botón «Editar horario»; en «···» están Editar, Duplicar y Desactivar. El editor tiene la **cabecera** —tolerancia de atraso y de adelanto, tiempos muertos de HE de entrada y de salida, si programa feriados, si lleva recargo nocturno, si es restringido, en qué regionales vale y a qué horarios se puede pedir cambio— y el **detalle** de lunes a domingo: cada día, su jornada en uno o dos **tramos** («Mañana» y «Tarde», según la hora en que empiezan), con su ventana de marcación y «Si falta, cuenta como: Medio día / Un día». El botón «Agregar tramo (después del almuerzo)» parte la jornada. Desde la versión 1.1 el editor ya no tiene «Cuándo hay falta»: qué pasa con una marca faltante se decide en Parámetros, para toda la empresa.
 
 Crear o editar un horario es una página: arriba el nombre, el código y las regionales; abajo, carpetas como en Parámetros. **Semana**: un día por fila con su interruptor (apagado = libre), hasta dos tramos y sus horas; un horario nuevo ya viene de lunes a viernes y se elige el **turno** con que empieza (mañana y tarde, corrido o nocturno, que prende el recargo nocturno); el ícono de copiar pasa las horas del primer día a los demás días hábiles que se trabajan. **Reglas**: tolerancias, feriados, recargo nocturno, descripción y cambios permitidos. **Marcación y descanso**: las ventanas, el valor de la falta, obligatoria, flexible y descanso, con los días iguales juntos (o cada día por separado).
+
+**¿Cuántas veces marca al día?** Arriba de la semana se elige: **4 marcaciones** (entra, sale al descanso, vuelve y sale) o **2 marcaciones** (solo entra y sale). Con 4, el celular y la web piden las cuatro y todas las pantallas y reportes nombran la salida y la vuelta del descanso; con 2, el descanso no se menciona y, si lo hay, se resta sin marcarlo. Al cambiar de una a otra se conservan las horas de la semana: el corte pasa a ser descanso y al revés. El sábado de medio día se queda con 2, y cada día dice cuántas lleva. Un turno que pasa la medianoche marca solo entrada y salida.
 
 Cada tramo puede ser **flexible** (no cuenta atraso: se comparan las horas trabajadas con las programadas; lo que falta es abandono y lo que sobra, HE potencial) y tener un **descanso** intermedio (minutos y entre qué horas), que se resta del tiempo programado y del trabajado y no se marca. La carpeta **Historial** dice quién cambió el horario, cuándo y qué.
 
@@ -218,6 +243,8 @@ Los grupos con su regional, sus miembros y su historial de asignaciones (horario
 | RF‑ASP‑008 | Asignar un horario a un grupo desde una fecha | Oblig. | Desde el 01/12, el grupo pasa a Comercial 40 h; octubre sigue con el anterior |
 | RF‑ASP‑009 | Un horario individual manda sobre el del grupo | Oblig. | Con individual, la programación muestra el individual |
 | RF‑ASP‑010 | Agregar y quitar miembros de un grupo | Oblig. | — |
+| RF‑ASP‑109 | Buscar grupos por nombre, horario o colaborador; la lista y los miembros van de a 10 por página | Oblig. | 60 grupos: 6 páginas |
+| RF‑ASP‑110 | Tocar un grupo lo muestra sin poder cambiarlo; se edita con «Editar grupo» o desde el menú ⋯ | Oblig. | — |
 
 ### 3.4 Programación
 
@@ -227,11 +254,12 @@ Lo que cada colaborador tiene que trabajar, por semana: una fila por colaborador
 | --- | --- | --- | --- |
 | RF‑ASP‑011 | Ver la programación por semana, con su origen (grupo, individual, reprogramado, cambio) | Oblig. | — |
 | RF‑ASP‑012 | Reprogramar un día con motivo obligatorio | Oblig. | Sin motivo no se guarda |
-| RF‑ASP‑013 | No se reprograma en un período cerrado | Oblig. | La acción queda apagada con «El período está cerrado» |
+| RF‑ASP‑013 | No se reprograma en un período cerrado | Oblig. | El día se puede ver, sin el botón y con «El período está cerrado» |
+| RF‑ASP‑111 | Tocar un día muestra su horario, de dónde sale y el motivo o el feriado, sin poder cambiarlo; se cambia con «Reprogramar este día» | Oblig. | — |
 
 ### 3.5 Marcaciones
 
-Una sola lista con lo que llega por los cuatro caminos, con filtros de búsqueda, regional, origen, estado y fechas (de fábrica, la última semana hasta hoy). Cada marcación dice colaborador, sucursal, día, hora al segundo, tipo, origen, marcador y estado. Se puede **registrar a mano**, **importar un Excel** (revisa fila por fila antes de importar), **anular** con motivo y **restaurar**. La pestaña **Marcadores** lista los biométricos y los virtuales.
+Una sola lista con lo que llega por los cuatro caminos, con filtros de búsqueda, regional, origen, estado y fechas (de fábrica, la última semana hasta hoy). Cada marcación dice colaborador, sucursal, día, hora al segundo, tipo, origen, marcador y estado. Se puede **registrar a mano**, **importar un Excel** (revisa fila por fila antes de importar), **anular** con motivo y **restaurar**. Los equipos se llevan aparte, en **Ajustes › Puntos de marcación**: cada sucursal trae su biométrico y cada regional su marcador virtual. RR.HH. suma otros biométricos con «Nuevo biométrico» (nombre, código del equipo, regional, sucursal, cuántos días puede tardar en enviar y si se toman en cuenta sus marcaciones). Tocar uno solo lo muestra; no se borra ninguno, se **desactiva**. El virtual solo se activa o desactiva.
 
 | Código | Requisito | Prioridad | Criterio |
 | --- | --- | --- | --- |
@@ -240,6 +268,9 @@ Una sola lista con lo que llega por los cuatro caminos, con filtros de búsqueda
 | RF‑ASP‑016 | Anular con motivo y restaurar | Oblig. | La anulada sigue en la lista con su motivo |
 | RF‑ASP‑017 | En un período cerrado no se registra ni se anula | Oblig. | Las acciones dicen «El período está cerrado» |
 | RF‑ASP‑018 | Las marcas de la app llegan con origen «App» y del marcador virtual de su regional | Oblig. | — |
+| RF‑ASP‑112 | Registrar y editar un biométrico, con un código de equipo que no se repite | Oblig. | Dos biométricos en una misma sucursal |
+| RF‑ASP‑113 | Desactivar y activar un marcador, con confirmación; lo ya marcado se conserva | Oblig. | Sin el virtual, el colaborador ve «Hoy no puede marcar desde aquí» |
+| RF‑ASP‑114 | Un marcador que no se toma en cuenta se ve en la lista, pero no entra en el cálculo; al procesar, avisar de eso y de los días en que todavía pueden llegar marcaciones | Import. | Los períodos cerrados no cambian |
 
 ### 3.6 Por aprobar
 
@@ -314,7 +345,44 @@ Un colaborador trabaja una fecha con otro horario. Pasa por aprobación (a difer
 
 ### 3.12 Procesamiento
 
-Se elige período y regional. La tarjeta dice el estado y las acciones de cada uno: **Procesar**, **Volver a procesar**, **Cerrar período**, **Reabrir**, **Historial** y **Resumen para planilla**. Antes de procesar, la ventana revisa: que todos tengan horario, los marcadores de la regional, si hay HE pendientes (bloquea) y si hay otras solicitudes pendientes (avisa). Debajo, un colaborador por fila con sus totales EFE; tocar uno abre su revisión.
+Se elige período y regional junto al buscador. El estado va al lado del título, y arriba a la derecha está siempre la **acción principal** en el mismo lugar: «Procesar», en revisión «**Cerrar período**» y, ya cerrado, «Resumen para planilla». A su izquierda, más suave, lo próximo que falta: «Revisar N marcaciones» y después «Responder N solicitudes»; sin pendientes, no aparece. Lo demás está en los tres puntos: **Historial**, **Volver a procesar** y **Reabrir**. Antes de procesar, la ventana revisa: que todos tengan horario, los marcadores de la regional, si hay HE pendientes (bloquea) y si hay otras solicitudes pendientes (avisa).
+
+**En revisión** hay una sola tabla, un colaborador por fila, y las columnas agrupadas por tema bajo una banda oscura (días que se descuentan, atrasos en minutos, lo que no se descuenta) y los totales en la primera fila, cada uno debajo de su columna. Los atrasos van en minutos enteros y la cuenta cierra: tarde + salió antes − tolerancia = a descontar; el detalle al segundo está en la ventana del colaborador. Si le falta una marcación, lo dice en ámbar bajo su nombre. Los totales suman lo que se está viendo: con un filtro, solo a esos colaboradores. Donde no hay nada va un 0 en gris. En rojo, lo que se descuenta (Total y Descontar); en verde, lo que no (Tolerancia a favor, Falta con licencia con goce y Vacación). Al tocar una fila se abre la ventana del colaborador, sin pestañas: a la izquierda su mes (dice «Asistencia de noviembre 2026» y para qué planilla es, porque el período lleva el nombre de la planilla y cubre el mes anterior), y cada día dice qué pasó («18 min», «Sin salida», «Dominical», «Feriado»); a la derecha, los días a descontar y el atraso, cada uno con su fecha, su causa y cuánto suma. Al tocar un día se resaltan sus filas. Si le falta una marcación, un aviso va primero: cuál falta, cuántos días dejarían de descontarse y «Poner la hora»; con varias, un botón por cada una. Al corregirla, el aviso desaparece.
+
+**¿Qué pasó este día?** Al tocar un día que figura como falta y no tiene ninguna marca (o le falta un tramo entero), la ventana ofrece dos salidas. «**Sí vino**» pone juntas sus entradas y salidas, que vienen con las horas de su horario, con un solo motivo; si vino solo una parte del día, se desmarca la otra. Quedan como marcaciones manuales. «**Tenía licencia**» abre «Registrar permiso» con el colaborador y la fecha ya puestos y «Aprobar directamente» elegido; el motivo decide si es con goce o sin goce. Al guardar se recalculan la falta y el dominical. Si ya tiene un permiso o una vacación en trámite para ese día, lo dice y se resuelve en Por aprobar. En un período cerrado no se ofrece.
+
+ Las flechas pasan al siguiente colaborador sin cerrarla. La columna **Acciones** lleva a esta ventana y a «Revisar y ajustar». El nombre y las acciones quedan fijos al mover la tabla de lado.
+
+**Marcaciones por revisar.** Días en que el colaborador vino, pero falta su entrada o su salida, y por eso se le descontaría. El botón «Revisar N marcaciones» abre la lista en el lugar de la tabla. «Completar» registra la hora que falta, con motivo, como marcación manual. «Dejar la falta» la da por revisada y se puede deshacer con «Volver a revisar».
+
+**Cerrar período** abre una ventana con lo listo, lo que falta y los totales. No se puede cerrar mientras quede una solicitud sin responder que toque un día del período en esa regional: dice cuántas de cada tipo y «Responder ahora» abre Por aprobar solo con esas. Si quedan marcaciones por revisar, hay que marcar «Entiendo que esas marcaciones quedan como falta». Las propuestas de horas extra que el colaborador no contestó solo se avisan.
+
+**Cerrado**, la tabla tiene dos vistas: «Lo que va a planilla» y «Descuentos y ausencias». Lo cerrado antes del 28 dic 2026 muestra «—» en las columnas que no se guardaban.
+
+**Las columnas**
+
+| Columna | Qué dice |
+| --- | --- |
+| Falta sin licencia | No vino y no tenía permiso, o vino y le falta una marcación |
+| Falta con licencia · «sin goce» | Tenía permiso, pero sin goce de haber: esos días no se pagan |
+| Dominical | El domingo que se pierde por faltar. Puede venir de una falta de fin del mes anterior, en esa misma semana: la ventana del colaborador lo dice |
+| Total | Todo lo que se descuenta en días |
+| Llegó tarde | Lo que llegó después de su hora, antes de aplicar la tolerancia |
+| Salió antes | Lo que se fue antes de su hora, antes de aplicar la tolerancia |
+| Tolerancia a favor | Minutos que se le perdonan, sin signo menos porque son a su favor: la de su horario, cada día, más la del mes |
+| Descontar | Lo que queda, según Parámetros › Atrasos |
+| Falta con licencia · «con goce» | Permiso con goce o baja médica: no se descuenta |
+| Vacación | Días de vacación: no se descuentan |
+
+En «Columnas» se prenden o apagan, y se suman Llegó antes, Se quedó después, Extra sin aprobar, Extra aprobadas, Recargo nocturno, Programadas, Trabajadas y Ajustes de RR.HH.
+
+**Ejemplo de la tolerancia.** Entra a las 08:00 y su horario perdona 15 minutos:
+
+| Llegó | Llegó tarde | Tolerancia | Cuenta como atraso |
+| --- | --- | --- | --- |
+| 07:30 | 0 | 0 | 0. Los 30 min van a «Llegó antes» y se pagan solo si se aprueban |
+| 08:10 | 10 min | −10 min | 0 |
+| 08:20 | 20 min | 0 | 20 min, o solo 5 si en Parámetros se eligió contar lo que pasa |
 
 | Código | Requisito | Prioridad | Criterio |
 | --- | --- | --- | --- |
@@ -324,10 +392,18 @@ Se elige período y regional. La tarjeta dice el estado y las acciones de cada u
 | RF‑ASP‑041 | Reabrir pide motivo y queda en el historial | Oblig. | — |
 | RF‑ASP‑042 | El resumen para planilla se baja del período cerrado | Oblig. | Una fila por colaborador con las columnas de BR‑ASP‑024 |
 | RF‑ASP‑043 | Las HE pendientes bloquean procesar y llevan a Por aprobar | Oblig. | Diciembre 2026 · Oriente con 2 HE pendientes |
+| RF‑ASP‑115 | No cerrar un período con solicitudes sin responder, de cualquier tipo | Oblig. | Aprobadas o rechazadas todas, el botón de la ventana de cierre se activa |
+| RF‑ASP‑125 | «Cerrar período» siempre a la vista y, a su lado, lo próximo que falta | Oblig. | Sin nada pendiente, solo queda «Cerrar período» |
+| RF‑ASP‑126 | Listar las marcaciones olvidadas que cuentan como falta y completarlas ahí mismo | Oblig. | Al completar, el día se vuelve a calcular y sale de la lista |
+| RF‑ASP‑127 | «Dejar la falta» y «Volver a revisar», con nombre y fecha en el historial del colaborador | Oblig. | No cambia el cálculo ni cuenta como ajuste |
+| RF‑ASP‑128 | Con marcaciones por revisar, cerrar pide marcar «Entiendo…» | Oblig. | Sin marcarlo, «Cerrar período» está apagado |
+| RF‑ASP‑129 | Mostrar lo que llegó tarde, lo que salió antes, lo que perdonó la tolerancia y lo que queda a descontar | Oblig. | Con 15 min de tolerancia y llegada 08:10: 10 tarde, −10 y 0 |
+| RF‑ASP‑130 | Explicar cada descuento al tocar al colaborador | Oblig. | Cada día de falta y cada domingo, con su causa |
+| RF‑ASP‑131 | La licencia sin goce va aparte de las faltas, en la tabla y en el archivo para planilla | Oblig. | Faltas + licencia = lo que antes iba junto |
 
 ### 3.13 Revisar asistencia
 
-La revisión de un colaborador en el período: sus datos, seis cifras (faltas, atraso, abandono, horas extra, trabajado, ajustes) y una fila por jornada con **Entrada** y **Salida** (programada y efectiva), **Faltas**, **Atraso** y **Abandono** (CAL y EFE), **Horas extra** (potencial y aprobada), recargo nocturno, TP y TEF. Los días libres y los justificados se rotulan. Tocar una jornada abre **Ajustar jornada**: las marcaciones del día y, por concepto, CAL al lado de un campo EFE, con motivo obligatorio. Se pasa al colaborador anterior o siguiente sin volver.
+La revisión de un colaborador en el período. Arriba, una sola tarjeta con la persona y lo que sirve para decidir: días a descontar, atraso y tiempo de más sin aprobar (y las horas extra aprobadas, si tiene). La tabla se abre en «**Con problemas**»: solo los días con falta, atraso, salida antes, una marca pendiente, un ajuste o el domingo que pierde; «**Todos los días**» muestra el mes completo. La elección se mantiene al pasar a otro colaborador. Una fila por jornada con **Entrada** y **Salida** (programada y efectiva), **Faltas**, **Atraso** y **Abandono** (CAL y EFE), **Horas extra** (potencial y aprobada), recargo nocturno, TP y TEF. Los días libres y los justificados se rotulan. Tocar una jornada abre **Ajustar jornada**: las marcaciones del día y, por concepto, CAL al lado de un campo EFE, con motivo obligatorio. Se pasa al colaborador anterior o siguiente sin volver.
 
 **Horas extra del día.** Si las marcaciones del día muestran HE potencial, «Ajustar jornada» suma la sección **Horas extra**. Con horas extra ya pedidas, propuestas o aprobadas para ese día, dice cuántas y su estado. Sin nada pedido, dice «Las marcaciones muestran 00:12 h de más y no hay horas extra pedidas» con el botón **Convertir en horas extra**, que abre su ventana: el horario del día (los dos tramos), lo que marcó y la potencial; las horas vienen llenas con la potencial y no pueden pasarla (más el margen); «Para qué fueron» es obligatorio; se **envía a aprobación** o se **aprueba directamente**, con confirmación. Aprobadas, la columna «Apr.» las muestra al momento; pendientes, aparecen en Por aprobar y bloquean volver a procesar el período (BR‑ASP‑020). La potencial es del **día**: suma la mañana y la tarde.
 
@@ -343,17 +419,24 @@ La revisión de un colaborador en el período: sus datos, seis cifras (faltas, a
 
 ### 3.14 Reportes
 
-Siete pestañas, todo en pantalla antes de bajarlo, con los mismos filtros en el archivo: **Control de asistencia**, **Marcaciones faltantes**, **Atrasos** (por tramos: hasta 5, 6 a 15, 16 a 30 y más de 30 minutos), **Ausencias**, **Horas extra**, **Por cliente** (cuántas horas extra asume cada cliente; al tocar uno, el detalle por colaborador y día) y **Resultados por período** (lo que va a planilla, con lo que se descuenta por atrasos). Los cinco primeros se filtran por regional y fechas (últimos 7 días, últimos 30, un período o un rango).
+Ocho pestañas, todo en pantalla antes de bajarlo, con los mismos filtros en el archivo. «**Exportar**» ofrece **Excel**, para trabajar los datos, y **PDF**, para imprimir o enviar: A4 horizontal con el logo de Souly, la empresa y su NIT, el título, las fechas y filtros usados, los títulos de columna repetidos en cada hoja y «Página n de N». El PDF se ve primero en una **vista previa**, hoja por hoja, y desde ahí se imprime o se descarga; con más de 40 hojas, la vista previa muestra las primeras 40 y sugiere filtrar. Los dos traen todas las filas, no solo la página que se ve: **Control** (una fila por colaborador y día; quien trabaja mañana y tarde muestra sus cuatro marcaciones: entrada, sale al descanso, vuelve y salida; si faltó una que se esperaba dice «No marcó»), **Marcaciones faltantes** (dice cuál: entrada, salida al descanso, vuelta del descanso o salida), **Atrasos** (por tramos: hasta 5, 6 a 15, 16 a 30 y más de 30 minutos), **Ausencias**, **Horas extra**, **Por cliente** (cuántas horas extra asume cada cliente; al tocar uno, el detalle por colaborador y día) y **Resultados por período** (lo que va a planilla, con lo que se descuenta por atrasos). Los cinco primeros se filtran por regional y fechas (últimos 7 días, últimos 30, un período o un rango).
+
+**Ranking** es la primera pestaña. A la izquierda se elige una de ocho preguntas: quiénes toman más vacaciones, tienen más vacaciones sin tomar (a hoy, con su última vacación), faltan más sin permiso, tienen más bajas médicas, piden más permisos, llegan tarde más veces, hacen más horas de más y son más puntuales. A la derecha sale el promedio por colaborador de cada grupo (área, regional, sucursal, cargo, sexo, edad o antigüedad) y la lista, de más a menos. Tocar un grupo deja solo a sus colaboradores. Se filtra por período (los últimos 12, 6 o 3 meses, o un mes) y por esos mismos datos. El archivo agrega el puesto, el cargo y el sexo, y el PDF dice el promedio de cada grupo. No cuenta los días anteriores al ingreso, igual que Indicadores y el reporte Ausencias.
 
 | Código | Requisito | Prioridad | Criterio |
 | --- | --- | --- | --- |
+| RF‑ASP‑139 | El Ranking responde quiénes son más o menos en vacaciones, faltas, bajas, permisos, atrasos, horas de más y puntualidad, con filtros demográficos, y se exporta | Oblig. | Cuenta igual que Indicadores |
 | RF‑ASP‑049 | Los reportes de seguimiento calculan con CAL sobre un rango | Oblig. | — |
 | RF‑ASP‑050 | Resultados por período lee EFE y el estado de cada regional | Oblig. | — |
+| RF‑ASP‑132 | Los reportes se exportan en Excel y en PDF con las mismas filas y filtros | Oblig. | Las ocho pestañas |
+| RF‑ASP‑134 | Un horario con descanso marcado (dos tramos) sale en una fila por día con sus cuatro marcaciones, en pantalla, Excel y PDF | Oblig. | 08:00 · 13:00 · 14:00 · 18:00 en una fila |
+| RF‑ASP‑135 | El horario dice si se marca 4 o 2 veces al día, y las demás pantallas lo siguen | Oblig. | Con 2, ninguna ventana nombra el descanso |
+| RF‑ASP‑133 | Los buscadores no distinguen tildes ni mayúsculas ni el orden de las palabras | Oblig. | «hernan» y «salazar hernán» encuentran a Hernán Salazar |
 | RF‑ASP‑051 | Marcaciones faltantes excluye lo cubierto por permiso y lleva a Marcaciones | Import. | — |
 
 ### 3.15 Parámetros
 
-Ocho pestañas: **Generales**, **Faltas**, **Atrasos**, **Horas extra**, **Recargo nocturno**, **Domingos**, **Feriados** y **Solicitudes**. Los valores de fábrica son los observados en SALAR, salvo donde se dice. Lo que se cambia aparece en un aviso «Tienes N cambios sin guardar» con «Descartar» y «Guardar cambios».
+Nueve pestañas: **Generales**, **Faltas**, **Atrasos**, **Horas extra**, **Recargo nocturno**, **Domingos**, **Feriados**, **Solicitudes** y **Planilla**. Los valores de fábrica son los observados en SALAR, salvo donde se dice. Lo que se cambia aparece en un aviso «Tienes N cambios sin guardar» con «Descartar» y «Guardar cambios».
 
 - **Cada ajuste tiene un «?»** junto al título: al pasar el mouse (o con el teclado) abre un globo con **qué hace**, un **ejemplo** con nombre y horas completas, y **una fila por opción** con lo que pasa. La línea gris bajo el título dice qué es en una frase y no se esconde.
 - **¿Se descuenta si le falta una marcación?** (interruptor, de fábrica prendido). Prendido aparece debajo **¿Cuánto se descuenta?**: Toda la falta (0,5 → 0,5, de fábrica), La mitad (0,5 → 0,25) o Un cuarto (0,5 → 0,125), las tres de SALAR. El 0,5 es el valor de falta que esa parte del día tiene en su horario. Apagado, a la marcación que falta se le pone la hora de su horario y no se descuenta.
@@ -367,10 +450,15 @@ Ocho pestañas: **Generales**, **Faltas**, **Atrasos**, **Horas extra**, **Recar
 - **Recargo nocturno**: además del tramo y el tope por día, **Lo que pasa del tope** se cuenta como hora extra normal (de fábrica) o de noche.
 - **Domingos**: cómo se paga el domingo que le tocaba trabajar por su horario (como domingo, de fábrica, o como día normal) y cuándo se pierde el **dominical**: por falta sin licencia (prendido), por licencia sin goce (apagado) o por atrasos de la semana (apagado; al prenderlo pide el límite, 60 min). Si Remuneración descuenta 2 días por falta, un aviso dice que el dominical saldría dos veces.
 - **Feriados**: si el feriado que cae en día de trabajo suma las horas de ese día (prendido). La lista de fechas sigue en Períodos y feriados.
-- **Plazo para pedir permisos** (Solicitudes): días de **anticipación** (0 de fábrica: el mismo día; no aplica a licencias, tampoco a nacimiento ni matrimonio) y días para pedirlo **después** de la fecha (7 de fábrica; 0 = no se puede). Si se pide anticipación, después de la fecha solo se piden licencias. Corregir una marcación no tiene plazo: va hasta el cierre del mes. A RR.HH. solo le avisa.
+- **Plazo para pedir permisos** (Solicitudes, apagado como en SALAR: se pide hasta que se cierre el período). Prendido: días de **anticipación** (0 de fábrica: el mismo día; no aplica a licencias, tampoco a nacimiento ni matrimonio) y días para pedirlo **después** de la fecha (7 de fábrica; 0 = no se puede). Si se pide anticipación, después de la fecha solo se piden licencias. Corregir una marcación no tiene plazo: va hasta el cierre del mes. A RR.HH. solo le avisa.
 - **Aviso por muchas horas extra** (Horas extra): el tope del mes, 16 h, se lee de Remuneración › Horas y faltas. Suma las aprobadas y las pendientes del período. Avisa, no lo impide.
 - **Máximo de días que se descuentan** (Faltas): el tope por período de las faltas sin licencia; 99 de fábrica, como SALAR. Las licencias sin goce y los dominicales van aparte.
 - **Solo dentro de su horario** (Solicitudes, prendido): un permiso por horas cae entre la primera entrada y la última salida de ese día, con 2 min de margen. Un horario flexible no se revisa.
+- **Fecha límite del período** (Solicitudes, apagada): cuántos días después de que termina el período se puede pedir y aprobar. Vale para permisos, correcciones, horas extra y trabajos por compensar. Al colaborador lo bloquea; a RR.HH. le avisa.
+- **Redondeo** (Horas extra y Recargo nocturno, apagado): cada 5, 10, 15 o 30 min, hacia abajo, al más cercano o hacia arriba, por cada tramo del día. SALAR lo elige por horario; aquí es uno para toda la empresa.
+- **Clasificaciones** de horas extra: la lista para decir de qué tipo son; es opcional al registrarlas. De fábrica vacía: no se pregunta (en SALAR solo está «No especificado»).
+- **Documento de la solicitud** (Solicitudes): el título de los permisos y quién firma en todas, además del colaborador y Recursos Humanos.
+- **Planilla**: qué columnas lleva el archivo «Resumen para planilla» y en qué orden. No cambia nada en Remuneración.
 - **Aprobación**, una lista por tipo: Permisos, Vacaciones, Horas extra, Trabajos por compensar y Cambios de horario, cada una con «Su jefe inmediato», «RR.HH.» o «Su jefe y después RR.HH.».
 
 | Código | Requisito | Prioridad | Criterio |
@@ -378,7 +466,7 @@ Ocho pestañas: **Generales**, **Faltas**, **Atrasos**, **Horas extra**, **Recar
 | RF‑ASP‑052 | Lo que cambia vale desde el próximo procesamiento; lo cerrado no se mueve | Oblig. | — |
 | RF‑ASP‑063 | Quién aprueba se elige por tipo de solicitud, con la opción de las dos aprobaciones | Oblig. | Horas extra: «Su jefe y después RR.HH.»; permisos: su jefe |
 | RF‑ASP‑065 | La marca faltante se decide con un interruptor y, si se descuenta, cuánto | Oblig. | Apagado: «¿Cuánto se descuenta?» no aparece |
-| RF‑ASP‑066 | Cada ajuste tiene un «?» con qué hace, un ejemplo y una fila por opción | Import. | 42 globos de ayuda |
+| RF‑ASP‑066 | Cada ajuste tiene un «?» con qué hace, un ejemplo y una fila por opción | Import. | 45 globos de ayuda |
 | RF‑ASP‑080 | Horas extra, Domingos y Feriados tienen su propia pestaña | Oblig. | Ocho pestañas |
 | RF‑ASP‑081 | Cuánto se paga cada hora se define solo en Remuneración; en Parámetros se lee y se llega con un botón | Oblig. | Cambiar × 3 por × 2 en Remuneración se ve al volver |
 | RF‑ASP‑082 | Las horas extra aprobadas se separan en día normal, de noche, domingo y feriado | Oblig. | Los cuatro tipos suman las HE aprobadas |
@@ -396,12 +484,19 @@ Ocho pestañas: **Generales**, **Faltas**, **Atrasos**, **Horas extra**, **Recar
 | RF‑ASP‑094 | Cerrar antes del plazo de revisión avisa y deja cerrar | Import. | Procesado hoy, plazo 1 día: avisa hasta mañana |
 | RF‑ASP‑095 | El marcador del celular y la web no deja marcar más lejos que la distancia de Parámetros | Oblig. | 50 m: a 640 m dice «Está fuera de su lugar» |
 | RF‑ASP‑096 | El valor del día de falta se lee de Remuneración | Oblig. | — |
-| RF‑ASP‑097 | El colaborador pide permisos dentro del plazo de Parámetros › Solicitudes | Oblig. | Anticipación 2: ni hoy ni mañana. Las licencias, sin anticipación y hasta 7 días después |
+| RF‑ASP‑097 | Con «Limitar cuándo se piden» prendido, el colaborador pide permisos dentro del plazo | Oblig. | Anticipación 2: ni hoy ni mañana. Las licencias, sin anticipación y hasta 7 días después |
 | RF‑ASP‑098 | RR.HH. puede registrar un permiso fuera de plazo, con un aviso | Import. | La confirmación dice «está fuera de plazo» |
 | RF‑ASP‑099 | Al registrar, proponer, convertir o aprobar horas extra, avisa si el período pasa el tope de Remuneración | Import. | Tope 16 h: con 17 h avisa y deja seguir |
 | RF‑ASP‑100 | Las faltas sin licencia de un período no descuentan más que el máximo | Oblig. | 12 faltas con tope 10: 10 días |
 | RF‑ASP‑101 | Un permiso por horas cae dentro del horario de ese día, con el margen | Oblig. | Horario 08:00–16:00: 07:58 sí, 07:57 no |
 | RF‑ASP‑102 | Con «Permisos por hora» apagado, el celular solo ofrece el día completo | Oblig. | — |
+| RF‑ASP‑103 | Pasada la fecha límite del período, el colaborador no puede pedir; a RR.HH. le avisa | Oblig. | Fin 30/11, límite 3 días: el 4/12 ya no |
+| RF‑ASP‑104 | Aprobar pasada la fecha límite avisa y deja aprobar | Import. | — |
+| RF‑ASP‑105 | Las horas extra y el recargo nocturno se redondean según Parámetros | Oblig. | 1 h 50 min cada 15 hacia abajo: 1 h 45 min |
+| RF‑ASP‑106 | Las horas extra se pueden clasificar al registrarlas | Import. | Se ve en el detalle |
+| RF‑ASP‑136 | «Por aprobar» se filtra con botones por tipo y por lo que ya pasó el plazo, con cuántas hay de cada uno | Import. | «Más de 3 días esperando»: el plazo sale de Parámetros |
+| RF‑ASP‑107 | Al abrir cualquier solicitud se ve su documento formal, que se imprime o descarga en PDF | Import. | A4 en blanco, con el logo de Souly, la empresa, el número, los datos del trabajador, lo que pide, su estado y tres firmas. Al lado, qué pasa si se aprueba, el historial y los botones para responder |
+| RF‑ASP‑108 | El resumen para planilla lleva solo las columnas elegidas, en su orden | Oblig. | — |
 
 ### 3.16 Períodos y feriados
 
@@ -1689,9 +1784,9 @@ Con Asistencia Pro elegida, marcar, Mi asistencia, «¿Qué necesita?» y Mis so
 
 1. Por aprobar: se decide lo pendiente, sobre todo las horas extra.
 2. Procesamiento › período y regional › «Procesar»; la ventana revisa horarios, marcadores y pendientes.
-3. Se abre cada colaborador en la revisión y se ajusta lo que haga falta, con motivo. Si un día tiene HE potencial sin pedir y correspondía, «Convertir en horas extra».
+3. Se completan las marcaciones olvidadas con «Revisar N marcaciones» y se mira en la tabla qué se descuenta y por qué. Donde haga falta, «Revisar y ajustar», con motivo. Si un día tiene HE potencial sin pedir y correspondía, «Convertir en horas extra».
 4. Si cambió algo de fondo (una marcación anulada, un permiso aprobado), «Volver a procesar».
-5. «Cerrar período» y «Resumen para planilla».
+5. «Cerrar período», y después «Resumen para planilla».
 
 ### 7.2 Corregir una marcación
 
@@ -1740,6 +1835,7 @@ Con Asistencia Pro elegida, marcar, Mi asistencia, «¿Qué necesita?» y Mis so
 | W‑ASP‑15 | Reportes | /asistencia-pro/reportes |
 | W‑ASP‑16 | Parámetros | /asistencia-pro/parametros |
 | W‑ASP‑17 | Períodos y feriados | /asistencia-pro/calendario |
+| W‑ASP‑25 | Puntos de marcación | /asistencia-pro/marcadores |
 | W‑ASP‑18 | Configuración › Módulos | /configuracion/modulos |
 
 ### Para El colaborador
@@ -1809,7 +1905,7 @@ Para desarrollo, cada situación del módulo está en fichas con capturas de la 
 | --- | --- | --- |
 | **1.0** | 15 dic 2026 | **Primera versión.** Asistencia Pro como módulo aparte, que se elige en Configuración › Módulos (nunca junto con Asistencia). **Parte 1**: parámetros, horarios con dos jornadas, grupos y asignación, programación, marcaciones por cuatro caminos, el motor verificado con los cinco casos reales del informe de SALAR, procesamiento por período y regional con CAL/EFE, cierre y reapertura. **Parte 2**: un solo modelo de solicitud para permisos, vacaciones, horas extra, trabajos por compensar y cambios de horario, la bandeja Por aprobar y el bloqueo por HE pendientes. **Parte 3**: seis reportes y el lado del colaborador (opciones A1, B1 y C1): el botón con la marca que sigue, el día que viene con lo que le toca y los pedidos nuevos desde el teléfono. 30 reglas BR‑ASP, 58 requisitos, 14 historias y 24 pantallas |
 | **1.1** | 17 dic 2026 | **Revisión pantalla por pantalla.** **Jornada** pasa a ser el día y sus partes, **tramos** (Mañana y Tarde; nunca H1/H2); «Si falta, cuenta como: Medio día / Un día». **Marca faltante**: sin marcas es falta siempre; con una, «Falta una marca» para corregir, y en Parámetros «¿Se descuenta…?» con «¿Cuánto?» (se conservan las tres de SALAR); sale «Cuándo hay falta» del horario. **Parámetros**: un «?» con ejemplo en los 32 ajustes; quién aprueba por tipo, con «Su jefe y después RR.HH.». **Horas extra como acuerdo**: el jefe propone y el colaborador acepta, el colaborador pide después hasta el cierre, línea de aviso en su Inicio. **Períodos y feriados**: años separados con línea, meses con viñeta y solo lo que falta, feriados en una tabla con filtros y 10 por página, eliminar un feriado fijo solo un año o desde un año. **En todo el módulo**: filtros siempre en lista desplegable en la barra de siempre, fechas con el calendario del sistema, el «+» verde en los botones de crear y un selector para revisar el módulo por partes. **Revisar asistencia**: la HE potencial de un día sin horas extra pedidas se convierte en horas extra desde «Ajustar jornada». Reglas nuevas BR‑ASP‑031 a 034; requisitos RF‑ASP‑059 a 074. **Marcador virtual**: se quita «Días previos visibles» de SALAR; el colaborador ve todo su historial y nunca marca un día pasado. |
-| **1.2** | 28 dic 2026 | **Parámetros por tema.** Pestañas nuevas **Horas extra**, **Domingos** y **Feriados**, y «Lo que pasa del tope» en Recargo nocturno. Cuánto se paga cada hora se define solo en Remuneración. **El cálculo**: horas extra separadas por tipo, dominical por semana, tope de noche aplicado y recargo solo dentro del horario. Sale el multiplicador único de horas extra. **Valor de falta en número**, como en SALAR: en el horario se escribe (0,5) y en Parámetros se ve el resultado de cada opción. Columnas nuevas en Procesamiento, Resultados y el resumen para planilla. Reglas BR‑ASP‑035 y 036; requisitos RF‑ASP‑080 a 084. **Quién asume las horas extra**: la empresa, un cliente o compartido entre varios, con su lista de clientes y el reporte «Por cliente» (BR‑ASP‑037; RF‑ASP‑085 a 088). **Atrasos**: sus ajustes ya calculan el descuento del mes; «Atraso a disminuir» sale de Resultados porque lo reemplaza la tolerancia del mes (BR‑ASP‑038; RF‑ASP‑089 a 091). **Generales y Faltas** ordenadas: la marcación que falta pasa a Faltas y todos los ajustes tienen efecto; salen «¿De qué sueldo sale el descuento?» y «Si hay permiso, no hay falta», que ya pasa siempre con goce (RF‑ASP‑092 a 096). **Plazo para pedir permisos** y **aviso por muchas horas extra** (RF‑ASP‑097 a 099). **Máximo de días que se descuentan** y **permiso por horas dentro del horario**, como SALAR (RF‑ASP‑100 a 102). |
+| **1.2** | 28 dic 2026 | **Parámetros por tema.** Pestañas nuevas **Horas extra**, **Domingos** y **Feriados**, y «Lo que pasa del tope» en Recargo nocturno. Cuánto se paga cada hora se define solo en Remuneración. **El cálculo**: horas extra separadas por tipo, dominical por semana, tope de noche aplicado y recargo solo dentro del horario. Sale el multiplicador único de horas extra. **Valor de falta en número**, como en SALAR: en el horario se escribe (0,5) y en Parámetros se ve el resultado de cada opción. Columnas nuevas en Procesamiento, Resultados y el resumen para planilla. Reglas BR‑ASP‑035 y 036; requisitos RF‑ASP‑080 a 084. **Quién asume las horas extra**: la empresa, un cliente o compartido entre varios, con su lista de clientes y el reporte «Por cliente» (BR‑ASP‑037; RF‑ASP‑085 a 088). **Atrasos**: sus ajustes ya calculan el descuento del mes; «Atraso a disminuir» sale de Resultados porque lo reemplaza la tolerancia del mes (BR‑ASP‑038; RF‑ASP‑089 a 091). **Generales y Faltas** ordenadas: la marcación que falta pasa a Faltas y todos los ajustes tienen efecto; salen «¿De qué sueldo sale el descuento?» y «Si hay permiso, no hay falta», que ya pasa siempre con goce (RF‑ASP‑092 a 096). **Plazo para pedir permisos** y **aviso por muchas horas extra** (RF‑ASP‑097 a 099). **Máximo de días que se descuentan** y **permiso por horas dentro del horario**, como SALAR (RF‑ASP‑100 a 102). **Fecha límite del período**, **redondeo**, **clasificaciones de horas extra**, **papeleta de permiso para firmar** y **columnas del resumen para planilla** (RF‑ASP‑103 a 108). **Grupos** con buscador, y sus colaboradores en una tabla con páginas (RF‑ASP‑109); tocar un grupo solo lo muestra (RF‑ASP‑110), y en Programación, tocar un día también (RF‑ASP‑111). **Ajustes › Puntos de marcación** (antes, una pestaña de Marcaciones): se registran, editan y desactivan (RF‑ASP‑112 a 114). **Cerrar** exige haber respondido las solicitudes del período (RF‑ASP‑115). **Inicio › Indicadores**: tablero para decidir, con filtros demográficos, comparaciones, cruces y quiénes son. **Procesamiento con las columnas completas**: aviso y lista de marcaciones por revisar, ventana de cierre con lo que falta, la tolerancia a la vista, el porqué de cada descuento y la licencia sin goce aparte en el archivo para planilla (RF‑ASP‑125 a 131). |
 
 ## Anexo · Por qué decidimos así
 
@@ -1866,15 +1962,16 @@ SALAR tiene «Días previos visibles» (2 días) en el marcador virtual. Lo quit
 | Dirección | Archivo | Qué hay |
 | --- | --- | --- |
 | `/asistencia-pro` | `pages/asistenciaPro/InicioPro.jsx` | Inicio |
+| `/asistencia-pro?ver=indicadores` | `pages/asistenciaPro/Indicadores.jsx`, `data/asistenciaPro/indicadores.js` | Inicio › Indicadores |
 | `/asistencia-pro/horarios` | `Horarios.jsx`, `HorarioEditor.jsx` | Horarios y su editor |
 | `/asistencia-pro/grupos` | `Grupos.jsx` | Grupos y asignación |
 | `/asistencia-pro/programacion` | `Programacion.jsx` | Programación |
-| `/asistencia-pro/marcaciones` | `Marcaciones.jsx` | Marcaciones y marcadores |
+| `/asistencia-pro/marcaciones` | `Marcaciones.jsx` | Marcaciones |
 | `/asistencia-pro/bandeja` | `Bandeja.jsx`, `solicitudesComunes.jsx` | Por aprobar |
 | `/asistencia-pro/permisos` … `/cambios` | `Permisos.jsx`, `Vacaciones.jsx`, `HorasExtra.jsx`, `Compensaciones.jsx`, `Cambios.jsx` | Las solicitudes |
-| `/asistencia-pro/procesamiento` | `Procesamiento.jsx`, `Revisar.jsx` | Procesar, revisar y cerrar |
-| `/asistencia-pro/reportes` | `Reportes.jsx` | Reportes |
-| `/asistencia-pro/parametros`, `/calendario` | `Parametros.jsx`, `Calendario.jsx` | Configurar |
+| `/asistencia-pro/procesamiento` | `Procesamiento.jsx`, `TablaCierre.jsx`, `Revisar.jsx`, `procesamiento.css` | Procesar, revisar y cerrar |
+| `/asistencia-pro/reportes` | `Reportes.jsx`, `Ranking.jsx`, `useHechos.js`, `ReporteClientes.jsx`, `BotonExportar.jsx`, `reportePdf.js` | Reportes |
+| `/asistencia-pro/parametros`, `/calendario`, `/marcadores` | `Parametros.jsx`, `Calendario.jsx`, `Marcadores.jsx` | Configurar |
 | Mi espacio | `components/asistenciaPro/MarcadorPro.jsx`, `PedidosPro.jsx` | Lo del colaborador (y desde 1.1: «Ya las trabajé», responder una propuesta y la línea de aviso) |
 | Barra superior | `components/layout/EncabezadoPropuesta.jsx`, `components/asistenciaPro/partes.js` | Selector «Todo el módulo / Parte 1 / Parte 2 / Parte 3» para revisar el módulo por partes (solo filtra el menú; herramienta de revisión) |
 
@@ -1884,6 +1981,7 @@ SALAR tiene «Días previos visibles» (2 días) en el marcador virtual. Lo quit
 | --- | --- |
 | `context/AsistenciaProContext.jsx` | El estado del módulo, el procesamiento, las solicitudes y `marcarApp` |
 | `data/asistenciaPro/motor.js` | El motor: funciones puras, el tiempo en segundos desde el 1/1/2026 |
+| `data/asistenciaPro/cierre.js` | Qué marcación falta revisar, cómo se completa y el detalle de tolerancia y ausencias |
 | `data/asistenciaPro/semilla.js` | Lo de fábrica: parámetros, horarios, períodos, feriados, marcadores y grupos de la demo |
 | `data/asistenciaPro/solicitudes.js` | Tipos, estados, motivos, parámetros de solicitudes y saldos |
 | `data/asistenciaPro/colaborador.js` | El día del colaborador, la marca que sigue y sus pedidos |

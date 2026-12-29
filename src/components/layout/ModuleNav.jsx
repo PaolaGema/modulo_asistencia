@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { EJES, vistasDeEje, tipoDe } from '../../data/estructuraData'
 import { useOnboardingData } from '../../context/OnboardingDataContext'
-import { ChevronRight, FileText, Clock, Palmtree, Timer, Hourglass, Repeat, Fingerprint, Calculator, CalendarDays, Handshake, LayoutDashboard, Users, Route, Rocket, BookOpen, Settings, ShieldCheck, UserRound, Building2, Folder, MessageCircleMore, ClipboardCheck, Info, ChevronsLeft, ChevronsRight, Calendar, HeartHandshake, MapPin, Network, LayoutGrid, Megaphone, Award, CalendarClock, Send, Workflow, FolderOpen, SlidersHorizontal, Inbox, Radio, BookOpenCheck, Home, MessageCircle, User, PlusCircle, MinusCircle, Percent, Wallet, Receipt, Landmark, Gift, Baby, DoorOpen, TreePalm, FileBarChart } from 'lucide-react'
+import { MonitorSmartphone, ChevronRight, FileText, Clock, Palmtree, Timer, Hourglass, Repeat, Fingerprint, Calculator, CalendarDays, Handshake, LayoutDashboard, Users, Route, Rocket, BookOpen, Settings, ShieldCheck, UserRound, Building2, Folder, MessageCircleMore, ClipboardCheck, Info, ChevronsLeft, ChevronsRight, Calendar, HeartHandshake, MapPin, Network, LayoutGrid, Megaphone, Award, CalendarClock, Send, Workflow, FolderOpen, SlidersHorizontal, Inbox, Radio, BookOpenCheck, Home, MessageCircle, User, PlusCircle, MinusCircle, Percent, Wallet, Receipt, Landmark, Gift, Baby, DoorOpen, TreePalm, FileBarChart } from 'lucide-react'
 import { useAsistencia } from '../../context/AsistenciaContext'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { useMisPedidos } from '../../hooks/useMisPedidos'
@@ -322,6 +322,7 @@ const asistenciaProNav = (porAprobar = 0) => [
   { section: 'Ajustes', items: [
     { label: 'Parámetros', path: '/asistencia-pro/parametros', icon: SlidersHorizontal },
     { label: 'Períodos y feriados', path: '/asistencia-pro/calendario', icon: CalendarDays },
+    { label: 'Puntos de marcación', path: '/asistencia-pro/marcadores', icon: MonitorSmartphone },
   ]},
 ]
 
@@ -608,7 +609,7 @@ export default function ModuleNav({ enPanel = false, ruta } = {}) {
   const sections = isRemuneracion
     ? remuneracionNav
     : isAsistenciaPro
-    ? asistenciaProPorParte(asistenciaProNav(apPro?.solicitudes.filter(s => s.estado === 'pendiente').length || 0), parteRevision)
+    ? asistenciaProPorParte(asistenciaProNav(apPro?.solicitudes.filter(s => s.estado === 'pendiente' && apPro.personaPorId.has(s.colabId)).length || 0), parteRevision)
     : isAsistencia
     ? asistenciaNav(cuentasAt)
     : isDocumentacion

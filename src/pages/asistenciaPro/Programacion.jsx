@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, CalendarClock } from 'lucide-react'
 import Desplegable from '../../components/layout/Desplegable'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
-import { fmtFecha, fmtDia, hoyPro } from '../../data/asistenciaPro/util'
+import { fmtFecha, fmtDia, hoyPro, coincide } from '../../data/asistenciaPro/util'
 import { horariosPara, esDeNoche } from '../../data/asistenciaPro/horarios'
 import { sumarDias, diaSemana } from '../../data/asistenciaPro/motor'
 import { Cabecera, Buscador, Filtro, Modal, Campo, PersonaCelda, ConfirmarAccionModal, TablaPaginada, Vacio } from './comunes'
@@ -23,10 +23,11 @@ export default function Programacion() {
   const [busca, setBusca] = useState('')
   const [regional, setRegional] = useState('')
   const [grupo, setGrupo] = useState('')
+  const [ver, setVer] = useState(null)
   const [celda, setCelda] = useState(null)
   const dias = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i))
 
-  const personas = useMemo(() => ap.personas.filter(p => (!regional || p.regionalId === regional) && (!grupo || ap.grupoDe.get(p.id)?.id === grupo) && `${p.name} ${p.codigo}`.toLowerCase().includes(busca.toLowerCase())), [ap, regional, grupo, busca])
+  const personas = useMemo(() => ap.personas.filter(p => (!regional || p.regionalId === regional) && (!grupo || ap.grupoDe.get(p.id)?.id === grupo) && coincide(`${p.name} ${p.codigo}`, busca)), [ap, regional, grupo, busca])
 
   return (
     <div className="content-scroll">
@@ -81,7 +82,7 @@ export default function Programacion() {
                     const cerrada = ap.fechaCerrada(d, p.regionalId)
                     return (
                       <td key={d} className="ap-dia">
-                        <button type="button" className={`ap-turno ${clase}`} disabled={cerrada} title={cerrada ? 'Período cerrado' : fer ? fer.nombre : prog.horario?.nombre || 'Libre'} onClick={() => setCelda({ p, d, prog })}>
+                        <button type="button" className={`ap-turno ${clase}`} title={fer ? fer.nombre : prog.horario?.nombre || 'Libre'} onClick={() => setVer({ p, d, prog, fer, js, libre, cerrada })}>
                           {libre ? (fer ? 'Feriado' : 'Libre') : <>{aparte && <b>{prog.horario.codigo}</b>}{js.map((j, n) => <span key={n}>{j.inicio}–{j.fin}</span>)}</>}
                         </button>
                       </td>
@@ -95,8 +96,32 @@ export default function Programacion() {
         </TablaPaginada>
         </section>
       </div>
+      {ver && <VerDia {...ver} onCerrar={() => setVer(null)} onReprogramar={() => { setCelda(ver); setVer(null) }} />}
       {celda && <Reprogramar {...celda} onCerrar={() => setCelda(null)} />}
     </div>
+  )
+}
+
+/* Tocar un día solo lo muestra, como en Horarios y Grupos: reprogramar es aparte, con su botón.
+   En un período cerrado se puede ver, pero no cambiar. */
+function VerDia({ p, d, prog, fer, js, libre, cerrada, onCerrar, onReprogramar }) {
+  const ap = useAsistenciaPro()
+  const motivo = prog.origen === 'reprogramado' ? ap.reprog[`${p.id}|${d}`]?.motivo : ''
+  const sale = { grupo: `De su grupo, ${prog.grupo?.nombre}`, individual: 'Horario individual', cambio: 'Cambio de horario aprobado', reprogramado: 'Reprogramado' }[prog.origen] || 'Sin horario asignado'
+  const fila = (a, b) => <div><dt>{a}</dt><dd>{b}</dd></div>
+  return (
+    <Modal titulo={`${fmtDia(d)} · ${fmtFecha(d)}`} Icono={CalendarClock} onCerrar={onCerrar}
+      pie={<><button type="button" className="pl-btn-cancel" onClick={onCerrar}>Cerrar</button>{!cerrada && <button type="button" className="pl-btn-save" onClick={onReprogramar}>Reprogramar este día</button>}</>}>
+      <PersonaCelda persona={p} sub={p.cargo} />
+      <dl className="ap-ficha" style={{ marginTop: 14 }}>
+        {fila('Ese día', libre ? (fer ? 'Feriado, no trabaja' : 'Libre') : js.map(j => `${j.inicio}–${j.fin}`).join(' · '))}
+        {fer && fila('Feriado', fer.nombre)}
+        {prog.horario && fila('Horario', `${prog.horario.codigo} · ${prog.horario.nombre}`)}
+        {fila('Sale de', sale)}
+        {motivo && fila('Motivo', motivo)}
+      </dl>
+      {cerrada && <div className="ap-aviso" style={{ marginTop: 12 }}><p>El período está cerrado: este día ya no se puede reprogramar.</p></div>}
+    </Modal>
   )
 }
 

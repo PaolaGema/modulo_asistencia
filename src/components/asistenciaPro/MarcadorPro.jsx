@@ -57,6 +57,8 @@ export default function MarcadorPro({ onVolver, volverA = 'Zona HR', iniciar = f
   const h = t.getHours()
 
   const cerrarFlujo = () => { setFlujo(false); if (iniciar && onVolver) onVolver() }
+  const apagado = ap.marcadores.find(m => m.id === `mv-${yo.regionalId}`)?.estado === 'inactivo'
+  if (flujo && apagado) return <div className="at-marcador"><SinVirtual lugar={yo.sucursalNombre} onCerrar={cerrarFlujo} /></div>
   if (flujo) return <div className="at-marcador"><FlujoPro sig={sig} yo={yo} radio={+ap.parametros.generales.virtualDistancia || 50} onMarcar={() => ap.marcarApp(yo.id)} onCerrar={cerrarFlujo} /></div>
 
   const enviada = texto => { setEncima(null); setVerMes(false); setAviso(texto) }
@@ -138,7 +140,7 @@ function AvisoHorasExtra({ ap, yo, hoy, onAbrir }) {
     const ayer = sumarDias(hoy, -1)
     const da = diaDe(ap, yo, ayer)
     const pedida = ap.solicitudes.some(s => s.tipo === 'he' && s.colabId === yo.id && s.desde === ayer && s.estado !== 'anulado')
-    if (da.js.length && !da.js[da.js.length - 1].flexible && da.marcas.length && !pedida && !ap.fechaCerrada(ayer, yo.regionalId)) {
+    if (da.js.length && !da.js[da.js.length - 1].flexible && da.marcas.length && !pedida && !ap.fechaCerrada(ayer, yo.regionalId) && !ap.pasoLimite(ayer)) {
       const salida = minDe(da.js[da.js.length - 1].fin), ultima = minDe(da.marcas[da.marcas.length - 1])
       if (ultima - salida >= Math.max(15, ap.parametros.generales.minMinutosHE || 0)) linea = { tono: ['var(--tn-ambar)', 'var(--tx-ambar)'], txt: `Ayer marcó su salida a las ${hm(ultima)}. Si fueron horas extra, pídalas antes del cierre.`, btn: 'Pedirlas', abrir: { p: 'extra', cuando: 'despues', fecha: ayer } }
     }
@@ -387,6 +389,17 @@ const FLECHA = { width: 22, height: 22, borderRadius: '50%', border: 'none', bac
 /* ── EL FLUJO DE MARCAR ── el de siempre (ubicación → rostro → listo, con las mismas clases y Vía),
    copiado de Marcador.jsx sin el registro ni el consentimiento del rostro, que siguen en Asistencia. */
 const PASO_MS = 1300
+/* RR.HH. desactivó el marcador virtual de su regional: no se marca desde aquí. */
+function SinVirtual({ lugar, onCerrar }) {
+  return (
+    <div className="at-flujo claro" role="dialog" aria-modal="true" aria-label="No se puede marcar desde aquí">
+      <button type="button" className="at-flujo-cerrar" onClick={onCerrar} aria-label="Cerrar"><X size="1.1em" /></button>
+      <div className="at-flujo-enc"><h2>Hoy no puede marcar desde aquí</h2><p>Marque en el biométrico de {lugar || 'su sucursal'}. Si no puede, hable con RR.HH.</p></div>
+      <div className="at-flujo-cuerpo fin"><button type="button" className="at-flujo-btn" onClick={onCerrar}>Entendido</button></div>
+    </div>
+  )
+}
+
 function FlujoPro({ sig: sigInicial, yo, radio, onMarcar, onCerrar }) {
   /* La marca con la que empezó: al guardarla, «lo que sigue» cambia (o se acaba) y el flujo no debe cambiar con ella. */
   const [sig] = useState(sigInicial)

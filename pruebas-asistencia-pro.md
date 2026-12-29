@@ -32,9 +32,26 @@ El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué 
 
 | ID | Qué se prueba | Pasos | Resultado esperado | Requisito y regla | Resultado |
 | --- | --- | --- | --- | --- | --- |
-| QA‑ASP‑06 | Las cinco tarjetas de la cadena | Abrir Asistencia Pro | Configurar, Planificar, Capturar, Justificar y Liquidar, cada una con su cifra (4 períodos · 14 feriados; 22 horarios · 7 grupos; 12 marcadores; N por aprobar; 0 de 3 regionales cerradas) | RF‑ASP‑001 |   |
-| QA‑ASP‑07 | Cada tarjeta lleva a su pantalla | Tocar «Justificar» | Abre Por aprobar | RF‑ASP‑001 |   |
+| QA‑ASP‑06 | Los cinco pasos del mes | Abrir Asistencia Pro | En «El mes», el banner muestra Ajustes, Turnos, Marcaciones, Solicitudes y Cierre del mes, cada uno con su cifra; el que toca va resaltado | RF‑ASP‑001 |   |
+| QA‑ASP‑07 | Cada paso lleva a su pantalla | Tocar «Solicitudes» | Abre Por aprobar | RF‑ASP‑001 |   |
 | QA‑ASP‑08 | Procesamiento por regional | Cambiar el período en la tabla de abajo | Cambian fechas y estados de Oriente, Occidente y Valles; tocar una fila abre Procesamiento en esa regional | RF‑ASP‑002 |   |
+| QA‑ASP‑221 | Un tema a la vez | Inicio › Indicadores › tocar «Llegadas tarde» en la fila de temas | El tema se llena de ámbar; la cifra grande, la curva, el aviso y las vistas de abajo pasan a llegadas tarde | RF‑ASP‑116 |   |
+| QA‑ASP‑222 | Filtros demográficos | Elegir un sexo y después una edad | Dice «Estás viendo a N de 70 colaboradores»; cambian cifras, gráficos, hallazgos y tabla. La × de cada filtro lo quita | RF‑ASP‑117 |   |
+| QA‑ASP‑223 | Varios meses | Período › «Últimos 12 meses» | Las cifras suman 12 meses y se comparan con los 12 anteriores en porcentaje, en proporción a los días de trabajo | RF‑ASP‑116, 117 |   |
+| QA‑ASP‑224 | Tocar un mes | «Ver 12 meses» › en la curva, tocar mayo o su nombre | El período pasa a ser mayo y la curva lo muestra día por día | RF‑ASP‑116 |   |
+| QA‑ASP‑225 | Comparar y ver quiénes | Dónde y quiénes › «Dónde faltan más» por Área › tocar «Operaciones» › «Ver solo este grupo» | La ventana lista a sus colaboradores; después, toda la pantalla queda filtrada por Operaciones | RF‑ASP‑118, 119 |   |
+| QA‑ASP‑226 | Cruzar dos datos | Vista «Cruzar dos datos» › elegir Sexo por Edad › tocar una celda | Cada celda dice la cifra y cuántos son; al tocarla, quiénes | RF‑ASP‑118 |   |
+| QA‑ASP‑227 | Una persona | Tocar a alguien en «Quiénes faltan más» o en «Todos los colaboradores» | Sus datos, sus cifras del período y sus 12 meses; sin el diagnóstico | RF‑ASP‑119 |   |
+| QA‑ASP‑228 | El aviso del tema | En Ausentismo, tocar «Ver solo este grupo» | Filtra por ese grupo; el aviso de ese dato ya no se repite | RF‑ASP‑120 |   |
+| QA‑ASP‑229 | La baja no se cuenta dos veces | Anotar los días de «Bajas médicas» › registrar en Remuneración › Bajas médicas los mismos días de una baja que ya está en Permisos | La cifra no cambia. Si la baja es de otros días en que debía trabajar, suma esos días | RF‑ASP‑121 |   |
+| QA‑ASP‑230 | Descargar | Filtrar por un área › «Todos los colaboradores» › «Descargar» | El archivo trae solo a esos colaboradores, con sus datos y sus cifras | RF‑ASP‑117 |   |
+| QA‑ASP‑231 | La noticia de Vía | Período «Diciembre 2026», sin filtros › tocar el botón de la franja azul | Dice «Menos faltas, más bajas médicas» y cuántos días; el botón baja hasta los temas, con Bajas médicas elegido. Con otro filtro o período, la frase cambia | RF‑ASP‑122 |   |
+| QA‑ASP‑232 | Abre con el mes en curso | Inicio › Indicadores | Sale el mes en curso, con «Del … al …» hasta ayer y la curva día por día; no espera a los otros meses | RF‑ASP‑123 |   |
+| QA‑ASP‑257 | Para reconocer | Inicio › Indicadores › «Para reconocer», arriba › tocar «Mejor asistencia» › «Ver a todos» | Cambia el podio; la ventana lista a todos con su puesto y su racha. Los iguales comparten el puesto | RF‑ASP‑137 |   |
+| QA‑ASP‑258 | Para atender | «Para atender» › «Llegadas tarde» › tocar a alguien | Las barras pasan a ámbar, con el promedio marcado; se abren sus 12 meses | RF‑ASP‑137 |   |
+| QA‑ASP‑259 | Sin vacaciones | «Para atender» › «Sin vacaciones» › abrir la lista | Solo quienes cumplieron el año y no salieron en 12 meses, con sus días sin tomar; «Ir a Vacaciones» lleva a la pantalla. Al aprobar una vacación de este mes que ya empezó, la persona sale de la lista | RF‑ASP‑138 |   |
+| QA‑ASP‑260 | Con filtros | Filtrar por un área | Las dos tarjetas muestran solo a los de esa área y el promedio cambia | RF‑ASP‑137 |   |
+| QA‑ASP‑233 | Alguien que ya no está | Desvincular a un colaborador con una solicitud pendiente › abrir Inicio y Por aprobar | Las dos pantallas abren y su solicitud no se cuenta | RF‑ASP‑124 |   |
 
 ## 3 · Horarios
 
@@ -72,6 +89,9 @@ El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué 
 | QA‑ASP‑19 | Agregar un miembro | Editar un grupo › agregar colaborador | Queda en el grupo y su programación usa ese horario | RF‑ASP‑010 |   |
 | QA‑ASP‑20 | Horario individual | «Asignar horario individual» a alguien | Su programación muestra el individual, no el del grupo | RF‑ASP‑009 · BR‑ASP‑001 |   |
 | QA‑ASP‑21 | Volver al del grupo | «Volver al horario del grupo» | Pide confirmación; desde hoy usa el del grupo; lo pasado no cambia | RF‑ASP‑009 |   |
+| QA‑ASP‑210 | Buscar un grupo | Escribir «almacén», «COM40» o el nombre de un colaborador | Salen los grupos con ese nombre, ese horario o esa persona; vuelve a la página 1 | RF‑ASP‑109 |   |
+| QA‑ASP‑211 | Un grupo grande | Editar Administrativos Oriente | Sus colaboradores de a 10 por página, con buscador; el que se agrega sale primero | RF‑ASP‑109 |   |
+| QA‑ASP‑212 | Ver sin editar | Tocar la fila de un grupo | Abre su horario y sus colaboradores, sin campos ni ×. «Editar grupo» abre la edición | RF‑ASP‑110 |   |
 
 ## 5 · Programación
 
@@ -79,10 +99,11 @@ El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué 
 | --- | --- | --- | --- | --- | --- |
 | QA‑ASP‑22 | La semana | Abrir Programación | Una fila por colaborador: el código de su horario en su columna y, en cada día, las horas exactas; verde el diurno, azul el nocturno, ámbar el feriado; «Esta semana» y flechas para moverse | RF‑ASP‑011 |   |
 | QA‑ASP‑160 | Mismo turno, mismo color | Filtrar el grupo Almacén noche en Programación y mirar NOC en Horarios; reprogramar a alguien con otro horario | El turno de noche va en azul en las dos pantallas; el día reprogramado queda en violeta con el código del otro horario y sus horas | RF‑ASP‑011 · RF‑ASP‑012 |   |
-| QA‑ASP‑23 | Reprogramar con motivo | Tocar una celda › «Reprogramar» › otro horario, sin motivo y con motivo | Sin motivo no se guarda; con motivo pide confirmación y la celda queda en violeta | RF‑ASP‑012 · BR‑ASP‑001 |   |
+| QA‑ASP‑213 | Ver un día sin editar | Tocar un día en Programación; probar también un feriado y uno reprogramado | Muestra las horas, el horario y de dónde sale; en el feriado, cuál es; en el reprogramado, su motivo. Sin campos para cambiar | RF‑ASP‑111 |   |
+| QA‑ASP‑23 | Reprogramar con motivo | Tocar un día › «Reprogramar este día» › otro horario, sin motivo y con motivo | Sin motivo no se guarda; con motivo pide confirmación y la celda queda en violeta | RF‑ASP‑012 · BR‑ASP‑001 |   |
 | QA‑ASP‑24 | Dar el día libre | Reprogramar un día como libre | La celda dice «Libre»; al procesar, ese día no tiene falta | BR‑ASP‑001 |   |
-| QA‑ASP‑25 | Volver a su horario | En un día reprogramado, «Volver a su horario» | Vuelve al del grupo o individual | RF‑ASP‑011 |   |
-| QA‑ASP‑26 | No en período cerrado | Cerrar un período (ver QA‑ASP‑68) y reprogramar un día de esas fechas | La acción está apagada: «El período está cerrado» | RF‑ASP‑013 · BR‑ASP‑027 |   |
+| QA‑ASP‑25 | Volver a su horario | Tocar un día reprogramado › «Reprogramar este día» › «Volver a su horario» | Vuelve al del grupo o individual | RF‑ASP‑011 |   |
+| QA‑ASP‑26 | No en período cerrado | Cerrar un período (ver QA‑ASP‑68) y tocar un día de esas fechas | Se ve el día, sin «Reprogramar este día» y con el aviso «El período está cerrado» | RF‑ASP‑013 · BR‑ASP‑027 |   |
 
 ## 6 · Marcaciones
 
@@ -97,7 +118,12 @@ El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué 
 | QA‑ASP‑33 | Importar Excel: revisar | «Importar Excel» › «Cargar un ejemplo» | Cada fila con su resultado: las válidas listas y las malas con el motivo (código inexistente, fecha no válida, fecha futura, período cerrado) | RF‑ASP‑015 · BR‑ASP‑008 |   |
 | QA‑ASP‑34 | Importar Excel: solo las válidas | Confirmar la importación | Entran solo las válidas, con origen «Excel» | RF‑ASP‑015 · BR‑ASP‑008 |   |
 | QA‑ASP‑35 | No en período cerrado | Con un período cerrado, abrir el menú de una marca de esas fechas | Anular y Restaurar están apagados con «El período está cerrado» | RF‑ASP‑017 · BR‑ASP‑027 |   |
-| QA‑ASP‑36 | Marcadores | Pestaña Marcadores | Un biométrico por sucursal y un marcador virtual por regional (12) | BR‑ASP‑005 |   |
+| QA‑ASP‑36 | Puntos de marcación | Ajustes › Puntos de marcación | Un biométrico por sucursal y uno de celular y web por regional (12) | BR‑ASP‑005 |   |
+| QA‑ASP‑214 | Nuevo biométrico | Ajustes › Puntos de marcación › «Nuevo biométrico» › nombre, código, regional y sucursal › confirmar. Repetir con un código que ya existe | Aparece activo en su sucursal; con el código repetido avisa de quién es y no deja crear | RF‑ASP‑112 |   |
+| QA‑ASP‑215 | Ver sin editar | Tocar la fila de un biométrico y la de un virtual | Muestra sus datos sin campos. El biométrico tiene «Editar biométrico»; el virtual, no | RF‑ASP‑112 |   |
+| QA‑ASP‑216 | Desactivar un biométrico | ⋯ › Desactivar, en el único de una sucursal | Avisa que su gente tendrá que marcar desde el celular o la web; queda «Inactivo» y sus marcaciones siguen en Registro de marcaciones | RF‑ASP‑113 |   |
+| QA‑ASP‑217 | Desactivar el virtual | Desactivar el de Occidente y entrar como Carlos › marcar | «Hoy no puede marcar desde aquí», con el nombre de su sucursal. No guarda nada | RF‑ASP‑113 |   |
+| QA‑ASP‑218 | No tomar en cuenta | Editar un biométrico › apagar «Tomar en cuenta sus marcaciones» › Registro de marcaciones y Procesamiento | Sus marcaciones dicen «No cuenta»; al procesar, la ventana lo avisa y no entran en el cálculo; lo cerrado no cambia | RF‑ASP‑114 |   |
 
 ## 7 · Por aprobar
 
@@ -113,7 +139,7 @@ El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué 
 
 | ID | Qué se prueba | Pasos | Resultado esperado | Requisito y regla | Resultado |
 | --- | --- | --- | --- | --- | --- |
-| QA‑ASP‑42 | El catálogo de motivos | Abrir Permisos › Motivos | Código, grupo, motivo, si pide adjunto, si es con goce, cuántas veces se usó y estado | — |   |
+| QA‑ASP‑42 | El catálogo de motivos | Abrir Permisos › Motivos | Código, motivo, grupo, si pide adjunto, si es con goce y cuántas veces se usó. Si está inactivo, lo dice junto al nombre | — |   |
 | QA‑ASP‑43 | Adjunto obligatorio | «Registrar permiso» › Diego Morales › Baja médica (CNS), sin adjunto | Aviso «pide un adjunto» y no se guarda | RF‑ASP‑023 · BR‑ASP‑018 |   |
 | QA‑ASP‑44 | Días máximos | Matrimonio (3 días) por 4 días | Aviso «es de hasta 3 días» y no se guarda | BR‑ASP‑018 |   |
 | QA‑ASP‑45 | No se cruza | Pedir un permiso en días de otro permiso o vacación vivos del mismo colaborador | Aviso y no se guarda | RF‑ASP‑024 · BR‑ASP‑018 |   |
@@ -174,7 +200,23 @@ El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué 
 | QA‑ASP‑69 | Las fechas del período | Mirar las fechas junto a los filtros | 01/10/2026 – 31/10/2026 | BR‑ASP‑026 |   |
 | QA‑ASP‑70 | Cada regional por su lado | Procesar Occidente y mirar Oriente | Oriente sigue «Sin procesar» | BR‑ASP‑026 |   |
 | QA‑ASP‑71 | Volver a procesar conserva ajustes | Ajustar una jornada (QA‑ASP‑78), «Volver a procesar» | El ajuste sigue en azul | RF‑ASP‑039 · BR‑ASP‑025 |   |
-| QA‑ASP‑72 | Cerrar | «Cerrar período» | Confirmación; queda «Cerrado»; aparecen «Resumen para planilla» y «Reabrir» | RF‑ASP‑040 · BR‑ASP‑027 |   |
+| QA‑ASP‑72 | Cerrar | «Cerrar período» › botón de la ventana | La ventana muestra lo listo, lo que falta y los totales; queda «Cerrado»; aparecen «Resumen para planilla» y «Reabrir» | RF‑ASP‑040 · BR‑ASP‑027 |   |
+| QA‑ASP‑219 | No cerrar con pendientes | Con una solicitud pendiente de ese período y regional, «Cerrar período» | El botón de la ventana está apagado y «N solicitudes sin responder», con cuántas hay de cada tipo. «Responder ahora» abre Por aprobar solo con ese período y regional | RF‑ASP‑115 |   |
+| QA‑ASP‑220 | Cerrar después de responder | Aprobar o rechazar todas › «Volver al cierre» › «Cerrar período» | Ahora sí pide la confirmación y cierra | RF‑ASP‑115 |   |
+| QA‑ASP‑234 | Lo que falta, junto a cerrar | Procesamiento › un período en revisión con marcaciones por revisar | «Cerrar período» está siempre. A su lado, «Revisar N marcaciones» abre la lista; sin marcaciones dice «Responder N solicitudes», y sin nada pendiente desaparece | RF‑ASP‑125 |   |
+| QA‑ASP‑235 | Completar una marcación | «Revisar N marcaciones» › «Completar» › hora y motivo › confirmar | Sale de la lista, bajan los días a descontar y en Registro de marcaciones aparece como Manual con el motivo | RF‑ASP‑126 |   |
+| QA‑ASP‑236 | Hora que no sirve | «Revisar N marcaciones» › «Completar» › una hora fuera de su horario | Dice entre qué horas se reconoce y «Completar» queda apagado | RF‑ASP‑126 |   |
+| QA‑ASP‑237 | Dejar la falta | «Revisar N marcaciones» › «Dejar la falta» › confirmar › «Quedan como falta» › «Volver a revisar» | Pasa a la otra lista y vuelve; los días a descontar no cambian | RF‑ASP‑127 |   |
+| QA‑ASP‑238 | Cerrar con marcaciones por revisar | «Cerrar período» sin solicitudes pendientes | El botón de la ventana está apagado hasta marcar «Entiendo que esas N marcaciones quedan como falta» | RF‑ASP‑128 |   |
+| QA‑ASP‑239 | La tolerancia a la vista | Horario con 15 min de tolerancia y llegada 08:10 (entra 08:00) › procesar | Ese día suma 10 en «Llegó tarde» y 10 en «Tolerancia a favor», y 0 en «Descontar». En cada fila, tarde + salió antes − tolerancia = descontar. Con 07:30: sin atraso y 00:30 en «Llegó antes» (se prende en «Columnas») | RF‑ASP‑129 |   |
+| QA‑ASP‑240 | Por qué se descuenta | Tocar a un colaborador › tocar un día con color › flecha siguiente | El calendario dice qué pasó cada día; al lado, cada descuento con su causa. Los minutos de la lista suman lo de la tabla. El día tocado resalta sus filas. La flecha pasa al siguiente sin cerrar | RF‑ASP‑130 |   |
+| QA‑ASP‑243 | Aviso de lo que falta | Tocar a un colaborador con «Falta 1 marca» › «Poner la hora» › hora y motivo › confirmar | El aviso dice cuál falta y cuántos días dejan de descontarse; al confirmar desaparece y bajan los días a descontar en la ventana y en la tabla | RF‑ASP‑130 |   |
+| QA‑ASP‑244 | Aviso con varias | Lo mismo con «Faltan 2 marcas» | «Faltan 2 marcaciones» y un botón por cada una; al corregir una queda la otra | RF‑ASP‑130 |   |
+| QA‑ASP‑245 | Sí vino | Tocar a un colaborador con un día entero de falta › tocar ese día › «Sí vino» › motivo › guardar | Salen sus tramos con las horas de su horario; al confirmar quedan 4 marcaciones manuales y ya no se descuentan la falta ni el dominical | RF‑ASP‑130 |   |
+| QA‑ASP‑246 | Vino medio día | Lo mismo, desmarcando «Tarde» | Queda 0,5 de falta por la tarde y 0,5 de dominical | RF‑ASP‑130 |   |
+| QA‑ASP‑247 | Tenía licencia | Tocar el día › «Tenía licencia» › motivo sin goce › registrar y aprobar | Pasa a «Falta con licencia» «sin goce», 1 día, y ya no pierde el domingo. Con un motivo con goce, nada que descontar | RF‑ASP‑130 |   |
+| QA‑ASP‑241 | Licencia sin goce aparte | Aprobar un permiso sin goce de un día › procesar › Exportar | 1 en «Falta con licencia» «sin goce» y 0 en «Falta sin licencia»; en el archivo, 1 en «Licencia sin goce». Con un permiso con goce: 1 en «Falta con licencia» «con goce» y nada que descontar | RF‑ASP‑131 |   |
+| QA‑ASP‑242 | Columnas | «Columnas» › prender «Trabajadas» y recargar | La columna aparece en el grupo «Horas» y sigue ahí al volver. Al apagar todas las de un grupo, el grupo desaparece y el encabezado sigue alineado | RF‑ASP‑125 |   |
 | QA‑ASP‑73 | Resumen para planilla | «Resumen para planilla» | Baja un CSV con una fila por colaborador: código, colaborador, regional, sucursal, período, faltas, atraso, abandono, HE aprobadas, recargo nocturno, tiempo programado y trabajado | RF‑ASP‑042 |   |
 | QA‑ASP‑74 | Reabrir con motivo | «Reabrir» sin motivo y con motivo | Sin motivo no se reabre; con motivo, confirmación y «En revisión» | RF‑ASP‑041 · BR‑ASP‑028 |   |
 | QA‑ASP‑75 | Historial | «Historial» | Procesó, cerró y reabrió, con quién, cuándo y el motivo | RF‑ASP‑041 |   |
@@ -183,11 +225,12 @@ El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué 
 
 | ID | Qué se prueba | Pasos | Resultado esperado | Requisito y regla | Resultado |
 | --- | --- | --- | --- | --- | --- |
-| QA‑ASP‑76 | La revisión | Con Noviembre 2026 · Occidente en revisión, tocar un colaborador | Sus datos, seis cifras y una fila por jornada con Entrada y Salida (Prog. y Efe.), Faltas, Atraso y Abandono (CAL y EFE), Horas extra (Pot. y Apr.), Rec. noct., TP y TEF | RF‑ASP‑044 · BR‑ASP‑024 |   |
+| QA‑ASP‑76 | La revisión | Con Noviembre 2026 · Occidente en revisión, tocar un colaborador | Una tarjeta con sus días a descontar, atraso y tiempo de más, y una fila por jornada con Entrada y Salida (Prog. y Efe.), Faltas, Atraso y Abandono (CAL y EFE), Horas extra (Pot. y Apr.), Rec. noct., TP y TEF | RF‑ASP‑044 · BR‑ASP‑024 |   |
 | QA‑ASP‑77 | Dos tramos por día | Mirar un día de lunes a viernes de alguien con Administrativo 48 h | Dos filas: «Jue. 1 · mañana» y «Jue. 1 · tarde» | BR‑ASP‑009 |   |
-| QA‑ASP‑78 | Ajustar EFE con motivo | Tocar una jornada, cambiar el EFE de faltas, sin motivo y con motivo | Sin motivo no se guarda; con motivo, confirmación; la celda EFE queda en azul y «Ajustes» sube a 1 | RF‑ASP‑045, 046 · BR‑ASP‑024 |   |
+| QA‑ASP‑78 | Ajustar EFE con motivo | Tocar una jornada, cambiar el EFE de faltas, sin motivo y con motivo | Sin motivo no se guarda; con motivo, confirmación; la celda EFE queda en azul y ese día queda en «Con problemas» | RF‑ASP‑045, 046 · BR‑ASP‑024 |   |
 | QA‑ASP‑79 | CAL no cambia | Después del ajuste, mirar CAL | CAL sigue con el valor calculado | BR‑ASP‑024 |   |
 | QA‑ASP‑80 | Pasar al siguiente | Flechas de arriba | Cambia de colaborador sin volver a Procesamiento; «N de M» | — |   |
+| QA‑ASP‑248 | Con problemas y todos los días | Abrir a alguien con faltas; cambiar entre «Con problemas» y «Todos los días»; pasar al siguiente | Se abre en «Con problemas» con solo esos días y el domingo que pierde; «Todos los días» trae el mes completo; la elección se mantiene. Sin problemas, lo dice | — |   |
 | QA‑ASP‑81 | Días libres y feriados | Mirar un sábado de alguien de Comercial 40 h | «Libre» en la fila | BR‑ASP‑014 |   |
 | QA‑ASP‑82 | Solo lectura en cerrado | Con el período cerrado, tocar una jornada | No abre «Ajustar jornada» | RF‑ASP‑047 · BR‑ASP‑027 |   |
 | QA‑ASP‑141 | Horas extra sin pedir en Ajustar jornada | Noviembre 2026 · Occidente en revisión › Camila Herrera › tocar «Jue. 1 · mañana» | Sección «Horas extra»: «Las marcaciones muestran 00:12 h de más y no hay horas extra pedidas» con «Convertir en horas extra». Un día sin HE potencial no muestra la sección | RF‑ASP‑072 · BR‑ASP‑019 |   |
@@ -200,12 +243,24 @@ El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué 
 
 | ID | Qué se prueba | Pasos | Resultado esperado | Requisito y regla | Resultado |
 | --- | --- | --- | --- | --- | --- |
-| QA‑ASP‑83 | Siete pestañas | Abrir Liquidar › Reportes | Control de asistencia, Marcaciones faltantes, Atrasos, Ausencias, Horas extra, Por cliente y Resultados por período | — |   |
+| QA‑ASP‑83 | Ocho pestañas | Abrir Liquidar › Reportes | Abre en Ranking; siguen Control, Marcaciones faltantes, Atrasos, Ausencias, Horas extra, Por cliente y Resultados | — |   |
+| QA‑ASP‑261 | Ranking: las preguntas | Tocar las ocho preguntas | Cambian el título, el color, las barras y la lista, de más a menos. «Vacaciones sin tomar» es a hoy y muestra la última vacación | RF‑ASP‑139 |   |
+| QA‑ASP‑262 | Ranking: por grupo | «Por área» › elegir Sexo, Edad y Cargo; tocar una barra | Promedio por colaborador de cada grupo; al tocarla queda solo ese grupo y arriba se puede quitar | RF‑ASP‑139 |   |
+| QA‑ASP‑263 | Ranking: igual que Indicadores | El mismo mes en «Quiénes faltan más» y en Indicadores › Faltas sin permiso › Todos los colaboradores | Los mismos días por colaborador | RF‑ASP‑139 |   |
+| QA‑ASP‑264 | Ranking: exportar | Con un filtro, «Exportar» › Excel y PDF | Todos los colaboradores de la lista con su puesto, el período y los filtros; el PDF dice el promedio de cada grupo | RF‑ASP‑132, 139 |   |
+| QA‑ASP‑265 | Ausencias desde el ingreso | Ausencias con un período en que alguien todavía no había ingresado | No le cuenta faltas, permisos ni marcas de antes de su ingreso | RF‑ASP‑049 |   |
+| QA‑ASP‑266 | Al abrir el link | Entrar a la dirección principal, sin nada más, como RR.HH. | Abre en Asistencia Pro › Inicio | — |   |
 | QA‑ASP‑84 | Filtro de fechas | En Control, elegir últimos 7 días, últimos 30, un período y un rango | La tabla cambia; el rango se ve en las fechas | RF‑ASP‑049 |   |
 | QA‑ASP‑85 | Marcaciones faltantes | Abrir la pestaña | Jornadas con una sola marca y sin permiso que las cubra; el enlace lleva a Marcaciones | RF‑ASP‑051 |   |
 | QA‑ASP‑86 | Atrasos por tramos | Abrir Atrasos | Por colaborador: veces, total, promedio y los tramos hasta 5, 6 a 15, 16 a 30 y más de 30 min | RF‑ASP‑049 |   |
 | QA‑ASP‑87 | Resultados por período | Abrir Resultados con un período procesado | Lo que va a planilla (EFE), el estado de cada regional y «A descontar» por atrasos | RF‑ASP‑050 |   |
-| QA‑ASP‑88 | Exportar | «Exportar» en cualquier pestaña | Baja un CSV con lo que se ve y los mismos filtros | — |   |
+| QA‑ASP‑88 | Exportar a Excel | «Exportar» › «Excel» en cualquier pestaña | Baja un CSV con todas las filas y los mismos filtros | RF‑ASP‑132 |   |
+| QA‑ASP‑249 | Exportar a PDF | «Exportar» › «PDF» en cada pestaña, con y sin filtros | Se abre la vista previa con cuántas hojas son; «Imprimir» y «Descargar PDF» sacan lo mismo que se ve: horizontal, con el logo de Souly, la empresa, el título, las fechas y los filtros; todas las filas, los títulos repetidos en cada hoja y «Página n de N». Se ve blanco aunque la app esté en modo oscuro | RF‑ASP‑132 |   |
+| QA‑ASP‑250 | Buscar sin tildes | En cualquier buscador: «hernan», «HERNÁN», «salazar hernan» | Encuentra a Hernán Salazar en los tres casos | RF‑ASP‑133 |   |
+| QA‑ASP‑251 | Las cuatro marcaciones | Reportes › Control de asistencia, un día de lunes a viernes de alguien con mañana y tarde; exportar a PDF y Excel | Una sola fila: Entrada, Sale al descanso, Vuelve y Salida; atraso, abandono y falta suman los dos tramos. Quien tiene horario corrido muestra «—» en las dos del medio; si nadie marca descanso, esas columnas no salen | RF‑ASP‑134 |   |
+| QA‑ASP‑252 | 4 o 2 marcaciones | Horarios › Administrativo 48 h › «2 marcaciones» y volver a «4 marcaciones» | 48 h en los dos casos; con 2 queda 08:00–17:30 con 60 min de descanso; al volver, las horas de antes. El sábado sigue con 2 | RF‑ASP‑135 |   |
+| QA‑ASP‑253 | De noche | Horarios › Nuevo › Turno «De noche» | «4 marcaciones» apagado y dice por qué | RF‑ASP‑135 |   |
+| QA‑ASP‑254 | El descanso por su nombre | Con un horario de 4: Registro de marcaciones, la ventana de un colaborador, «Poner la hora» y Revisar asistencia. Repetir con uno de 2 | Con 4: «Salida al descanso» y «Vuelta del descanso». Con 2: solo «Entrada» y «Salida» | RF‑ASP‑135 |   |
 | QA‑ASP‑89 | Sin procesar | Resultados con un período sin procesar | Mensaje con «Ir a Procesamiento» | RF‑ASP‑050 |   |
 
 ## 16 · Parámetros, períodos y feriados
@@ -252,16 +307,26 @@ El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué 
 | QA‑ASP‑189 | Plazo de revisión | Procesar una regional y cerrarla el mismo día | Dice hasta cuándo hay para revisar; la confirmación avisa y deja cerrar | RF‑ASP‑094 |   |
 | QA‑ASP‑190 | Marcar desde lejos | En el celular, marcar › «Demo: probar desde lejos» | «Está fuera de su lugar», con la distancia y el límite de Parámetros; solo «Volver a intentar» y «Cancelar». No queda marca | RF‑ASP‑095 |   |
 | QA‑ASP‑191 | Valor del día | Parámetros › Faltas | «Haber básico ÷ 30» solo se lee; «Cambiar en Remuneración» lleva a donde se cambia | RF‑ASP‑096 |   |
-| QA‑ASP‑192 | Anticipación | Solicitudes › Anticipación: 2. En el celular, pedir un permiso personal | Hoy y mañana no se pueden tocar; dice «Se pide con al menos 2 días de anticipación» | RF‑ASP‑097 |   |
+| QA‑ASP‑192 | Anticipación | Solicitudes › prender «Limitar cuándo se piden», Anticipación: 2. En el celular, pedir un permiso personal | Hoy y mañana no se pueden tocar; dice «Se pide con al menos 2 días de anticipación» | RF‑ASP‑097 |   |
 | QA‑ASP‑193 | Licencia sin anticipación | Con lo anterior, pedir una licencia médica | Se puede desde 7 días atrás | RF‑ASP‑097 |   |
-| QA‑ASP‑194 | Después de la fecha en 0 | Anticipación 0 y «Días para pedirlo después» en 0; pedir un permiso en el celular | Solo desde hoy | RF‑ASP‑097 |   |
-| QA‑ASP‑195 | Mes cerrado | Pedir un permiso para un día de un período cerrado, dentro de los 7 días | El día no se puede tocar | RF‑ASP‑097 |   |
-| QA‑ASP‑196 | RR.HH. fuera de plazo | Permisos › Registrar permiso con fecha de hace 10 días, en un período abierto | La confirmación avisa que está fuera de plazo y deja registrar | RF‑ASP‑098 |   |
+| QA‑ASP‑194 | Después de la fecha en 0 | Con el límite prendido, anticipación 0 y «Días para pedirlo después» en 0; pedir un permiso en el celular | Solo desde hoy | RF‑ASP‑097 |   |
+| QA‑ASP‑195 | Mes cerrado | Pedir un permiso para un día de un período cerrado | El día no se puede tocar | RF‑ASP‑097 |   |
+| QA‑ASP‑196 | RR.HH. fuera de plazo | Con el límite prendido, Permisos › Registrar permiso con fecha de hace 10 días, en un período abierto | La confirmación avisa que está fuera de plazo y deja registrar | RF‑ASP‑098 |   |
 | QA‑ASP‑197 | Muchas horas extra | Proponer 17 h a una persona, o aprobar horas que pasen de 16 en el período | La confirmación dice cuánto suma y que pasa el aviso de 16 h; deja seguir | RF‑ASP‑099 |   |
 | QA‑ASP‑198 | Máximo de faltas | Parámetros › Faltas › Máximo: 1; mirar en Reportes a alguien con más faltas sin licencia en un período en revisión | Se descuenta 1 día por faltas, más sus dominicales | RF‑ASP‑100 |   |
 | QA‑ASP‑199 | Permiso fuera del horario, RR.HH. | Registrar permiso por hora de 22:00 a 23:00 a alguien del Administrativo | Dice cuál es su horario y no deja enviar | RF‑ASP‑101 |   |
 | QA‑ASP‑200 | Permiso fuera del horario, celular | Pedir unas horas de 22:00 a 23:00 | «Elija horas dentro de su jornada», y Continuar apagado | RF‑ASP‑101 |   |
 | QA‑ASP‑201 | Sin permisos por hora | Apagar «Permisos por hora» y pedir un permiso en el celular | No aparece «Unas horas» | RF‑ASP‑102 |   |
+| QA‑ASP‑202 | Fecha límite, colaborador | Solicitudes › Poner fecha límite para pedir: 3 días. En el celular, pedir para un día de un período que terminó hace más | No se puede; dice hasta cuándo se podía | RF‑ASP‑103 |   |
+| QA‑ASP‑203 | Fecha límite, RR.HH. | Con lo anterior, registrar un trabajo por compensar de ese período | La confirmación avisa y deja registrar | RF‑ASP‑103 |   |
+| QA‑ASP‑204 | Fecha límite para aprobar | Prenderla y aprobar una solicitud de un período ya pasado | La confirmación avisa y deja aprobar | RF‑ASP‑104 |   |
+| QA‑ASP‑205 | Redondeo | Horas extra › Redondear: cada 30 min, hacia abajo; mirar un período en revisión | «HE potencial» sale en múltiplos de 30 min por cada tramo del día | RF‑ASP‑105 |   |
+| QA‑ASP‑206 | Clasificación | Horas extra › Agregar clasificación «Emergencia»; registrar horas extra con ella y abrir el detalle | Aparece «Clasificación». Si se vacía la lista en Parámetros, no se pregunta | RF‑ASP‑106 |   |
+| QA‑ASP‑207 | El documento de la solicitud | Abrir un permiso, una vacación, unas horas extra, un trabajo por compensar y un cambio de horario | A la izquierda, la hoja formal con su número, datos del trabajador, lo que pide y tres firmas; a la derecha, qué pasa al aprobarla y el historial. «Imprimir» y «Descargar PDF» sacan esa misma hoja | RF‑ASP‑107 |   |
+| QA‑ASP‑255 | Cambia con la respuesta | Aprobar una y rechazar otra con motivo; volver a abrirlas | El sello dice «Aprobado» o «Rechazado», bajo la firma de RR.HH. sale quién respondió y cuándo, y el motivo va en «Respuesta». El número no cambia | RF‑ASP‑107 |   |
+| QA‑ASP‑256 | Botones de Por aprobar | Por aprobar › tocar «Más de 3 días esperando», «Permisos» y «Todas»; elegir una regional | La lista muestra solo eso, y los números de los botones siguen a la regional y a la búsqueda. Lo que pasó el plazo va en rojo | RF‑ASP‑136 |   |
+| QA‑ASP‑208 | Columnas | Planilla › apagar «Faltas (días)» y subir «Tiempo trabajado (h)»; bajar el resumen de una regional cerrada | El archivo no trae la primera y la otra aparece en su nuevo lugar | RF‑ASP‑108 |   |
+| QA‑ASP‑209 | Sin tocar nada | Con Parámetros de fábrica, bajar el resumen | Las mismas columnas y valores de antes | RF‑ASP‑108 |   |
 | QA‑ASP‑122 | Sin marcas siempre es falta | Un día sin ninguna marca en la tarde, con el interruptor apagado | Igual suma 0,5 de falta | BR‑ASP‑013 |   |
 | QA‑ASP‑123 | Quién aprueba, por tipo | Solicitudes › grupo «Aprobación» | Cinco listas (Permisos, Vacaciones, Horas extra, Trabajos por compensar, Cambios de horario), cada una con Su jefe inmediato, RR.HH. y Su jefe y después RR.HH. | RF‑ASP‑063 · BR‑ASP‑033 |   |
 | QA‑ASP‑124 | Dos aprobaciones | Horas extra en «Su jefe y después RR.HH.», guardar; aprobar una HE pendiente | Sigue Pendiente con «Aprobó su jefe · falta RR.HH.»; la segunda aprobación la deja Aprobada | RF‑ASP‑064 · BR‑ASP‑033 |   |

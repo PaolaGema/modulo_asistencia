@@ -442,7 +442,7 @@ que vive en una página (períodos, feriados, cierres): `section.at-q-card` > ca
   la tarde una debajo de la otra, y todos miden lo mismo; «Libre» va en gris y sin fondo. El color dice el turno:
   `.dia` verde (`dc-verde-bg`) y `.noche` azul (`dc-azul-bg`), con su leyenda arriba («Diurno» y «Nocturno»). Código, Horas y Lo usan tienen
   su propia columna. Tocar la fila abre una ventana **solo para leer** (`Modal` + `.ap-ficha`) con el botón «Editar…»:
-  un clic nunca lleva directo a editar; el resto va en «···». Pagina de a 10 y en pantallas angostas se desplaza de lado.
+  un clic nunca lleva directo a editar (en Programación, tocar un día lo muestra, con «Reprogramar este día»); el resto va en «···». Pagina de a 10 y en pantallas angostas se desplaza de lado.
 - **Una tabla, no tablas seguidas**: cuando una lista crece con el tiempo (ej. Feriados), va una sola
   tabla con una sola barra como Marcaciones (`ap-barra`): buscador, filtros desplegables (tipo, sin
   número: la cuenta ya está abajo, en la paginación; y el año, que abre en el actual) y el botón de crear a la derecha
@@ -548,6 +548,62 @@ Si algo no existe en esas cuatro, se propone antes de inventarlo.
   3. **Una fila por opción o resultado**: nombre a la izquierda en negrita, qué pasa a la derecha, separadas por una línea fina.
   La línea gris bajo el título sigue visible (lo esencial nunca se esconde). Se abre con el mouse o el teclado. No se inventa otro globo.
 
+### Tabla que explica (Procesamiento)
+
+- **Una sola tabla**, como en todo Asistencia Pro. Se probó dividirla en pasos (28 dic 2026) y se descartó: la tabla quedaba muy
+  abajo y separaba lo que se mira junto.
+- **Nada entre el título y la tabla.** El estado va junto al título; los filtros, en la barra del buscador; los totales, en la primera fila de
+  la tabla, cada uno bajo su columna. Se probaron tarjetas de cifras, franja de aviso y tarjeta de resumen: eran ruido.
+- **La acción principal no cambia de nombre ni de lugar** («Cerrar período»). A su izquierda, en botón suave, lo próximo que falta
+  («Revisar 48 marcaciones»); si no falta nada, no aparece. Lo demás, en los tres puntos.
+- **Los ceros van en gris** (se probó un punto suave y parecía un campo vacío; «—» es solo «ese dato no se guardaba») y **rojo es «se descuenta», verde es «no se descuenta»**.
+  El rojo va solo en los resultados (Total y Descontar), no en cada parte de la cuenta: si todo es rojo, nada resalta. El ámbar queda para lo pendiente.
+  Lo que es a favor del colaborador no lleva signo menos: parecía un castigo; se dice en el título («Tolerancia a favor»).
+- **Títulos de columna en dos niveles**: el nombre arriba, todos en la misma línea, y su detalle debajo, más chico («Falta con licencia» / «sin goce»).
+  Color solo en el texto del detalle: rojo si se descuenta, verde si no. Se probó un chip y estiraba el encabezado.
+- **Como reporte** (`.ap-reporte`, 28 dic 2026): banda oscura (#0C2D40) con el período y los grupos de columnas, títulos claros debajo en
+  minúsculas, totales en verde suave y filas alternadas. La llevan todas las tablas con columnas agrupadas: Procesamiento, Resumen para
+  planilla y Revisar asistencia. Las tablas simples siguen con el encabezado de siempre.
+- **El grupo se calcula con las columnas prendidas**: si se apagan todas las suyas, desaparece; con una o dos usa su nombre corto. La unidad va en
+  el grupo («Atrasos, en minutos») y las celdas llevan solo el número. Las cifras de una fila tienen que sumar exacto.
+- **Lo pendiente va bajo el nombre** («1562249 · Falta 1 marca», en ámbar), no en una columna casi vacía.
+- **El porqué va en una ventana**, no abriendo la fila: no empuja la tabla y se pasa de un colaborador a otro con las flechas.
+  La persona es el título de la ventana (`cabecera` de `Modal`), sin pestañas: calendario con el dato en cada día y lista con su suma (`.pc-mes`).
+- **Lo que falta, en un aviso arriba** (`.pc-aviso`): qué falta, qué se gana al corregirlo y un botón que dice qué hace («Poner la hora»).
+  Nunca un botón entre la frase y el número de una fila.
+- **Tabla ancha: dos columnas quietas** (nombre a la izquierda, Acciones a la derecha), cada una con su línea; líneas finas solo donde
+  cambia el tema.
+- **Ventana de cierre**: lo listo en verde, lo que falta en ámbar, lo que bloquea en rojo, cada uno con su botón. Es la
+  confirmación; no se pregunta dos veces. En el código: `TablaCierre.jsx`, `.pc-rev`, `.pc-mes`.
+
+### Tablero de indicadores (Inicio › Indicadores)
+
+- **Un color por tema**, el mismo en la cifra, los gráficos y las listas: faltas sin permiso rojo (`--red`), permiso azul
+  (`--blue`), baja médica rosado `#ec4899`, llegadas tarde ámbar (`--yellow`), horas de más morado (`--purple`), vacaciones
+  verde `#00C27E`, ausentismo navy. **Son los del dashboard general** (Inicio › Dashboard): todo tablero nuevo usa esos, no
+  parecidos. Azul y morado no van juntos en una misma barra: se confunden. Viven en `indicadores.css` (`--c-*`). Los textos van en tinta, nunca en el color del gráfico.
+- **Colaboradores primero.** Orden: noticia, Reconocer y atender, fila de seis temas, gráfico a todo el ancho, aviso en franja y detalle.
+  Nada de columnas de distinto alto: dejan un hueco.
+- **Un tema a la vez.** Seis temas en una fila (ícono en círculo, nombre y cifra); el elegido se llena de su color. Debajo,
+  la escena de ese tema: tarjeta con fondo suave de su color, la cifra en 54 px, la comparación, las tres fotos de quienes más
+  suman y la curva de 12 meses. En pantallas angostas los temas van en dos o tres columnas.
+- **La noticia va en franja delgada**: el banner navy con Vía, una frase y un botón. Una sola pieza navy grande por pantalla. No lleva
+  gráficos ni repite cifras que ya están abajo.
+- **El detalle va en vistas**, con botones en pastilla (la elegida, en tinta), para no tener que bajar.
+- **Todo redondeado**: tarjetas de 24 a 28, filtros en pastilla, barras con puntas redondas, celdas de 14. En las barras de un solo
+  tema, la más alta va llena y las demás al 50 %. El fondo suave de Ausentismo usa celeste acero: el navy aclarado se ve gris.
+- **Los filtros van en una sola fila arriba** y mandan en todo; cada gráfico tiene a la derecha su propio «por qué dato». Debajo
+  de los filtros, solo si hay alguno, «Estás viendo a N de M» con cada filtro para quitar.
+- **Todo grupo dice cuántos colaboradores tiene**, y tocarlo abre quiénes son. El promedio es una línea punteada.
+- En la curva solo se rotulan dos puntos: el período elegido (pastilla navy) y el mes más alto. Un solo mes se ve día por día y se
+  rotula el día más alto.
+- **Cada título se entiende solo**, sin mirar el tema elegido: «Quiénes tienen más vacaciones sin tomar», nunca «Quiénes más».
+- **Primero lo de ahora**: abre con el mes en curso; lo pesado (12 meses) se calcula cuando se pide.
+- El aviso del tema va en una franja de su color suave. No señala sexo, edad ni grupos de menos de 5.
+- **Reconocer y atender** (`ReconocerAtender.jsx`, `.ra`): dos tarjetas arriba, con sus propios botones en pastilla gris (el elegido, en tinta).
+  A la izquierda, podio verde (`#00E091` el primero, `#D3F5E8` los demás; la altura dice el puesto) y rachas. A la derecha, barras del color
+  del tema con la foto en la punta y el promedio en línea punteada. Los iguales comparten puesto y altura.
+
 ### Acuerdo entre dos personas (horas extra) y aprobación por tipo
 
 - Lo que necesita el sí de otra persona tiene su estado propio y violeta: «Espera al colaborador». Se responde con dos botones iguales de peso: «No puedo» (texto) y «Acepto» (verde).
@@ -555,3 +611,32 @@ Si algo no existe en esas cuatro, se propone antes de inventarlo.
 - Un formulario con dos momentos («Me voy a quedar» / «Ya las trabajé») usa píldoras arriba; lo que el sistema ya sabe (la marca) se muestra en franja menta y no se pide escribir.
 - Una regla por tipo de solicitud va en listas una debajo de otra, con el nombre del tipo como título; las opciones son siempre las mismas tres: «Su jefe inmediato», «RR.HH.», «Su jefe y después RR.HH.». Con dos aprobaciones, la fila dice lo que falta: «Aprobó su jefe · falta RR.HH.».
 - Fechas guardadas en hora local: nunca `toISOString()` para «cuándo pasó» (de noche daba el día siguiente).
+
+### Ranking: elegir una pregunta y ver la respuesta (Asistencia Pro)
+
+- **Preguntas a la izquierda** (`.rk-preg`), escritas como se piden («Quiénes faltan más sin permiso»), con el ícono y el color de su tema; la elegida lleva ese color suave de fondo.
+- **Respuesta a la derecha**: título, a cuántos y de qué fechas, «Exportar»; el promedio por grupo en barras (`.rk-grupos`, seis y «Ver los N») y la tabla de siempre. Un solo color por pregunta.
+- **Angosta**: las preguntas pasan arriba en dos filas de cuatro; en el celular se deslizan.
+
+### Exportar un reporte (Asistencia Pro)
+
+- **Un solo botón «Exportar»** con Excel y PDF y una línea que dice para qué sirve cada uno (`BotonExportar.jsx`). El PDF **se ve antes** de imprimirlo o descargarlo. Es texto, en hoja blanca, con
+  el logo de Souly arriba a la izquierda, banda #0C2D40 en los títulos y filas alternadas (`reportePdf.js`).
+- **Buscadores**: siempre con `coincide()` de `util.js`; sin tildes, sin mayúsculas y en cualquier orden.
+- **Las marcas se nombran con `nombreMarca()`** (`reporteDias.js`): «Salida al descanso» y «Vuelta del descanso» solo si ese día se marca cuatro veces.
+- **Una elección que cambia todo lo demás** va con dos tarjetas de opción y una línea que dice qué pasa con cada una (`.ap-veces`).
+
+### Una solicitud se ve como documento (Asistencia Pro)
+
+- Como en Asistencia: **la hoja formal a la izquierda y lo que hace falta para decidir a la derecha** (`DetalleSolicitud`, `.ap-sol`). La hoja es el
+  mismo PDF que se imprime (`solicitudPdf.js`): secciones numeradas, la fila clave en verde suave, sello de estado y firmas. Nunca una lista de datos suelta.
+
+### Tabla simple (Solicitudes de Asistencia Pro)
+
+- **El encabezado es el de Horarios** (29 dic 2026): el claro de la casa (`.as-table`), en mayúsculas chicas y sin filas alternadas. La banda #0C2D40 queda
+  solo para las tablas con columnas agrupadas (`.ap-reporte`). `.ap-simple` ya no toca el encabezado, solo las celdas.
+- **Las mismas columnas miden lo mismo en todas las pantallas** de solicitudes (`.ap-pedidos`: `c-col`, `c-cuando`, `c-pedida`, `c-estado`).
+- **Los tres puntos van sin título** (solo `aria-label`), en 46 px. **Lo normal se calla**: en Motivos no hay columna Estado; solo «Inactivo» junto al nombre.
+- **Un dato por celda y su detalle debajo, más chico.** Fechas cortas («3 al 5 ene 2027»). El adjunto, con su palabra, en la línea del detalle.
+- **Una sola etiqueta de color por fila** (el estado). Si todas tendrían la misma, esa columna no va. Lo que pasó el plazo, en rojo, sin etiqueta.
+- Las tarjetas de conteo sobre una tabla se cambian por **botones que filtran**, cada uno con su número.

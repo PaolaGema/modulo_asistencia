@@ -1,10 +1,14 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Play, Lock, LockOpen, Download, Calculator, AlertTriangle, CheckCircle2, ChevronRight, History, Ban } from 'lucide-react'
+import { Play, Lock, LockOpen, Download, AlertTriangle, Calculator, CheckCircle2, History, Ban } from 'lucide-react'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { fmtFecha, fmtCuando, descargarCsv, hoyPro } from '../../data/asistenciaPro/util'
-import { fmtMMSS, fmtHHMM, fmtFalta, textoDescuentoAtrasos, sumarDias } from '../../data/asistenciaPro/motor'
-import { Cabecera, Buscador, Filtro, Modal, Campo, PersonaCelda, EstadoProceso, Vacio, ConfirmarAccionModal, TablaPaginada } from './comunes'
+import { fmtHHMM, fmtFalta, sumarDias } from '../../data/asistenciaPro/motor'
+import { filasPlanilla } from '../../data/asistenciaPro/planilla'
+import { porRevisar, sinAprobar, atrasoDeTodos } from '../../data/asistenciaPro/cierre'
+import { esperaHasta } from '../../data/asistenciaPro/marcadores'
+import { Cabecera, Filtro, MenuAcciones, Modal, Campo, EstadoProceso, Vacio, ConfirmarAccionModal } from './comunes'
+import { Pastillas, PorRevisar, TablaDescuentos, TablaPlanilla, VentanaCerrar } from './TablaCierre'
 
 /* ── ASISTENCIA PRO › PROCESAMIENTO ────────────────────────────────────────────────────────────
    Se procesa por PERÍODO y REGIONAL. Sin procesar → En revisión ↔ Cerrado:
@@ -12,8 +16,8 @@ import { Cabecera, Buscador, Filtro, Modal, Campo, PersonaCelda, EstadoProceso, 
        Se puede volver a procesar cuantas veces haga falta; los ajustes de RR.HH. se conservan.
      · Cerrar: congela el período; ya no se registran ni anulan marcaciones ni se reprograma en esas
        fechas, y su resumen queda listo para la planilla.
-     · Reabrir: con motivo, vuelve a revisión. Todo queda en el historial. */
-
+     · Reabrir: con motivo, vuelve a revisión. Todo queda en el historial.
+   La tabla, su porqué, las marcaciones por revisar y la ventana de cierre viven en `TablaCierre.jsx`. */
 
 export default function Procesamiento() {
   const ap = useAsistenciaPro()
@@ -25,10 +29,9 @@ export default function Procesamiento() {
   const regionalId = params.get('regional') || ap.regionales[0]?.id
   const regional = ap.regionalPorId.get(regionalId)
   const pr = ap.procesoDe(periodo?.id, regionalId)
-  const cambiar = (k, v) => { const n = new URLSearchParams(params); n.set(k, v); setParams(n, { replace: true }) }
+  const cambiar = (k, v) => { const n = new URLSearchParams(params); if (k !== 'ver') n.delete('ver'); if (v) n.set(k, v); else n.delete(k); setParams(n, { replace: true }) }
 
-  const [busca, setBusca] = useState('')
-  const [solo, setSolo] = useState('')
+  const [vista, setVista] = useState('planilla')
   const [accion, setAccion] = useState(null)
   const [verHistorial, setVerHistorial] = useState(false)
 
@@ -42,9 +45,12 @@ export default function Procesamiento() {
     }).filter(Boolean)
   }, [ap, gente, periodo, pr])
 
-  const filas = resultados.filter(r => `${r.persona.name} ${r.persona.codigo}`.toLowerCase().includes(busca.toLowerCase())
-    && (!solo || (solo === 'faltas' ? r.efe.falta > 0 : solo === 'atrasos' ? r.efe.atraso > 0 : solo === 'he' ? r.cal.heMin > 0 : r.editadas > 0)))
-  const tot = resultados.reduce((t, r) => ({ falta: t.falta + r.efe.falta, atraso: t.atraso + r.efe.atraso, he: t.he + r.cal.heMin, aj: t.aj + r.editadas }), { falta: 0, atraso: 0, he: 0, aj: 0 })
+  const suma = fn => resultados.reduce((t, r) => t + (fn(r) || 0), 0)
+  const olvidadas = pr.estado === 'revision' ? resultados.flatMap(r => r.filas.filter(porRevisar)) : []
+  const nRevisar = olvidadas.length, diasRevisar = olvidadas.reduce((t, f) => t + f.efe.falta, 0)
+  const diasDto = suma(r => r.efe.descuentoDias)
+  const heMin = suma(r => r.heApr), sinHe = suma(sinAprobar), ajustes = suma(r => r.editadas)
+  const atrasoTxt = atrasoDeTodos(resultados)
 
   /* Lo que conviene mirar antes de procesar. */
   const previos = useMemo(() => {
@@ -53,25 +59,53 @@ export default function Procesamiento() {
     const out = []
     if (periodo.fin >= hoy) out.push({ mal: true, txt: `El período todavía no terminó (cierra el ${fmtFecha(periodo.fin)}). Se procesa hasta ayer y los días que faltan quedan sin calcular.` })
     out.push(sinHorario.length ? { mal: true, txt: `${sinHorario.length} colaboradores sin horario: no se les calculan faltas ni atrasos.` } : { txt: `Los ${gente.length} colaboradores tienen horario.` })
-    out.push({ txt: `${ap.marcadores.filter(m => m.regionalId === regionalId).length} marcadores de ${regional?.nombre} recibidos.` })
+    const equipos = ap.marcadores.filter(m => m.regionalId === regionalId && m.estado === 'activo')
+    out.push({ txt: `${equipos.length} puntos de marcación activos en ${regional?.nombre}.` })
+    const noCuentan = equipos.filter(m => !m.cuenta)
+    if (noCuentan.length) out.push({ mal: true, txt: `No se toman en cuenta las marcaciones de ${noCuentan.map(m => m.nombre).join(', ')}.` })
+    const espera = periodo.fin < hoy && esperaHasta(ap.marcadores, regionalId, periodo.fin, hoy)
+    if (espera) out.push({ mal: true, txt: `Los biométricos todavía pueden enviar marcaciones de este período hasta el ${fmtFecha(espera)}.` })
     const heP = ap.hePendientes(periodo, regionalId)
     if (heP.length && ap.parametros.solicitudes.bloquearConHePendientes) out.push({ bloquea: true, txt: `${heP.length} ${heP.length === 1 ? 'solicitud' : 'solicitudes'} de horas extra sin aprobar en el período. Hay que aprobarlas o rechazarlas antes de procesar (Por aprobar).` })
-    const otras = ap.solicitudes.filter(s => s.estado === 'pendiente' && s.tipo !== 'he' && s.desde <= periodo.fin && (s.hasta || s.desde) >= periodo.inicio && ap.personaPorId.get(s.colabId)?.regionalId === regionalId)
+    const otras = ap.solicitudesDelPeriodo(periodo, regionalId).filter(s => s.tipo !== 'he')
     if (otras.length) out.push({ mal: true, txt: `${otras.length} permisos, vacaciones u otras solicitudes siguen pendientes: no justifican hasta que se aprueben.` })
     return out
   }, [ap, gente, periodo, hoy, regionalId, regional])
 
-  /* Lo cerrado antes del 28 dic no traía las horas por tipo, el dominical ni lo que se descuenta por atrasos: esas columnas van vacías. */
-  const dias = v => (v == null ? '' : fmtFalta(v).replace('.', ','))
-  const horas = v => (v == null ? '' : (v / 60).toFixed(2).replace('.', ','))
-  const exportar = () => descargarCsv(`asistencia-pro-${periodo.id}-${regional?.nombre}.csv`.toLowerCase(), [
-    ['Código', 'Colaborador', 'Regional', 'Sucursal', 'Período', 'Faltas (días)', 'Dominical perdido (días)', 'Días a descontar', 'De ellos, por atrasos (días)', 'Atraso marcado (min)', 'Abandono marcado (min)', 'Atraso a descontar (min)', 'Abandono a descontar (min)', 'Descuento por atrasos (Bs)', 'HE aprobadas (h)', 'HE día normal (h)', 'HE de noche (h)', 'HE domingo (h)', 'HE feriado (h)', 'Domingo de su horario (h)', 'Feriado de su horario (h)', 'Recargo nocturno (h)', 'Tiempo programado (h)', 'Tiempo trabajado (h)'],
-    ...resultados.map(r => [r.persona.codigo, r.persona.name, r.persona.regionalNombre, r.persona.sucursalNombre, periodo.nombre, fmtFalta(r.efe.falta).replace('.', ','), dias(r.efe.dominical), dias(r.efe.descuentoDias), dias(r.efe.dtoAtraso?.dias), Math.floor(r.efe.atraso / 60), Math.floor(r.efe.abandono / 60), r.efe.dtoAtraso?.minutos ?? '', r.efe.dtoAtraso?.abandono ?? '', r.efe.dtoAtraso ? r.efe.dtoAtraso.monto.toFixed(2).replace('.', ',') : '', (r.heApr / 60).toFixed(2).replace('.', ','), ...['normal', 'noche', 'dom', 'fer'].map(k => horas(r.efe.tipos?.[k])), horas(r.efe.domTurnoMin), horas(r.efe.ferTurnoMin), (r.efe.rnMin / 60).toFixed(2).replace('.', ','), (r.efe.tpMin / 60).toFixed(2).replace('.', ','), (r.efe.tefMin / 60).toFixed(2).replace('.', ',')]),
-  ])
+  const exportar = () => descargarCsv(`asistencia-pro-${periodo.id}-${regional?.nombre}.csv`.toLowerCase(), filasPlanilla(resultados, periodo, ap.parametros.planilla.columnas))
+
+  /* CERRAR EXIGE HABER RESPONDIDO TODO (28 dic 2026): lo pendiente del período se aprueba o se rechaza antes. Las
+     propuestas que el colaborador no contestó no dependen de RR.HH.: solo se avisan. */
+  const pendientes = periodo ? ap.solicitudesDelPeriodo(periodo, regionalId) : []
+  const propuestas = periodo ? ap.solicitudesDelPeriodo(periodo, regionalId, 'propuesta').length : 0
+  const aResponder = () => navegar(`/asistencia-pro/bandeja?periodo=${periodo.id}&regional=${regionalId}`)
 
   /* El plazo para revisar (Parámetros › Generales): cerrar antes avisa, no lo impide. */
   const plazo = pr.estado === 'revision' && pr.procesadoEl ? sumarDias(pr.procesadoEl.slice(0, 10), +ap.parametros.generales.diasLimiteRevision || 0) : null
   const enPlazo = !!plazo && hoy <= plazo && +ap.parametros.generales.diasLimiteRevision > 0
+
+  /* La lista de marcaciones por revisar se abre en el lugar de la tabla (?ver=marcaciones). */
+  const enMarcaciones = pr.estado === 'revision' && params.get('ver') === 'marcaciones'
+  const abrir = r => navegar(`/asistencia-pro/procesamiento/${periodo.id}/${regionalId}/${r.persona.id}`)
+  const titulo = `${periodo?.nombre} · ${regional?.nombre}`
+
+  /* La acción principal va siempre en el mismo lugar; en revisión es «Cerrar período». A su lado, más suave, lo próximo
+     que falta: primero las marcaciones, después las solicitudes. */
+  const principal = pr.estado === 'no_iniciado' ? { t: 'Procesar', Ico: Play, al: () => setAccion('procesar') }
+    : pr.estado === 'cerrado' ? { t: 'Resumen para planilla', Ico: Download, al: exportar }
+    : { t: 'Cerrar período', Ico: Lock, al: () => setAccion('cerrar') }
+  const falta = pr.estado !== 'revision' ? null
+    : nRevisar && !enMarcaciones ? { t: `Revisar ${nRevisar} ${nRevisar === 1 ? 'marcación' : 'marcaciones'}`, al: () => cambiar('ver', 'marcaciones') }
+    : pendientes.length ? { t: `Responder ${pendientes.length} ${pendientes.length === 1 ? 'solicitud' : 'solicitudes'}`, al: aResponder } : null
+  const menu = [
+    pr.historial?.length > 0 && { label: 'Historial', Icono: History, onClick: () => setVerHistorial(true) },
+    pr.estado === 'revision' && { label: 'Volver a procesar', Icono: Play, onClick: () => setAccion('procesar') },
+    pr.estado === 'cerrado' && { label: 'Reabrir', Icono: LockOpen, onClick: () => setAccion('reabrir') },
+  ].filter(Boolean)
+  const filtros = <>
+    <Filtro valor={periodo?.id} onCambio={v => cambiar('periodo', v)} ph="Período" ancho={160} opciones={ap.periodos.map(p => ({ valor: p.id, etiqueta: p.nombre }))} />
+    <Filtro valor={regionalId} onCambio={v => cambiar('regional', v)} ph="Regional" ancho={130} opciones={ap.regionales.map(r => ({ valor: r.id, etiqueta: r.nombre }))} />
+  </>
 
   const confirmarCierre = () => {
     const resumen = Object.fromEntries(resultados.map(r => [r.persona.id, { ...r.efe, cal: r.cal, heApr: r.heApr, editadas: r.editadas }]))
@@ -81,100 +115,30 @@ export default function Procesamiento() {
   return (
     <div className="content-scroll">
       <div className="ap-pagina">
-        <Cabecera titulo="Procesamiento" sub="Procesar, revisar y cerrar la asistencia de cada regional, período por período." />
+        <Cabecera titulo={<span className="pc-titulo">Procesamiento <EstadoProceso estado={pr.estado} /></span>} sub={`Asistencia del ${fmtFecha(periodo?.inicio)} al ${fmtFecha(periodo?.fin)}, para la planilla de ${(periodo?.nombre || '').toLowerCase()}.`}>
+          <span className="pc-mas">{menu.length > 0 && <MenuAcciones items={menu} />}</span>
+          {falta && <button type="button" className="dc-btn pc-falta-btn" onClick={falta.al}>{falta.t}</button>}
+          <button type="button" className="pl-btn-new" onClick={principal.al}><principal.Ico size={14} /> {principal.t}</button>
+        </Cabecera>
 
-        <div className="ap-barra">
-          <Filtro valor={periodo?.id} onCambio={v => cambiar('periodo', v)} ph="Período" ancho={200} opciones={ap.periodos.map(p => ({ valor: p.id, etiqueta: p.nombre }))} />
-          <Filtro valor={regionalId} onCambio={v => cambiar('regional', v)} ph="Regional" ancho={190} opciones={ap.regionales.map(r => ({ valor: r.id, etiqueta: r.nombre }))} />
-          <span className="dc-muted" style={{ fontSize: 12.5 }}>{fmtFecha(periodo?.inicio)} – {fmtFecha(periodo?.fin)}</span>
-        </div>
-
-        <div className="dc-tarjeta">
-          <div className="dc-tarjeta-cab">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <h2>{periodo?.nombre} · {regional?.nombre}</h2>
-              <EstadoProceso estado={pr.estado} />
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              {pr.historial?.length > 0 && <button type="button" className="dc-btn" onClick={() => setVerHistorial(true)}><History size={14} /> Historial</button>}
-              {pr.estado === 'cerrado' && <button type="button" className="dc-btn" onClick={exportar}><Download size={14} /> Resumen para planilla</button>}
-              {pr.estado === 'cerrado' && <button type="button" className="dc-btn" onClick={() => setAccion('reabrir')}><LockOpen size={14} /> Reabrir</button>}
-              {pr.estado === 'revision' && <button type="button" className="dc-btn" onClick={() => setAccion('procesar')}><Play size={14} /> Volver a procesar</button>}
-              {pr.estado === 'revision' && <button type="button" className="pl-btn-new" onClick={() => setAccion('cerrar')}><Lock size={14} /> Cerrar período</button>}
-              {pr.estado === 'no_iniciado' && <button type="button" className="pl-btn-new" onClick={() => setAccion('procesar')}><Play size={14} /> Procesar</button>}
-            </div>
-          </div>
-          <div className="dc-tarjeta-cuerpo" style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
-            {pr.estado === 'no_iniciado' && <>Todavía no se procesó. Al procesar, el motor cruza el horario de cada uno de los {gente.length} colaboradores con sus marcaciones y deja el resultado en revisión.</>}
-            {pr.estado === 'revision' && <>Procesado por {pr.procesadoPor} el {fmtCuando(pr.procesadoEl)}. Revisa a cada colaborador y ajusta lo que vaya a la planilla (EFE); cuando esté todo, cierra el período.{enPlazo && <> Plazo para revisar: hasta el <strong>{fmtFecha(plazo)}</strong>.</>}</>}
-            {pr.estado === 'cerrado' && <>Cerrado por {pr.cerradoPor} el {fmtCuando(pr.cerradoEl)}. Las fechas del período ya no admiten cambios; el resumen está listo para la planilla.</>}
-          </div>
-        </div>
-
-        {pr.estado !== 'no_iniciado' && (
-          <>
-            <div className="ap-cifras" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
-              <div className="dc-tarjeta ap-cifra"><p>Colaboradores</p><strong>{resultados.length}</strong></div>
-              <div className={`dc-tarjeta ap-cifra${tot.falta ? ' alerta' : ''}`}><p>Faltas (días)</p><strong>{fmtFalta(tot.falta)}</strong></div>
-              <div className="dc-tarjeta ap-cifra"><p>Atraso</p><strong>{fmtMMSS(tot.atraso)}</strong><small>minutos</small></div>
-              <div className="dc-tarjeta ap-cifra"><p>Ajustes de RR.HH.</p><strong>{tot.aj}</strong><small>jornadas con EFE distinto de CAL</small></div>
-            </div>
-
-            <section className="at-q-card ap-lista">
-            <div className="ap-barra">
-              <Buscador valor={busca} onCambio={v => { setBusca(v) }} />
-              <Filtro valor={solo} onCambio={v => { setSolo(v) }} ph="Mostrar" ancho={210} opciones={[{ valor: '', etiqueta: 'Todos' }, { valor: 'faltas', etiqueta: 'Con faltas' }, { valor: 'atrasos', etiqueta: 'Con atrasos' }, { valor: 'he', etiqueta: 'Con horas extra potenciales' }, { valor: 'ajustes', etiqueta: 'Con ajustes de RR.HH.' }]} />
-              {pr.estado === 'revision' && <div className="ap-barra-der"><button type="button" className="dc-btn" onClick={exportar}><Download size={14} /> Exportar</button></div>}
-            </div>
-
-            <TablaPaginada lista={filas} clave={`${periodo?.id}|${regionalId}|${busca}|${solo}`} nombre="colaboradores" nombreUno="colaborador" vacio={<Vacio Icono={Calculator} titulo="Nadie con ese filtro" />}>
-              {visibles => <table className="as-table ap-tabla">
-                <thead>
-                  <tr>
-                    <th>Colaborador</th>
-                    <th className="num" title="Días de falta (EFE)">Faltas</th>
-                    <th className="num" title="Días de dominical perdidos: como máximo uno por semana">Dominical</th>
-                    <th className="num" title="Minutos y segundos (EFE)">Atraso</th>
-                    <th className="num" title="Salida anticipada, minutos y segundos (EFE)">Abandono</th>
-                    <th className="num" title="Lo que se descuenta por atrasos, según Parámetros › Atrasos">A descontar</th>
-                    <th className="num borde" title="Horas extra potenciales: llegó antes o se quedó después">HE potencial</th>
-                    <th className="num" title="Horas extra que van a la planilla">HE aprobada</th>
-                    <th className="num" title="Recargo nocturno">Rec. nocturno</th>
-                    <th className="num borde" title="Tiempo programado">T. programado</th>
-                    <th className="num" title="Tiempo trabajado efectivo">T. trabajado</th>
-                    <th className="num">Ajustes</th>
-                    <th />
-                  </tr>
-                </thead>
-                <tbody>
-                  {visibles.map(r => (
-                    <tr key={r.persona.id} className="ap-clic" onClick={() => navegar(`/asistencia-pro/procesamiento/${periodo.id}/${regionalId}/${r.persona.id}`)}>
-                      <td><PersonaCelda persona={r.persona} sub={`${r.persona.codigo} · ${r.persona.sucursalNombre}`} size={28} /></td>
-                      <td className={`num${r.efe.falta ? ' ap-mal' : ' ap-cero'}`}>{fmtFalta(r.efe.falta)}</td>
-                      <td className={`num${r.efe.dominical ? ' ap-mal' : ' ap-cero'}`}>{fmtFalta(r.efe.dominical)}</td>
-                      <td className={`num${r.efe.atraso ? ' ap-mal' : ' ap-cero'}`}>{fmtMMSS(r.efe.atraso)}</td>
-                      <td className={`num${r.efe.abandono ? ' ap-mal' : ' ap-cero'}`}>{fmtMMSS(r.efe.abandono)}</td>
-                      <td className={`num${textoDescuentoAtrasos(r.efe.dtoAtraso) ? '' : ' ap-cero'}`} style={{ whiteSpace: 'nowrap' }}>{textoDescuentoAtrasos(r.efe.dtoAtraso) || (r.efe.dtoAtraso ? '0' : '—')}</td>
-                      <td className={`num borde${r.cal.heMin ? '' : ' ap-cero'}`}>{fmtHHMM(r.cal.heMin)}</td>
-                      <td className={`num${r.heApr ? ' ap-bien' : ' ap-cero'}`}>{fmtHHMM(r.heApr)}</td>
-                      <td className={`num${r.efe.rnMin ? '' : ' ap-cero'}`}>{fmtHHMM(r.efe.rnMin)}</td>
-                      <td className="num borde">{fmtHHMM(r.efe.tpMin)}</td>
-                      <td className="num">{fmtHHMM(r.efe.tefMin)}</td>
-                      <td className={`num${r.editadas ? '' : ' ap-cero'}`}>{r.editadas || 0}</td>
-                      <td style={{ width: 36 }}><ChevronRight size={16} className="dc-muted" /></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>}
-            </TablaPaginada>
-            </section>
-          </>
+        {pr.estado === 'no_iniciado' && (
+          <section className="at-q-card ap-lista">
+            <div className="ap-barra">{filtros}</div>
+            <Vacio Icono={Calculator} titulo="Todavía no se procesó" texto={`Al procesar, se cruza el horario de cada uno de los ${gente.length} colaboradores con sus marcaciones y el resultado queda en revisión.`} />
+          </section>
         )}
+        {enMarcaciones && <PorRevisar key={titulo} periodo={periodo} resultados={resultados} onVolver={() => cambiar('ver', '')} filtros={filtros} />}
+        {pr.estado === 'revision' && !enMarcaciones && <TablaDescuentos key={titulo} periodo={periodo} resultados={resultados} onAbrir={abrir} onExportar={exportar} filtros={filtros} />}
+        {pr.estado === 'cerrado' && (() => {
+          const pestanas = <Pastillas aria="Vista" valor={vista} onCambio={setVista} items={[['planilla', 'Lo que va a planilla'], ['resumen', 'Descuentos y ausencias']]} />
+          return vista === 'planilla' ? <TablaPlanilla key={titulo} periodo={periodo} resultados={resultados} onAbrir={abrir} titulo={pestanas} filtros={filtros} />
+            : <TablaDescuentos key={titulo} periodo={periodo} resultados={resultados} onAbrir={abrir} titulo={pestanas} filtros={filtros} />
+        })()}
       </div>
 
       {accion === 'procesar' && (
         <Modal titulo={pr.estado === 'no_iniciado' ? 'Procesar asistencia' : 'Volver a procesar'} Icono={Play} onCerrar={() => setAccion(null)}
-          pie={<><button type="button" className="pl-btn-cancel" onClick={() => setAccion(null)}>Cancelar</button>{previos.some(x => x.bloquea) ? <button type="button" className="pl-btn-save" onClick={() => navegar('/asistencia-pro/bandeja')}>Ir a Por aprobar</button> : <button type="button" className="pl-btn-save" onClick={() => { ap.procesar(periodo.id, regionalId); setAccion(null) }}>Sí, procesar</button>}</>}>
+          pie={<><button type="button" className="pl-btn-cancel" onClick={() => setAccion(null)}>Cancelar</button>{previos.some(x => x.bloquea) ? <button type="button" className="pl-btn-save" onClick={aResponder}>Ir a Por aprobar</button> : <button type="button" className="pl-btn-save" onClick={() => { ap.procesar(periodo.id, regionalId); setAccion(null) }}>Sí, procesar</button>}</>}>
           <p style={{ margin: '0 0 12px', fontSize: 13 }}>Se calcula <strong>{periodo.nombre}</strong> de <strong>{regional?.nombre}</strong> ({fmtFecha(periodo.inicio)} – {fmtFecha(periodo.fin)}) para {gente.length} colaboradores.{pr.estado === 'revision' && ' Los ajustes que ya hiciste se conservan.'}</p>
           <p className="ap-modal-sec">Antes de procesar</p>
           <ul className="ap-lista-prev">
@@ -183,10 +147,9 @@ export default function Procesamiento() {
         </Modal>
       )}
       {accion === 'cerrar' && (
-        <ConfirmarAccionModal tono="normal" icono={Lock}
-          titulo={`¿Cerrar ${periodo.nombre} de ${regional?.nombre}?`}
-          descripcion={`${enPlazo ? `Ojo: el plazo para revisar termina el ${fmtFecha(plazo)}. ` : ''}Se congela el resultado de ${resultados.length} colaboradores (${fmtFalta(tot.falta)} días de falta, ${tot.aj} ajustes). Desde ese momento no se registran ni anulan marcaciones ni se reprograma en esas fechas. Se puede reabrir.`}
-          textoConfirmar="Sí, cerrar" onCancelar={() => setAccion(null)} onConfirmar={confirmarCierre} />
+        <VentanaCerrar titulo={titulo} pendientes={pendientes} nRevisar={nRevisar} colabRevisar={resultados.filter(r => r.efe.porRevisar > 0).length} diasRevisar={diasRevisar} sinAprobarMin={sinHe} propuestas={propuestas} plazo={enPlazo ? plazo : null}
+          tot={[['Días a descontar', fmtFalta(diasDto)], ['Atraso a descontar', atrasoTxt], ['Horas extra a pagar', `${fmtHHMM(heMin)} h`], ['Ajustes de RR.HH.', ajustes]]}
+          onRevisar={() => { setAccion(null); cambiar('ver', 'marcaciones') }} onResponder={aResponder} onCerrar={() => setAccion(null)} onConfirmar={confirmarCierre} />
       )}
       {accion === 'reabrir' && <Reabrir periodo={periodo} regional={regional} onCerrar={() => setAccion(null)} />}
       {verHistorial && (

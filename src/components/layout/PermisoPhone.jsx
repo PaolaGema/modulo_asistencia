@@ -84,9 +84,11 @@ export default function SolicitarPermisoPhone({ onVolver, volverA = 'Inicio', on
   const licencia = !!sub?.licencia
   // Una licencia médica puede empezar unos días atrás: el reposo ya corre cuando se avisa.
   // Con Asistencia Pro, el plazo es el de Parámetros › Solicitudes (28 dic 2026), y un mes cerrado ya no se toca.
-  const minimoDe = k => (pro?.yo && k ? primerDiaPermiso(pro.ap.motivoPorId.get(motivoProDe(k)), pro.ap.parametros.solicitudes, at.hoy) || at.hoy : k === 'lic-medica' ? sumarDias(at.hoy, -7) : at.hoy)
+  // Sin plazo, desde el período abierto más viejo.
+  const abierto = pro?.yo ? pro.ap.periodos.filter(p => p.inicio <= at.hoy && !pro.ap.fechaCerrada(p.inicio, pro.yo.regionalId)).reduce((m, p) => (p.inicio < m ? p.inicio : m), at.hoy) : at.hoy
+  const minimoDe = k => (pro?.yo && k ? primerDiaPermiso(pro.ap.motivoPorId.get(motivoProDe(k)), pro.ap.parametros.solicitudes, at.hoy) || abierto : k === 'lic-medica' ? sumarDias(at.hoy, -7) : at.hoy)
   const minimo = minimoDe(tipo)
-  const cerrado = d => !!pro?.yo && d < at.hoy && pro.ap.fechaCerrada(d, pro.yo.regionalId)
+  const cerrado = d => !!pro?.yo && d < at.hoy && (pro.ap.fechaCerrada(d, pro.yo.regionalId) || !!pro.ap.pasoLimite(d))
   const antes = minimo > at.hoy ? Math.round((aFecha(minimo) - aFecha(at.hoy)) / 864e5) : 0
   const corridos = licencia && !info.habiles && (info.dias || info.corridos)
   const ocupados = ocupadosDe(at.solicitudes, yo.id)

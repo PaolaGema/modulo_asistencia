@@ -1,10 +1,15 @@
-import { useMemo, useState } from 'react'
-import { Handshake, Check, X, Ban, Eye, FileText, Paperclip, CalendarCheck } from 'lucide-react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Handshake, Check, X, Ban, Eye, FileText, Paperclip, CalendarCheck, Printer, Download, Info } from 'lucide-react'
+import Desplegable from '../../components/layout/Desplegable'
+import { useOnboardingData } from '../../context/OnboardingDataContext'
+import './procesamiento.css'
+import { armarSolicitudPdf, numeroSolicitud } from '../../data/asistenciaPro/solicitudPdf'
+import { leerLogo, descargarUrl, imprimirUrl } from './pdfs'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { TIPOS, ESTADOS_SOLICITUD } from '../../data/asistenciaPro/solicitudes'
 import { fmtHHMM } from '../../data/asistenciaPro/motor'
-import { fmtFecha, fmtCuando } from '../../data/asistenciaPro/util'
-import { fmtRango, detalleDe, diasEsperando, bloqueada } from '../../data/asistenciaPro/textos'
+import { fmtFecha, fmtCuando, coincide, hoyPro } from '../../data/asistenciaPro/util'
+import { fmtRango, detalleDe, diasEsperando, bloqueada, avisoLimite, cuandoDe, pideDe, fechaCorta } from '../../data/asistenciaPro/textos'
 import { textoAsume, resumenAsume } from '../../data/asistenciaPro/clientes'
 import { CambiarAsume } from './QuienAsume'
 import { useAvisoHE } from '../../hooks/useAvisoHE'
@@ -15,65 +20,71 @@ import { Buscador, Filtro, Modal, Campo, PersonaCelda, MenuAcciones, Etiqueta, V
    decidir. Cada pantalla le dice qué tipo mostrar y qué columna propia agregar. */
 
 export const EstadoSolicitud = ({ estado }) => { const e = ESTADOS_SOLICITUD[estado] || ESTADOS_SOLICITUD.pendiente; return <Etiqueta tono={e.tono}>{e.label}</Etiqueta> }
-export const TipoSolicitud = ({ tipo }) => <Etiqueta tono={TIPOS[tipo]?.tono}>{TIPOS[tipo]?.label}</Etiqueta>
-
-
-
 
 /* La lista de solicitudes de un tipo (o de todos, en la bandeja), con sus filtros y su menú. */
-export function ListaSolicitudes({ tipo, soloPendientes = false, columna, acciones }) {
+export function ListaSolicitudes({ tipo, soloPendientes = false, columna, acciones, inicial = {} }) {
   const ap = useAsistenciaPro()
   const [busca, setBusca] = useState('')
-  const [regional, setRegional] = useState('')
-  const [estado, setEstado] = useState(soloPendientes ? '' : '')
+  const [regional, setRegional] = useState(inicial.regional || '')
+  const [periodoId, setPeriodoId] = useState(inicial.periodo || '')
+  const periodo = ap.periodos.find(x => x.id === periodoId)
+  const [estado, setEstado] = useState('')
   const [tipoF, setTipoF] = useState('')
   const [ver, setVer] = useState(null)
   const [decidir, setDecidir] = useState(null)
   const [asumir, setAsumir] = useState(null)
 
-  const lista = useMemo(() => ap.solicitudes
-    .filter(s => (!tipo || s.tipo === tipo) && (!tipoF || s.tipo === tipoF) && (soloPendientes ? s.estado === 'pendiente' : !estado || s.estado === estado))
+  const tarda = s => s.estado === 'pendiente' && diasEsperando(s) >= ap.parametros.solicitudes.recordatorioDias
+  /* Lo que pasa los demás filtros: de aquí salen los números de los botones de «Por aprobar». */
+  const base = useMemo(() => ap.solicitudes
+    .filter(s => (!tipo || s.tipo === tipo) && (soloPendientes ? s.estado === 'pendiente' : !estado || s.estado === estado)
+      && (!periodo || (s.desde <= periodo.fin && (s.hasta || s.desde) >= periodo.inicio)))
     .map(s => ({ s, p: ap.personaPorId.get(s.colabId) }))
-    .filter(({ p }) => p && (!regional || p.regionalId === regional) && `${p.name} ${p.codigo}`.toLowerCase().includes(busca.toLowerCase()))
-    .sort((a, b) => (soloPendientes ? a.s.creada.localeCompare(b.s.creada) : b.s.desde.localeCompare(a.s.desde))), [ap, tipo, tipoF, soloPendientes, estado, regional, busca])
+    .filter(({ p }) => p && (!regional || p.regionalId === regional) && coincide(`${p.name} ${p.codigo}`, busca))
+    .sort((a, b) => (soloPendientes ? a.s.creada.localeCompare(b.s.creada) : b.s.desde.localeCompare(a.s.desde))), [ap, tipo, soloPendientes, estado, regional, busca, periodo])
+  const lista = base.filter(({ s }) => !tipoF || (tipoF === 'tarda' ? tarda(s) : s.tipo === tipoF))
+  const botones = !tipo && [['', 'Todas', base.length], ['tarda', `Más de ${ap.parametros.solicitudes.recordatorioDias} días esperando`, base.filter(x => tarda(x.s)).length], ...Object.entries(TIPOS).map(([k, t]) => [k, t.plural, base.filter(x => x.s.tipo === k).length])].filter(([k, , n]) => !k || n > 0 || k === tipoF)
 
   return (
     <>
       <section className="at-q-card ap-lista">
+      {botones && <div className="pc-pastillas" role="group" aria-label="Mostrar">{botones.map(([k, t, n]) => <button key={k} type="button" aria-pressed={tipoF === k} onClick={() => setTipoF(k)}>{t}<b>{n}</b></button>)}</div>}
       <div className="ap-barra">
         <Buscador valor={busca} onCambio={setBusca} />
-        <Filtro valor={regional} onCambio={setRegional} ph="Regional" ancho={170} opciones={[{ valor: '', etiqueta: 'Todas las regionales' }, ...ap.regionales.map(r => ({ valor: r.id, etiqueta: r.nombre }))]} />
-        {!tipo && <Filtro valor={tipoF} onCambio={setTipoF} ph="Tipo" ancho={200} opciones={[{ valor: '', etiqueta: 'Todos los tipos' }, ...Object.entries(TIPOS).map(([k, t]) => ({ valor: k, etiqueta: t.plural }))]} />}
+        <Filtro valor={regional} onCambio={setRegional} ph="Regional" ancho={190} opciones={[{ valor: '', etiqueta: 'Todas las regionales' }, ...ap.regionales.map(r => ({ valor: r.id, etiqueta: r.nombre }))]} />
+        {soloPendientes && <Filtro valor={periodo ? periodoId : ''} onCambio={setPeriodoId} ph="Período" ancho={180} opciones={[{ valor: '', etiqueta: 'Todos los períodos' }, ...ap.periodos.map(x => ({ valor: x.id, etiqueta: x.nombre }))]} />}
         {!soloPendientes && <Filtro valor={estado} onCambio={setEstado} ph="Estado" ancho={160} opciones={[{ valor: '', etiqueta: 'Todos' }, ...Object.entries(ESTADOS_SOLICITUD).filter(([k]) => k !== 'vencida' && (tipo === 'vacacion' || k !== 'programada')).map(([k, e]) => ({ valor: k, etiqueta: e.label }))]} />}
         {acciones && <div className="ap-barra-der">{acciones}</div>}
       </div>
-      <TablaPaginada lista={lista} clave={[tipo, busca, regional, tipoF, estado].join('|')} nombre="solicitudes" nombreUno="solicitud"
+      <TablaPaginada lista={lista} clave={[tipo, busca, regional, tipoF, estado, periodoId].join('|')} nombre="solicitudes" nombreUno="solicitud"
         vacio={<Vacio Icono={FileText} titulo={soloPendientes ? 'Nada por aprobar' : 'No hay solicitudes con ese filtro'} texto={soloPendientes ? 'Todo lo que llegó ya tiene respuesta.' : 'Prueba con otro estado u otra regional.'} />}>
-          {visibles => <table className="as-table ap-tabla">
+          {visibles => <table className="as-table ap-tabla ap-simple ap-pedidos">
             <thead>
               <tr>
-                <th>Colaborador</th>
-                {!tipo && <th>Tipo</th>}
-                <th>Fechas</th>
-                <th>{columna || 'Detalle'}</th>
-                <th>{soloPendientes ? 'Esperando' : 'Pedida el'}</th>
-                <th>Estado</th>
-                <th />
+                <th className="c-col">Colaborador</th>
+                <th>{tipo ? columna || 'Detalle' : 'Qué pide'}</th>
+                <th className="c-cuando">{tipo === 'he' || tipo === 'cambio' ? 'Día' : 'Cuándo'}</th>
+                <th className="c-pedida">{soloPendientes ? 'Espera hace' : 'Pedida el'}</th>
+                {!soloPendientes && <th className="c-estado">Estado</th>}
+                <th className="ap-simple-acc" aria-label="Acciones" />
               </tr>
             </thead>
             <tbody>
               {visibles.map(({ s, p }) => {
-                const espera = diasEsperando(s)
-                const recordar = s.estado === 'pendiente' && espera >= ap.parametros.solicitudes.recordatorioDias
+                const espera = diasEsperando(s), c = cuandoDe(s), q = pideDe(s, ap)
+                const clip = s.adjunto && <span className="ap-clip" title={`Adjunto: ${s.adjunto}`}><Paperclip size={12} aria-hidden="true" /> Adjunto</span>
+                const notas = [s.estado === 'pendiente' && s.aprobJefe && 'Aprobó su jefe, falta RR.HH.', s.despues && 'Pedidas después de trabajarlas', s.origen === 'revision' && 'Desde la revisión', s.estado === 'programada' && s.vence && `Vence el ${fechaCorta(s.vence)}`].filter(Boolean)
                 return (
                   <tr key={s.id} className="ap-clic" onClick={() => setVer(s)}>
-                    <td><PersonaCelda persona={p} sub={`${p.codigo} · ${p.regionalNombre}`} size={28} /></td>
-                    {!tipo && <td><TipoSolicitud tipo={s.tipo} /></td>}
-                    <td style={{ whiteSpace: 'nowrap' }}>{fmtRango(s)}</td>
-                    <td style={{ fontSize: 12.5 }}>{detalleDe(s, ap)}{s.adjunto && <Paperclip size={12} className="dc-muted" style={{ marginLeft: 6, verticalAlign: -1 }} aria-label="Con adjunto" />}{s.asume && <div className="dc-muted" style={{ fontSize: 11, marginTop: 3 }}>Asume {resumenAsume(s.asume, ap.parametros.clientes.lista)}</div>}</td>
-                    <td style={{ whiteSpace: 'nowrap' }}>{soloPendientes ? <>{espera === 0 ? 'Hoy' : `${espera} ${espera === 1 ? 'día' : 'días'}`}{recordar && <> <Etiqueta tono="rojo" titulo="Ya pasó el plazo de recordatorio">Recordatorio</Etiqueta></>}</> : fmtFecha(s.creada)}</td>
-                    <td><EstadoSolicitud estado={s.estado} />{s.estado === 'pendiente' && s.aprobJefe && <div className="dc-muted" style={{ fontSize: 11, marginTop: 3 }}>Aprobó su jefe · falta RR.HH.</div>}{s.despues && <div className="dc-muted" style={{ fontSize: 11, marginTop: 3 }}>Pedidas después de trabajarlas</div>}{s.origen === 'revision' && <div className="dc-muted" style={{ fontSize: 11, marginTop: 3 }}>Desde la revisión</div>}{s.estado === 'programada' && s.vence && <div className="dc-muted" style={{ fontSize: 11, marginTop: 3 }}>Vence el {fmtFecha(s.vence)}</div>}</td>
-                    <td onClick={e => e.stopPropagation()} style={{ width: 44 }}>
+                    <td><PersonaCelda persona={p} sub={`${p.codigo} · ${p.regionalNombre}`} size={32} /></td>
+                    <td>{tipo ? q.t : TIPOS[s.tipo].label}
+                      {tipo ? (q.d || clip) && <small><span className={q.tono === 'rojo' ? 'pc-rojo' : q.tono === 'verde' ? 'pc-verde' : ''}>{q.d}</span>{clip}</small> : <small><span>{q.t}{q.tono === 'rojo' && <span className="pc-rojo"> · sin goce</span>}</span>{clip}</small>}
+                      {s.asume && <small>Asume {resumenAsume(s.asume, ap.parametros.clientes.lista)}</small>}
+                      {soloPendientes && notas.map(n => <small key={n}>{n}</small>)}</td>
+                    <td>{c.t}{c.d && <small>{c.d}</small>}</td>
+                    <td>{soloPendientes ? <span className={tarda(s) ? 'pc-rojo' : ''} style={tarda(s) ? { fontWeight: 600 } : undefined} title={tarda(s) ? 'Ya pasó el plazo para responder' : undefined}>{espera === 0 ? 'Hoy' : `${espera} ${espera === 1 ? 'día' : 'días'}`}</span> : <span className="ap-simple-suave">{fechaCorta(s.creada)}</span>}</td>
+                    {!soloPendientes && <td><EstadoSolicitud estado={s.estado} />{notas.map(n => <small key={n}>{n}</small>)}</td>}
+                    <td className="ap-simple-acc" onClick={e => e.stopPropagation()}>
                       <MenuAcciones items={[
                         { label: 'Ver detalle', Icono: Eye, onClick: () => setVer(s) },
                         s.estado === 'pendiente' && { label: 'Aprobar', Icono: Check, onClick: () => setDecidir({ s, accion: 'aprobar' }) },
@@ -101,24 +112,67 @@ export function ListaSolicitudes({ tipo, soloPendientes = false, columna, accion
 /* Se reparte con clientes mientras el período siga abierto. */
 const puedeAsumir = (s, ap) => s.tipo === 'he' && ap.parametros.clientes.activo && ['pendiente', 'aprobado', 'propuesta'].includes(s.estado) && !bloqueada(s, ap)
 
+const PaginasPdf = lazy(() => import('../../components/documentacion/PaginasPdf'))
+const TITULOS = { vacacion: ['Solicitud de vacaciones', 'Vacación solicitada'], he: ['Solicitud de horas extra', 'Horas extra solicitadas'], compensacion: ['Solicitud de trabajo por compensar', 'Trabajo solicitado'], cambio: ['Solicitud de cambio de horario', 'Cambio solicitado'] }
+
+/* Lo que pide, fila por fila: lo mismo en la hoja y en cualquier otra vista. El tercer dato resalta la fila. */
+function filasPedido(s, ap) {
+  const m = ap.motivoPorId.get(s.motivoId), unDia = !s.hasta || s.hasta === s.desde
+  const fechas = unDia ? [['Fecha', fmtFecha(s.desde)]] : [['Desde', fmtFecha(s.desde)], ['Hasta', fmtFecha(s.hasta)]]
+  const dias = s.dias ? `${String(s.dias).replace('.', ',')} ${s.dias <= 1 ? 'día' : 'días'}` : ''
+  return [
+    ...(s.tipo === 'permiso' ? [['Motivo', m?.nombre || 'Permiso'], ...fechas, s.porHora ? ['Horario', `De ${s.horaIni} a ${s.horaFin}`, true] : dias && ['Duración', dias, true], ['Con goce de haber', m?.goce === false ? 'No: se descuenta como falta con licencia' : 'Sí']]
+      : s.tipo === 'vacacion' ? [...fechas, dias && ['Duración', dias, true], s.retorno && ['Vuelve a trabajar', fmtFecha(s.retorno)]]
+        : [...fechas, [{ he: 'Horas', compensacion: 'Horario y horas', cambio: 'Horario nuevo' }[s.tipo] || 'Detalle', detalleDe(s, ap), true]]),
+    s.tipo === 'he' && s.sugeridos > 0 && ['Sugeridas por marcaciones', `${fmtHHMM(s.sugeridos)} h`],
+    s.tipo === 'he' && s.clasif && ['Clasificación', s.clasif],
+    s.tipo === 'he' && (s.asume || ap.parametros.clientes.activo) && ['Quién asume las horas', textoAsume(s.asume, s.minutos, ap.parametros.clientes.lista)],
+    s.adjunto && ['Respaldo', s.adjunto],
+    ['Pedida por', `${s.solicitante || ap.personaPorId.get(s.colabId)?.name}, el ${fmtFecha(String(s.creada || s.desde).slice(0, 10))}`],
+  ].filter(Boolean)
+}
+
+/* LA SOLICITUD EN PDF. Se vuelve a armar si cambia (al aprobarla, sale con su sello y quién respondió). */
+function useSolicitudPdf(s) {
+  const ap = useAsistenciaPro()
+  const { empresa } = useOnboardingData()
+  const [url, setUrl] = useState(null)
+  const [error, setError] = useState(false)
+  const p = ap.personaPorId.get(s.colabId), g = ap.parametros.solicitudes, numero = numeroSolicitud(s, ap.solicitudes)
+  const estado = ESTADOS_SOLICITUD[s.estado] || ESTADOS_SOLICITUD.pendiente
+  const respondio = [...(s.historial || [])].reverse().find(h => /^(Aprob|Rechaz|Anul)/.test(h.texto))
+  const [titulo, pedidoTitulo] = TITULOS[s.tipo] || [g.papeletaTitulo || 'Solicitud de permiso', 'Permiso solicitado']
+  const datos = {
+    titulo, pedidoTitulo, numero, estado: { label: estado.label, tono: estado.tono },
+    trabajador: [['Nombre completo', p?.name], ['Carnet de identidad', p?.documento], ['Código', p?.codigo], ['Fecha de ingreso', p?.ingreso ? fmtFecha(p.ingreso) : ''], ['Cargo', p?.cargo], ['Unidad', p?.unidad || p?.depto], ['Regional', p?.regionalNombre], ['Sucursal', p?.sucursalNombre]],
+    pedido: filasPedido(s, ap), obs: s.obs,
+    respuesta: respondio?.motivo ? `${respondio.por} la ${respondio.texto.toLowerCase()}: ${respondio.motivo}` : '',
+    firmas: [{ nombre: p?.name, rol: 'Solicitante' }, { nombre: g.papeletaFirma || 'Líder inmediato', rol: 'Visto bueno' }, { nombre: 'Recursos Humanos', rol: 'Firma y sello', nota: respondio ? `${respondio.texto} · ${respondio.por} · ${fmtFecha(String(respondio.cuando).slice(0, 10))}` : '' }],
+    empresa: empresa?.razonSocial || empresa?.nombre || '', nit: empresa?.nit, emitido: fmtFecha(hoyPro()),
+  }
+  const clave = JSON.stringify(datos)
+  useEffect(() => {
+    let vivo = true, hecha = null
+    leerLogo().then(logo => armarSolicitudPdf({ ...JSON.parse(clave), logo })).then(doc => {
+      if (!vivo) return
+      hecha = URL.createObjectURL(doc.output('blob')); setUrl(hecha); setError(false)
+    }).catch(() => vivo && setError(true))
+    return () => { vivo = false; if (hecha) URL.revokeObjectURL(hecha) }
+  }, [clave])
+  return { url, error, titulo, numero, archivo: `${titulo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-')}-${numero}.pdf` }
+}
+
+/* VER UNA SOLICITUD, como en Asistencia: a la izquierda, el documento formal tal como se imprime; a la derecha, lo que hace falta para
+   decidir. */
 export function DetalleSolicitud({ s, onCerrar, onDecidir }) {
   const ap = useAsistenciaPro()
   const p = ap.personaPorId.get(s.colabId)
-  const filas = [
-    ['Tipo', TIPOS[s.tipo]?.label],
-    ['Fechas', fmtRango(s)],
-    ['Detalle', detalleDe(s, ap)],
-    s.tipo === 'permiso' && ['Con goce de haber', ap.motivoPorId.get(s.motivoId)?.goce === false ? 'No: se descuenta como falta con licencia' : 'Sí'],
-    s.tipo === 'he' && s.sugeridos > 0 && ['Sugeridas por marcaciones', `${fmtHHMM(s.sugeridos)} h`],
-    s.tipo === 'he' && (s.asume || ap.parametros.clientes.activo) && ['Quién asume las horas', textoAsume(s.asume, s.minutos, ap.parametros.clientes.lista)],
-    s.tipo === 'vacacion' && s.retorno && ['Vuelve a trabajar', fmtFecha(s.retorno)],
-    s.tipo === 'vacacion' && s.papeleta && ['N.° de papeleta', s.papeleta],
-    s.adjunto && ['Adjunto', s.adjunto],
-    s.obs && ['Observaciones', s.obs],
-    ['Pedida por', s.solicitante],
-  ].filter(Boolean)
+  const { url, error, titulo, numero, archivo } = useSolicitudPdf(s)
+  const marco = useRef(null)
+  useEffect(() => () => marco.current?.remove(), [])
+  const espera = s.estado === 'pendiente' ? diasEsperando(s) : 0
   return (
-    <Modal titulo={`${TIPOS[s.tipo]?.label} · ${ESTADOS_SOLICITUD[s.estado]?.label}`} Icono={FileText} onCerrar={onCerrar} ancho={560}
+    <Modal titulo={`${titulo} N.° ${numero}`} Icono={FileText} onCerrar={onCerrar} ancho={1060}
       pie={<>
         {['pendiente', 'aprobado', 'programada'].includes(s.estado) && !bloqueada(s, ap) && <button type="button" className="pl-btn-cancel" style={{ marginRight: 'auto' }} onClick={() => onDecidir('anular')}>Anular</button>}
         {s.estado === 'programada' && <button type="button" className="pl-btn-save" onClick={() => onDecidir('confirmar')}>Confirmar y pedir</button>}
@@ -126,12 +180,26 @@ export function DetalleSolicitud({ s, onCerrar, onDecidir }) {
         {s.estado === 'pendiente' && <button type="button" className="pl-btn-save" onClick={() => onDecidir('aprobar')}>Aprobar</button>}
         {!['pendiente', 'programada'].includes(s.estado) && <button type="button" className="pl-btn-cancel" onClick={onCerrar}>Cerrar</button>}
       </>}>
-      {p && <PersonaCelda persona={p} sub={`${p.cargo} · ${p.sucursalNombre}`} />}
-      <dl className="ap-ficha">{filas.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-      <p className="ap-modal-sec" style={{ marginTop: 16 }}>Historial</p>
-      <ul className="ap-traza">
-        {[...(s.historial || [])].reverse().map((h, i) => <li key={i}><strong>{h.texto}</strong> · {h.por} · {fmtCuando(h.cuando)}{h.motivo && <><br />{h.motivo}</>}</li>)}
-      </ul>
+      <div className="ap-sol">
+        <div className="ap-previa">
+          {error ? <p className="dc-pdf-nota">No se pudo armar el documento. Cierra y vuelve a abrir la solicitud.</p>
+            : <Suspense fallback={<p className="dc-pdf-nota">Abriendo el documento…</p>}>{url ? <PaginasPdf key={url} url={url} /> : <p className="dc-pdf-nota">Abriendo el documento…</p>}</Suspense>}
+        </div>
+        <div className="ap-sol-lado">
+          {p && <PersonaCelda persona={p} sub={`${p.cargo} · ${p.sucursalNombre}`} size={44} />}
+          <p className="ap-sol-estado"><EstadoSolicitud estado={s.estado} />{espera > 0 && <span>Espera respuesta hace {espera} {espera === 1 ? 'día' : 'días'}</span>}</p>
+          <div className="ap-sol-que"><strong>{detalleDe(s, ap)}</strong><span>{fmtRango(s)}</span></div>
+          {s.estado === 'pendiente' && <div className="ap-sol-efecto"><Info size={16} aria-hidden="true" /><p><b>Si la apruebas:</b> {(t => t && t[0].toLowerCase() + t.slice(1))(efecto('aprobar', s, ap))}{avisoLimite(ap, s.desde)}</p></div>}
+          <div className="ap-sol-acc">
+            <button type="button" className="dc-btn" disabled={!url} onClick={() => imprimirUrl(url, marco)}><Printer size={14} /> Imprimir</button>
+            <button type="button" className="dc-btn" disabled={!url} onClick={() => descargarUrl(url, archivo)}><Download size={14} /> Descargar PDF</button>
+          </div>
+          <p className="ap-modal-sec">Historial</p>
+          <ul className="ap-traza">
+            {[...(s.historial || [])].reverse().map((h, i) => <li key={i}><strong>{h.texto}</strong> · {h.por} · {fmtCuando(h.cuando)}{h.motivo && <><br />{h.motivo}</>}</li>)}
+          </ul>
+        </div>
+      </div>
     </Modal>
   )
 }
@@ -165,6 +233,7 @@ export function Decidir({ s, accion, onCerrar }) {
   const [confirmar, setConfirmar] = useState(!t.motivo)
   const avisoHE = useAvisoHE()
   const muchas = accion === 'aprobar' && s.tipo === 'he' ? avisoHE(s.colabId, s.desde, s.minutos, s.id) : ''
+  const limite = accion === 'aprobar' && ['permiso', 'he', 'compensacion'].includes(s.tipo) ? avisoLimite(ap, s.desde, 'aprobar') : ''
   const hacer = () => {
     if (accion === 'aprobar') ap.aprobar(s.id, motivo.trim())
     if (accion === 'rechazar') ap.rechazar(s.id, motivo.trim())
@@ -173,7 +242,7 @@ export function Decidir({ s, accion, onCerrar }) {
     onCerrar()
   }
   if (confirmar) {
-    return <ConfirmarAccionModal tono={accion === 'aprobar' || accion === 'confirmar' ? 'normal' : 'peligro'} icono={t.Icono} titulo={t.tit} descripcion={efecto(accion, s, ap) + muchas} textoConfirmar={t.boton} onCancelar={onCerrar} onConfirmar={hacer} />
+    return <ConfirmarAccionModal tono={accion === 'aprobar' || accion === 'confirmar' ? 'normal' : 'peligro'} icono={t.Icono} titulo={t.tit} descripcion={efecto(accion, s, ap) + muchas + limite} textoConfirmar={t.boton} onCancelar={onCerrar} onConfirmar={hacer} />
   }
   return (
     <Modal titulo={accion === 'rechazar' ? 'Rechazar solicitud' : 'Anular solicitud'} Icono={t.Icono} onCerrar={onCerrar}
@@ -181,6 +250,17 @@ export function Decidir({ s, accion, onCerrar }) {
       <p style={{ margin: '0 0 12px', fontSize: 13 }}>{TIPOS[s.tipo]?.label} de {ap.personaPorId.get(s.colabId)?.name} · {fmtRango(s)}</p>
       <Campo label="Motivo"><textarea className="pl-input ap-textarea" value={motivo} onChange={e => setMotivo(e.target.value)} placeholder={t.ph} /></Campo>
     </Modal>
+  )
+}
+
+/* De qué tipo son las horas extra (Parámetros › Horas extra › Clasificaciones). Sin lista, no se pregunta. */
+export function CampoClasificacion({ valor, onCambio }) {
+  const lista = useAsistenciaPro().parametros.clasificaciones.lista
+  if (!lista.length) return null
+  return (
+    <div className="ap-form" style={{ marginTop: 12 }}>
+      <Campo label="Clasificación (opcional)"><Desplegable valor={valor} onCambio={onCambio} ariaLabel="Clasificación" opciones={[{ valor: '', etiqueta: 'Sin clasificar' }, ...lista.map(c => ({ valor: c.nombre, etiqueta: c.nombre }))]} /></Campo>
+    </div>
   )
 }
 

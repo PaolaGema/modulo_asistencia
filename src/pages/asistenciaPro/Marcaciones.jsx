@@ -1,11 +1,12 @@
 import { useMemo, useRef, useState } from 'react'
-import { Plus, Upload, Ban, Undo2, Fingerprint, MonitorSmartphone, FileSpreadsheet, CheckCircle2, AlertTriangle, Hand, Smartphone } from 'lucide-react'
+import { Plus, Upload, Ban, Undo2, Fingerprint, FileSpreadsheet, CheckCircle2, AlertTriangle, Hand, Smartphone } from 'lucide-react'
 import Desplegable from '../../components/layout/Desplegable'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
-import { fmtFecha, fmtDia, hoyPro } from '../../data/asistenciaPro/util'
+import { fmtFecha, fmtDia, hoyPro, coincide } from '../../data/asistenciaPro/util'
 import { sumarDias, tsDe, fechaDeTs, horaDeTs } from '../../data/asistenciaPro/motor'
+import { nombreMarca } from '../../data/asistenciaPro/reporteDias'
 import SelectorFecha from '../../components/layout/SelectorFecha'
-import { Cabecera, Buscador, Filtro, Carpeta, Modal, Campo, PersonaCelda, MenuAcciones, Etiqueta, Vacio, ConfirmarAccionModal, TablaPaginada } from './comunes'
+import { Cabecera, Buscador, Filtro, Modal, Campo, PersonaCelda, MenuAcciones, Etiqueta, Vacio, ConfirmarAccionModal, TablaPaginada } from './comunes'
 
 /* ── ASISTENCIA PRO › MARCACIONES ──────────────────────────────────────────────────────────────
    Lo que pasó de verdad. Entran por cuatro caminos —biométrico, marcador virtual, registro manual
@@ -19,17 +20,30 @@ const ORIGENES = {
   excel: { label: 'Excel', tono: 'azul', Icono: FileSpreadsheet },
   app: { label: 'App', tono: 'verde', Icono: Smartphone },
 }
+/* Qué marca es, según el horario de ese día: el biométrico solo manda la hora. Una anulada o una que el cálculo no usó (repetida o
+   fuera de su horario) queda con lo que se dijo al registrarla. */
+function TipoMarca({ m }) {
+  const ap = useAsistenciaPro()
+  const fecha = fechaDeTs(m.ts)
+  const t = useMemo(() => {
+    if (m.anulada) return ''
+    const ayer = sumarDias(fecha, -1) // la salida de un turno de noche es del día anterior
+    for (const f of ap.resultadoDe({ id: `tm:${fecha}`, inicio: ayer, fin: fecha }, m.colabId ?? m.p.id)?.filas || []) {
+      if (f.ent === m.ts) return nombreMarca(f.n, 'ent', f.tramosDia)
+      if (f.sal === m.ts) return nombreMarca(f.n, 'sal', f.tramosDia)
+    }
+    return ''
+  }, [ap, m, fecha])
+  return t || TIPOS[m.tipo] || 'Sin definir'
+}
 const TIPOS = { entrada: 'Entrada', salida: 'Salida', sin_definir: 'Sin definir' }
 
 export default function Marcaciones() {
-  const [vista, setVista] = useState('consulta')
   return (
     <div className="content-scroll">
       <div className="ap-pagina">
         <Cabecera titulo="Registro de marcaciones" sub="Todo lo que se marcó, venga de donde venga." />
-        <Carpeta valor={vista} onCambio={setVista} items={[['consulta', 'Consulta'], ['marcadores', 'Marcadores']]} aria="Marcaciones o marcadores">
-          {vista === 'consulta' ? <Consulta /> : <Marcadores />}
-        </Carpeta>
+        <Consulta />
       </div>
     </div>
   )
@@ -53,7 +67,7 @@ function Consulta() {
 
   const filas = useMemo(() => {
     if (!desde || !hasta || hasta < desde) return []
-    const gente = ap.personas.filter(p => (!regional || p.regionalId === regional) && `${p.name} ${p.codigo}`.toLowerCase().includes(busca.toLowerCase()))
+    const gente = ap.personas.filter(p => (!regional || p.regionalId === regional) && coincide(`${p.name} ${p.codigo}`, busca))
     return gente.flatMap(p => ap.marcacionesDe(p.id, desde, hasta, { conAnuladas: true }).map(m => ({ ...m, p })))
       .filter(m => (!origen || m.origen === origen) && (!estado || (estado === 'anulada' ? m.anulada : !m.anulada)))
       .sort((a, b) => b.ts - a.ts)
@@ -87,10 +101,10 @@ function Consulta() {
                     <td><PersonaCelda persona={m.p} sub={`${m.p.codigo} · ${m.p.sucursalNombre}`} size={28} /></td>
                     <td>{fmtDia(fechaDeTs(m.ts))} · {fmtFecha(fechaDeTs(m.ts))}</td>
                     <td className="num"><strong>{horaDeTs(m.ts)}</strong></td>
-                    <td>{TIPOS[m.tipo] || 'Sin definir'}</td>
+                    <td><TipoMarca m={m} /></td>
                     <td><Etiqueta tono={o.tono}>{o.label}</Etiqueta></td>
                     <td className="dc-muted" style={{ fontSize: 12 }}>{marcadorPorId.get(m.marcadorId)?.nombre || '—'}</td>
-                    <td>{m.anulada ? <Etiqueta tono="rojo" titulo={`${m.anulada.motivo} · ${m.anulada.por}`}>Anulada</Etiqueta> : <Etiqueta tono="verde">Vigente</Etiqueta>}</td>
+                    <td>{m.anulada ? <Etiqueta tono="rojo" titulo={`${m.anulada.motivo} · ${m.anulada.por}`}>Anulada</Etiqueta> : marcadorPorId.get(m.marcadorId)?.cuenta === false ? <Etiqueta tono="ambar" titulo="Su marcador no se toma en cuenta">No cuenta</Etiqueta> : <Etiqueta tono="verde">Vigente</Etiqueta>}</td>
                     <td style={{ width: 44 }}>
                       <MenuAcciones items={[
                         !m.anulada && { label: 'Anular', Icono: Ban, peligro: true, onClick: () => setAnular(m), disabled: cerrada, titulo: cerrada ? 'El período está cerrado' : undefined },
@@ -250,38 +264,5 @@ function Anular({ m, onCerrar }) {
           onConfirmar={() => { ap.anularMarcacion(m.key, motivo.trim()); onCerrar() }} />
       )}
     </Modal>
-  )
-}
-
-function Marcadores() {
-  const ap = useAsistenciaPro()
-  const [tipo, setTipo] = useState('')
-  const lista = ap.marcadores.filter(m => !tipo || m.tipo === tipo)
-  return (
-    <>
-      <section className="at-q-card ap-lista">
-      <div className="ap-barra">
-        <Filtro valor={tipo} onCambio={setTipo} ph="Tipo" opciones={[{ valor: '', etiqueta: 'Todos' }, { valor: 'biometrico', etiqueta: 'Biométricos' }, { valor: 'virtual', etiqueta: 'Virtuales' }]} />
-      </div>
-      <div className="ap-aviso info"><MonitorSmartphone size={15} /><p>Un biométrico por sucursal y un marcador virtual (web y celular) por regional. El virtual acepta marcar hasta a {ap.parametros.generales.virtualDistancia} m de la sucursal, y solo en el momento: un día pasado no se marca.</p></div>
-      <TablaPaginada lista={lista} clave={tipo} nombre="marcadores" nombreUno="marcador">
-        {visibles => <table className="as-table ap-tabla">
-          <thead><tr><th>Código</th><th>Marcador</th><th>Tipo</th><th>Regional</th><th>Sucursal</th><th className="num">Días para recibir</th><th>Estado</th></tr></thead>
-          <tbody>{visibles.map(m => (
-            <tr key={m.id}>
-              <td className="ap-codigo">{m.codigo}</td>
-              <td><strong>{m.nombre}</strong></td>
-              <td>{m.tipo === 'biometrico' ? <Etiqueta tono="gris"><Fingerprint size={12} /> Biométrico</Etiqueta> : <Etiqueta tono="azul"><MonitorSmartphone size={12} /> Virtual</Etiqueta>}</td>
-              <td>{ap.regionalPorId.get(m.regionalId)?.nombre || '—'}</td>
-              <td>{m.sucursalId ? ap.sucursalPorId.get(m.sucursalId)?.nombre : <span className="dc-muted">Todas las de la regional</span>}</td>
-              <td className="num">{m.diasRetraso}</td>
-              <td><Etiqueta tono="verde">Activo</Etiqueta></td>
-            </tr>
-          ))}</tbody>
-        </table>}
-      </TablaPaginada>
-      </section>
-      <p className="ap-resultado" style={{ marginTop: 0 }}>Los marcadores salen de las sucursales de Organización › Estructura física.</p>
-    </>
   )
 }

@@ -41,3 +41,8 @@ export function descargarCsv(nombre, filas) {
   const a = Object.assign(document.createElement('a'), { href: url, download: nombre })
   a.click(); URL.revokeObjectURL(url)
 }
+
+/* EL BUSCADOR de todo Asistencia Pro: no importan tildes, mayúsculas ni el orden de las palabras («herrera camila» encuentra
+   a Camila Herrera). Vacío, coincide con todo. */
+const llano = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+export const coincide = (texto, busca) => { const t = llano(texto); return llano(busca).split(/\s+/).every(p => t.includes(p)) }

@@ -1,15 +1,19 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, ChevronLeft, ChevronRight, PencilLine, Lock, Timer, AlertTriangle } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, PencilLine, Lock, Timer, AlertTriangle } from 'lucide-react'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { fmtFecha, fmtDia, fmtCuando, etiquetaTramo } from '../../data/asistenciaPro/util'
-import { fmtMMSS, fmtHHMM, fmtFalta, horaDeTs, textoDescuentoAtrasos } from '../../data/asistenciaPro/motor'
-import { Cabecera, Modal, Campo, PersonaCelda, EstadoProceso, Vacio, TablaPaginada, Etiqueta, ConfirmarAccionModal } from './comunes'
-import { EstadoSolicitud, ModoEnvio } from './solicitudesComunes'
+import { fmtMMSS, fmtHHMM, fmtFalta, horaDeTs, textoDescuentoAtrasos, sumarDias } from '../../data/asistenciaPro/motor'
+import { Modal, Campo, PersonaCelda, EstadoProceso, Vacio, TablaPaginada, Etiqueta, ConfirmarAccionModal } from './comunes'
+import { EstadoSolicitud, ModoEnvio, CampoClasificacion } from './solicitudesComunes'
 import QuienAsume from './QuienAsume'
+import { Pastillas } from './TablaCierre'
+import { nombreMarca } from '../../data/asistenciaPro/reporteDias'
+import { conProblema, sinAprobar } from '../../data/asistenciaPro/cierre'
 import { ASUME_EMPRESA, asumeDe, asumeListo } from '../../data/asistenciaPro/clientes'
-import { quienAprueba } from '../../data/asistenciaPro/textos'
+import { quienAprueba, avisoLimite } from '../../data/asistenciaPro/textos'
 import { useAvisoHE } from '../../hooks/useAvisoHE'
+import './procesamiento.css'
 
 /* ── ASISTENCIA PRO › REVISAR ASISTENCIA DE UN COLABORADOR ─────────────────────────────────────
    El corazón del módulo (informe SALAR, §8). Una fila por jornada con lo PROGRAMADO al lado de lo
@@ -20,8 +24,8 @@ import { useAvisoHE } from '../../hooks/useAvisoHE'
    solicitud desde aquí («Convertir en horas extra»): se envía a aprobación o se aprueba directamente,
    igual que «Ya las trabajó» en Horas extra. */
 
-const TIPOS_HE = [['normal', 'en día normal'], ['noche', 'de noche'], ['dom', 'en domingo'], ['fer', 'en feriado']]
 const mmss = seg => fmtMMSS(seg)
+const enHoras = m => (m ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : '0')
 const leerMMSS = t => { const [m, s] = String(t).split(':').map(Number); return (m || 0) * 60 + (s || 0) }
 const leerHHMM = t => { const [h, m] = String(t).split(':').map(Number); return (h || 0) * 60 + (m || 0) }
 
@@ -35,6 +39,7 @@ export default function Revisar() {
   const r = useMemo(() => (periodo ? ap.resultadoDe(periodo, id) : null), [ap, periodo, id])
   const [editar, setEditar] = useState(null)
   const [convertir, setConvertir] = useState(null)
+  const [ver, setVer] = useState('problemas') // se queda al pasar de un colaborador a otro
 
   const gente = ap.personas.filter(p => p.regionalId === regionalId)
   const i = gente.findIndex(p => p.id === id)
@@ -46,6 +51,16 @@ export default function Revisar() {
   }
   const soloLeer = pr.estado === 'cerrado'
   const p = r.persona
+  /* El domingo que pierde también es algo que mirar: sin él, los días de arriba no cuadran con las faltas de la tabla. */
+  const domingos = new Map((r.efe.dominicalSemanas || []).map(x => [sumarDias(x.lunes, 6), x.valor]))
+  const problemas = r.filas.filter(f => conProblema(f) || domingos.has(f.fecha))
+  const nDias = l => new Set(l.map(f => f.fecha)).size
+  const cifras = [
+    ['A descontar', r.efe.descuentoDias > 0 ? `${fmtFalta(r.efe.descuentoDias)} ${r.efe.descuentoDias <= 1 ? 'día' : 'días'}` : '0', r.efe.descuentoDias > 0],
+    ['Atraso', textoDescuentoAtrasos(r.efe.dtoAtraso) || '0', !!textoDescuentoAtrasos(r.efe.dtoAtraso)],
+    ...(r.heApr > 0 ? [['Extra aprobadas', enHoras(r.heApr), false]] : []),
+    ['De más sin aprobar', enHoras(sinAprobar(r)), false],
+  ]
   const celda = (cal, efe, fmt, malo = true) => {
     const aj = cal !== efe
     return [
@@ -65,57 +80,42 @@ export default function Revisar() {
             <button type="button" className="dc-btn dc-btn-sm" disabled={i >= gente.length - 1} onClick={() => ir(gente[i + 1])} aria-label="Colaborador siguiente"><ChevronRight size={14} /></button>
           </div>
         </div>
-        <Cabecera titulo="Revisar asistencia" sub={soloLeer ? 'Período cerrado: solo lectura.' : 'Toca una fila para ajustar lo que va a la planilla.'} />
-
-        <div className="dc-tarjeta">
-          <div className="dc-tarjeta-cab"><PersonaCelda persona={p} sub={`${p.cargo} · ${p.codigo}`} /><EstadoProceso estado={pr.estado} /></div>
-          <dl className="ap-info" style={{ margin: 0 }}>
-            <div><dt>Período</dt><dd>{periodo.nombre}</dd></div>
-            <div><dt>Fechas</dt><dd>{fmtFecha(periodo.inicio)} – {fmtFecha(periodo.fin)}</dd></div>
-            <div><dt>Regional · sucursal</dt><dd>{p.regionalNombre} · {p.sucursalNombre}</dd></div>
-            <div><dt>Procesado</dt><dd>{fmtCuando(pr.procesadoEl)}</dd></div>
-          </dl>
-        </div>
-
-        <div className="ap-cifras">
-          <div className={`dc-tarjeta ap-cifra${r.efe.falta ? ' alerta' : ''}`}><p>Faltas</p><strong>{fmtFalta(r.efe.falta)}</strong><small>días · CAL {fmtFalta(r.cal.falta)}</small>{r.efe.dominical > 0 && <small className="ap-cifra-mas">+ {fmtFalta(r.efe.dominical)} dominical · semana del {r.efe.dominicalSemanas.map(s => fmtFecha(s.lunes).slice(0, 5)).join(', ')}</small>}</div>
-          <div className={`dc-tarjeta ap-cifra${r.efe.atraso ? ' alerta' : ''}`}><p>Atraso</p><strong>{mmss(r.efe.atraso)}</strong><small>min:seg · CAL {mmss(r.cal.atraso)}</small>{(r.efe.atraso > 0 || r.efe.abandono > 0) && r.efe.dtoAtraso && <small className="ap-cifra-mas">{textoDescuentoAtrasos(r.efe.dtoAtraso) ? `A descontar: ${textoDescuentoAtrasos(r.efe.dtoAtraso)}` : 'No se descuenta'}</small>}</div>
-          <div className="dc-tarjeta ap-cifra"><p>Abandono</p><strong>{mmss(r.efe.abandono)}</strong><small>min:seg</small></div>
-          <div className="dc-tarjeta ap-cifra"><p>Horas extra</p><strong>{fmtHHMM(r.heApr)}</strong><small>aprobadas · potencial {fmtHHMM(r.cal.heMin)}</small>{TIPOS_HE.some(([k]) => k !== 'normal' && r.efe.tipos[k] > 0) && <small className="ap-cifra-mas">{TIPOS_HE.filter(([k]) => r.efe.tipos[k] > 0).map(([k, t]) => `${fmtHHMM(r.efe.tipos[k])} ${t}`).join(' · ')}</small>}</div>
-          <div className="dc-tarjeta ap-cifra"><p>Trabajado</p><strong>{fmtHHMM(r.efe.tefMin)}</strong><small>de {fmtHHMM(r.efe.tpMin)} programadas</small></div>
-          <div className="dc-tarjeta ap-cifra"><p>Ajustes</p><strong>{r.editadas}</strong><small>registros con EFE ≠ CAL</small></div>
+        <div className="at-q-card pc-quien">
+          <PersonaCelda persona={p} size={54} sub={`Asistencia del ${fmtFecha(periodo.inicio).slice(0, 5)} al ${fmtFecha(periodo.fin).slice(0, 5)}, para la planilla de ${periodo.nombre.toLowerCase()}`} />
+          <EstadoProceso estado={pr.estado} />
+          <dl>{cifras.map(([t, v, malo]) => <div key={t}><dt>{t}</dt><dd className={malo ? 'pc-rojo' : ''}>{v}</dd></div>)}</dl>
         </div>
 
         <section className="at-q-card ap-lista">
-        <TablaPaginada lista={r.filas} clave={`${periodoId}|${colabId}`} nombre="jornadas" nombreUno="jornada">
-          {visibles => <table className="as-table ap-tabla">
+        <Pastillas aria="Mostrar" valor={ver} onCambio={setVer} items={[['problemas', 'Con problemas', nDias(problemas)], ['todos', 'Todos los días', nDias(r.filas)]]} />
+        <TablaPaginada lista={ver === 'problemas' ? problemas : r.filas} clave={`${periodoId}|${colabId}|${ver}`} nombre="jornadas" nombreUno="jornada" vacio={<Vacio Icono={CheckCircle2} titulo="Sin problemas en el mes" texto="No tiene faltas, atrasos ni marcas pendientes." />}>
+          {visibles => <table className="as-table ap-tabla ap-reporte pc-junta">
             <thead>
-              <tr>
-                <th rowSpan={2}>Día</th>
+              <tr className="ap-grupos">
+                <th aria-hidden="true" />
                 <th colSpan={2} className="grupo">Entrada</th>
                 <th colSpan={2} className="grupo">Salida</th>
                 <th colSpan={2} className="grupo">Faltas</th>
-                <th colSpan={2} className="grupo">Atraso</th>
+                <th colSpan={3} className="grupo">Atraso</th>
                 <th colSpan={2} className="grupo">Abandono</th>
                 <th colSpan={2} className="grupo">Horas extra</th>
-                <th rowSpan={2} className="num borde">Rec. noct.</th>
-                <th rowSpan={2} className="num">TP</th>
-                <th rowSpan={2} className="num">TEF</th>
+                <th colSpan={3} className="grupo">Horas</th>
               </tr>
               <tr>
-                <th className="sub num borde">Prog.</th><th className="sub num">Efe.</th>
+                <th>Día</th><th className="sub num borde">Prog.</th><th className="sub num">Efe.</th>
                 <th className="sub num borde">Prog.</th><th className="sub num">Efe.</th>
                 <th className="sub num borde">CAL</th><th className="sub num">EFE</th>
-                <th className="sub num borde">CAL</th><th className="sub num">EFE</th>
+                <th className="sub num borde" title="Lo que perdonó la tolerancia de su horario">Toler.</th><th className="sub num borde">CAL</th><th className="sub num">EFE</th>
                 <th className="sub num borde">CAL</th><th className="sub num">EFE</th>
                 <th className="sub num borde">Pot.</th><th className="sub num">Apr.</th>
+                <th className="sub num borde">Rec. noct.</th><th className="sub num">TP</th><th className="sub num">TEF</th>
               </tr>
             </thead>
             <tbody>
               <tr className="ap-total">
-                <td>Totales</td><td className="borde" /><td /><td className="borde" /><td />
+                <td>{ver === 'problemas' ? 'Totales del mes' : 'Totales'}</td><td className="borde" /><td /><td className="borde" /><td />
                 <td className="num borde">{fmtFalta(r.cal.falta)}</td><td className="num">{fmtFalta(r.efe.falta)}</td>
-                <td className="num borde">{mmss(r.cal.atraso)}</td><td className="num">{mmss(r.efe.atraso)}</td>
+                <td className="num borde">{mmss(r.filas.reduce((t, f) => t + (f.sinJornada || f.justificada ? 0 : f.graciaSeg || 0), 0))}</td><td className="num borde">{mmss(r.cal.atraso)}</td><td className="num">{mmss(r.efe.atraso)}</td>
                 <td className="num borde">{mmss(r.cal.abandono)}</td><td className="num">{mmss(r.efe.abandono)}</td>
                 <td className="num borde">{fmtHHMM(r.cal.heMin)}</td><td className="num">{fmtHHMM(r.heApr)}</td>
                 <td className="num borde">{fmtHHMM(r.efe.rnMin)}</td><td className="num">{fmtHHMM(r.efe.tpMin)}</td><td className="num">{fmtHHMM(r.efe.tefMin)}</td>
@@ -123,16 +123,17 @@ export default function Revisar() {
               {visibles.map(f => f.sinJornada ? (
                 <tr key={f.fecha} className="ap-apagada">
                   <td>{fmtDia(f.fecha)}</td>
-                  <td colSpan={15} style={{ fontSize: 12 }}>{f.futuro ? 'Todavía no llega' : f.feriado ? `Feriado · ${f.feriado}` : f.libre ? 'Libre (reprogramado)' : 'Libre'}</td>
+                  <td colSpan={16} style={{ fontSize: 12 }}>{f.futuro ? 'Todavía no llega' : f.feriado ? `Feriado · ${f.feriado}` : f.libre ? 'Libre (reprogramado)' : 'Libre'}{domingos.has(f.fecha) && <span className="pc-rojo"> · Pierde el domingo: {fmtFalta(domingos.get(f.fecha))} de dominical</span>}</td>
                 </tr>
               ) : (
                 <tr key={`${f.fecha}-${f.n}`} className={soloLeer ? '' : 'ap-clic'} onClick={() => !soloLeer && setEditar(f)} title={f.editada?.motivo ? `Ajuste: ${f.editada.motivo}` : undefined}>
-                  <td style={{ whiteSpace: 'nowrap' }}>{fmtDia(f.fecha)}{f.n > 1 ? ` · ${etiquetaTramo(f.n, f.progEnt).toLowerCase()}` : ''}{f.feriado && <> <Etiqueta tono="ambar">Feriado</Etiqueta></>}{/* Una sola marca: por revisar antes del cierre. Si el parámetro la completó con el horario, se dice. */}{f.incompleta && !f.justificada && !f.editada && <> <Etiqueta tono="ambar">{f.completada ? 'Completada con el horario' : 'Falta una marca'}</Etiqueta></>}{f.justificada && <div className={`ap-justificada${f.justificada.goce === false ? ' sin-goce' : ''}`}>{f.justificada.texto}{f.justificada.goce === false ? ' · sin goce' : ''}</div>}{f.origen === 'cambio' && <div className="ap-justificada" style={{ color: 'var(--dc-violeta)' }}>Cambio de horario</div>}</td>
-                  <td className="num borde">{horaDeTs(f.progEnt)}</td>
+                  <td style={{ whiteSpace: 'nowrap' }}>{fmtDia(f.fecha)}{f.n > 1 ? ` · ${etiquetaTramo(f.n, f.progEnt).toLowerCase()}` : ''}{f.feriado && <> <Etiqueta tono="ambar">Feriado</Etiqueta></>}{/* Una sola marca: por revisar antes del cierre. Si el parámetro la completó con el horario, se dice. */}{f.incompleta && !f.justificada && !f.editada && <> <Etiqueta tono="ambar">{f.completada ? 'Completada con el horario' : `Falta su ${nombreMarca(f.n, f.ent == null ? 'ent' : 'sal', f.tramosDia).toLowerCase()}`}</Etiqueta></>}{f.justificada && <div className={`ap-justificada${f.justificada.goce === false ? ' sin-goce' : ''}`}>{f.justificada.texto}{f.justificada.goce === false ? ' · sin goce' : ''}</div>}{f.origen === 'cambio' && <div className="ap-justificada" style={{ color: 'var(--dc-violeta)' }}>Cambio de horario</div>}</td>
+                  <td className="num borde">{horaDeTs(f.progEnt, false)}</td>
                   <td className={`num${f.ent == null ? (f.justificada ? ' ap-cero' : ' ap-mal') : f.atraso ? ' ap-mal' : ' ap-bien'}`}>{f.ent == null ? '—' : horaDeTs(f.ent)}</td>
-                  <td className="num borde">{horaDeTs(f.progSal)}</td>
+                  <td className="num borde">{horaDeTs(f.progSal, false)}</td>
                   <td className={`num${f.sal == null ? (f.justificada ? ' ap-cero' : ' ap-mal') : f.abandono ? ' ap-mal' : ' ap-bien'}`}>{f.sal == null ? '—' : horaDeTs(f.sal)}</td>
                   {celda(f.cal.falta, f.efe.falta, fmtFalta)}
+                  <td className={`num borde${!f.justificada && f.graciaSeg ? ' ap-bien' : ' ap-cero'}`}>{mmss(f.justificada ? 0 : f.graciaSeg)}</td>
                   {celda(f.cal.atraso, f.efe.atraso, mmss)}
                   {celda(f.cal.abandono, f.efe.abandono, mmss)}
                   <td className={`num borde${f.cal.heMin ? '' : ' ap-cero'}`}>{fmtHHMM(f.cal.heMin)}</td>
@@ -224,7 +225,7 @@ function AjustarJornada({ f, periodo, persona, heDia, onCerrar, onConvertir }) {
         <>
           <p className="ap-modal-sec" style={{ marginTop: 16 }}>Ajustes anteriores</p>
           <ul className="ap-traza">
-            {[...f.editada.traza].reverse().map((t, i) => <li key={i}><strong>{Object.keys(t.valores || {}).map(k => nombres[k]).join(', ')}</strong> · {t.por} · {fmtCuando(t.cuando)}<br />{t.motivo}</li>)}
+            {[...f.editada.traza].reverse().map((t, i) => <li key={i}><strong>{Object.keys(t.valores || {}).map(k => nombres[k]).join(', ') || t.texto}</strong> · {t.por} · {fmtCuando(t.cuando)}{t.motivo && <><br />{t.motivo}</>}</li>)}
           </ul>
         </>
       )}
@@ -250,6 +251,7 @@ function ConvertirHE({ f, persona, heDia, horario, onCerrar }) {
   const [obs, setObs] = useState('')
   const [modo, setModo] = useState('enviar')
   const [asume, setAsume] = useState(ASUME_EMPRESA)
+  const [clasif, setClasif] = useState('')
   const [confirmar, setConfirmar] = useState(false)
   const margen = ap.parametros.generales.toleranciaValidacionHE || 0
   const min = leerHHMM(horas)
@@ -272,6 +274,7 @@ function ConvertirHE({ f, persona, heDia, horario, onCerrar }) {
         <Campo label="Horas extra (hh:mm)" ancho={180}><input className="pl-input" value={horas} onChange={e => setHoras(e.target.value)} placeholder="01:00" /></Campo>
       </div>
       {ap.parametros.clientes.activo && <QuienAsume valor={asume} onCambio={setAsume} minutos={min} />}
+      <CampoClasificacion valor={clasif} onCambio={setClasif} />
       <div className="ap-form" style={{ marginTop: 12 }}>
         <Campo label="Para qué fueron"><textarea className="pl-input ap-textarea" value={obs} onChange={e => setObs(e.target.value)} placeholder="Cierre de inventario, entrega de pedidos…" /></Campo>
       </div>
@@ -280,9 +283,9 @@ function ConvertirHE({ f, persona, heDia, horario, onCerrar }) {
       {confirmar && (
         <ConfirmarAccionModal tono="normal" icono={Timer} zIndex={1100}
           titulo={modo === 'auto' ? '¿Registrar y aprobar las horas extra?' : '¿Enviar las horas extra a aprobación?'}
-          descripcion={`${fmtHHMM(min)} h de ${persona.name} el ${fmtFecha(f.fecha)}. ${modo === 'auto' ? 'Pasan a «HE aprobada» en esta revisión.' : `Las aprueba ${quienAprueba(ap, 'he')}. Mientras estén pendientes, el período no se puede volver a procesar.`}${avisoHE(persona.id, f.fecha, min)}`}
+          descripcion={`${fmtHHMM(min)} h de ${persona.name} el ${fmtFecha(f.fecha)}. ${modo === 'auto' ? 'Pasan a «HE aprobada» en esta revisión.' : `Las aprueba ${quienAprueba(ap, 'he')}. Mientras estén pendientes, el período no se puede volver a procesar.`}${avisoHE(persona.id, f.fecha, min)}${avisoLimite(ap, f.fecha)}`}
           textoConfirmar={modo === 'auto' ? 'Sí, aprobar' : 'Sí, enviar'} onCancelar={() => setConfirmar(false)}
-          onConfirmar={() => { ap.crearSolicitud({ tipo: 'he', colabId: persona.id, desde: f.fecha, hasta: f.fecha, minutos: min, sugeridos: heDia, obs: obs.trim(), origen: 'revision', ...(reparto ? { asume: reparto } : {}) }, modo === 'auto'); onCerrar() }} />
+          onConfirmar={() => { ap.crearSolicitud({ tipo: 'he', colabId: persona.id, desde: f.fecha, hasta: f.fecha, minutos: min, sugeridos: heDia, obs: obs.trim(), origen: 'revision', ...(clasif ? { clasif } : {}), ...(reparto ? { asume: reparto } : {}) }, modo === 'auto'); onCerrar() }} />
       )}
     </Modal>
   )

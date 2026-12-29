@@ -1,15 +1,18 @@
 import { createContext, useCallback, useContext, useEffect, useMemo } from 'react'
+import { detalle, porRevisar } from '../data/asistenciaPro/cierre'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { useOnboardingData } from './OnboardingDataContext'
 import { useDocumentacion } from './DocumentacionContext'
 import { useUser } from './UserContext'
 import { useConfig } from './ConfigContext'
 import { useVacaciones, useConfigVacaciones } from '../pages/remuneracion/useRemuneracion'
+import { fotosDeEjemplo } from '../data/asistenciaPro/fotosEjemplo'
 import { siguientePapeleta } from '../data/remuneracion/vacaciones'
 import { aMovimiento, aSolicitud, sembrarEnRegistro, saldoDe } from '../data/asistenciaPro/registroVacaciones'
 import { LLAVES, PARAMETROS_FABRICA, separarDominical, HORARIOS_FABRICA, HORARIOS_DEMO, PERIODOS_FABRICA, FERIADOS_FABRICA, procesosDemo, marcadoresDe, gruposDemo, REGIONALES_RESPALDO, regionalDeCiudad } from '../data/asistenciaPro/semilla'
 import { DEMO_DESDE, hoyPro, nuevoId, fijoVale } from '../data/asistenciaPro/util'
-import { MOTIVOS_FABRICA, PARAMETROS_SOLICITUDES, solicitudesDemo, solicitudesHistoricas, cubre, diasHabiles, minutosEntre } from '../data/asistenciaPro/solicitudes'
+import { MOTIVOS_FABRICA, PARAMETROS_SOLICITUDES, solicitudesDemo, solicitudesHistoricas, cubre, diasHabiles, minutosEntre, fechaLimite } from '../data/asistenciaPro/solicitudes'
+import { juntarMarcadores, equipoDe } from '../data/asistenciaPro/marcadores'
 import { textoAsume } from '../data/asistenciaPro/clientes'
 import { queCambio } from '../data/asistenciaPro/horarios'
 import { diaNum, fechasEntre, sumarDias, tsDe, fechaDeTs, procesarDia, marcasDemo, totales, hmsASeg, jornadasDelDia, separarHE, lunesDe, dominicalesPerdidos, diasDescuento, descuentoAtrasos, tiempoTrabajado, diaSemana } from '../data/asistenciaPro/motor'
@@ -53,11 +56,12 @@ export function AsistenciaProProvider({ children }) {
   const regionalPorId = useMemo(() => new Map(regionales.map(r => [r.id, r])), [regionales])
   const sucursalPorId = useMemo(() => new Map(sucursales.map(s => [s.id, s])), [sucursales])
 
+  const fotos = useMemo(() => fotosDeEjemplo(doc?.personas || []), [doc?.personas])
   const personas = useMemo(() => (doc?.personas || []).filter(p => p.status !== 'desvinculado').map(p => {
     const suc = sucursalPorId.get(p.sede)
     const regionalId = suc?.regionalId || regionales[0]?.id || null
-    return { ...p, sucursalId: p.sede, sucursalNombre: suc?.nombre || p.sedeNombre || '—', regionalId, regionalNombre: regionalPorId.get(regionalId)?.nombre || '—' }
-  }), [doc?.personas, sucursalPorId, regionalPorId, regionales])
+    return { ...p, foto: p.foto || fotos.get(p.id), sucursalId: p.sede, sucursalNombre: suc?.nombre || p.sedeNombre || '—', regionalId, regionalNombre: regionalPorId.get(regionalId)?.nombre || '—' }
+  }), [doc?.personas, fotos, sucursalPorId, regionalPorId, regionales])
   const personaPorId = useMemo(() => new Map(personas.map(p => [p.id, p])), [personas])
 
   /* ── CONFIGURAR ── */
@@ -76,7 +80,7 @@ export function AsistenciaProProvider({ children }) {
     const g = parametrosGuardados.generales || {}
     const deAntes = g.marcaIncompleta === 'nada' ? { marcaIncompleta: 'horario' }
       : g.sinMarcacion && !g.marcaIncompleta ? { marcaIncompleta: g.sinMarcacion === 'atraso' ? 'horario' : g.sinMarcacion } : {}
-    return { ...PARAMETROS_FABRICA, ...parametrosGuardados, ...separarDominical(parametrosGuardados), atrasos: { ...PARAMETROS_FABRICA.atrasos, ...parametrosGuardados.atrasos }, rn: { ...PARAMETROS_FABRICA.rn, ...parametrosGuardados.rn }, feriados: { ...PARAMETROS_FABRICA.feriados, ...parametrosGuardados.feriados }, clientes: { ...PARAMETROS_FABRICA.clientes, ...parametrosGuardados.clientes }, generales: { ...PARAMETROS_FABRICA.generales, ...g, ...deAntes }, solicitudes: solicitudesConReglas(parametrosGuardados.solicitudes) }
+    return { ...PARAMETROS_FABRICA, ...parametrosGuardados, ...separarDominical(parametrosGuardados), atrasos: { ...PARAMETROS_FABRICA.atrasos, ...parametrosGuardados.atrasos }, rn: { ...PARAMETROS_FABRICA.rn, ...parametrosGuardados.rn }, feriados: { ...PARAMETROS_FABRICA.feriados, ...parametrosGuardados.feriados }, clientes: { ...PARAMETROS_FABRICA.clientes, ...parametrosGuardados.clientes }, clasificaciones: { ...PARAMETROS_FABRICA.clasificaciones, ...parametrosGuardados.clasificaciones }, planilla: { ...PARAMETROS_FABRICA.planilla, ...parametrosGuardados.planilla }, generales: { ...PARAMETROS_FABRICA.generales, ...g, ...deAntes }, solicitudes: solicitudesConReglas(parametrosGuardados.solicitudes) }
   }, [parametrosGuardados])
   /* La historia de la demo (desde enero de 2025) se suma a lo guardado: un navegador que ya abrió
      períodos o cargó feriados también ve los meses y feriados viejos. */
@@ -156,7 +160,11 @@ export function AsistenciaProProvider({ children }) {
   }, [reprog, individuales, grupoDe, horarioPorId, aprobadaEn])
 
   /* ── CAPTURAR ── */
-  const marcadores = useMemo(() => marcadoresDe(sucursales, regionales), [sucursales, regionales])
+  const [marcadoresGuardados, setMarcadoresGuardados] = useLocalStorage(LLAVES.marcadores, {})
+  const marcadores = useMemo(() => juntarMarcadores(marcadoresDe(sucursales, regionales), marcadoresGuardados), [sucursales, regionales, marcadoresGuardados])
+  const guardarMarcador = useCallback((id, campos) => setMarcadoresGuardados(prev => ({ ...prev, [id]: { ...prev[id], ...campos } })), [setMarcadoresGuardados])
+  /* Los que no se toman en cuenta: sus marcaciones se ven, pero no entran en el cálculo. */
+  const sinContar = useMemo(() => new Set(marcadores.filter(m => !m.cuenta).map(m => m.id)), [marcadores])
   const [manuales, setManuales] = useLocalStorage(LLAVES.marcaciones, [])
   const [anuladas, setAnuladas] = useLocalStorage(LLAVES.anuladas, {})
 
@@ -181,8 +189,9 @@ export function AsistenciaProProvider({ children }) {
         if (js.length) demo = [...demo.slice(0, -1), js[js.length - 1].fin + pidioHe.minutos * 60 + 240]
       }
       demo.forEach((ts, i) => {
-        const virtual = (colabId + diaNum(iso)) % 9 === 0
-        out.push({ key: `d|${colabId}|${ts}`, colabId, ts, tipo: 'sin_definir', origen: 'automatico', marcadorId: virtual ? `mv-${p.regionalId}` : `bio-${p.sucursalId}`, j: i })
+        const marcadorId = equipoDe(marcadores, p, iso, (colabId + diaNum(iso)) % 9 === 0)
+        if (!marcadorId) return
+        out.push({ key: `d|${colabId}|${ts}`, colabId, ts, tipo: 'sin_definir', origen: 'automatico', marcadorId, j: i })
       })
     }
     for (const m of manuales) if (m.colabId === colabId && fechaDeTs(m.ts) >= desde && fechaDeTs(m.ts) <= hasta) out.push({ ...m, key: m.id })
@@ -190,7 +199,7 @@ export function AsistenciaProProvider({ children }) {
       .map(m => ({ ...m, anulada: anuladas[m.key] || null }))
       .filter(m => conAnuladas || !m.anulada)
       .sort((a, b) => a.ts - b.ts)
-  }, [personaPorId, programacionDe, manuales, anuladas, aprobadaEn, solicitudes])
+  }, [personaPorId, programacionDe, manuales, anuladas, aprobadaEn, solicitudes, marcadores])
 
   /* ── LIQUIDAR ── */
   /* Los cierres de la demo (la historia desde 2025) van debajo de lo guardado: lo que haga RR.HH. manda. */
@@ -207,6 +216,9 @@ export function AsistenciaProProvider({ children }) {
     return !!per && procesoDe(per.id, regionalId).estado === 'cerrado'
   }, [periodos, procesoDe])
 
+  /* La fecha límite para pedir o aprobar lo de ese día, si ya pasó; '' si no. */
+  const pasoLimite = useCallback((iso, cual = 'pedir') => { const l = fechaLimite(periodos, iso, parametros.solicitudes, cual); return l && hoyPro() > l ? l : '' }, [periodos, parametros])
+
   /* El resultado de un colaborador en un período: jornada por jornada, CAL (lo que calcula el motor)
      y EFE (lo que va a la planilla: CAL con los ajustes de RR.HH. encima). */
   const vigentes = parametros
@@ -216,13 +228,14 @@ export function AsistenciaProProvider({ children }) {
     /* Los cierres de la demo no traen su resumen congelado: se leen con las reglas de fábrica, así cambiar
        Parámetros no mueve un período cerrado. */
     const pr = procesoDe(periodo.id, persona.regionalId)
-    const parametros = pr.estado === 'cerrado' && !pr.resumen ? PARAMETROS_FABRICA : vigentes
+    const cierreDemo = pr.estado === 'cerrado' && !pr.resumen
+    const parametros = cierreDemo ? PARAMETROS_FABRICA : vigentes
     const p = { ...parametros.generales, toleranciaCuenta: parametros.atrasos.toleranciaCuenta, rn: parametros.rn, feriadoCuenta: parametros.feriados.cuentaTrabajado, domingoTrabajado: parametros.domingos.trabajado }
     /* Se empieza el lunes de la primera semana: el dominical de esa semana es de este período, y pueden
        perderlo faltas de los últimos días del anterior. Esos días no salen en la lista ni en los totales. */
     const desdeLunes = lunesDe(periodo.inicio)
     const previas = []
-    const marcas = marcacionesDe(colabId, sumarDias(desdeLunes, -1), sumarDias(periodo.fin, 1)).map(m => m.ts)
+    const marcas = marcacionesDe(colabId, sumarDias(desdeLunes, -1), sumarDias(periodo.fin, 1)).filter(m => cierreDemo || !sinContar.has(m.marcadorId)).map(m => m.ts)
     const filas = []
     for (const iso of fechasEntre(desdeLunes, periodo.fin)) {
       const antes = iso < periodo.inicio
@@ -247,7 +260,7 @@ export function AsistenciaProProvider({ children }) {
         const vac = vacs.find(v => !v.medioDia || j.n === 1)
         if (vac) just = { tipo: 'vacacion', texto: vac.medioDia ? 'Vacación (medio día)' : 'Vacación', solicitudId: vac.id }
         const per = perms.find(x => !x.porHora || (hmsASeg(x.horaIni) < (j.fin % 86400 || 86400) && hmsASeg(x.horaFin) > j.ini % 86400))
-        if (!just && per) { const mo = motivoPorId.get(per.motivoId); just = { tipo: 'permiso', texto: mo ? mo.nombre : 'Permiso', goce: mo?.goce !== false, solicitudId: per.id } }
+        if (!just && per) { const mo = motivoPorId.get(per.motivoId); just = { tipo: 'permiso', texto: mo ? mo.nombre : 'Permiso', goce: mo?.goce !== false, solicitudId: per.id, motivoId: per.motivoId, porHora: !!per.porHora } }
         const base = { falta: j.falta, atraso: j.atraso, abandono: j.abandono }
         // Con goce, la jornada queda justificada. Sin goce, la falta se mantiene (falta con licencia).
         if (just && just.goce !== false) { base.falta = 0; base.atraso = 0; base.abandono = 0 }
@@ -273,26 +286,32 @@ export function AsistenciaProProvider({ children }) {
       }
     }
     const jornadas = filas.filter(f => !f.sinJornada)
+    /* Cuántos tramos tiene cada día: con dos, la marca del medio es la salida o la vuelta del descanso. */
+    const porFecha = new Map()
+    for (const f of jornadas) porFecha.set(f.fecha, (porFecha.get(f.fecha) || 0) + 1)
+    for (const f of jornadas) f.tramosDia = porFecha.get(f.fecha)
     /* Lo que se descuenta por faltas, calculado y con los ajustes de RR.HH.: si se quita la falta, vuelve el dominical. */
-    const descuento = lado => {
-      const dia = f => ({ fecha: f.fecha, feriado: f.feriado, conLicencia: f.justificada?.goce === false, falta: f[lado].falta, atraso: f[lado].atraso })
+    const descuento = (lado, sinFalta) => {
+      const dia = f => ({ fecha: f.fecha, feriado: f.feriado, conLicencia: f.justificada?.goce === false, falta: sinFalta?.(f) ? 0 : f[lado].falta, atraso: f[lado].atraso })
       const semanas = dominicalesPerdidos([...previas, ...jornadas].map(dia), parametros.domingos, periodo.inicio, periodo.fin)
       const dominical = semanas.reduce((t, x) => t + x.valor, 0)
       const seg = k => jornadas.reduce((t, f) => t + (f[lado][k] || 0), 0)
       const dtoAtraso = descuentoAtrasos(seg('atraso'), seg('abandono'), parametros.atrasos)
       return { dominical, dominicalSemanas: semanas, dtoAtraso, descuentoDias: diasDescuento(jornadas.map(dia), parametros.faltas, dominical + dtoAtraso.dias) }
     }
+    /* Los días que se dejarían de descontar si se ponen las marcaciones que faltan (con su dominical). */
+    const efeDto = descuento('efe'), quitaRevisar = jornadas.some(porRevisar) ? Math.round((efeDto.descuentoDias - descuento('efe', porRevisar).descuentoDias) * 1000) / 1000 : 0
     const suma = k => jornadas.reduce((t, f) => t + (f[k] || 0), 0)
     const tipos = jornadas.reduce((t, f) => { for (const k of Object.keys(t)) t[k] += f.tipos[k]; return t }, { normal: 0, dom: 0, fer: 0, noche: 0 })
     return {
       persona, filas,
       cal: { ...totales(jornadas.map(f => ({ ...f.cal, tpMin: f.tpMin, tefMin: f.tefMin }))), ...descuento('cal') },
-      efe: { ...totales(jornadas.map(f => ({ ...f.efe, heMin: f.efe.heApr, tpMin: f.tpMin, tefMin: f.tefMin }))), ...descuento('efe'), tipos, domTurnoMin: suma('domTurnoMin'), ferTurnoMin: suma('ferTurnoMin') },
+      efe: { ...totales(jornadas.map(f => ({ ...f.efe, heMin: f.efe.heApr, tpMin: f.tpMin, tefMin: f.tefMin }))), ...efeDto, quitaRevisar, tipos, domTurnoMin: suma('domTurnoMin'), ferTurnoMin: suma('ferTurnoMin'), ...detalle(jornadas) },
       // Las aprobadas y las que pasan del tope de noche: lo mismo que suman los tipos.
       heApr: jornadas.reduce((s, f) => s + (f.efe.heApr || 0) + f.rnPasa, 0),
-      editadas: jornadas.filter(f => f.editada).length,
+      editadas: jornadas.filter(f => Object.keys(f.editada?.valores || {}).length).length,
     }
-  }, [personaPorId, vigentes, procesoDe, marcacionesDe, programacionDe, feriadoDe, ediciones, aprobadaEn, motivoPorId, periodos])
+  }, [personaPorId, vigentes, procesoDe, marcacionesDe, sinContar, programacionDe, feriadoDe, ediciones, aprobadaEn, motivoPorId, periodos])
 
   /* ── LAS ACCIONES ── */
   const accion = (texto, extra = {}) => ({ texto, por: yo, cuando: ahoraLocal(), ...extra })
@@ -318,8 +337,13 @@ export function AsistenciaProProvider({ children }) {
     // Lo que vuelve a ser igual a CAL deja de ser un ajuste.
     for (const c of Object.keys(nuevos)) if (cal && nuevos[c] === cal[c]) delete nuevos[c]
     const traza = [...(antes?.traza || []), accion('Ajustó EFE', { valores, motivo })]
-    if (!Object.keys(nuevos).length) return { ...prev, [k]: { valores: {}, traza, motivo } }
-    return { ...prev, [k]: { valores: nuevos, motivo, traza, por: yo, cuando: ahoraLocal() } }
+    if (!Object.keys(nuevos).length) return { ...prev, [k]: { ...(antes?.revisada ? { revisada: true } : {}), valores: {}, traza, motivo } }
+    return { ...prev, [k]: { ...(antes?.revisada ? { revisada: true } : {}), valores: nuevos, motivo, traza, por: yo, cuando: ahoraLocal() } }
+  }), [setEdiciones, yo]) // eslint-disable-line react-hooks/exhaustive-deps
+  /* «Dejar la falta» de una marcación olvidada: no cambia ningún número, solo dice que ya se revisó. */
+  const revisarFalta = useCallback((periodoId, colabId, iso, n, si) => setEdiciones(prev => {
+    const k = `${periodoId}|${colabId}|${iso}|${n}`, antes = prev[k]
+    return { ...prev, [k]: { ...antes, valores: antes?.valores || {}, revisada: si, traza: [...(antes?.traza || []), accion(si ? 'Dejó la falta' : 'Volvió a revisar')] } }
   }), [setEdiciones, yo]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const registrarMarcacion = useCallback((m) => setManuales(prev => [...prev, { id: nuevoId('mm'), origen: 'manual', tipo: 'sin_definir', por: yo, cuando: ahoraLocal(), ...m }]), [setManuales, yo])
@@ -396,6 +420,8 @@ export function AsistenciaProProvider({ children }) {
 
   /* EL SALDO DE VACACIONES: el kárdex del registro único, el mismo que lee el finiquito. */
   const saldoVacaciones = useCallback(colabId => saldoDe(personaPorId.get(colabId), libro, hoyPro(), cfgVacaciones), [personaPorId, libro, cfgVacaciones])
+  /* El mismo saldo en otra fecha (la evolución de Indicadores). */
+  const saldoVacacionesAl = useCallback((colabId, fecha) => saldoDe(personaPorId.get(colabId), libro, fecha, cfgVacaciones).saldo, [personaPorId, libro, cfgVacaciones])
   /* Un ajuste o el saldo con que empezó en Souly: movimientos del registro que no son vacaciones. */
   const ajustarVacaciones = useCallback((colabId, tipo, { fecha, dias, nota }) => setLibro(prev => [...prev, { id: nuevoId('va'), personaId: colabId, tipo, desde: fecha, dias, nota, creado: ahoraLocal(), por: yo }]), [setLibro, yo])
   const anularAjuste = useCallback(id => setLibro(prev => prev.map(m => (m.id === id ? { ...m, anulado: { cuando: ahoraLocal(), por: yo } } : m))), [setLibro, yo])
@@ -408,6 +434,10 @@ export function AsistenciaProProvider({ children }) {
     const usados = delColab.filter(x => x.tipo === 'permiso' && motivoPorId.get(x.motivoId)?.compensa).reduce((t, x) => t + (x.porHora ? minutosEntre(x.horaIni, x.horaFin) : 480 * fechasEntre(x.desde, x.hasta).length), 0)
     return { ganados, usados, saldo: ganados - usados }
   }, [solicitudes, motivoPorId])
+
+  /* Las solicitudes de un período y regional en un estado (de fábrica, las que esperan respuesta): basta que toque
+     un día del período. Con alguna pendiente, el período no se cierra. */
+  const solicitudesDelPeriodo = useCallback((periodo, regionalId, estado = 'pendiente') => solicitudes.filter(s => s.estado === estado && s.desde <= periodo.fin && (s.hasta || s.desde) >= periodo.inicio && personaPorId.get(s.colabId)?.regionalId === regionalId), [solicitudes, personaPorId])
 
   /* HE pendientes de aprobar en un período y regional: con alguna, no se procesa. */
   const hePendientes = useCallback((periodo, regionalId) => solicitudes.filter(x => x.tipo === 'he' && x.estado === 'pendiente' && x.desde >= periodo.inicio && x.desde <= periodo.fin && personaPorId.get(x.colabId)?.regionalId === regionalId), [solicitudes, personaPorId])
@@ -429,16 +459,17 @@ export function AsistenciaProProvider({ children }) {
   /* Volver todo a como vino de fábrica (Datos de la demo). */
   const reiniciar = useCallback(() => {
     setParametros(PARAMETROS_FABRICA); setPeriodos(PERIODOS_FABRICA); setFeriados(FERIADOS_FABRICA); setHorarios(HORARIOS_FABRICA)
-    setGrupos(null); setIndividuales({}); setReprog({}); setManuales([]); setAnuladas({}); setProcesos({}); setEdiciones({}); setSolicitudes(null); setLibro(prev => prev.filter(m => m.origen !== 'asistencia_pro')); setMotivos(MOTIVOS_FABRICA)
-  }, [setSolicitudes, setLibro, setMotivos, setParametros, setPeriodos, setFeriados, setHorarios, setGrupos, setIndividuales, setReprog, setManuales, setAnuladas, setProcesos, setEdiciones])
+    setGrupos(null); setIndividuales({}); setReprog({}); setManuales([]); setAnuladas({}); setMarcadoresGuardados({}); setProcesos({}); setEdiciones({}); setSolicitudes(null); setLibro(prev => prev.filter(m => m.origen !== 'asistencia_pro')); setMotivos(MOTIVOS_FABRICA)
+  }, [setSolicitudes, setLibro, setMotivos, setParametros, setPeriodos, setFeriados, setHorarios, setGrupos, setIndividuales, setReprog, setManuales, setAnuladas, setMarcadoresGuardados, setProcesos, setEdiciones])
 
   const valor = {
     regionales, sucursales, regionalPorId, sucursalPorId, personas, personaPorId,
     parametros, setParametros, periodos, setPeriodos, feriados, setFeriados, feriadoDe,
     horarios, horarioPorId, guardarHorario, setHorarios, grupos, guardarGrupos, grupoDe, individuales, setIndividuales, reprog, setReprog, programacionDe,
-    marcadores, marcacionesDe, registrarMarcacion, importarMarcaciones, anularMarcacion, restaurarMarcacion, manuales,
-    procesos, procesoDe, procesar, cerrar, reabrir, ediciones, editarEfe, resultadoDe, fechaCerrada,
-    motivos, setMotivos, motivoPorId, solicitudes, crearSolicitud, aprobar, asignarAsume, rechazar, responderPropuesta, anularSolicitud, confirmarProgramada, seCruza, saldoVacaciones, ajustarVacaciones, anularAjuste, retornoDeVacacion, papeletaSiguiente, cfgVacaciones, saldoCompensacion, hePendientes, aprobadaEn,
+    marcadores, guardarMarcador, marcacionesDe, registrarMarcacion, importarMarcaciones, anularMarcacion, restaurarMarcacion, manuales,
+    procesos, procesoDe, procesar, cerrar, reabrir, ediciones, editarEfe, revisarFalta, resultadoDe, fechaCerrada,
+    pasoLimite,
+    motivos, setMotivos, motivoPorId, solicitudes, crearSolicitud, aprobar, asignarAsume, rechazar, responderPropuesta, anularSolicitud, confirmarProgramada, seCruza, saldoVacaciones, saldoVacacionesAl, ajustarVacaciones, anularAjuste, retornoDeVacacion, papeletaSiguiente, cfgVacaciones, saldoCompensacion, hePendientes, solicitudesDelPeriodo, aprobadaEn,
     yo, yoPersona, marcarApp,
     reiniciar,
   }

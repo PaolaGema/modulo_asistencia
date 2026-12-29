@@ -4,11 +4,12 @@ import Desplegable from '../../components/layout/Desplegable'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { minutosEntre } from '../../data/asistenciaPro/solicitudes'
 import { fmtHHMM, sumarDias, diaSemana } from '../../data/asistenciaPro/motor'
-import { fmtFecha, hoyPro } from '../../data/asistenciaPro/util'
+import { fmtFecha, hoyPro, coincide } from '../../data/asistenciaPro/util'
 import { Cabecera, Carpeta, Modal, Campo, PersonaCelda, Buscador, Filtro, Vacio, ConfirmarAccionModal, TablaPaginada } from './comunes'
+import './procesamiento.css'
 import { ListaSolicitudes, ModoEnvio } from './solicitudesComunes'
 import SelectorFecha from '../../components/layout/SelectorFecha'
-import { quienAprueba } from '../../data/asistenciaPro/textos'
+import { quienAprueba, avisoLimite } from '../../data/asistenciaPro/textos'
 
 /* ── ASISTENCIA PRO › TRABAJOS POR COMPENSAR ───────────────────────────────────────────────────
    La otra forma de reconocer tiempo extra: en vez de pagarlo, se acumula en un SALDO DE HORAS que
@@ -77,7 +78,7 @@ function Registrar({ onCerrar }) {
       {confirmar && (
         <ConfirmarAccionModal tono="normal" icono={Hourglass} zIndex={1100}
           titulo={modo === 'auto' ? '¿Registrar y aprobar?' : '¿Enviar a aprobación?'}
-          descripcion={`${fmtHHMM(porCompensar)} h por compensar para ${p.name} (${fmtFecha(fecha)}, ${horaIni}–${horaFin}). ${modo === 'auto' ? 'Se suman a su saldo ahora.' : `Las aprueba ${quienAprueba(ap, 'compensacion')}.`}`}
+          descripcion={`${fmtHHMM(porCompensar)} h por compensar para ${p.name} (${fmtFecha(fecha)}, ${horaIni}–${horaFin}). ${modo === 'auto' ? 'Se suman a su saldo ahora.' : `Las aprueba ${quienAprueba(ap, 'compensacion')}.`}${avisoLimite(ap, fecha)}`}
           textoConfirmar={modo === 'auto' ? 'Sí, aprobar' : 'Sí, enviar'} onCancelar={() => setConfirmar(false)}
           onConfirmar={() => { ap.crearSolicitud({ tipo: 'compensacion', colabId: p.id, desde: fecha, hasta: fecha, horaIni, horaFin, minutos: porCompensar, obs: obs.trim() }, modo === 'auto'); onCerrar() }} />
       )}
@@ -90,7 +91,7 @@ function Saldos() {
   const [busca, setBusca] = useState('')
   const [regional, setRegional] = useState('')
   const [solo, setSolo] = useState('con')
-  const filas = useMemo(() => ap.personas.filter(p => (!regional || p.regionalId === regional) && `${p.name} ${p.codigo}`.toLowerCase().includes(busca.toLowerCase()))
+  const filas = useMemo(() => ap.personas.filter(p => (!regional || p.regionalId === regional) && coincide(`${p.name} ${p.codigo}`, busca))
     .map(p => ({ p, s: ap.saldoCompensacion(p.id) })).filter(({ s }) => solo !== 'con' || s.ganados || s.usados), [ap, regional, busca, solo])
   return (
     <>
@@ -102,7 +103,7 @@ function Saldos() {
       </div>
       <TablaPaginada lista={filas} clave={`${busca}|${regional}|${solo}`} nombre="colaboradores" nombreUno="colaborador"
         vacio={<Vacio Icono={Hourglass} titulo="Nadie tiene horas por compensar" texto="Aparecen aquí cuando se aprueba un trabajo por compensar." />}>
-        {visibles => <table className="as-table ap-tabla">
+        {visibles => <table className="as-table ap-tabla ap-simple">
           <thead><tr><th>Colaborador</th><th>Regional</th><th className="num">Ganadas</th><th className="num">Usadas</th><th className="num">Saldo</th></tr></thead>
           <tbody>{visibles.map(({ p, s }) => (
             <tr key={p.id}><td><PersonaCelda persona={p} sub={p.codigo} size={28} /></td><td>{p.regionalNombre}</td><td className="num">{fmtHHMM(s.ganados)}</td><td className={`num${s.usados ? '' : ' ap-cero'}`}>{fmtHHMM(s.usados)}</td><td className="num"><strong>{fmtHHMM(s.saldo)}</strong></td></tr>

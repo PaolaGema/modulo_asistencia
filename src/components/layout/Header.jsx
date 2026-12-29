@@ -28,6 +28,7 @@ const pageHeaders = {
   '/asistencia-pro/procesamiento': { title: 'Procesamiento' },
   '/asistencia-pro/parametros': { title: 'Parámetros' },
   '/asistencia-pro/calendario': { title: 'Períodos y feriados' },
+  '/asistencia-pro/marcadores': { title: 'Puntos de marcación' },
   '/asistencia-pro/bandeja': { title: 'Por aprobar' },
   '/asistencia-pro/permisos': { title: 'Permisos' },
   '/asistencia-pro/vacaciones': { title: 'Vacaciones' },

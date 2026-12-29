@@ -36,6 +36,7 @@ import ProcesamientoPro from './pages/asistenciaPro/Procesamiento'
 import RevisarPro from './pages/asistenciaPro/Revisar'
 import ParametrosPro from './pages/asistenciaPro/Parametros'
 import CalendarioPro from './pages/asistenciaPro/Calendario'
+import MarcadoresPro from './pages/asistenciaPro/Marcadores'
 import { AsistenciaProProvider } from './context/AsistenciaProContext'
 import BandejaPro from './pages/asistenciaPro/Bandeja'
 import PermisosPro from './pages/asistenciaPro/Permisos'
@@ -500,6 +501,7 @@ export default function App() {
             <Route path="procesamiento/:periodoId/:regionalId/:colabId" element={<RevisarPro />} />
             <Route path="parametros" element={<ParametrosPro />} />
             <Route path="calendario" element={<CalendarioPro />} />
+            <Route path="marcadores" element={<MarcadoresPro />} />
           </Route>
           <Route path="/archivos" element={<Layout />}>
             <Route index element={<MisArchivos />} />
@@ -520,7 +522,8 @@ export default function App() {
             <Route path="roles" element={<RolesPermisos />} />
             <Route path="modulos" element={<Modulos />} />
           </Route>
-          <Route path="*" element={<Navigate to="/onboarding" replace />} />
+          {/* EL LINK ABRE EN ASISTENCIA PRO (pedido el 29 dic 2026), y también una dirección que no existe. */}
+          <Route path="*" element={<Navigate to="/asistencia-pro" replace />} />
         </Routes>
         </AsistenciaProProvider>
       </BrowserRouter>

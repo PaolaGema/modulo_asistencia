@@ -3,9 +3,10 @@ import { useNavigate } from 'react-router-dom'
 import { FileSpreadsheet, Printer } from 'lucide-react'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { useOnboardingData } from '../../context/OnboardingDataContext'
-import { fmtFecha, hoyPro } from '../../data/asistenciaPro/util'
+import { fmtFecha, hoyPro, coincide } from '../../data/asistenciaPro/util'
 import { VER_EN, avisoDe, descargarSaldos, fmtDias, fmtGanado } from '../../data/asistenciaPro/kardexVacaciones'
 import { Buscador, Filtro, MenuAcciones, PersonaCelda, TablaPaginada, Vacio } from './comunes'
+import './procesamiento.css'
 
 /* VACACIONES › SALDOS (24 dic 2026, traído de Planillas y salarios). El saldo de cada colaborador, del
    registro único: es el mismo que paga el finiquito. La fila lleva a su kárdex. El valor en bolivianos
@@ -20,14 +21,14 @@ export default function SaldosVacaciones() {
   const [ver, setVer] = useState(ap.cfgVacaciones.verRRHH)
   const todas = useMemo(() => ap.personas.map(p => { const s = ap.saldoVacaciones(p.id); return { p, s, aviso: avisoDe(s.k, ap.cfgVacaciones) } }), [ap])
   const avisos = [...new Set(todas.map(x => x.aviso).filter(Boolean))].sort()
-  const filas = todas.filter(x => (!regional || x.p.regionalId === regional) && (!aviso || x.aviso === aviso) && `${x.p.name} ${x.p.codigo}`.toLowerCase().includes(busca.toLowerCase()))
+  const filas = todas.filter(x => (!regional || x.p.regionalId === regional) && (!aviso || x.aviso === aviso) && coincide(`${x.p.name} ${x.p.codigo}`, busca))
   const bajar = formato => descargarSaldos(formato, filas, { ver, hoy: hoyPro(), empresa: empresa?.razonSocial || empresa?.nombre || '' })
   return (
     <>
       <section className="at-q-card ap-lista">
       <div className="ap-barra">
         <Buscador valor={busca} onCambio={setBusca} />
-        <Filtro valor={regional} onCambio={setRegional} ph="Regional" ancho={170} opciones={[{ valor: '', etiqueta: 'Todas las regionales' }, ...ap.regionales.map(r => ({ valor: r.id, etiqueta: r.nombre }))]} />
+        <Filtro valor={regional} onCambio={setRegional} ph="Regional" ancho={190} opciones={[{ valor: '', etiqueta: 'Todas las regionales' }, ...ap.regionales.map(r => ({ valor: r.id, etiqueta: r.nombre }))]} />
         <Filtro valor={aviso} onCambio={setAviso} ph="Aviso" ancho={190} opciones={[{ valor: '', etiqueta: 'Todos los avisos' }, ...avisos.map(a => ({ valor: a, etiqueta: a }))]} />
         <Filtro valor={ver} onCambio={setVer} ph="Ver en" ancho={150} opciones={VER_EN} />
         <div className="ap-barra-der">
@@ -38,7 +39,7 @@ export default function SaldosVacaciones() {
         </div>
       </div>
       <TablaPaginada lista={filas} clave={`${busca}|${regional}|${aviso}`} nombre="colaboradores" nombreUno="colaborador" vacio={<Vacio titulo="Nadie con ese filtro" />}>
-          {visibles => <table className="as-table ap-tabla">
+          {visibles => <table className="as-table ap-tabla ap-simple">
             <thead><tr><th>Colaborador</th><th>Ingreso</th><th className="num">Ganados</th><th className="num">Tomados</th><th className="num">Por tomar</th><th className="num">Pedidos</th><th className="num">Saldo</th></tr></thead>
             <tbody>{visibles.map(({ p, s, aviso: a }) => (
               <tr key={p.id} className="ap-clic" onClick={() => navegar(`/asistencia-pro/vacaciones/saldos/${p.id}`)}>

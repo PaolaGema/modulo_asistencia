@@ -75,11 +75,11 @@ export function BarraEstados({ estados }) {
 }
 
 /* El buscador, siempre a la izquierda y con los filtros a su lado (como Expedientes). */
-export function Buscador({ valor, onCambio, ph = 'Nombre o código…', ancho }) {
+export function Buscador({ valor, onCambio, ph = 'Nombre o código…', ancho, aria = 'Buscar colaborador' }) {
   return (
     <div className="pl-search-wrap xa-busca" style={ancho ? { minWidth: ancho } : undefined}>
       <Search size={13} className="pl-search-ico" />
-      <input type="search" className="pl-search" placeholder={ph} value={valor} aria-label="Buscar colaborador" onChange={e => onCambio(e.target.value)} />
+      <input type="search" className="pl-search" placeholder={ph} value={valor} aria-label={aria} onChange={e => onCambio(e.target.value)} />
     </div>
   )
 }

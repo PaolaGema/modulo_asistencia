@@ -5,10 +5,11 @@ import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { nombreMotivo, minutosEntre, diasHabiles, fueraDePlazo } from '../../data/asistenciaPro/solicitudes'
 import { fmtHHMM, fechasEntre, permisoFueraDeHorario } from '../../data/asistenciaPro/motor'
 import { fmtFecha, hoyPro, nuevoId } from '../../data/asistenciaPro/util'
-import { Cabecera, Carpeta, Pestanas, Modal, Campo, Interruptor, Etiqueta, MenuAcciones, ConfirmarAccionModal, Filtro, TablaPaginada } from './comunes'
+import { PersonaCelda, Cabecera, Carpeta, Pestanas, Modal, Campo, Interruptor, Etiqueta, MenuAcciones, ConfirmarAccionModal, Filtro, TablaPaginada } from './comunes'
+import './procesamiento.css'
 import { ListaSolicitudes, ModoEnvio } from './solicitudesComunes'
 import SelectorFecha from '../../components/layout/SelectorFecha'
-import { quienAprueba } from '../../data/asistenciaPro/textos'
+import { quienAprueba, avisoLimite } from '../../data/asistenciaPro/textos'
 
 /* ── ASISTENCIA PRO › PERMISOS ─────────────────────────────────────────────────────────────────
    Justifican ausencias totales (por fecha) o parciales (por hora). El MOTIVO decide todo: si pide
@@ -34,19 +35,20 @@ export default function Permisos() {
   )
 }
 
-export function RegistrarPermiso({ onCerrar, colabFijo }) {
+/* `colabFijo` y `dia`: viene del cierre, con el colaborador y la fecha ya puestos; ahí lo normal es dejarlo aprobado. */
+export function RegistrarPermiso({ onCerrar, colabFijo, dia }) {
   const ap = useAsistenciaPro()
   const hoy = hoyPro()
   const [colabId, setColabId] = useState(colabFijo || '')
   const [porHora, setPorHora] = useState(false)
-  const [desde, setDesde] = useState(hoy)
-  const [hasta, setHasta] = useState(hoy)
+  const [desde, setDesde] = useState(dia || hoy)
+  const [hasta, setHasta] = useState(dia || hoy)
   const [horaIni, setHoraIni] = useState('08:00')
   const [horaFin, setHoraFin] = useState('10:00')
   const [motivoId, setMotivoId] = useState('')
   const [adjunto, setAdjunto] = useState('')
   const [obs, setObs] = useState('')
-  const [modo, setModo] = useState('enviar')
+  const [modo, setModo] = useState(dia ? 'auto' : 'enviar')
   const [confirmar, setConfirmar] = useState(false)
   const p = ap.personaPorId.get(colabId)
   const m = ap.motivoPorId.get(motivoId)
@@ -80,9 +82,9 @@ export function RegistrarPermiso({ onCerrar, colabFijo }) {
   return (
     <Modal titulo="Registrar permiso" Icono={FileText} onCerrar={onCerrar} ancho={620}
       pie={<><button type="button" className="pl-btn-cancel" onClick={onCerrar}>Cancelar</button><button type="button" className="pl-btn-save" disabled={!listo} onClick={() => setConfirmar(true)}>{modo === 'auto' ? 'Registrar y aprobar' : 'Enviar a aprobación'}</button></>}>
-      <div className="ap-form">
+      {dia && p ? <PersonaCelda persona={p} sub={`${p.codigo} · ${fmtFecha(dia)}`} /> : <div className="ap-form">
         <Campo label="Colaborador"><Desplegable valor={colabId} onCambio={setColabId} conBuscador placeholder="Elige al colaborador" ariaLabel="Colaborador" opciones={ap.personas.map(x => ({ valor: x.id, etiqueta: x.name, persona: x, sub: `${x.codigo} · ${x.sucursalNombre}` }))} /></Campo>
-      </div>
+      </div>}
       <div className="ap-form" style={{ marginTop: 12 }}>
         <Campo label="Motivo"><Desplegable valor={motivoId} onCambio={setMotivoId} conBuscador placeholder="Elige el motivo" ariaLabel="Motivo" opciones={opcionesMotivo} /></Campo>
       </div>
@@ -108,7 +110,7 @@ export function RegistrarPermiso({ onCerrar, colabFijo }) {
       {confirmar && (
         <ConfirmarAccionModal tono="normal" icono={FileText} zIndex={1100}
           titulo={modo === 'auto' ? '¿Registrar y aprobar el permiso?' : '¿Enviar el permiso a aprobación?'}
-          descripcion={`${m.nombre} para ${p.name}, ${porHora ? `el ${fmtFecha(desde)} de ${horaIni} a ${horaFin}` : `del ${fmtFecha(desde)} al ${fmtFecha(fin)}`}. ${modo === 'auto' ? 'Queda aprobado y justifica esas fechas desde el próximo procesamiento.' : `Lo aprueba ${quienAprueba(ap, 'permiso')}.`}${tarde && ` Ojo: está fuera de plazo, ${tarde}.`}`}
+          descripcion={`${m.nombre} para ${p.name}, ${porHora ? `el ${fmtFecha(desde)} de ${horaIni} a ${horaFin}` : `del ${fmtFecha(desde)} al ${fmtFecha(fin)}`}. ${modo === 'auto' ? (dia ? 'Queda aprobado y se vuelve a calcular lo que se descuenta.' : 'Queda aprobado y justifica esas fechas desde el próximo procesamiento.') : `Lo aprueba ${quienAprueba(ap, 'permiso')}.`}${tarde && ` Ojo: está fuera de plazo, ${tarde}.`}${avisoLimite(ap, desde)}`}
           textoConfirmar={modo === 'auto' ? 'Sí, aprobar' : 'Sí, enviar'} onCancelar={() => setConfirmar(false)}
           onConfirmar={() => { ap.crearSolicitud({ tipo: 'permiso', colabId: p.id, desde, hasta: fin, porHora, horaIni: porHora ? horaIni : null, horaFin: porHora ? horaFin : null, motivoId, adjunto, obs: obs.trim(), dias }, modo === 'auto'); onCerrar() }} />
       )}
@@ -132,18 +134,17 @@ function Motivos() {
         <div className="ap-barra-der"><button type="button" className="pl-btn-new" onClick={() => setEditar({})}><Plus size={15} /> Nuevo motivo</button></div>
       </div>
       <TablaPaginada lista={lista} clave={grupo} nombre="motivos" nombreUno="motivo">
-        {visibles => <table className="as-table ap-tabla">
-          <thead><tr><th>Código</th><th>Grupo</th><th>Motivo</th><th>Pide adjunto</th><th>Con goce</th><th className="num">Usado</th><th>Estado</th><th /></tr></thead>
+        {visibles => <table className="as-table ap-tabla ap-simple">
+          <thead><tr><th>Código</th><th>Motivo</th><th>Grupo</th><th>Pide adjunto</th><th>Con goce</th><th className="num" title="Permisos con este motivo">Usado</th><th className="ap-simple-acc" aria-label="Acciones" /></tr></thead>
           <tbody>{visibles.map(m => (
             <tr key={m.id} className={m.estado === 'activo' ? '' : 'ap-apagada'}>
               <td className="ap-codigo">{m.codigo}</td>
+              <td><span className="ap-simple-nom">{m.maxDias ? m.nombre.replace(/\s*\(\d+ días?[^)]*\)$/, '') : m.nombre}{m.estado !== 'activo' && <Etiqueta>Inactivo</Etiqueta>}</span>{m.maxDias && <small>Hasta {m.maxDias} {m.maxDias === 1 ? 'día' : 'días'}</small>}</td>
               <td>{m.grupo}</td>
-              <td><strong>{m.nombre}</strong>{m.maxDias && <span className="dc-muted" style={{ fontSize: 11.5 }}> · hasta {m.maxDias} {m.maxDias === 1 ? 'día' : 'días'}</span>}</td>
               <td>{m.adjunto ? 'Sí' : 'No'}</td>
               <td>{m.goce ? 'Sí' : <Etiqueta tono="ambar">Sin goce</Etiqueta>}</td>
-              <td className="num">{usados[m.id] || 0}</td>
-              <td><Etiqueta tono={m.estado === 'activo' ? 'verde' : 'gris'}>{m.estado === 'activo' ? 'Activo' : 'Inactivo'}</Etiqueta></td>
-              <td style={{ width: 44 }}><MenuAcciones items={[
+              <td className="num">{usados[m.id] || <span className="dc-muted">—</span>}</td>
+              <td className="ap-simple-acc"><MenuAcciones items={[
                 { label: 'Editar', Icono: Pencil, onClick: () => setEditar(m) },
                 { label: m.estado === 'activo' ? 'Desactivar' : 'Activar', Icono: Power, peligro: m.estado === 'activo', onClick: () => setCambiar(m) },
               ]} /></td>

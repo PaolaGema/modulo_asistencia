@@ -4,7 +4,7 @@ import { ArrowLeft, Plus, Copy, CopyCheck, X } from 'lucide-react'
 import Desplegable from '../../components/layout/Desplegable'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { nuevoId, nombresTramos, fmtCuando, hoyPro } from '../../data/asistenciaPro/util'
-import { NOMBRES_DIA, horasSemana, minutosJornada, erroresSemana, valeEn, avisoSemana, VENTANA_MINIMA } from '../../data/asistenciaPro/horarios'
+import { NOMBRES_DIA, horasSemana, minutosJornada, erroresSemana, valeEn, avisoSemana, VENTANA_MINIMA, marcacionesDe, admiteCuatro, aDosMarcaciones, aCuatroMarcaciones } from '../../data/asistenciaPro/horarios'
 import { Cabecera, Carpeta, Campo, Ajuste, GrupoAjustes, Hora, Numero, Interruptor, Vacio, ConfirmarAccionModal } from './comunes'
 
 /* ── ASISTENCIA PRO › HORARIOS › EDITAR ────────────────────────────────────────────────────────
@@ -18,9 +18,8 @@ const DIAS = Object.keys(NOMBRES_DIA)
 /* CON QUÉ TURNO SE EMPIEZA (solo al crear; 24 dic 2026, la usuaria: «¿y si es horario nocturno? ahí solo hay mañana y
    tarde»). Pone las horas en los días que se trabajan. De un solo tramo, faltar es faltar el día entero. */
 const TURNOS = [
-  { valor: 'partido', etiqueta: 'Mañana y tarde', js: () => [nuevaJornada(), nuevaJornada('13:00', '17:00')] },
-  { valor: 'corrido', etiqueta: 'Corrido, sin corte', js: () => [{ ...nuevaJornada('08:00', '16:00'), valorFalta: 1 }] },
-  { valor: 'noche', etiqueta: 'Nocturno', js: () => [{ ...nuevaJornada('22:00', '06:00'), valorFalta: 1 }] },
+  { valor: 'dia', etiqueta: 'De día', js: () => [nuevaJornada(), nuevaJornada('13:00', '17:00')] },
+  { valor: 'noche', etiqueta: 'De noche', js: () => [{ ...nuevaJornada('22:00', '06:00'), valorFalta: 1 }] },
 ]
 const VACIO = { codigo: '', nombre: '', descripcion: '', toleranciaAtraso: 0, toleranciaAdelanto: 0, tmHeEnt: 0, tmHeSal: 0, programarFeriados: false, rn: false, restringido: false, cambiosA: null, deteccionFalta: 'una', regionales: [], estado: 'activo', 
   // Lo más común ya viene puesto: de lunes a viernes, mañana y tarde.
@@ -83,8 +82,9 @@ export default function HorarioEditor() {
   const [todo, setTodo] = useState(false)
   const [vista, setVista] = useState('semana')
   const [porDia, setPorDia] = useState(false)
-  const [turno, setTurno] = useState('partido')
+  const [turno, setTurno] = useState('dia')
   const apagados = useRef({}) // las horas de un día que se apagó, por si se vuelve a prender
+  const antesDe = useRef({}) // la semana con 4 y con 2 marcaciones, para ir y volver sin perder horas
 
   if (id !== 'nuevo' && !original) {
     return <div className="content-scroll"><div className="dc-tarjeta"><Vacio titulo="Ese horario no existe" texto="Puede que se haya borrado la demo."><button type="button" className="dc-btn" onClick={() => navegar('/asistencia-pro/horarios')}>Volver a Horarios</button></Vacio></div></div>
@@ -105,11 +105,32 @@ export default function HorarioEditor() {
   }
   const elegirTurno = v => {
     const t = TURNOS.find(x => x.valor === v)
-    apagados.current = {}
+    apagados.current = {}; antesDe.current = {}
     setTurno(v)
     // El nocturno lleva recargo; se puede apagar en Reglas.
     setH(x => ({ ...x, rn: v === 'noche', dias: Object.fromEntries(DIAS.map(d => [d, x.dias[d].length ? t.js() : []])) }))
   }
+  /* CUÁNTAS VECES MARCA: cambia los días largos; un sábado de medio día se queda con dos. Al volver atrás regresan las horas de antes. */
+  const trabajados = DIAS.filter(d => h.dias[d].length), conCuatro = trabajados.filter(d => h.dias[d].length > 1)
+  const veces = conCuatro.length ? 4 : 2, puedeCuatro = trabajados.some(d => aCuatroMarcaciones(h.dias[d]).length > 1)
+  const elegirVeces = v => {
+    if (v === veces) return
+    const previo = antesDe.current[v]
+    antesDe.current[veces] = h.dias
+    apagados.current = {}
+    const cambiar = d => {
+      const js = h.dias[d]
+      if (v === 2) return js.length > 1 ? (previo?.[d]?.length === 1 ? previo[d] : aDosMarcaciones(js)) : js
+      if (previo?.[d]?.length > 1 && js.length) return previo[d]
+      return minutosJornada(js[0] || nuevaJornada()) > 360 && js.length ? aCuatroMarcaciones(js) : js
+    }
+    const dias = Object.fromEntries(DIAS.map(d => [d, structuredClone(cambiar(d))]))
+    // Si todos los días son cortos, se parten igual: lo pidió.
+    if (v === 4 && !Object.values(dias).some(js => js.length > 1)) for (const d of trabajados) dias[d] = aCuatroMarcaciones(h.dias[d])
+    setH(x => ({ ...x, dias }))
+  }
+  const conDos = trabajados.filter(d => h.dias[d].length === 1), restado = Math.max(0, ...conDos.map(d => (h.dias[d][0].descanso?.hab ? +h.dias[d][0].descanso.min || 0 : 0)))
+
   // Copiar respeta los días libres, y el sábado y el domingo, que casi siempre tienen otras horas.
   const destino = DIAS.filter(d => d !== primero && h.dias[d].length && (+d <= 5 || +primero > 5))
   const copiar = () => setH(x => ({ ...x, dias: { ...x.dias, ...Object.fromEntries(destino.map(d => [d, structuredClone(x.dias[primero])])) } }))
@@ -167,8 +188,17 @@ export default function HorarioEditor() {
           <div className="ap-sem">
             {!original && <div className="ap-sem-turno">
               <b>Turno</b><div className="ap-desp"><Desplegable valor={turno} onCambio={elegirTurno} opciones={TURNOS} ariaLabel="Turno" /></div>
-              <span>{turno === 'noche' ? (h.rn ? 'Lleva recargo nocturno. Se cambia en Reglas.' : 'Sin recargo nocturno. Se cambia en Reglas.') : 'Pone las horas; después cambie las que necesite.'}</span>
+              <span>{turno === 'noche' ? (h.rn ? 'Lleva recargo nocturno. Se cambia en Reglas.' : 'Sin recargo nocturno. Se cambia en Reglas.') : 'Pone las horas; después cambia las que necesites.'}</span>
             </div>}
+            <div className="ap-veces" role="radiogroup" aria-label="¿Cuántas veces marca al día?">
+              <b>¿Cuántas veces marca al día?</b>
+              {[[4, '4 marcaciones', 'Entra, sale al descanso, vuelve y sale'], [2, '2 marcaciones', 'Solo entra y sale']].map(([v, t, d]) => (
+                <button key={v} type="button" role="radio" aria-checked={veces === v} disabled={v === 4 && veces !== 4 && !puedeCuatro} onClick={() => elegirVeces(v)}><i aria-hidden="true" /><span>{t}<small>{d}</small></span></button>
+              ))}
+              <p>{veces === 4 ? (conDos.length ? `El ${enLista(conDos)} ${conDos.length === 1 ? 'marca' : 'se marca'} 2 veces.` : 'La salida y la vuelta del descanso se piden al marcar y salen en los reportes.')
+                : trabajados.length && !trabajados.some(d => admiteCuatro(h.dias[d])) ? 'Un turno que pasa la medianoche marca solo la entrada y la salida.'
+                  : restado ? `Los ${restado} min de descanso se restan solos, sin marcarlos. Se cambian en Marcación y descanso.` : 'No se descuenta ningún descanso. Se puede poner en Marcación y descanso.'}</p>
+            </div>
             <div className="ap-sem-fila ap-sem-cab"><span>Día</span><span>{titulos[0]}</span><span>{titulos[1]}</span><span className="ap-sem-h">Horas</span><span /></div>
             {DIAS.map(d => {
               const js = h.dias[d], nombre = NOMBRES_DIA[d]
@@ -184,7 +214,7 @@ export default function HorarioEditor() {
                       {js[i].inicio && js[i].fin && js[i].fin <= js[i].inicio && <small>sale al día siguiente</small>}
                     </span>
                   ) : <span key={i} className="ap-sem-tramo">{segundoTramo(js[0]) && <button type="button" className="ap-sem-mas" onClick={() => agregarJ(d)}><Plus size={14} /> {js[0].fin < '13:00' ? 'Agregar tarde' : 'Agregar tramo'}</button>}</span>)}
-                  <span className="ap-sem-h">{js.length ? enHoras(js) : '—'}</span>
+                  <span className="ap-sem-h">{js.length ? <>{enHoras(js)}<small>{marcacionesDe(js)} marcaciones</small></> : '—'}</span>
                   {d === primero && destino.length > 0 ? <button type="button" className="ap-sem-ico" onClick={copiar} title={`Copiar las horas del ${nombre.toLowerCase()} a ${enLista(destino)}`} aria-label={`Copiar las horas del ${nombre.toLowerCase()} a ${enLista(destino)}`}><Copy size={16} /></button> : <span className="ap-sem-hueco" />}
                 </div>
               )

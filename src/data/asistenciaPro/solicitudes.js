@@ -61,10 +61,14 @@ export const PARAMETROS_SOLICITUDES = {
   permitirPorHora: true,
   porHoraEnHorario: true, // un permiso por horas cae dentro de su horario
   porHoraMargen: 2, // minutos a cada lado
+  restringirPlazo: false, // como en SALAR: apagado, se pide hasta que se cierre el período
   permisoAntes: 0, // con cuántos días de anticipación se pide un permiso (0 = el mismo día)
   permisoDespues: 7, // hasta cuántos días después de la fecha se puede pedir
   vencimientoProgramacion: 30,
   coefCompensacion: { regular: 1, domingo: 1, feriado: 1 },
+  // Fecha límite del período: hasta cuántos días después de que termina se pide y se aprueba (apagado = hasta el cierre)
+  limitePedir: false, limitePedirDias: 3, limiteAprobar: false, limiteAprobarDias: 5,
+  papeletaTitulo: 'Solicitud de permiso', papeletaFirma: 'Líder inmediato',
   bloquearConHePendientes: true,
   movimientosDespuesDeProcesar: true,
 }
@@ -186,17 +190,35 @@ export function solicitudesHistoricas(personas, jefe = 'Juan Pérez Gómez') {
   add('he', p(41), 'aprobado', { desde: '2026-03-12', hasta: '2026-03-12', minutos: 180, sugeridos: 0, obs: 'Cierre de trimestre.' })
   add('vacacion', conDerecho(ps, 42, '2026-07-20', out), 'aprobado', { desde: '2026-07-20', hasta: '2026-07-24', medioDia: false, dias: 5, obs: '' })
   add('permiso', p(43), 'aprobado', { desde: '2026-08-18', hasta: '2026-08-20', porHora: false, motivoId: 'm-duelo', adjunto: 'certificado.pdf', obs: '' })
+  /* LAS AUSENCIAS DE CADA MES (para Inicio › Indicadores): bajas médicas y permisos de día completo, de enero de
+     2025 a diciembre de 2026. Son de colaboradores que no usan los otros ejemplos, así nada se cruza. */
+  const libres = ps.slice(47), ocupado = {}
+  const DIAS_BAJA = [2, 5, 3, 1, 4, 7, 2, 3], OTROS = ['m-duelo', 'm-hijo', 'm-singoce', 'm-cns', 'm-matrimonio', 'm-examen']
+  for (let m = 0; libres.length && m < 24; m++) {
+    const mes = `${2025 + Math.floor(m / 12)}-${String(m % 12 + 1).padStart(2, '0')}`
+    const invierno = [4, 5, 6, 7].includes(m % 12) ? 2 : 0
+    for (let i = 0; i < 6 + invierno; i++) {
+      const s = semilla(`${mes}|${i}`), quien = libres[s % libres.length], baja = i < 4 + invierno
+      let desde = `${mes}-${String(2 + (s >>> 5) % 20).padStart(2, '0')}`
+      while (diaSemana(desde) > 5) desde = sumarDias(desde, 1)
+      if (ocupado[quien.id] >= desde || (quien.ingreso || '') > desde) continue
+      const motivoId = baja ? 'm-baja' : OTROS[(s >>> 9) % OTROS.length]
+      const hasta = sumarDias(desde, (baja ? DIAS_BAJA[(s >>> 7) % DIAS_BAJA.length] : ['m-duelo', 'm-matrimonio'].includes(motivoId) ? 3 : 1) - 1)
+      ocupado[quien.id] = hasta
+      add('permiso', quien, 'aprobado', { desde, hasta, porHora: false, motivoId, adjunto: ['m-singoce'].includes(motivoId) ? undefined : 'certificado.pdf', obs: '' })
+    }
+  }
   return out
 }
 
 /* EL PLAZO PARA PEDIR PERMISOS (Parámetros › Solicitudes): desde qué fecha se puede pedir, contando desde hoy.
    Las licencias no necesitan anticipación (nadie avisa una enfermedad); las correcciones de marcación no tienen
-   plazo: van hasta el cierre del mes (null). `g` = parametros.solicitudes. */
+   plazo: van hasta el cierre del mes (null). Apagado, nada tiene plazo. `g` = parametros.solicitudes. */
 // (nacimiento y matrimonio están en «Beneficio», como en SALAR, pero son licencias)
 const esLicencia = m => m?.grupo === 'Licencia' || ['m-nacimiento', 'm-matrimonio'].includes(m?.id)
 const anticipacion = (motivo, g) => (esLicencia(motivo) ? 0 : Math.max(0, +g.permisoAntes || 0))
 export function primerDiaPermiso(motivo, g, hoy) {
-  if (motivo?.grupo === 'Ajuste de asistencia') return null
+  if (!g.restringirPlazo || motivo?.grupo === 'Ajuste de asistencia') return null
   const antes = anticipacion(motivo, g)
   return antes ? sumarDias(hoy, antes) : sumarDias(hoy, -Math.max(0, +g.permisoDespues || 0))
 }
@@ -211,3 +233,10 @@ export function fueraDePlazo(motivo, desde, g, hoy) {
 /* MUCHAS HORAS EXTRA: los minutos pedidos o aprobados de una persona en un período, sin contar `menosId`. */
 export const minutosExtra = (solicitudes, colabId, periodo, menosId) => solicitudes.reduce((t, s) =>
   (s.tipo === 'he' && s.colabId === colabId && s.id !== menosId && ['pendiente', 'aprobado'].includes(s.estado) && s.desde >= periodo.inicio && s.desde <= periodo.fin ? t + (s.minutos || 0) : t), 0)
+
+/* LA FECHA LÍMITE del período de un día, para pedir o para aprobar (null = sin límite). */
+export function fechaLimite(periodos, iso, g, cual) {
+  const [activa, n] = cual === 'aprobar' ? [g.limiteAprobar, g.limiteAprobarDias] : [g.limitePedir, g.limitePedirDias]
+  const per = activa && periodos.find(p => p.inicio <= iso && p.fin >= iso)
+  return per ? sumarDias(per.fin, Math.max(0, +n || 0)) : null
+}

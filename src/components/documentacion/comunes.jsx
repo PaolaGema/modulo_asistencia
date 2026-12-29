@@ -129,7 +129,7 @@ export function Filtros({ valor, onCambio, mostrar = ['sede', 'area', 'cargo'], 
 /* ── EL MODAL DEL MÓDULO ──────────────────────────────────────────────────
    Las clases de siempre (`pl-*`) con Escape para cerrar y el clic afuera. `ancho` porque cargar
    un documento no cabe en los 460 px de un aviso. */
-export function Modal({ titulo, Icono, onCerrar, children, pie, ancho = 520 }) {
+export function Modal({ titulo, Icono, onCerrar, children, pie, ancho = 520, cabecera }) { // `cabecera`: reemplaza ícono y título; `titulo` queda para el lector de pantalla
   /* CON DOS VENTANAS ABIERTAS —una carpeta y, encima, un documento suyo— Escape cierra sólo la
      de arriba: la última en el documento. Sin esto se cerraban las dos de un golpe. */
   const ref = useRef(null)
@@ -146,12 +146,12 @@ export function Modal({ titulo, Icono, onCerrar, children, pie, ancho = 520 }) {
     <div className="pl-overlay" ref={ref} onClick={onCerrar}>
       <div className="pl-modal" role="dialog" aria-modal="true" aria-label={titulo} style={{ width: ancho }} onClick={e => e.stopPropagation()}>
         <div className="pl-modal-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          {cabecera || <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             {Icono && (
               <div className="dc-modal-ico"><Icono size={16} /></div>
             )}
             <h2>{titulo}</h2>
-          </div>
+          </div>}
           <button type="button" className="pl-modal-close" onClick={onCerrar} aria-label="Cerrar"><X size={18} /></button>
         </div>
         <div className="pl-modal-body">{children}</div>

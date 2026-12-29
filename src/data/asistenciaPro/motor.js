@@ -25,10 +25,20 @@
 
 // ── Fechas y horas ────────────────────────────────────────────────────────────────────────────
 const BASE = Date.UTC(2026, 0, 1)
-export const diaNum = iso => Math.round((Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) - BASE) / 86400000)
-export const isoDe = n => new Date(BASE + n * 86400000).toISOString().slice(0, 10)
+/* Las dos se llaman cientos de miles de veces al calcular un mes: lo ya convertido se recuerda. */
+const numDe = new Map(), isoPor = new Map()
+export const diaNum = iso => {
+  let n = numDe.get(iso)
+  if (n === undefined) { n = Math.round((Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) - BASE) / 86400000); if (iso.length === 10) numDe.set(iso, n) }
+  return n
+}
+export const isoDe = n => {
+  let iso = isoPor.get(n)
+  if (iso === undefined) { iso = new Date(BASE + n * 86400000).toISOString().slice(0, 10); isoPor.set(n, iso) }
+  return iso
+}
 /* 1 = lunes … 7 = domingo, como el detalle de un horario. */
-export const diaSemana = iso => { const d = new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10))).getUTCDay(); return d === 0 ? 7 : d }
+export const diaSemana = iso => ((diaNum(iso) + 3) % 7 + 7) % 7 + 1 // el 1/1/2026 fue jueves
 export const sumarDias = (iso, n) => isoDe(diaNum(iso) + n)
 export const fechasEntre = (desde, hasta) => { const out = []; for (let n = diaNum(desde); n <= diaNum(hasta); n++) out.push(isoDe(n)); return out }
 
@@ -72,6 +82,12 @@ export function permisoFueraDeHorario(horario, iso, desde, hasta, margen = 0) {
   const ini = js[0].ini - margen * 60, fin = js[js.length - 1].fin + margen * 60, a = tsDe(iso, desde), b = tsDe(iso, hasta)
   // (un turno que pasa la medianoche: las 02:00 son del día siguiente)
   return [0, 86400].some(k => a + k >= ini && b + k <= fin) ? '' : `su horario ese día es de ${horaDeTs(js[0].ini, false)} a ${horaDeTs(js[js.length - 1].fin, false)}`
+}
+
+/* EL REDONDEO de minutos: `cada` 0 = sin redondear; modo abajo · cercano · arriba. */
+export function redondear(min, cada, modo = 'abajo') {
+  if (!(cada > 0) || !min) return min
+  return (modo === 'arriba' ? Math.ceil : modo === 'cercano' ? Math.round : Math.floor)(min / cada) * cada
 }
 
 // ── Las marcaciones ───────────────────────────────────────────────────────────────────────────
@@ -130,7 +146,7 @@ export function minutosNocturnos(a, b, inicioRN, finRN) {
    valores CALCULADOS; el procesamiento los copia como EFE para que RR.HH. los ajuste. */
 export function calcularJornada(j, ent, sal, h, p) {
   const prog = j.fin - j.ini - (j.desc?.seg || 0)
-  const r = { ent, sal, falta: 0, atraso: 0, abandono: 0, heMin: 0, rnMin: 0, tpMin: Math.round(prog / 60), tefMin: 0 }
+  const r = { ent, sal, falta: 0, atraso: 0, abandono: 0, heMin: 0, rnMin: 0, tpMin: Math.round(prog / 60), tefMin: 0, tardeSeg: 0, graciaSeg: 0, antesSalSeg: 0, graciaSalSeg: 0, antesMin: 0, despuesMin: 0, tolMin: j.flexible ? 0 : h.toleranciaAtraso || 0 }
   const sinNada = ent == null && sal == null
   r.incompleta = (ent == null) !== (sal == null)
   if (j.obligatoria !== false) {
@@ -154,11 +170,14 @@ export function calcularJornada(j, ent, sal, h, p) {
     const seg = Math.max(0, ent - j.ini)
     const tol = (h.toleranciaAtraso || 0) * 60
     r.atraso = seg <= tol ? 0 : p.toleranciaCuenta === false ? seg - tol : seg
+    // Lo que llegó tarde de verdad y lo que le perdonó su horario: se muestran aunque no se descuente nada.
+    r.tardeSeg = seg; r.graciaSeg = seg - r.atraso
   }
   if (j.flexible ? trabajado != null : sal != null) {
     const seg = Math.max(0, j.flexible ? prog - trabajado : j.fin - sal)
     const tol = (h.toleranciaAdelanto || 0) * 60
     r.abandono = seg <= tol ? 0 : p.toleranciaCuenta === false ? seg - tol : seg
+    r.antesSalSeg = seg; r.graciaSalSeg = seg - r.abandono
   }
   const antes = ent != null ? Math.floor(Math.max(0, j.ini - ent - (h.tmHeEnt || 0) * 60) / 60) : 0
   const despues = sal != null ? Math.floor(Math.max(0, sal - j.fin - (h.tmHeSal || 0) * 60) / 60) : 0
@@ -169,11 +188,14 @@ export function calcularJornada(j, ent, sal, h, p) {
     : trabajado != null ? Math.floor(Math.max(0, trabajado - prog - ((h.tmHeEnt || 0) + (h.tmHeSal || 0)) * 60) / 60) : 0
   if (r.heMin < (p.minMinutosHE || 0)) r.heMin = 0
   r.heTramos = !r.heMin ? [] : j.flexible ? [[sal - r.heMin * 60, sal]] : [[finHE, finHE + despues * 60], [ent, ent + antes * 60]].filter(([a, b]) => b > a)
+  if (r.heMin && !j.flexible) { r.antesMin = antes; r.despuesMin = despues }
+  r.heMin = redondear(r.heMin, p.redondeoHE, p.redondeoHEModo)
   if (ent != null && sal != null && sal > ent) {
     r.tefMin = Math.floor(trabajado / 60)
     /* El recargo es de las horas de noche DENTRO de su horario: las de fuera son hora extra de noche, que
        ya se paga con el recargo incluido (si no, se pagaría dos veces). */
     if (h.rn && p.rn?.habilitado) r.rnMin = j.flexible ? minutosNocturnos(ent, sal - r.heMin * 60, p.rn.inicio, p.rn.fin) : minutosNocturnos(Math.max(ent, j.ini), Math.min(sal, j.fin), p.rn.inicio, p.rn.fin)
+    r.rnMin = redondear(r.rnMin, p.redondeoRN, p.redondeoRNModo)
   }
   return r
 }
@@ -193,7 +215,7 @@ export function procesarDia({ iso, horario, marcas, feriado, p }) {
     let ent = ents[i], sal = sals[i]
     // Una salida antes de su entrada no es de esta jornada.
     if (ent != null && sal != null && sal <= ent) sal = null
-    return { fecha: iso, n: j.n, progEnt: j.ini, progSal: j.fin, feriado: feriado?.nombre || null, ...calcularJornada(j, ent, sal, horario, p) }
+    return { fecha: iso, n: j.n, progEnt: j.ini, progSal: j.fin, ventEnt: [j.ventIngIni ?? 180, j.ventIngFin ?? 180], ventSal: [j.ventSalIni ?? 180, j.ventSalFin ?? 180], feriado: feriado?.nombre || null, ...calcularJornada(j, ent, sal, horario, p) }
   })
 }
 const vacia = j => ({ ent: null, sal: null, falta: 0, atraso: 0, abandono: 0, heMin: 0, rnMin: 0, tpMin: 0, tefMin: 0, _j: j.n })
@@ -267,6 +289,7 @@ export function descuentoAtrasos(atraso, abandono, r) {
     dias: r.modo === 'minutos_a_faltas' ? Math.round(Math.floor(min / r.minutosFalta) * r.diasFalta * 1000) / 1000 : 0,
     monto: r.modo === 'monto_por_minuto' ? Math.round(min * r.montoMinuto * 100) / 100 : 0,
     abandono: r.juntarAbandonos ? 0 : Math.floor(abandono / 60),
+    perdonado: base - cuenta, // segundos que perdonó la tolerancia del mes
   }
 }
 /* En palabras: «45 min», «1 día», «Bs 12,50»; vacío si no se descuenta nada. */

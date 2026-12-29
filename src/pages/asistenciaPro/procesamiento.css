@@ -1,0 +1,99 @@
+/* ASISTENCIA PRO › PROCESAMIENTO: la tabla del cierre (28 dic 2026). Tarjetas, tablas y botones son los de Pro. */
+.pc-pastillas button:focus-visible { outline: 2px solid var(--dc-verde); outline-offset: 2px; }
+
+.pc-cab { margin-bottom: 14px; } .pc-cab h2 { margin: 0; font-size: 16px; font-weight: 700; color: var(--text-heading); } .pc-cab p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--text-muted); max-width: 86ch; }
+.pc-cab strong { color: var(--text-heading); } .pc-cab.con-boton { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; } .pc-cab.con-boton > button { flex: none; }
+.pc-pastillas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.pc-pastillas button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 15px; border: none; border-radius: 999px; background: var(--bg-canal); color: var(--text-heading); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.pc-pastillas b { font-weight: 600; color: var(--text-muted); } .pc-pastillas [aria-pressed=true] { background: #0C2D40; color: #fff; } .pc-pastillas [aria-pressed=true] b { color: #C4D6E0; } .dark .pc-pastillas [aria-pressed=true] { background: #E8F1F6; color: #0C2D40; } .dark .pc-pastillas [aria-pressed=true] b { color: #41606F; }
+
+.pc-sub { display: block; font-size: 11px; font-weight: 400; color: var(--text-muted); white-space: nowrap; }
+.pc-falta { color: var(--dc-ambar); } .pc-rojo { color: var(--dc-rojo); } .pc-verde { color: var(--dc-verde); }
+.pc-acc { display: flex; justify-content: flex-end; gap: 6px; white-space: nowrap; }
+.pc-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ap-tabla.pc-tabla th, .ap-tabla.pc-tabla td { padding-left: 8px; padding-right: 8px; } .ap-tabla.pc-tabla th.sub { white-space: normal; vertical-align: middle; line-height: 1.3; }
+.ap-tabla.pc-tabla .dc-persona-nom { white-space: nowrap; }
+
+.pc-columnas { position: relative; } .pc-menu { position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; display: grid; gap: 2px; width: 220px; padding: 8px; border: 1px solid var(--border-soft); border-radius: 16px; background: var(--surface-card); box-shadow: 0 16px 40px rgba(12,45,64,.18); }
+.pc-menu label { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; font-size: 12.5px; cursor: pointer; } .pc-menu label:hover { background: var(--surface-hover); } .pc-menu input, .pc-entiendo input { width: 16px; height: 16px; accent-color: #00A86B; }
+
+.pc-rev { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; padding: 12px 16px; border-radius: 16px; font-size: 13px; color: var(--text-heading); } .pc-rev > svg { flex: none; } .pc-rev > div { flex: 1; min-width: 0; } .pc-rev small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.5; color: var(--text-muted); }
+.pc-rev.bien { background: var(--dc-verde-bg); } .pc-rev.bien > svg { color: var(--dc-verde); } .pc-rev.ojo { background: var(--dc-ambar-bg); } .pc-rev.ojo > svg { color: var(--dc-ambar); } .pc-rev.mal { background: var(--dc-rojo-bg); } .pc-rev.mal > svg { color: var(--dc-rojo); }
+.pc-totales { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 16px 0; } .pc-totales p { margin: 0; padding: 12px 16px; border: 1px solid var(--border-soft); border-radius: 16px; } .pc-totales span { display: block; font-size: 11.5px; color: var(--text-muted); } .pc-totales b { font-size: 18px; color: var(--text-heading); }
+.pc-entiendo { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 13px; font-weight: 500; cursor: pointer; } .pc-nota { margin: 0 0 10px; font-size: 12.5px; line-height: 1.55; color: var(--text-muted); }
+
+.pc-enlace { margin-left: 8px; padding: 0; border: none; background: none; font: inherit; font-weight: 600; color: var(--dc-verde); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+/* Revisar asistencia: con la tolerancia son 16 columnas; más juntas, entran todas. */
+.ap-tabla.pc-junta th, .ap-tabla.pc-junta td { padding-left: 6px; padding-right: 6px; font-size: 12px; } .ap-tabla.pc-junta th { font-size: 10px; }
+/* La tabla de descuentos. El nombre ocupa lo que sobra y queda fijo a la izquierda; así las
+   columnas siguen juntas con tres o con diecisiete. */
+.ap-tabla.pc-dto tr > :first-child:not([colspan]) { width: 100%; min-width: 210px; position: sticky; left: 0; z-index: 1; background: var(--surface-card); }
+.ap-tabla.pc-dto tr.ap-clic:hover > :first-child:not([colspan]) { background: var(--surface-hover); }
+.ap-tabla.pc-dto .num { min-width: 58px; } .ap-tabla.pc-dto th, .ap-tabla.pc-dto td { padding-left: 7px; padding-right: 7px; }
+/* La cabecera: el estado junto al título, los tres puntos, lo que falta (suave) y la acción principal, siempre en el mismo lugar. */
+.pc-falta-btn { height: 40px; padding: 0 16px; border-radius: 12px; }
+.pc-titulo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pc-mas .dc-menu-btn { width: 40px; height: 40px; border-color: var(--border-soft); border-radius: 12px; background: var(--surface-card); color: var(--text-heading); }
+.pc-barra > :first-child { flex: 1 1 180px; min-width: 0; }
+.ap-tabla .ap-cero { position: relative; }
+.ap-tabla.pc-dto tr.pc-total > td, .ap-tabla.pc-dto tr.pc-total > :first-child:not([colspan]) { padding-top: 10px; padding-bottom: 10px; font-weight: 700; color: var(--text-heading); background: linear-gradient(color-mix(in srgb, var(--dc-verde-bg) 45%, transparent) 0 0) var(--surface-card); white-space: nowrap; }
+/* Dos columnas quietas, con su línea: el nombre a la izquierda y las acciones a la derecha. Lo del medio se desliza. */
+.ap-tabla.pc-dto { --pc-linea: #CBD5E1; border-collapse: separate; border-spacing: 0; }
+.ap-tabla.pc-dto tr > :first-child:not([colspan]) { border-right: 1px solid var(--pc-linea); }
+.ap-tabla.pc-dto tr > :nth-child(2).borde { border-left: none; }
+.ap-tabla.pc-dto .pc-accion { position: sticky; right: 0; z-index: 1; width: 1px; text-align: center; background: var(--surface-card); border-left: 1px solid var(--pc-linea); }
+.ap-tabla.pc-dto tr.ap-clic:hover > .pc-accion { background: var(--surface-hover); }
+.ap-tabla.pc-dto tr.pc-total > td { border-bottom: 1px solid var(--pc-linea); }
+/* COMO REPORTE (opción 3, 28 dic 2026): banda oscura con los grupos, títulos claros debajo y filas alternadas. La llevan las tablas
+   con columnas agrupadas: Procesamiento, Resumen para planilla y Revisar asistencia. */
+.ap-tabla.ap-reporte { --rep-titulos: color-mix(in srgb, var(--table-head-bg) 50%, var(--surface-card)); --rep-par: color-mix(in srgb, var(--table-head-bg) 14%, var(--surface-card)); border-collapse: separate; border-spacing: 0; }
+.ap-tabla.ap-reporte thead th { padding-top: 10px; padding-bottom: 10px; font-size: 12px; font-weight: 600; letter-spacing: 0; line-height: 1.35; text-transform: none; white-space: pre; vertical-align: middle; border-bottom: none; background: var(--rep-titulos); }
+.ap-tabla.ap-reporte thead tr.ap-grupos th, .ap-tabla.ap-reporte thead tr.ap-grupos > :first-child { background: #0C2D40; color: #fff; border-color: rgba(255, 255, 255, .16); }
+.dark .ap-tabla.ap-reporte thead tr.ap-grupos th, .dark .ap-tabla.ap-reporte thead tr.ap-grupos > :first-child { background: #17465F; }
+.ap-tabla.ap-reporte tr.ap-grupos > :first-child { border-radius: 14px 0 0 0; } .ap-tabla.ap-reporte tr.ap-grupos > :last-child { border-radius: 0 14px 0 0; }
+.ap-tabla.ap-reporte thead tr + tr > :first-child:not([colspan]), .ap-tabla.ap-reporte thead tr + tr > .pc-accion { background: var(--rep-titulos); }
+.ap-tabla.ap-reporte tbody tr:nth-child(even):not(.pc-total):not(:hover) > td, .ap-tabla.ap-reporte tbody tr:nth-child(even):not(.pc-total):not(:hover) > :first-child:not([colspan]) { background: var(--rep-par); }
+.ap-tabla.pc-junta.ap-reporte thead th { font-size: 11px; }
+/* El menú de Acciones, encima de las celdas fijas de las filas de abajo. */
+.ap-tabla.pc-dto .pc-accion:has([aria-expanded=true]) { z-index: 5; }
+.dark .ap-tabla.pc-dto { --pc-linea: rgba(255, 255, 255, .16); }
+/* LA VENTANA DE UN COLABORADOR: el mes a la izquierda y sus descuentos a la derecha. */
+.pc-det-cab { flex: 1; min-width: 0; display: flex; justify-content: space-between; align-items: center; gap: 14px; } .pc-det-cab .dc-persona-nom { font-size: 16px; color: #fff; } .pc-det-cab .dc-persona-sub { font-size: 12.5px; color: #BDD1DB; }
+.pc-det-cab > div:last-child { flex: none; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #BDD1DB; white-space: nowrap; } .pc-det-cab button:disabled { opacity: .4; cursor: default; }
+.pc-mes { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; align-items: start; font-size: 13px; color: var(--text-heading); font-variant-numeric: tabular-nums; } .pc-mes h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--text-heading); }
+.pc-mes > div:first-child { position: sticky; top: 0; }
+.pc-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 12px; } .pc-cal b { padding-bottom: 2px; font-size: 12px; font-weight: 500; text-align: center; color: var(--text-muted); }
+.pc-cal span, .pc-cal button { height: 58px; padding: 8px 7px; border: none; border-radius: 14px; font: inherit; font-weight: 500; line-height: 1.3; text-align: left; vertical-align: top; display: flex; flex-direction: column; background: color-mix(in srgb, var(--table-head-bg) 32%, var(--surface-card)); color: var(--text-heading); }
+.pc-cal small { margin-top: 3px; font-size: 10.5px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; } .pc-cal button { cursor: pointer; } .pc-cal button[aria-pressed=true] { box-shadow: 0 0 0 2px var(--text-heading); } .pc-cal button:focus-visible { outline: 2px solid var(--dc-verde); outline-offset: 2px; }
+.pc-cal .tarde { background: var(--dc-ambar-bg); color: var(--dc-ambar); } .pc-cal .falta { background: var(--dc-rojo-bg); color: var(--dc-rojo); } .pc-cal .just { background: var(--dc-azul-bg); color: var(--dc-azul); } .pc-cal .feriado { background: var(--dc-violeta-bg); color: var(--dc-violeta); } .pc-cal .libre, .pc-cal .nada { background: none; color: var(--text-muted); }
+.pc-aviso { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 20px; padding: 12px 14px 12px 18px; border-radius: 18px; background: var(--dc-ambar-bg); } .pc-aviso p { margin: 0; font-size: 12.5px; color: var(--dc-ambar); } .pc-aviso b { display: block; font-size: 13px; font-weight: 600; color: var(--text-heading); }
+.pc-aviso > div { flex: none; display: flex; flex-wrap: wrap; gap: 8px; } .pc-aviso.varias { flex-direction: column; align-items: stretch; }
+.pc-tit { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding-bottom: 8px; border-bottom: 1.5px solid var(--text-heading); } .pc-tit b { font-size: 19px; font-weight: 700; white-space: nowrap; } .pc-fila + .pc-tit, .pc-cuenta + .pc-tit { margin-top: 24px; }
+.pc-fila { display: grid; grid-template-columns: 62px 1fr auto; gap: 12px; align-items: center; min-height: 39px; padding: 5px 0; border-bottom: 1px solid var(--border-soft); transition: background .15s, box-shadow .15s; } .pc-fila b, .pc-fila strong { font-weight: 600; white-space: nowrap; }
+.pc-fila.on { background: var(--surface-hover); box-shadow: 8px 0 0 var(--surface-hover), -8px 0 0 var(--surface-hover); }
+.pc-cuenta { margin: 0; padding-top: 10px; font-size: 12.5px; line-height: 1.55; color: var(--text-muted); }
+@media (max-width: 900px) { .pc-mes { grid-template-columns: 1fr; } .pc-mes > div:first-child { position: static; } }
+/* Rojo: lo que se descuenta. Verde: lo que no. El cero sigue en gris. */
+.ap-tabla.ap-reporte tbody td.quita { color: var(--dc-rojo); } .ap-tabla.ap-reporte tbody td.queda { color: var(--dc-verde); } .ap-tabla.ap-reporte td.queda:not(:has(.ap-cero)) { font-weight: 600; }
+.ap-tabla.ap-reporte tbody td.quita .ap-cero, .ap-tabla.ap-reporte tbody td.queda .ap-cero { color: var(--text-muted); }
+/* Los títulos: el nombre arriba, todos en la misma línea, y su detalle debajo, más chico. */
+.ap-tabla.pc-tabla.ap-reporte thead tr + tr th { vertical-align: top; white-space: nowrap; font-size: 12px; color: var(--text-heading); }
+.ap-tabla.pc-tabla.ap-reporte thead small { display: block; margin-top: 1px; font-size: 11px; font-weight: 500; color: var(--text-muted); } .ap-tabla.pc-tabla.ap-reporte thead small.pc-rojo { color: var(--dc-rojo); } .ap-tabla.pc-tabla.ap-reporte thead small.pc-verde { color: var(--dc-verde); }
+.ap-tabla.pc-tabla.ap-reporte th, .ap-tabla.pc-tabla.ap-reporte td { padding-left: 6px; padding-right: 6px; } .ap-tabla.pc-dto.ap-reporte .num { min-width: 48px; }
+.pc-nota-mes { margin: 3px 0 0; font-size: 12px; color: var(--text-muted); }
+/* ¿Qué pasó este día?: para una falta sin ninguna marca. */
+.pc-paso { background: var(--dc-azul-bg); } .pc-paso p { color: var(--text-heading); }
+.pc-vino { display: grid; grid-template-columns: 90px 1fr 1fr; gap: 12px; align-items: end; padding: 12px 0; border-bottom: 1px solid var(--border-soft); font-size: 13px; } .pc-vino > label, .pc-vino > b { align-self: center; display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; } .pc-vino input[type=checkbox] { width: 16px; height: 16px; accent-color: #00A86B; } .pc-vino > span { grid-column: 2 / -1; color: var(--text-muted); } .pc-vino > p { grid-column: 1 / -1; margin: 0; font-size: 12.5px; color: var(--dc-rojo); }
+/* REVISAR ASISTENCIA: una sola tarjeta con la persona y sus cifras. */
+.at-q-card.pc-quien { display: flex; flex-direction: row; align-items: center; gap: 14px; padding: 20px 26px; margin-bottom: 18px; } .pc-quien .dc-persona { gap: 16px; } .pc-quien .dc-persona-nom { font-size: 22px; font-weight: 700; } .pc-quien .dc-persona-sub { margin-top: 3px; font-size: 13.5px; }
+.pc-quien dl { display: flex; margin: 0 0 0 auto; } .pc-quien dl > div { padding: 2px 26px; border-left: 1px solid var(--border-soft); white-space: nowrap; } .pc-quien dl > div:last-child { padding-right: 0; } .pc-quien dt { font-size: 12.5px; color: var(--text-muted); } .pc-quien dd { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.35; font-variant-numeric: tabular-nums; } .pc-quien dd:not(.pc-rojo) { color: var(--text-heading); }
+@media (max-width: 1100px) { .at-q-card.pc-quien { flex-wrap: wrap; } .pc-quien dl { margin: 0; flex-wrap: wrap; } .pc-quien dl > div:first-child { padding-left: 0; border-left: none; } }
+/* TABLA SIMPLE (Solicitudes): el encabezado es EL MISMO de Horarios, el de la casa (.as-table). Aquí solo van las celdas: un dato con su
+   detalle debajo, más chico. `ap-pedidos` es la lista de pedidos: sus columnas miden lo mismo en todas las pantallas. */
+.ap-tabla.ap-simple td { padding: 10px; color: var(--text-heading); } .ap-tabla.ap-simple td.ap-cero { color: var(--text-muted); }
+.ap-tabla.ap-simple td small { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 2px; font-size: 11.5px; font-weight: 400; color: var(--text-muted); }
+.ap-tabla.ap-simple td.ap-codigo { font-family: inherit; font-size: 12px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+.ap-tabla.ap-simple .ap-simple-acc { width: 46px; text-align: center; }
+.ap-simple-suave { color: var(--text-muted); } .ap-clip { display: inline-flex; align-items: center; gap: 4px; } .ap-simple-nom { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-weight: 600; }
+.ap-tabla.ap-pedidos { table-layout: fixed; min-width: 860px; } .ap-tabla.ap-pedidos td:nth-child(2) { font-weight: 600; }
+.ap-pedidos .c-col { width: 25%; } .ap-pedidos .c-cuando { width: 18%; } .ap-pedidos .c-pedida { width: 13%; } .ap-pedidos .c-estado { width: 15%; }

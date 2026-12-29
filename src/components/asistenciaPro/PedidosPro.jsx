@@ -69,6 +69,8 @@ const turnoDe = d => d.js.map(j => `${hhmm(j.ini)}–${hhmm(j.fin)}`).join(' · 
    · «Ya las trabajé»: el jefe se lo pidió de palabra y no se cargó nada. Se pide después, mientras el mes
      no esté cerrado; las horas salen de su marca de salida (no se escriben a mano).
    Al procesar se paga lo menor entre lo aprobado y lo marcado. */
+const textoLimite = l => `Se podía pedir hasta el ${fechaCorta(l)}. Hable con RR.HH.`
+
 export function PedirExtraPro({ volverA, onVolver, onEnviada, cuando: cuandoIni = 'antes', fecha: fechaIni }) {
   const { ap, yo } = useProColaborador()
   const hoy = hoyPro()
@@ -83,10 +85,12 @@ export function PedirExtraPro({ volverA, onVolver, onEnviada, cuando: cuandoIni 
   const ultima = d.marcas.length ? hhmm(d.marcas[d.marcas.length - 1]) : null
   const deMas = despues && ultima && d.js.length ? minutosEntreHoras(salida, ultima) : 0
   const min = despues ? deMas : minutosEntreHoras(desde, hasta)
-  const cerrada = ap.fechaCerrada(fecha, yo.regionalId)
+  const limite = ap.pasoLimite(fecha)
+  const cerrada = ap.fechaCerrada(fecha, yo.regionalId) || !!limite
   const ya = ap.solicitudes.some(s => s.tipo === 'he' && s.colabId === yo.id && s.desde === fecha && ['pendiente', 'aprobado', 'propuesta'].includes(s.estado))
   const problema = ya ? 'Ya tiene horas extra pedidas para ese día.'
-    : despues && cerrada ? 'Ese mes ya se cerró: ya no se pueden pedir. Hable con RR.HH.'
+    : despues && limite ? textoLimite(limite)
+      : despues && cerrada ? 'Ese mes ya se cerró: ya no se pueden pedir. Hable con RR.HH.'
       : despues && !d.js.length ? 'Ese día no tenía horario.'
         : despues && deMas > 0 && deMas < (ap.parametros.generales.minMinutosHE || 0) ? `Ese día se quedó ${deMas} min después de su salida. Para contar como horas extra, tienen que ser al menos ${ap.parametros.generales.minMinutosHE} min.`
         : despues && deMas <= 0 ? `Ese día su salida era ${salida} y su última marca fue ${ultima || 'ninguna'}: no hay horas de más. Si se quedó y no marcó, primero corrija la marcación.`
@@ -176,7 +180,8 @@ export function CompensarPro({ volverA, onVolver, onEnviada }) {
   const tipoDia = ap.feriadoDe(fecha, yo.regionalId) ? 'feriado' : diaSemana(fecha) === 7 ? 'domingo' : 'regular'
   const trab = minutosEntreHoras(desde, hasta)
   const vale = Math.round(trab * (coef[tipoDia] ?? 1))
-  const cerrada = ap.fechaCerrada(fecha, yo.regionalId)
+  const limite = ap.pasoLimite(fecha)
+  const cerrada = ap.fechaCerrada(fecha, yo.regionalId) || !!limite
   const listo = trab > 0 && obs.trim().length >= 4 && fecha <= hoy && !cerrada
   const enviar = () => { ap.crearSolicitud({ tipo: 'compensacion', colabId: yo.id, solicitante: yo.name, desde: fecha, hasta: fecha, horaIni: desde, horaFin: hasta, minutos: vale, obs: obs.trim(), desdeApp: true }); onEnviada() }
   const mias = misDe(ap, yo, 'compensacion').map(s => [s.id, `${fechaCorta(s.desde)} · ${duracion(s.minutos || 0)}`, s.obs, s.estado])
@@ -190,7 +195,7 @@ export function CompensarPro({ volverA, onVolver, onEnviada }) {
       {trab > 0 && <Menta izq={`Por compensar · ${tipoDia === 'regular' ? 'hábil' : tipoDia} × ${coef[tipoDia] ?? 1}`} der={duracion(vale)} />}
       <label style={ROTULO}>¿Qué hizo?<input value={obs} onChange={e => setObs(e.target.value)} placeholder="Inventario de fin de mes…" style={CAMPO} /></label>
       <span style={{ fontSize: 6.8, color: 'var(--in-mute)' }}>Hoy tiene <b style={{ color: 'var(--in-texto)' }}>{duracion(ap.saldoCompensacion(yo.id).saldo)}</b> para usar. Se usan pidiendo un permiso «Compensación de horas».</span>
-      {cerrada && <span style={{ fontSize: 6.8, color: 'var(--tx-ambar)' }}>Ese día ya está cerrado: no se puede registrar.</span>}
+      {cerrada && <span style={{ fontSize: 6.8, color: 'var(--tx-ambar)' }}>{limite ? textoLimite(limite) : 'Ese día ya está cerrado: no se puede registrar.'}</span>}
     </Marco>
   )
 }
@@ -205,7 +210,8 @@ export function CorregirPro({ fecha: inicial, volverA, onVolver, onEnviada }) {
   const elegida = marcasEsperadas.find(m => m[0] === cual)
   const [hora, setHora] = useState('')
   const [que, setQue] = useState('')
-  const cerrada = ap.fechaCerrada(fecha, yo.regionalId)
+  const limite = ap.pasoLimite(fecha)
+  const cerrada = ap.fechaCerrada(fecha, yo.regionalId) || !!limite
   const listo = elegida && hora && que.trim().length >= 4 && !cerrada
   const enviar = () => {
     ap.crearSolicitud({ tipo: 'permiso', colabId: yo.id, solicitante: yo.name, desde: fecha, hasta: fecha, porHora: false, motivoId: 'm-olvido', obs: `${elegida[1]} a las ${hora}. ${que.trim()}`, marca: { cual, hora }, desdeApp: true })
@@ -222,7 +228,7 @@ export function CorregirPro({ fecha: inicial, volverA, onVolver, onEnviada }) {
           <label style={ROTULO}>¿Qué pasó?<input value={que} onChange={e => setQue(e.target.value)} placeholder="Se me acabó la batería del celular" style={CAMPO} /></label>
         </>
       ) : <span style={{ fontSize: 7, color: 'var(--in-mute)' }}>Ese día no tenía jornada.</span>}
-      {cerrada && <span style={{ fontSize: 6.8, color: 'var(--tx-ambar)' }}>Ese día ya está cerrado: no se puede corregir.</span>}
+      {cerrada && <span style={{ fontSize: 6.8, color: 'var(--tx-ambar)' }}>{limite ? textoLimite(limite) : 'Ese día ya está cerrado: no se puede corregir.'}</span>}
     </Marco>
   )
 }

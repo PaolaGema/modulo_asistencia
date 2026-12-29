@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
-import { Plus, Pencil, Users, UserCog, X, CalendarClock, Undo2 } from 'lucide-react'
+import { Plus, Pencil, Users, UserCog, X, CalendarClock, Undo2, Eye } from 'lucide-react'
 import Desplegable from '../../components/layout/Desplegable'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { horariosPara, valeEn, textoPasan } from '../../data/asistenciaPro/horarios'
 import { sumarDias } from '../../data/asistenciaPro/motor'
-import { fmtFecha, hoyPro, nuevoId } from '../../data/asistenciaPro/util'
+import { fmtFecha, hoyPro, nuevoId, coincide } from '../../data/asistenciaPro/util'
 import SelectorFecha from '../../components/layout/SelectorFecha'
 import { Cabecera, Buscador, Filtro, Carpeta, Modal, Campo, PersonaCelda, MenuAcciones, Etiqueta, Vacio, TablaPaginada, ConfirmarAccionModal } from './comunes'
 
@@ -33,19 +33,29 @@ export default function Grupos() {
 function VistaGrupos() {
   const ap = useAsistenciaPro()
   const hoy = hoyPro()
+  const [busca, setBusca] = useState('')
   const [regional, setRegional] = useState('')
+  const [ver, setVer] = useState(null)
   const [editar, setEditar] = useState(null)
-  const lista = ap.grupos.filter(g => !regional || g.regionalId === regional)
   const vigenteDe = g => [...g.asignaciones].reverse().find(a => a.desde <= hoy && (!a.hasta || a.hasta >= hoy))
+  /* Busca por el grupo, por su horario de hoy o por alguien que está adentro. */
+  const q = busca.trim()
+  const lista = ap.grupos.filter(g => {
+    if (regional && g.regionalId !== regional) return false
+    if (!q) return true
+    const h = ap.horarioPorId.get(vigenteDe(g)?.horarioId)
+    return [g.nombre, h?.codigo, h?.nombre, ...g.miembros.map(id => ap.personaPorId.get(id)?.name)].some(t => t && coincide(t, q))
+  })
 
   return (
     <>
       <section className="at-q-card ap-lista">
       <div className="ap-barra">
+        <Buscador valor={busca} onCambio={setBusca} ph="Grupo, horario o colaborador…" ancho={260} aria="Buscar grupo" />
         <Filtro valor={regional} onCambio={setRegional} ph="Regional" opciones={[{ valor: '', etiqueta: 'Todas las regionales' }, ...ap.regionales.map(r => ({ valor: r.id, etiqueta: r.nombre }))]} />
         <div className="ap-barra-der"><button type="button" className="pl-btn-new" onClick={() => setEditar({ nuevo: true })}><Plus size={15} /> Nuevo grupo</button></div>
       </div>
-      <TablaPaginada lista={lista} clave={regional} nombre="grupos" nombreUno="grupo" vacio={<Vacio Icono={Users} titulo="No hay grupos en esa regional" />}>
+      <TablaPaginada lista={lista} clave={`${busca}|${regional}`} nombre="grupos" nombreUno="grupo" vacio={<Vacio Icono={Users} titulo="No hay grupos con ese filtro" texto="Prueba con otro nombre u otra regional." />}>
         {visibles => <table className="as-table ap-tabla">
           <thead><tr><th>Grupo</th><th>Regional</th><th className="num">Colaboradores</th><th>Horario de hoy</th><th>Desde</th><th>Próximo cambio</th><th /></tr></thead>
           <tbody>
@@ -53,14 +63,14 @@ function VistaGrupos() {
               const v = vigenteDe(g), h = v && ap.horarioPorId.get(v.horarioId)
               const prox = g.asignaciones.find(a => a.desde > hoy)
               return (
-                <tr key={g.id} className="ap-clic" onClick={() => setEditar(g)}>
+                <tr key={g.id} className="ap-clic" onClick={() => setVer(g)}>
                   <td><strong>{g.nombre}</strong></td>
                   <td>{ap.regionalPorId.get(g.regionalId)?.nombre || '—'}</td>
                   <td className="num">{g.miembros.length}</td>
                   <td>{h ? <><span className="ap-codigo">{h.codigo}</span> {h.nombre}</> : <span className="dc-muted">Sin horario</span>}</td>
                   <td>{v ? fmtFecha(v.desde) : '—'}</td>
                   <td>{prox ? `${ap.horarioPorId.get(prox.horarioId)?.codigo} desde ${fmtFecha(prox.desde)}` : <span className="dc-muted">—</span>}</td>
-                  <td onClick={e => e.stopPropagation()} style={{ width: 44 }}><MenuAcciones items={[{ label: 'Editar', Icono: Pencil, onClick: () => setEditar(g) }]} /></td>
+                  <td onClick={e => e.stopPropagation()} style={{ width: 44 }}><MenuAcciones items={[{ label: 'Ver grupo', Icono: Eye, onClick: () => setVer(g) }, { label: 'Editar', Icono: Pencil, onClick: () => setEditar(g) }]} /></td>
                 </tr>
               )
             })}
@@ -68,7 +78,53 @@ function VistaGrupos() {
         </table>}
       </TablaPaginada>
       </section>
+      {ver && <VerGrupo g={ver} onCerrar={() => setVer(null)} onEditar={() => { setEditar(ver); setVer(null) }} />}
       {editar && <EditarGrupo grupo={editar.nuevo ? null : editar} onCerrar={() => setEditar(null)} />}
+    </>
+  )
+}
+
+/* Tocar la fila solo muestra el grupo, como en Horarios: editar es aparte, con su botón. */
+function VerGrupo({ g, onCerrar, onEditar }) {
+  const ap = useAsistenciaPro()
+  const hoy = hoyPro()
+  return (
+    <Modal titulo={g.nombre} Icono={Users} onCerrar={onCerrar}
+      pie={<><button type="button" className="pl-btn-cancel" onClick={onCerrar}>Cerrar</button><button type="button" className="pl-btn-save" onClick={onEditar}>Editar grupo</button></>}>
+      <p className="ap-modal-sec">Horario · {ap.regionalPorId.get(g.regionalId)?.nombre}</p>
+      <dl className="ap-ficha">
+        {[...g.asignaciones].reverse().map(a => {
+          const h = ap.horarioPorId.get(a.horarioId), paso = a.hasta && a.hasta < hoy
+          return <div key={a.id} className={paso ? 'apagada' : undefined}><dt>{paso ? 'Antes' : a.desde > hoy ? 'Próximo' : 'Hoy'}</dt><dd>{h ? `${h.codigo} · ${h.nombre}` : '—'}<small>{a.hasta ? `Del ${fmtFecha(a.desde)} al ${fmtFecha(a.hasta)}` : `Desde el ${fmtFecha(a.desde)}`}</small></dd></div>
+        })}
+      </dl>
+      <p className="ap-modal-sec">Colaboradores ({g.miembros.length})</p>
+      <Miembros ids={g.miembros} />
+    </Modal>
+  )
+}
+
+/* Los colaboradores de un grupo, de a 10 y con buscador si son más. Con `onQuitar`, cada uno lleva su ×. */
+function Miembros({ ids, onQuitar }) {
+  const ap = useAsistenciaPro()
+  const [busca, setBusca] = useState('')
+  const gente = ids.map(id => ap.personaPorId.get(id)).filter(p => p && coincide(`${p.name} ${p.codigo}`, busca))
+  const gris = t => <p className="dc-muted" style={{ fontSize: 12.5 }}>{t}</p>
+  if (!ids.length) return gris('Nadie todavía.')
+  return (
+    <>
+      {ids.length > 10 && <div style={{ marginBottom: 10 }}><Buscador valor={busca} onCambio={setBusca} ph="Buscar en este grupo…" aria="Buscar en este grupo" /></div>}
+      <TablaPaginada lista={gente} clave={busca} nombre="colaboradores" nombreUno="colaborador" vacio={gris('Nadie con ese nombre en este grupo.')}>
+        {visibles => <table className="as-table ap-tabla">
+          <thead><tr><th>Colaborador</th>{onQuitar && <th />}</tr></thead>
+          <tbody>{visibles.map(p => (
+            <tr key={p.id}>
+              <td><PersonaCelda persona={p} sub={`${p.cargo} · ${p.codigo}`} size={28} /></td>
+              {onQuitar && <td style={{ width: 44 }}><button type="button" className="ap-cliente-quitar" title="Quitar del grupo" aria-label={`Quitar a ${p.name}`} onClick={() => onQuitar(p.id)}><X size={15} /></button></td>}
+            </tr>
+          ))}</tbody>
+        </table>}
+      </TablaPaginada>
     </>
   )
 }
@@ -135,12 +191,9 @@ function EditarGrupo({ grupo, onCerrar }) {
       {fuera && <div className="ap-aviso" style={{ marginTop: 12 }}><p>«{fuera.nombre}» no vale en {ap.regionalPorId.get(regionalId)?.nombre}. Asigna otro horario desde hoy.</p></div>}
 
       <p className="ap-modal-sec" style={{ marginTop: 18 }}>Colaboradores ({miembros.length})</p>
-      <div className="ap-chips" style={{ marginBottom: 10 }}>
-        {miembros.map(id => { const p = ap.personaPorId.get(id); return p && <span key={id} className="ap-miembro">{p.name}<button type="button" aria-label={`Quitar a ${p.name}`} onClick={() => setMiembros(m => m.filter(x => x !== id))}><X size={12} /></button></span> })}
-        {!miembros.length && <span className="dc-muted" style={{ fontSize: 12.5 }}>Nadie todavía.</span>}
-      </div>
       <Desplegable valor="" onCambio={v => setMiembros(m => [...m, v])} placeholder="Agregar colaborador…" ariaLabel="Agregar colaborador" conBuscador
         opciones={candidatos.map(p => ({ valor: p.id, etiqueta: p.name, persona: p, sub: `${p.cargo}${ap.grupoDe.get(p.id) && ap.grupoDe.get(p.id).id !== grupo?.id ? ` · hoy en ${ap.grupoDe.get(p.id).nombre}` : ''}` }))} />
+      <div style={{ marginTop: 10 }}><Miembros ids={[...miembros].reverse()} onQuitar={id => setMiembros(m => m.filter(x => x !== id))} /></div>
 
       {confirmar && (
         <ConfirmarAccionModal tono="normal" icono={Users} zIndex={1100}
@@ -163,7 +216,7 @@ function VistaIndividual() {
   const [quitar, setQuitar] = useState(null)
 
   const filas = useMemo(() => ap.personas.map(p => ({ p, prog: ap.programacionDe(p.id, hoy) }))
-    .filter(({ p, prog }) => (!regional || p.regionalId === regional) && (!origen || (origen === 'sin' ? !prog.origen : prog.origen === origen)) && `${p.name} ${p.codigo}`.toLowerCase().includes(busca.toLowerCase())), [ap, hoy, busca, regional, origen])
+    .filter(({ p, prog }) => (!regional || p.regionalId === regional) && (!origen || (origen === 'sin' ? !prog.origen : prog.origen === origen)) && coincide(`${p.name} ${p.codigo}`, busca)), [ap, hoy, busca, regional, origen])
 
   return (
     <>
