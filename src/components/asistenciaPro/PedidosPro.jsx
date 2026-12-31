@@ -1,8 +1,11 @@
 import { useState } from 'react'
+import { Check } from 'lucide-react'
 import BarraVolver from '../layout/BarraVolver'
 import FechaCel from '../layout/FechaCel'
 import HoraCel from '../layout/HoraCel'
 import { useProColaborador } from '../../hooks/useProColaborador'
+import { useEquipoPro } from '../../hooks/useEquipoPro'
+import { useAvisoHE } from '../../hooks/useAvisoHE'
 import { sumarDias, diaSemana } from '../../data/asistenciaPro/motor'
 import { hhmm, duracion, diaDe, DIAS_LARGOS, MESES, minutosEntreHoras } from '../../data/asistenciaPro/colaborador'
 import { horariosParaCambio } from '../../data/asistenciaPro/horarios'
@@ -23,10 +26,10 @@ const NAVY = '#0C2D40'
 const TARJETA = { background: 'var(--in-carta)', borderRadius: 13, padding: '10px 11px', boxShadow: 'var(--in-sombra)' }
 const CAMPO = { width: '100%', boxSizing: 'border-box', height: 26, padding: '0 9px', borderRadius: 10, border: 'none', background: 'var(--in-fondo)', fontFamily: 'inherit', fontSize: 8.4, fontWeight: 500, color: 'var(--in-texto)', outline: 'none' }
 const ROTULO = { fontSize: 7.2, fontWeight: 400, color: 'var(--in-mute)', display: 'grid', gap: 3 }
-const ESTADO = { propuesta: ['Le proponen', 'var(--tn-violeta)', 'var(--tx-violeta)'], pendiente: ['Por aprobar', 'var(--tn-ambar)', 'var(--tx-ambar)'], aprobado: ['Aprobada', 'var(--tn-verde)', 'var(--tx-verde)'], rechazado: ['No aprobada', 'var(--in-rojo-bg)', 'var(--in-rojo)'], anulado: ['Cancelada', 'var(--tn-gris)', 'var(--tx-gris)'] }
+const ESTADO = { espera: ['Espera su respuesta', 'var(--tn-violeta)', 'var(--tx-violeta)'], nopuede: ['No puede', 'var(--tn-gris)', 'var(--tx-gris)'], propuesta: ['Le proponen', 'var(--tn-violeta)', 'var(--tx-violeta)'], pendiente: ['Por aprobar', 'var(--tn-ambar)', 'var(--tx-ambar)'], aprobado: ['Aprobada', 'var(--tn-verde)', 'var(--tx-verde)'], rechazado: ['No aprobada', 'var(--in-rojo-bg)', 'var(--in-rojo)'], anulado: ['Cancelada', 'var(--tn-gris)', 'var(--tx-gris)'] }
 const fechaCorta = iso => `${DIAS_LARGOS[diaSemana(iso)].slice(0, 3).toLowerCase()} ${+iso.slice(8)} ${MESES[+iso.slice(5, 7) - 1].slice(0, 3)}`
 
-function Marco({ titulo, sub, volverA, onVolver, listo, boton = 'Enviar a aprobación', onEnviar, mias, children }) {
+function Marco({ titulo, sub, volverA, onVolver, listo, boton = 'Enviar a aprobación', onEnviar, mias, rotulo = 'Lo que ya pidió', children }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontFamily: 'Poppins, sans-serif', color: 'var(--in-texto)' }}>
       <BarraVolver texto={volverA} onVolver={onVolver} conTema />
@@ -36,7 +39,7 @@ function Marco({ titulo, sub, volverA, onVolver, listo, boton = 'Enviar a aproba
       <button type="button" disabled={!listo} onClick={onEnviar} style={{ height: 30, borderRadius: 99, border: 'none', fontFamily: 'inherit', fontSize: 8.6, fontWeight: 600, background: listo ? '#00E091' : 'var(--in-plomo)', color: listo ? NAVY : 'var(--in-suave)', cursor: listo ? 'pointer' : 'default' }}>{boton}</button>
       {mias.length > 0 && (
         <>
-          <span style={{ fontSize: 8.3, fontWeight: 600, letterSpacing: '.02em', textTransform: 'uppercase', margin: '6px 2px -2px' }}>Lo que ya pidió</span>
+          <span style={{ fontSize: 8.3, fontWeight: 600, letterSpacing: '.02em', textTransform: 'uppercase', margin: '6px 2px -2px' }}>{rotulo}</span>
           {mias.map(([id, tit, linea, estado]) => {
             const [t, bg, tx] = ESTADO[estado] || ESTADO.anulado
             return (
@@ -117,6 +120,65 @@ export function PedirExtraPro({ volverA, onVolver, onEnviada, cuando: cuandoIni 
       <label style={ROTULO}>Para qué<input value={motivo} onChange={e => setMotivo(e.target.value)} placeholder={despues ? 'Por ejemplo: mi jefe me pidió cerrar el inventario' : 'Por ejemplo: cierre de inventario'} style={CAMPO} /></label>
       {problema ? <span style={{ fontSize: 7, lineHeight: 1.5, color: 'var(--tx-ambar)', background: 'var(--tn-ambar)', borderRadius: 10, padding: '7px 9px' }}>{problema}</span>
         : min > 0 && <Menta izq="Serían" der={`${duracion(min)} de horas extra`} />}
+    </Marco>
+  )
+}
+
+/* HORAS EXTRA PARA SU EQUIPO (30 dic 2026): el jefe las propone desde su celular, una por persona, igual que
+   «Proponer» en Asistencia Pro › Horas extra. Cada una acepta o no; sin su sí no hay hora extra. */
+export function PedirExtraEquipoPro({ volverA, onVolver, onEnviada }) {
+  const { ap, yo } = useProColaborador()
+  const { equipo } = useEquipoPro()
+  const avisoHE = useAvisoHE()
+  const hoy = hoyPro()
+  const [para, setPara] = useState(() => new Set())
+  const alternar = id => setPara(prev => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n })
+  const [fecha, setFecha] = useState(sumarDias(hoy, 1))
+  const d = diaDe(ap, yo, fecha)
+  const salida = d.js.length ? hhmm(d.js[d.js.length - 1].fin) : '18:00'
+  const [desde, setDesde] = useState(salida)
+  const [hasta, setHasta] = useState(() => { const [h, m] = salida.split(':').map(Number); return `${String(Math.min(23, h + 2)).padStart(2, '0')}:${String(m).padStart(2, '0')}` })
+  const [motivo, setMotivo] = useState('')
+  const min = minutosEntreHoras(desde, hasta)
+  const corto = p => p.name.split(' ').slice(0, 2).join(' ')
+  const elegidos = equipo.filter(p => para.has(p.id))
+  const yaTienen = elegidos.filter(p => ap.solicitudes.some(s => s.tipo === 'he' && s.colabId === p.id && s.desde === fecha && ['pendiente', 'aprobado', 'propuesta'].includes(s.estado)))
+  const ausentes = elegidos.filter(p => ap.aprobadaEn(p.id, fecha, 'vacacion').length || ap.aprobadaEn(p.id, fecha, 'permiso').some(x => !x.porHora && !x.remoto))
+  const problema = yaTienen.length ? `${yaTienen.map(corto).join(', ')} ya ${yaTienen.length === 1 ? 'tiene' : 'tienen'} horas extra ese día.`
+    : ausentes.length ? `${ausentes.map(corto).join(', ')} no ${ausentes.length === 1 ? 'trabaja' : 'trabajan'} ese día: tiene vacación o permiso.`
+      : ap.fechaCerrada(fecha, yo.regionalId) ? 'Ese mes ya se cerró.' : null
+  const muchas = problema ? [] : elegidos.filter(p => avisoHE(p.id, fecha, min))
+  const listo = !problema && min > 0 && motivo.trim().length >= 4 && fecha >= hoy && para.size > 0
+  const enviar = () => {
+    elegidos.forEach(p => ap.crearSolicitud({ tipo: 'he', colabId: p.id, desde: fecha, hasta: fecha, horaIni: desde, horaFin: hasta, minutos: min, obs: motivo.trim(), estado: 'propuesta', propuesta: { por: yo.name }, desdeApp: true }))
+    onEnviada(elegidos.length)
+  }
+  const mias = ap.solicitudes.filter(s => s.tipo === 'he' && s.propuesta?.por === yo.name && s.desde >= hoy).sort((a, b) => (a.desde < b.desde ? -1 : 1)).slice(0, 8)
+    .map(s => [s.id, ap.personaPorId.get(s.colabId)?.name || '', `${fechaCorta(s.desde)} · ${s.horaIni} a ${s.horaFin}`, s.estado === 'propuesta' ? 'espera' : s.estado === 'rechazado' ? 'nopuede' : s.estado])
+  return (
+    <Marco titulo="Horas extra para mi equipo" sub="Cada uno las acepta o no en su celular. Solo se pagan las que muestran sus marcaciones." volverA={volverA} onVolver={onVolver} listo={listo} boton="Proponer" onEnviar={enviar} mias={mias} rotulo="Lo que propuso">
+      <div style={ROTULO}>Para quién
+        <span style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+          {equipo.map(p => {
+            const si = para.has(p.id)
+            return (
+              <button key={p.id} type="button" aria-pressed={si} onClick={() => alternar(p.id)} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, height: 20, padding: '0 8px 0 3px', borderRadius: 99, border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 7, fontWeight: 600, background: si ? 'var(--tn-verde)' : 'var(--in-fondo)', color: si ? 'var(--tx-verde)' : 'var(--in-texto)', boxShadow: si ? 'inset 0 0 0 1.2px #00E091' : 'none' }}>
+                <span style={{ width: 14, height: 14, borderRadius: '50%', background: si ? '#00B876' : 'var(--in-campo)', color: '#fff', display: 'grid', placeItems: 'center' }}>{si ? <Check size={8} strokeWidth={3} /> : null}</span>
+                {corto(p)}
+              </button>
+            )
+          })}
+        </span>
+      </div>
+      <div style={ROTULO}>Día<FechaCel valor={fecha} min={hoy} hoy={hoy} onCambio={setFecha} estilo={CAMPO} ariaLabel="Día" /></div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+        <div style={ROTULO}>Desde<HoraCel valor={desde} onCambio={setDesde} estilo={CAMPO} ariaLabel="Desde" titulo="Desde" alinear="izq" atajos={[{ hora: salida, texto: 'su salida' }]} /></div>
+        <div style={ROTULO}>Hasta<HoraCel valor={hasta} onCambio={setHasta} estilo={CAMPO} ariaLabel="Hasta" titulo="Hasta" alinear="der" /></div>
+      </div>
+      <label style={ROTULO}>Para qué<input value={motivo} onChange={e => setMotivo(e.target.value)} placeholder="Por ejemplo: cierre de inventario" style={CAMPO} /></label>
+      {problema ? <span style={{ fontSize: 7, lineHeight: 1.5, color: 'var(--tx-ambar)', background: 'var(--tn-ambar)', borderRadius: 10, padding: '7px 9px' }}>{problema}</span>
+        : min > 0 && <Menta izq={para.size > 1 ? `Para cada uno · ${duracion(min * para.size)} en total` : 'Serían'} der={duracion(min)} />}
+      {muchas.length > 0 && <span style={{ fontSize: 6.8, lineHeight: 1.5, color: 'var(--tx-ambar)' }}>{muchas.map(corto).join(', ')}: con estas {muchas.length === 1 ? 'pasa' : 'pasan'} el aviso de muchas horas extra del mes.</span>}
     </Marco>
   )
 }

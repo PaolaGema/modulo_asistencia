@@ -4,7 +4,7 @@ import {
   IdCard, GraduationCap, Package, Paperclip, Inbox, Search, ChevronRight, Plus, X, History, Flag, Award, Megaphone, Download,
   Palmtree, PencilLine, House, Repeat, CalendarX, ChevronDown, Layers, Timer, Hourglass,
   Banknote,
-  Copy, Users,
+  Copy, Users, UserCheck,
 } from 'lucide-react'
 import BarraVolver from './BarraVolver'
 import { CapaCel } from './PanelCel'
@@ -20,7 +20,9 @@ import { armarPapeleta } from '../../utils/papeletaVacacion'
 import SolicitarVacacionPhone from './VacacionPhone'
 import SolicitarPermisoPhone, { SolicitarRemotoPhone } from './PermisoPhone'
 import { PedirExtraCel, CorregirMarcaCel } from '../asistencia/Marcador'
-import { PedirExtraPro, CambioHorarioPro, CompensarPro, CorregirPro } from '../asistenciaPro/PedidosPro'
+import { PedirExtraPro, CambioHorarioPro, CompensarPro, CorregirPro, PedirExtraEquipoPro } from '../asistenciaPro/PedidosPro'
+import { ListaPorAprobar, DetallePorAprobar } from '../asistenciaPro/PorAprobarPro'
+import { useEquipoPro } from '../../hooks/useEquipoPro'
 import { useProColaborador } from '../../hooks/useProColaborador'
 import { duracion as duracionPro } from '../../data/asistenciaPro/colaborador'
 import { useEquipo } from '../../hooks/useEquipo'
@@ -1136,7 +1138,7 @@ export function MisSolicitudesPhone({ currentUser, onVolver, inicio, web = false
   }
 
   /* Con dos columnas, lo que se abre directo desde la lista no lleva «‹ Mis solicitudes»: la lista está al lado. */
-  const atras = dos && pila.length <= 2 ? null : <BarraVolver conTema texto={pila.length < 2 ? 'Zona HR' : pila[pila.length - 2].p === 'nueva' ? '¿Qué necesita?' : pila[pila.length - 2].p === 'elegir' ? DOCUMENTO_PEDIDO[pila[pila.length - 2].tipo].nombre : 'Mis solicitudes'} onVolver={pila.length > 1 ? volver : onVolver} />
+  const atras = dos && pila.length <= 2 ? null : <BarraVolver conTema texto={pila.length < 2 ? 'Zona HR' : pila[pila.length - 2].p === 'nueva' ? '¿Qué necesita?' : pila[pila.length - 2].p === 'elegir' ? DOCUMENTO_PEDIDO[pila[pila.length - 2].tipo].nombre : pila[pila.length - 2].p === 'por-aprobar' ? 'Por aprobar' : 'Mis solicitudes'} onVolver={pila.length > 1 ? volver : onVolver} />
   let pantalla
   if (actual.p === 'leer') {
     const r = md.recibidos.find(x => x.emitido.id === actual.id)
@@ -1159,6 +1161,12 @@ export function MisSolicitudesPhone({ currentUser, onVolver, inicio, web = false
     pantalla = <CompensarPro volverA="¿Qué necesita?" onVolver={volver} onEnviada={() => { setAviso('Registró un trabajo por compensar. Su jefe le responderá.'); setPila([{ p: 'lista' }]); arriba() }} />
   } else if (actual.p === 'extra') {
     pantalla = <PedirExtraCel volverA="¿Qué necesita?" onVolver={volver} onEnviada={() => { setAviso('Pidió horas extra a RR.HH.'); setPila([{ p: 'lista' }]); arriba() }} />
+  } else if (actual.p === 'por-aprobar') {
+    pantalla = <ListaPorAprobar atras={atras} onAbrir={id => ir({ p: 'aprobar', id })} />
+  } else if (actual.p === 'aprobar') {
+    pantalla = <DetallePorAprobar id={actual.id} atras={atras} onListo={t => { setAviso(t); volver() }} />
+  } else if (actual.p === 'extra-equipo' && pro) {
+    pantalla = <PedirExtraEquipoPro volverA="¿Qué necesita?" onVolver={volver} onEnviada={n => { setAviso(`Propuso horas extra a ${n === 1 ? '1 persona' : `${n} personas`}. Cada una le responderá.`); setPila([{ p: 'lista' }]); arriba() }} />
   } else if (actual.p === 'extra-equipo') {
     pantalla = <PedirExtraCel equipo volverA="¿Qué necesita?" onVolver={volver} onEnviada={n => { setAviso(`Pidió horas extra para ${n === 1 ? '1 persona' : `${n} personas`}. RR.HH. le responderá.`); setPila([{ p: 'lista' }]); arriba() }} />
   } else if (actual.p === 'corregir') {
@@ -1172,12 +1180,12 @@ export function MisSolicitudesPhone({ currentUser, onVolver, inicio, web = false
   } else if (actual.p === 'detalle') {
     pantalla = <DetallePedido nombre={currentUser.name} id={actual.id} md={md} atras={atras} onLeer={id => ir({ p: 'leer', id })} onAviso={setAviso} onCancelada={volver} />
   } else {
-    pantalla = <ListaSolicitudes nombre={currentUser.name} filtro={filtro} setFiltro={setFiltro} atras={atras} onNueva={() => ir({ p: 'nueva' })} onAbrir={id => ir({ p: 'detalle', id })} />
+    pantalla = <ListaSolicitudes nombre={currentUser.name} filtro={filtro} setFiltro={setFiltro} atras={atras} onNueva={() => ir({ p: 'nueva' })} onAbrir={id => ir({ p: 'detalle', id })} onPorAprobar={() => ir({ p: 'por-aprobar' })} />
   }
   if (dos) {
     const lista = <ListaSolicitudes nombre={currentUser.name} filtro={filtro} setFiltro={setFiltro} elegido={actual.p === 'detalle' ? actual.id : null}
       atras={<BarraVolver conTema texto="Zona HR" onVolver={onVolver} />}
-      onNueva={() => { setPila([{ p: 'lista' }, { p: 'nueva' }]); arriba() }} onAbrir={id => { setPila([{ p: 'lista' }, { p: 'detalle', id }]); arriba() }} />
+      onNueva={() => { setPila([{ p: 'lista' }, { p: 'nueva' }]); arriba() }} onAbrir={id => { setPila([{ p: 'lista' }, { p: 'detalle', id }]); arriba() }} onPorAprobar={() => { setPila([{ p: 'lista' }, { p: 'por-aprobar' }]); arriba() }} />
     return (
       <div>
         <DosCol izq={lista} der={actual.p === 'lista'
@@ -1201,24 +1209,26 @@ export function MisSolicitudesPhone({ currentUser, onVolver, inicio, web = false
    marcado «Pronto», para que se sepa que vendrá. */
 function NuevaSolicitud({ atras, onVacacion, onPermiso, onRemoto, onExtra, onExtraEquipo, onCorregir, onCambio, onCompensar, onDocumento }) {
   const at = useAsistencia()
-  const equipo = useEquipo()
+  const deSiempre = useEquipo()
+  const { equipo: dePro } = useEquipoPro()
   /* Con Asistencia Pro elegida (Parte 3 · B1): el saldo es el de Pro y «Su tiempo» suma el trabajo por
-     compensar y el cambio de horario. Trabajo remoto y horas extra para el equipo son del Asistencia de siempre. */
+     compensar y el cambio de horario. */
   const pro = useProColaborador()
+  const equipo = pro ? dePro : deSiempre
   const sp = pro?.yo ? pro.ap.saldoVacaciones(pro.yo.id) : null
   const libres = sp ? sp.libres : saldoVacaciones(at.yo, at.solicitudes, at.hoy).disponible
   const grupos = [
     ['Su tiempo', [
       [Palmtree, 'verde', 'Vacación', libres ? `Le ${libres === 1 ? 'queda 1 día' : `quedan ${libres} días`}` : 'No le quedan días por ahora', onVacacion],
       [Clock, 'violeta', 'Permiso o licencia', 'Por horas, por días o con respaldo', onPermiso],
-      ...(pro ? [] : [[House, 'cian', 'Trabajo remoto', 'Uno o varios días desde casa', onRemoto]]),
+      ...(pro && !pro.yo ? [] : [[House, 'cian', 'Trabajo remoto', 'Uno o varios días desde casa', onRemoto]]),
       [Timer, 'azul', 'Horas extra', pro ? 'Antes o después de quedarse' : 'Para quedarse más tarde', onExtra],
       ...(pro?.yo ? [
         [Hourglass, 'verde', 'Trabajo por compensar', `Tiene ${duracionPro(pro.ap.saldoCompensacion(pro.yo.id).saldo)} para usar`, onCompensar],
         [Repeat, 'azul', 'Cambio de horario', 'Trabajar un día con otro horario', onCambio],
       ] : []),
       /* Solo para quien tiene equipo: la pide para su gente; RR.HH. aprueba y cada uno acepta. */
-      ...(equipo.length && !pro ? [[Users, 'azul', 'Horas extra para mi equipo', 'RR.HH. aprueba y cada uno acepta', onExtraEquipo]] : []),
+      ...(equipo.length ? [[Users, 'azul', 'Horas extra para mi equipo', pro ? 'Usted propone y cada uno acepta' : 'RR.HH. aprueba y cada uno acepta', onExtraEquipo]] : []),
       [PencilLine, 'ambar', 'Corregir una marcación', 'Olvidó marcar o marcó mal', onCorregir],
     ]],
     ['Documentos', [
@@ -1454,6 +1464,7 @@ const TIPO_PEDIDO = {
   'asistencia-pro:vacacion': [Palmtree, 'verde', 'Vacación', 'Vacaciones'],
   'asistencia-pro:permiso': [Clock, 'violeta', 'Permiso', 'Permisos'],
   'asistencia-pro:correccion': [PencilLine, 'ambar', 'Corrección de marcación', 'Correcciones de marcación'],
+  'asistencia-pro:remoto': [House, 'cian', 'Trabajo remoto', 'Trabajo remoto'],
   'asistencia-pro:he': [Timer, 'azul', 'Horas extra', 'Horas extra'],
   'asistencia-pro:cambio': [Repeat, 'gris', 'Cambio de horario', 'Cambios de horario'],
   'asistencia-pro:compensacion': [Hourglass, 'verde', 'Trabajo por compensar', 'Trabajos por compensar'],
@@ -1486,7 +1497,8 @@ const subtituloDe = (p, hoy) => {
 /* FILTROS: dos desplegables lado a lado, «Tipo» y «Estado» (opción B del lienzo). Cada opción dice
    cuántas hay con el otro filtro ya puesto, así se ve antes de tocar si hay, por ejemplo, vacaciones
    aprobadas. Con un filtro puesto se muestran todas las resueltas, sin cortar en tres. */
-function ListaSolicitudes({ nombre, filtro, setFiltro, atras, onNueva, onAbrir, elegido }) {
+function ListaSolicitudes({ nombre, filtro, setFiltro, atras, onNueva, onAbrir, onPorAprobar, elegido }) {
+  const { porAprobar } = useEquipoPro()
   const { todos } = useMisPedidos(nombre)
   const at = useAsistencia()
   const [todasResueltas, setTodasResueltas] = useState(false)
@@ -1522,6 +1534,17 @@ function ListaSolicitudes({ nombre, filtro, setFiltro, atras, onNueva, onAbrir, 
         <b style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--in-texto)', letterSpacing: '-.01em' }}>Mis solicitudes</b>
         <Mas etiqueta="Nueva solicitud" onClick={onNueva} />
       </div>
+      {/* Quien tiene equipo (Asistencia Pro): lo que espera su respuesta, antes que lo suyo. */}
+      {porAprobar.length > 0 && (
+        <button type="button" onClick={onPorAprobar} style={{ display: 'grid', gridTemplateColumns: '30px 1fr 10px', alignItems: 'center', gap: 9, width: '100%', boxSizing: 'border-box', border: 'none', cursor: 'pointer', textAlign: 'left', background: 'var(--in-carta)', borderRadius: 15, padding: '9px 10px', fontFamily: 'inherit', boxShadow: SOMBRA }}>
+          <Aro Icono={UserCheck} />
+          <span style={{ display: 'grid' }}>
+            <b style={{ fontSize: 9.2, fontWeight: 600, color: 'var(--in-texto)' }}>{porAprobar.length} por aprobar de su equipo</b>
+            <span style={{ fontSize: 7.2, color: 'var(--in-mute)' }}>Esperan su respuesta</span>
+          </span>
+          <ChevronRight size={10} style={{ color: 'var(--in-suave)' }} />
+        </button>
+      )}
 
       {!todos.length ? (
         <Vacio Icono={MessageSquarePlus} titulo="Todavía no tiene solicitudes" texto="Pida vacaciones desde el inicio, o un certificado o la copia de su contrato con el botón +.">

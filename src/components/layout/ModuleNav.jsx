@@ -2,7 +2,8 @@ import { Fragment, useEffect, useMemo, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { EJES, vistasDeEje, tipoDe } from '../../data/estructuraData'
 import { useOnboardingData } from '../../context/OnboardingDataContext'
-import { MonitorSmartphone, ChevronRight, FileText, Clock, Palmtree, Timer, Hourglass, Repeat, Fingerprint, Calculator, CalendarDays, Handshake, LayoutDashboard, Users, Route, Rocket, BookOpen, Settings, ShieldCheck, UserRound, Building2, Folder, MessageCircleMore, ClipboardCheck, Info, ChevronsLeft, ChevronsRight, Calendar, HeartHandshake, MapPin, Network, LayoutGrid, Megaphone, Award, CalendarClock, Send, Workflow, FolderOpen, SlidersHorizontal, Inbox, Radio, BookOpenCheck, Home, MessageCircle, User, PlusCircle, MinusCircle, Percent, Wallet, Receipt, Landmark, Gift, Baby, DoorOpen, TreePalm, FileBarChart } from 'lucide-react'
+import { rostroPorAprobar } from '../../data/asistenciaData'
+import { ScanFace, MonitorSmartphone, ChevronRight, FileText, Clock, Palmtree, Timer, Hourglass, Repeat, Fingerprint, Calculator, CalendarDays, Handshake, LayoutDashboard, Users, Route, Rocket, BookOpen, Settings, ShieldCheck, UserRound, Building2, Folder, MessageCircleMore, ClipboardCheck, Info, ChevronsLeft, ChevronsRight, Calendar, HeartHandshake, MapPin, Network, LayoutGrid, Megaphone, Award, CalendarClock, Send, Workflow, FolderOpen, SlidersHorizontal, Inbox, Radio, BookOpenCheck, Home, MessageCircle, User, PlusCircle, MinusCircle, Percent, Wallet, Receipt, Landmark, Gift, Baby, DoorOpen, TreePalm, FileBarChart } from 'lucide-react'
 import { useAsistencia } from '../../context/AsistenciaContext'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { useMisPedidos } from '../../hooks/useMisPedidos'
@@ -295,7 +296,7 @@ const archivosNav = [
 /* ASISTENCIA PRO: la cadena del módulo en el orden en que se trabaja, con los nombres de lo que hay
    adentro (como Talana y Buk): turnos → marcaciones → solicitudes → cierre del mes. Los ajustes
    van al final porque se tocan una vez. */
-const asistenciaProNav = (porAprobar = 0) => [
+const asistenciaProNav = (porAprobar = 0, rostros = 0) => [
   { section: 'Asistencia Pro', items: [
     { label: 'Inicio', path: '/asistencia-pro', icon: Radio, end: true },
   ]},
@@ -306,6 +307,7 @@ const asistenciaProNav = (porAprobar = 0) => [
   ]},
   { section: 'Marcaciones', items: [
     { label: 'Registro de marcaciones', path: '/asistencia-pro/marcaciones', icon: Fingerprint },
+    { label: 'Rostros', path: '/asistencia-pro/rostros', icon: ScanFace, cuenta: rostros },
   ]},
   { section: 'Solicitudes', items: [
     { label: 'Por aprobar', path: '/asistencia-pro/bandeja', icon: Inbox, cuenta: porAprobar },
@@ -609,7 +611,7 @@ export default function ModuleNav({ enPanel = false, ruta } = {}) {
   const sections = isRemuneracion
     ? remuneracionNav
     : isAsistenciaPro
-    ? asistenciaProPorParte(asistenciaProNav(apPro?.solicitudes.filter(s => s.estado === 'pendiente' && apPro.personaPorId.has(s.colabId)).length || 0), parteRevision)
+    ? asistenciaProPorParte(asistenciaProNav(apPro?.solicitudes.filter(s => s.estado === 'pendiente' && apPro.personaPorId.has(s.colabId)).length || 0, at.personas.filter(p => rostroPorAprobar(p.bio, at.ajustesGenerales)).length || 0), parteRevision)
     : isAsistencia
     ? asistenciaNav(cuentasAt)
     : isDocumentacion

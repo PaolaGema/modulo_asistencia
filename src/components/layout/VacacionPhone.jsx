@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { ChevronLeft, ChevronRight, Palmtree, FileText } from 'lucide-react'
 import { useAsistencia } from '../../context/AsistenciaContext'
 import { useProColaborador } from '../../hooks/useProColaborador'
@@ -9,6 +9,7 @@ import { DosCol, RotuloDer, VacioDer } from './webDos'
 import { useAncho } from '../../hooks/useAncho'
 import YaPedido from './YaPedido'
 import { ocupadosDe, nombreOcupado, TONO_OCUPADO } from '../../utils/ocupados'
+import { saldoCel, solicitudesDeTiempo } from '../../data/asistenciaPro/colaborador'
 import { useDiasElegidos } from '../../hooks/useDiasElegidos'
 import {
   FERIADOS, esHabil, habilSiguiente, saldoVacaciones, sumarDias, diaISO, aFecha,
@@ -75,12 +76,13 @@ export default function SolicitarVacacionPhone({ onVolver, volverA = 'Inicio', o
 
   /* Con Asistencia Pro elegida (Parte 3), el saldo y la solicitud son los de Pro; la pantalla es la misma. */
   const pro = useProColaborador()
-  const sp = pro?.yo ? pro.ap.saldoVacaciones(pro.yo.id) : null
-  const saldo = sp ? { derecho: sp.puedeUsar ? sp.ganados : 0, usados: sp.tomados + sp.porTomar, pedidos: sp.pendientes, saldo: sp.enteros, disponible: sp.libres } : saldoVacaciones(yo, at.solicitudes, at.hoy)
+  const sp = !!pro?.yo
+  const saldo = saldoCel(pro, saldoVacaciones(yo, at.solicitudes, at.hoy))
   /* Los días que ya están pedidos o aprobados no se pueden volver a pedir. */
   /* Lo que ya tiene pedido o aprobado (vacación, permiso o trabajo remoto) no se puede volver a pedir: esos días
      van con el color de su estado y debajo, las fichas «Ya tiene pedido» (opción A de «Lo que ya pidió»). */
-  const ocup = useMemo(() => ocupadosDe(at.solicitudes, yo.id), [at.solicitudes, yo.id])
+  const pedidas = solicitudesDeTiempo(pro, at)
+  const ocup = ocupadosDe(pedidas, yo.id)
   const ocupados = ocup.dias
   /* LOS DÍAS (días sueltos, opción A, 5 nov 2026): cada toque agrega o quita un día; arrastrar agrega un tramo.
      Se pueden elegir los días de trabajo que vienen y que no están pedidos, hasta donde alcanza el saldo. */
@@ -123,7 +125,10 @@ export default function SolicitarVacacionPhone({ onVolver, volverA = 'Inicio', o
   const regresos = new Set(tramos.map(([, b]) => habilSiguiente(b, h)))
   const regreso = fin ? habilSiguiente(fin, h) : null
   const sueltos = tramos.length > 1
-  const listo = n > 0
+  /* Entre dos días elegidos puede haber un sábado o un feriado que ya cubre otra solicitud (una licencia por días
+     corridos): ese tramo no se puede pedir, y se dice antes de enviar. */
+  const cruce = sp ? tramos.map(([a, b]) => pro.ap.seCruza(pro.yo.id, a, b)).find(Boolean) : null
+  const listo = n > 0 && !cruce
   const sel = new Set(el.sel)
 
   /* LA PAPELETA SE ARMA SOLA (lienzo «La papeleta se arma sola»): con los datos del expediente y las
@@ -145,7 +150,7 @@ export default function SolicitarVacacionPhone({ onVolver, volverA = 'Inicio', o
       /* En Pro, una solicitud por tramo de días seguidos: el motor justifica de «desde» a «hasta». */
       for (const [a, b] of tramos) {
         const dias = el.sel.filter(x => x >= a && x <= b).length
-        if (!pro.ap.seCruza(pro.yo.id, a, b)) pro.ap.crearSolicitud({ tipo: 'vacacion', colabId: pro.yo.id, solicitante: pro.yo.name, desde: a, hasta: b, medioDia: false, dias, obs: comentario.trim() || 'Vacaciones', papeleta: papeleta.numero, desdeApp: true })
+        pro.ap.crearSolicitud({ tipo: 'vacacion', colabId: pro.yo.id, solicitante: pro.yo.name, desde: a, hasta: b, medioDia: false, dias, obs: comentario.trim() || 'Vacaciones', papeleta: papeleta.numero, desdeApp: true })
       }
     } else at.crearSolicitud({ tipo: 'vacaciones', personaId: yo.id, ...fechasDeDias(el.sel, h), motivo: comentario.trim() || 'Vacaciones', papeleta: papeleta.numero, solicitada, saldoAntes: saldo.disponible })
     setRevisar(false)
@@ -176,7 +181,8 @@ export default function SolicitarVacacionPhone({ onVolver, volverA = 'Inicio', o
 
   const celdas = semanasDe(ym)
   const primerMes = ym <= mesDe(minimo)
-  const ayuda = el.tope ? `Ya eligió sus ${saldo.disponible} días disponibles. Toque un día elegido para quitarlo.`
+  const ayuda = cruce ? `Entre esos días ya tiene ${cruce.tipo === 'vacacion' ? 'una vacación' : 'un permiso'} del ${diaMes(cruce.desde)}${cruce.hasta && cruce.hasta !== cruce.desde ? ` al ${diaMes(cruce.hasta)}` : ''}. Elija otros días.`
+    : el.tope ? `Ya eligió sus ${saldo.disponible} días disponibles. Toque un día elegido para quitarlo.`
     : !desde ? 'Toque cada día que quiere, o arrastre sobre varios.'
       : sueltos ? 'Otro toque quita un día. El aro verde es el día en que vuelve a trabajar.'
         : `Vuelve a trabajar el ${fechaCompleta(regreso)}. Puede sumar otros días.`

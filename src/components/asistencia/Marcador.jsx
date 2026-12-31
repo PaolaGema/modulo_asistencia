@@ -1,13 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
-import { LogIn, LogOut, Coffee, X, Check, ScanFace, MapPin, House, ChevronLeft, ChevronRight, RotateCcw, Navigation, Clock, Plus, PencilLine, FileDown, Loader2, Users } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { LogIn, LogOut, Coffee, Check, ScanFace, MapPin, ChevronLeft, ChevronRight, RotateCcw, Clock, Plus, PencilLine, FileDown, Loader2, Users } from 'lucide-react'
 import { useAsistencia } from '../../context/AsistenciaContext'
 import { useEquipo } from '../../hooks/useEquipo'
-import { fotoDe } from '../../pages/personas/colaboradoresData'
-import { avatarUrl } from '../../utils/calendarEvents'
-import viaSaludando from '../../assets/imagenes/via_saludando.png'
 import { ahora, TIPOS_MARCA, ESTADOS_EXTRA, esAutorizada, fechaLarga, fechaCorta, nombreMes, mesVecino, hhmm, aMin, duracion, hoyISO, diasDelMes, mesDe, sumarDias, accionDelMomento, ETIQUETA_MARCA, ESTADOS, DIAS_CORTOS, diaISO, aFecha, semanasDe } from '../../data/asistenciaData'
-import ConfirmarMarca from './ConfirmarMarca'
+import FlujoMarca from './FlujoMarca'
 import ReporteMes from './ReporteMes'
 import { cifrasDelMes } from '../../utils/cifrasMes'
 import LineaTarde from './LineaTarde'
@@ -27,16 +23,7 @@ import HoraCel from '../layout/HoraCel'
    La pantalla que se abre diez veces por semana, así que tiene una sola cosa grande: el botón de lo
    que toca ahora —entrar, salir, volver de la pausa—. Todo lo demás es contexto chico.
 
-   MARCAR SON TRES PASOS Y SE VEN LOS TRES: ubicación, rostro, listo. Cada uno dice qué está
-   comprobando y por qué falla si falla («estás a 640 m de Casa Matriz»), en vez del «error» genérico.
-
-   SE MIDE EN `em`. El mismo componente vive en la página de escritorio y dentro del teléfono de la
-   demo, que está dibujado a escala: el contenedor pone el tamaño de letra y todo lo demás lo sigue.
-
-   EL CONSENTIMIENTO DICE LA VERDAD (riesgo P1): que cada marcación sube una selfie reducida, y
-   cuántos días se guarda. */
-
-const PASO_MS = 1700
+   MARCAR pasa en el biométrico (FlujoMarca.jsx): ubicación, rostro y despedida en un solo equipo. */
 
 function useHora() {
   const [t, setT] = useState(() => ahora())
@@ -61,12 +48,9 @@ export default function Marcador({ onVolver, iniciar = null, telefono = false, v
   const hoyH = at.horarioDe(yo, at.hoy) || yo.horario
   // En un día libre entero de la empresa (su cumpleaños) no hay nada que marcar.
   const acc = j.justificacion?.diaLibre ? { principal: null, secundaria: null, temprano: false, falta: 0, deshacer: null } : accionDelMomento(j, hoyH, ahora)
-  /* Viniendo del inicio del teléfono (`iniciar`) ya se confirmó en la ventana: va directo al escaneo. */
+  /* Viniendo del Inicio (`iniciar`) se abre directo el biométrico. */
   const [flujo, setFlujo] = useState(iniciar ? { tipo: iniciar } : null) // { tipo }
   const ex = at.exigenciasDe(yo, at.hoy)
-  /* Un toque abre la ventana «Vas a marcar…» (V2): ahí se avisa el atraso, la salida antes de tiempo,
-     la pausa pasada. El escaneo empieza al confirmarla. */
-  const [hoja, setHoja] = useState(null)
   /* En el teléfono, «Ver el mes» cambia la pantalla por el calendario del mes. */
   const [verMes, setVerMes] = useState(false)
   /* El «+» del saludo (lienzo H1): su menú y la pantalla «Pedir horas extra». */
@@ -79,13 +63,8 @@ export default function Marcador({ onVolver, iniciar = null, telefono = false, v
   const [corregir, setCorregir] = useState(null)
   const [avisoExtra, setAvisoExtra] = useState(null)
   const tarde = useLineaTarde()
-  /* La ventana se centra en el teléfono de la demo si el marcador vive ahí, y en la pantalla si no. */
-  const raiz = useRef(null)
-  const [enTelefono, setEnTelefono] = useState(null)
-  const pedir = tipo => {
-    setEnTelefono(raiz.current?.closest('#marco-telefono') || null)
-    setHoja(tipo)
-  }
+  /* Un toque abre el biométrico en reposo: ahí se ve qué se va a marcar y se confirma (FlujoMarca.jsx). */
+  const pedir = tipo => setFlujo({ tipo })
 
   const siguiente = acc.principal
   const validas = j.marcas.filter(m => !m.rechazada && !m.anulada)
@@ -148,12 +127,7 @@ export default function Marcador({ onVolver, iniciar = null, telefono = false, v
   /* Si se marcó desde el inicio del teléfono (`iniciar`), al cerrar se vuelve al inicio: la persona no
      vino al marcador, vino a marcar. Desde Mi asistencia o Zona HR, se queda en el marcador. */
   const cerrarFlujo = () => { setFlujo(null); if (iniciar && onVolver) onVolver() }
-  if (flujo) return <div className="at-marcador"><Flujo tipo={flujo.tipo} onCerrar={cerrarFlujo} /></div>
-
-  const ventana = hoja && createPortal(
-    <div style={{ position: enTelefono ? 'absolute' : 'fixed', inset: 0, zIndex: enTelefono ? 40 : 300, fontSize: enTelefono ? 9.4 : 15 }}>
-      <ConfirmarMarca tipo={hoja} onCancelar={() => setHoja(null)} onConfirmar={t => { setFlujo({ tipo: t }); setHoja(null) }} />
-    </div>, enTelefono || document.body)
+  if (flujo) return <div className="at-marcador"><FlujoMarca tipo={flujo.tipo} onCerrar={cerrarFlujo} /></div>
 
   /* Lo que en el teléfono reemplaza a la pantalla; en la web ancha va en la columna derecha, en lugar del mes. */
   const encima = corregir ? <CorregirMarcaCel fecha={corregir.fecha} abrir={corregir.abrir} volverA={dos ? 'Mi mes' : 'Mi asistencia'} onVolver={() => setCorregir(null)} onEnviada={() => { setCorregir(null); setVerMes(false); setAvisoExtra('Pidió corregir una marcación. RR.HH. le responderá.') }} />
@@ -164,7 +138,7 @@ export default function Marcador({ onVolver, iniciar = null, telefono = false, v
   if (telefono && !dos && verMes) return <MesCel onVolver={() => setVerMes(false)} onCorregir={fecha => setCorregir({ fecha })} />
   if (telefono) {
     const principal = (
-      <div ref={raiz} style={{ display: 'flex', flexDirection: 'column', gap: 8, fontFamily: 'Poppins, sans-serif', color: 'var(--in-texto)' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontFamily: 'Poppins, sans-serif', color: 'var(--in-texto)' }}>
         {onVolver && <BarraVolver texto={volverA} onVolver={onVolver} conTema />}
         <span style={{ fontSize: 7, color: 'var(--in-mute)', margin: '-6px 2px -6px' }}>{fechaLarga(at.hoy).replace(/^./, c => c.toUpperCase())}</span>
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, margin: '0 2px' }}>
@@ -199,7 +173,6 @@ export default function Marcador({ onVolver, iniciar = null, telefono = false, v
         {telefono && !tarde.ver && textoPermiso(hoyH, j) && <LineaPermiso texto={textoPermiso(hoyH, j)} />}
         {telefono && tarde.ver && <LineaTarde tardanza={tarde.tardanza} onCorregir={() => setCorregir({ fecha: at.hoy, abrir: 'entrada' })} onCerrar={tarde.cerrar} />}
         {yo.horario && <SemanaCel onMes={dos ? null : () => setVerMes(true)} onCorregir={fecha => setCorregir({ fecha })} />}
-        {ventana}
       </div>
     )
     if (!dos) return principal
@@ -207,7 +180,7 @@ export default function Marcador({ onVolver, iniciar = null, telefono = false, v
   }
 
   return (
-    <div className="at-marcador at-mc" ref={raiz}>
+    <div className="at-marcador at-mc">
       {onVolver && (
         <button type="button" onClick={onVolver} style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: '.3em', border: 'none', background: 'none', color: 'var(--text-heading)', font: 'inherit', fontSize: '.8em', fontWeight: 700, cursor: 'pointer', padding: 0 }}>
           <ChevronLeft size="1.2em" /> Asistencia
@@ -290,7 +263,6 @@ export default function Marcador({ onVolver, iniciar = null, telefono = false, v
 
       <DiasPasados />
 
-      {ventana}
     </div>
   )
 }
@@ -952,324 +924,5 @@ function DiasPasados() {
       })}
       {cuantos < 30 && <button type="button" className="mas" onClick={() => setCuantos(c => c + 7)}>Ver más días</button>}
     </section>
-  )
-}
-
-/* ── EL REGISTRO DEL ROSTRO ── textos de cada toma y el aro de tres tramos alrededor del óvalo: el de la
-   derecha, el de la izquierda y el de frente (arriba y abajo). Cada tramo se llena en menta con su toma. */
-const TOMA_MS = 2400
-const TOMAS = [
-  { titulo: 'Mire un poco a su derecha', sub: 'Despacio. El teléfono quieto, a la altura del rostro.' },
-  { titulo: 'Ahora, un poco a su izquierda', sub: 'Despacio. El teléfono quieto, a la altura del rostro.' },
-  { titulo: 'Ahora mire al frente', sub: 'Quieto un segundo, con buena luz.' },
-]
-const SEGUIR = { entrada: 'entrada', salida: 'salida', pausa_inicio: 'pausa', pausa_fin: 'vuelta' }
-const TRAMOS = (() => {
-  const cx = 84, cy = 100, rx = 78, ry = 94
-  const pt = a => { const r = a * Math.PI / 180; return `${(cx + rx * Math.cos(r)).toFixed(1)} ${(cy + ry * Math.sin(r)).toFixed(1)}` }
-  const arco = (a1, a2) => `M${pt(a1)} A${rx} ${ry} 0 0 1 ${pt(a2)}`
-  return [[arco(-52, 52)], [arco(128, 232)], [arco(242, 298), arco(62, 118)]]
-})()
-
-/* ── EL FLUJO DE CAPTURA ── */
-function Flujo({ tipo, onCerrar }) {
-  const at = useAsistencia()
-  const yo = at.yo
-  const ex = at.exigenciasDe(yo, hoyISO())
-  const geo = yo.lugar?.geo
-  const radio = yo.politica?.radio || geo?.radio || 150
-  const necesitaConsent = ex.rostro && !yo.bio?.consentimiento
-  const enrolando = ex.rostro && !yo.bio?.enrolado
-  /* APROBACIÓN DEL ROSTRO (10 dic 2026 · pantalla final B): si la empresa la pide, al terminar se ven sus
-     tres fotos y los pasos —tomó sus fotos ✓ → RR.HH. confirma → listo—. Si eligió «No puede marcar»,
-     no sigue con la marca. */
-  const ar = at.ajustesGenerales.aprobarRostro
-  const aprueba = !!ar?.on
-  const espera = aprueba && ar.mientras === 'espera'
-  /* REGISTRO DEL ROSTRO (propuesta A · aro que se completa): la primera vez, antes de marcar, tres tomas
-     guiadas —derecha, izquierda y frente— y una pantalla que dice que quedó registrado. */
-  const [paso, setPaso] = useState(necesitaConsent ? 'consent' : enrolando ? 'registro' : 'ubicacion')
-  const [tomas, setTomas] = useState(0)
-  const [lejos, setLejos] = useState(false)
-  const [pos, setPos] = useState(null) // { lat, lng, distancia }
-  const [score, setScore] = useState(null)
-  const [hecha, setHecha] = useState(null)
-
-  /* Paso 3: se guarda. La hora la pone el servidor. */
-  const guardar = (punto, s) => {
-    setHecha(at.marcar(yo, tipo, { lat: punto?.lat, lng: punto?.lng, score: s }))
-    setPaso('listo')
-  }
-
-  /* Paso 1: la ubicación. En la maqueta, un punto dentro de la geocerca (o lejos, si se pide). */
-  useEffect(() => {
-    if (paso !== 'ubicacion') return
-    const tm = setTimeout(() => {
-      const d = lejos ? 640 : 18 + Math.round(Math.random() * Math.min(80, radio * 0.5))
-      const base = geo || { lat: -17.78, lng: -63.18 }
-      const ang = Math.random() * 6.28
-      const punto = { lat: base.lat + (d * Math.cos(ang)) / 111320, lng: base.lng + (d * Math.sin(ang)) / (111320 * Math.cos((base.lat * Math.PI) / 180)), distancia: d }
-      setPos(punto)
-      if (ex.geocerca && d > radio) { setPaso('fuera'); return }
-      /* DOS PASOS (propuesta D1): encontrada la ubicación, no avanza sola. La persona decide si sigue con
-         su rostro o se arrepiente; cancelar aquí no deja ninguna marca. */
-    }, PASO_MS)
-    return () => clearTimeout(tm)
-  }, [paso, lejos]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  /* El registro: cada toma sale sola cuando la cara está en el ángulo (en la maqueta, por tiempo). Con las
-     tres, queda guardado el rostro y recién ahí se puede seguir con la marca. */
-  useEffect(() => {
-    if (paso !== 'registro') return
-    const tm = tomas < 3
-      ? setTimeout(() => setTomas(t => t + 1), TOMA_MS)
-      : setTimeout(() => {
-        /* Con la aprobación del rostro prendida, queda «Por aprobar» hasta que RR.HH. lo revise. */
-        const hora = ahora()
-        at.actualizarBio(yo.id, { enrolado: hoyISO(), pedidoRegistro: null, rechazado: null, aprobado: null,
-          porAprobar: aprueba ? { fecha: hoyISO(), hora: hhmm(hora.getHours() * 60 + hora.getMinutes()), parecido: +(0.86 + Math.random() * 0.09).toFixed(2), telefono: 'mismo', dentro: true } : null })
-        setPaso('registrado')
-      }, 900)
-    return () => clearTimeout(tm)
-  }, [paso, tomas]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  /* Paso 2: el rostro. */
-  useEffect(() => {
-    if (paso !== 'rostro') return
-    let siguiente
-    const tm = setTimeout(() => {
-      const s = +(0.86 + Math.random() * 0.1).toFixed(2)
-      setScore(s)
-      siguiente = setTimeout(() => guardar(pos, s), 700)
-    }, PASO_MS + 900)
-    return () => { clearTimeout(tm); clearTimeout(siguiente) }
-  }, [paso]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  /* F1 · CLARO Y CONTINUO (lienzo «Mientras marcas»): la misma piel que la ventana V2, los pasos con
-     nombre arriba y una sola cosa grande al centro. */
-  const pasos = ex.rostro ? ['ubicacion', 'rostro', 'listo'] : ['ubicacion', 'listo']
-  const idx = paso === 'consent' ? -1 : paso === 'fuera' ? 0 : paso === 'listo' ? pasos.length : pasos.indexOf(paso)
-  const IconoTipo = tipo === 'entrada' ? LogIn : tipo === 'salida' ? LogOut : Coffee
-  const lugar = yo.lugar?.nombre || 'su lugar'
-  const enc = paso === 'registro' ? TOMAS[Math.min(tomas, 2)]
-    : paso === 'registrado' ? (aprueba ? { titulo: 'Su rostro está en revisión', sub: 'RR.HH. confirma que es usted. Le avisamos cuando esté aprobado.' } : { titulo: 'Su rostro quedó registrado', sub: 'Desde ahora lo reconocemos al marcar.' })
-    : paso === 'consent' ? { titulo: 'Antes de usar su rostro', sub: 'Lo que pasa con su rostro y su ubicación.' }
-    : paso === 'fuera' ? { titulo: 'Está fuera de su lugar', sub: `A ${pos?.distancia} m de ${lugar} · se puede hasta ${radio} m` }
-      : paso === 'ubicacion' ? (ex.remotoHoy ? { titulo: pos ? 'Ubicación lista' : 'Buscando su ubicación', sub: 'Hoy es día remoto: vale cualquier lugar.' }
-        : pos ? { titulo: 'Está en su lugar', sub: `${lugar} · a ${pos.distancia} m` } : { titulo: 'Buscando su ubicación', sub: `${lugar} · hasta ${radio} m` })
-        : paso === 'rostro' ? (score != null ? { titulo: 'Es usted', sub: 'Rostro verificado' }
-          : { titulo: 'Mire la cámara', sub: 'Un segundo, quédese quieto · sin lentes oscuros ni gorra' })
-          : null
-  /* Al volver de la pausa, cuánto duró: lo único que le importa saber. */
-  const pausaDuro = (() => { if (tipo !== 'pausa_fin' || !hecha) return null; const ini = [...at.jornadaDe(yo, at.hoy).marcas].reverse().find(m => m.tipo === 'pausa_inicio' && !m.anulada && !m.rechazada && m.min <= hecha.min); return ini ? hecha.min - ini.min : null })()
-  const LISTO = { entrada: 'Entrada registrada', pausa_inicio: 'Pausa iniciada', pausa_fin: 'Volvió de su pausa', salida: 'Salida registrada' }
-  const diferencia = tipo === 'entrada' && yo.horario?.modo === 'fijo' && hecha ? hecha.min - aMin(yo.horario.entrada) : null
-
-  return (
-    <div className="at-flujo claro" role="dialog" aria-modal="true" aria-label={TIPOS_MARCA[tipo].label}>
-      <button type="button" className="at-flujo-cerrar" onClick={onCerrar} aria-label="Cerrar"><X size="1.1em" /></button>
-
-      {/* ARRIBA, COMO LA AURORA: qué marcas y en qué paso vas, y un título grande con lo que pasa ahora.
-          Reemplaza la fila «Ubicación · Rostro · Listo», que se leía como un formulario. */}
-      {enc && (
-        <div className="at-flujo-enc">
-          {paso === 'registro' || paso === 'registrado'
-            ? <span className="at-flujo-ceja"><ScanFace size="1.1em" /> REGISTRO DE SU ROSTRO · {paso === 'registrado' ? (aprueba ? 'ENVIADO' : 'LISTO') : `${Math.min(tomas + 1, 3)} DE 3`}</span>
-            : <span className="at-flujo-ceja"><IconoTipo size="1.1em" /> {TIPOS_MARCA[tipo].label.toUpperCase()}{paso !== 'listo' && paso !== 'consent' ? ` · ${Math.min(idx + 1, pasos.length)} DE ${pasos.length}` : ''}</span>}
-          <h2>{enc.titulo}</h2>
-          {enc.sub && <p>{enc.sub}</p>}
-        </div>
-      )}
-
-      <div className={`at-flujo-cuerpo${paso === 'listo' || (paso === 'registrado' && !aprueba) ? ' fin' : ''}${paso === 'registrado' && aprueba ? ' at-rr-fin' : ''}`}>
-        {paso === 'consent' && (
-          <>
-            <ul className="at-consent">
-              <li>Su teléfono convierte su rostro en un código numérico. <b>La empresa nunca compara fotos</b>, compara ese código.</li>
-              <li>En cada marcación se envía una <b>selfie reducida</b> como evidencia. Se borra a los {at.ajustesGenerales.retencionSelfies} días.</li>
-              <li>También se guarda <b>dónde marcó</b>, solo en el momento de marcar.</li>
-              <li>Puede pedir que se borre su rostro cuando quiera, desde RR.HH.</li>
-            </ul>
-            <div style={{ width: '100%' }}>
-              <button type="button" className="at-flujo-btn" onClick={() => { at.actualizarBio(yo.id, { consentimiento: { version: '2026-08-v1', aceptado: hoyISO() } }); setPaso(enrolando ? 'registro' : 'ubicacion') }}>Acepto y continúo</button>
-              <button type="button" className="at-flujo-btn sec" onClick={onCerrar}>Ahora no</button>
-            </div>
-          </>
-        )}
-
-        {paso === 'registro' && (
-          <>
-            <div className="at-flujo-centro">
-              <div className="at-registro">
-                <svg className="at-registro-aro" viewBox="0 0 168 200" aria-hidden="true">
-                  {TRAMOS.map((partes, i) => partes.map((d, j) => <path key={`p${i}${j}`} d={d} className={`pista${i === tomas ? ' ahora' : ''}`} />))}
-                  {TRAMOS.map((partes, i) => partes.map((d, j) => <path key={`t${i}${j}`} d={d} pathLength="100" className={`tramo${i < tomas ? ' ok' : ''}`} />))}
-                </svg>
-                <Camara persona={yo} listo={tomas >= 3} />
-                {tomas > 0 && <span key={tomas} className="at-registro-flash" />}
-                <span className={`at-registro-chev der${tomas === 0 ? ' on' : ''}`} aria-hidden="true"><ChevronRight size="1.3em" strokeWidth={3} /><ChevronRight size="1.3em" strokeWidth={3} /></span>
-                <span className={`at-registro-chev izq${tomas === 1 ? ' on' : ''}`} aria-hidden="true"><ChevronLeft size="1.3em" strokeWidth={3} /><ChevronLeft size="1.3em" strokeWidth={3} /></span>
-              </div>
-            </div>
-            <div className="at-flujo-pie doble at-registro-pie" aria-live="polite">
-              {['Derecha', 'Izquierda', 'Frente'].map((n, i) => (
-                <span key={n} className={i < tomas ? 'ok' : i === tomas ? 'ahora' : 'falta'}><i>{i < tomas && <Check size="1em" strokeWidth={3.5} />}</i>{n}</span>
-              ))}
-            </div>
-          </>
-        )}
-
-        {paso === 'registrado' && aprueba && (
-          <>
-            <div className="at-rr-envio">
-            <div className="at-rr-trio" aria-hidden="true">
-              {['der', 'izq', 'fre'].map(k => <span key={k} className={`toma-${k}`}>{fotoDe(yo) || avatarUrl(yo.name, 160) ? <img src={fotoDe(yo) || avatarUrl(yo.name, 160)} alt="" /> : null}</span>)}
-            </div>
-            <ol className="at-rr-pasitos">
-              <li className="ok"><i><Check size="1em" strokeWidth={3.5} /></i><span><b>Tomó sus tres fotos</b>Hoy, {hhmm(ahora().getHours() * 60 + ahora().getMinutes())}</span></li>
-              <li className="ahora"><i>2</i><span><b>RR.HH. confirma que es usted</b>Le avisamos en la app</span></li>
-              <li><i>3</i><span><b>Listo para marcar con su rostro</b>{espera ? 'Recién entonces podrá marcar' : 'Mientras tanto, sus marcas quedan por confirmar'}</span></li>
-            </ol>
-            </div>
-            {espera
-              ? <button type="button" className="at-flujo-btn" onClick={onCerrar} style={{ marginTop: '.6em' }} autoFocus>Entendido</button>
-              : <button type="button" className="at-flujo-btn" onClick={() => setPaso('ubicacion')} style={{ marginTop: '.6em' }} autoFocus>Seguir con mi {SEGUIR[tipo] || 'marca'}</button>}
-          </>
-        )}
-
-        {paso === 'registrado' && !aprueba && (
-          <>
-            <span className="at-flujo-ok"><Check size="2.6em" strokeWidth={3} /></span>
-            <div className="at-registro-hechas">
-              {['Derecha', 'Izquierda', 'Frente'].map(n => <span key={n}><Check size="1em" strokeWidth={3} /> {n}</span>)}
-            </div>
-            <button type="button" className="at-flujo-btn" onClick={() => setPaso('ubicacion')} style={{ marginTop: '.6em' }} autoFocus>Seguir con mi {SEGUIR[tipo] || 'marca'}</button>
-          </>
-        )}
-
-        {(paso === 'ubicacion' || paso === 'fuera') && (
-          <>
-            <div className="at-flujo-centro">
-              <MapaBusqueda buscando={!pos} remoto={ex.remotoHoy} dentro={pos && !ex.remotoHoy ? pos.distancia <= radio : null} />
-            </div>
-            {/* DÍA REMOTO (propuesta «Mapa sin exigencia»): se busca igual y se muestra dónde está, pero se
-                dice claro que hoy no se revisa la oficina, para que no parezca que algo falló. */}
-            {ex.remotoHoy && pos && paso === 'ubicacion' && (
-              <div className="at-remoto-nota">
-                <span className="ico"><Check size="1.1em" strokeWidth={3} /></span>
-                <div><b>Remoto · no se revisa la oficina</b><span>Su ubicación queda solo como registro</span></div>
-              </div>
-            )}
-            {paso === 'fuera' ? (
-              <div style={{ width: '100%' }}>
-                <button type="button" className="at-flujo-btn" onClick={() => { setLejos(false); setPos(null); setPaso('ubicacion') }}><RotateCcw size="1em" style={{ verticalAlign: '-.15em' }} /> Volver a intentar</button>
-                <button type="button" className="at-flujo-btn sec" onClick={onCerrar}>Cancelar</button>
-              </div>
-            ) : pos ? (
-              <div className="at-flujo-decide">
-                <button type="button" className="at-flujo-btn verde" onClick={() => (ex.rostro ? setPaso('rostro') : guardar(pos, null))} autoFocus>
-                  {ex.rostro ? <><ScanFace size="1.2em" /> Escanear rostro</> : <><Check size="1.2em" /> Marcar ahora</>}
-                </button>
-                <button type="button" className="at-flujo-btn texto" onClick={onCerrar}>Ahora no, cancelar</button>
-              </div>
-            ) : ex.geocerca && (
-              <button type="button" onClick={() => setLejos(true)} style={{ border: 'none', background: 'none', color: '#9AABBB', font: 'inherit', fontSize: '.7em', cursor: 'pointer', textDecoration: 'underline' }}>
-                <Navigation size="1em" style={{ verticalAlign: '-.15em' }} /> Demo: probar desde lejos
-              </button>
-            )}
-          </>
-        )}
-
-        {paso === 'rostro' && (
-          <>
-            <div className="at-flujo-centro"><Camara persona={yo} listo={score != null} /></div>
-            <Globo via={viaSaludando} titulo={score != null ? '¡Es usted! 🙌' : `Sonría, ${yo.name.split(' ')[0]} 😄`} sub={score != null ? 'Guardando su marca…' : 'Quédese quieto un segundo.'} />
-            <div className="at-flujo-pie doble">
-              <span><Check size="1.15em" strokeWidth={3} /> Ubicación</span>
-              <span className={score != null ? '' : 'ahora'}><ScanFace size="1.15em" /> {score != null ? 'Rostro reconocido' : 'Reconociendo…'}</span>
-            </div>
-          </>
-        )}
-
-        {paso === 'listo' && hecha && (
-          <>
-            <span className="at-flujo-ok"><Check size="2.6em" strokeWidth={3} /></span>
-            <h2 className="at-flujo-tit" style={{ marginTop: '.4em' }}>{LISTO[tipo]}</h2>
-            <div className="at-flujo-hora">{hhmm(hecha.min)}</div>
-            <Globo via={viaSaludando} {...despedida(tipo, hecha, yo)} />
-            {/* Solo lo que la persona necesita saber de esta marca; lo verificado (rostro, distancia) lo ve RR.HH. en el Libro. */}
-            {(diferencia != null || tipo === 'salida' || (tipo === 'pausa_inicio' && yo.horario?.pausa > 0) || pausaDuro != null) && (
-              <div className="at-flujo-resumen">
-                {diferencia != null && (
-                  <div><span><Clock size="1.15em" /> Llegada</span><b className={diferencia > (yo.politica?.tolerancia ?? 10) ? 'tarde' : ''}>{diferencia <= 0 ? `${duracion(-diferencia)} antes` : diferencia <= (yo.politica?.tolerancia ?? 10) ? 'Dentro de la tolerancia' : `${duracion(diferencia)} tarde`}</b></div>
-                )}
-                {tipo === 'pausa_inicio' && yo.horario?.pausa > 0 && <div><span><Clock size="1.15em" /> Vuelve a las</span><b>{hhmm(hecha.min + yo.horario.pausa)}</b></div>}
-                {tipo === 'salida' && <div><span><Clock size="1.15em" /> Trabajaste</span><b>{duracion(at.jornadaDe(yo, at.hoy).trabajado)}</b></div>}
-                {tipo === 'pausa_fin' && pausaDuro != null && <div><span><Clock size="1.15em" /> Su pausa duró</span><b>{duracion(pausaDuro)}</b></div>}
-              </div>
-            )}
-            <button type="button" className="at-flujo-btn" onClick={onCerrar} style={{ marginTop: '.4em' }}>Listo</button>
-          </>
-        )}
-      </div>
-    </div>
-  )
-}
-
-/* LOS GLOBOS DE VÍA (de la propuesta «Vía te acompaña»): la mascota dice una frase corta en el rostro
-   y al terminar. Amigable sin ser cargoso: una línea y, si hace falta, un detalle. */
-function Globo({ via, titulo, sub }) {
-  return (
-    <div className="at-globo">
-      <img src={via} alt="" />
-      <div className="at-globo-txt"><b>{titulo}</b>{sub && <span>{sub}</span>}</div>
-    </div>
-  )
-}
-function despedida(tipo, hecha, yo) {
-  if (tipo === 'entrada') return { titulo: '¡Que tenga un gran día! ☀️', sub: 'Su entrada ya quedó guardada.' }
-  if (tipo === 'pausa_inicio') return { titulo: '¡Disfrute su pausa! ☕', sub: yo.horario?.pausa ? `Lo esperamos a las ${hhmm(hecha.min + yo.horario.pausa)}.` : 'Aquí lo esperamos.' }
-  if (tipo === 'pausa_fin') return { titulo: '¡Qué bueno verlo de vuelta! 💪', sub: 'Seguimos con su jornada.' }
-  return { titulo: '¡Buen trabajo hoy! 🌙', sub: 'Descanse, nos vemos en su próxima jornada.' }
-}
-
-/* EL MAPA QUE BUSCA: calles, la zona de la sucursal y un haz de luz que gira mientras se busca la
-   ubicación. Al encontrarla el haz se detiene y aparece tu punto: dentro de la zona, o afuera en rojo.
-   En un día remoto no hay zona: el haz es azul y tu punto es una casita con «Estás aquí». */
-function MapaBusqueda({ buscando, dentro, remoto }) {
-  return (
-    <div className={`at-mapa${dentro === false ? ' fuera' : ''}${remoto ? ' remoto' : ''}`} aria-hidden="true">
-      <svg viewBox="0 0 100 100" className="at-mapa-calles"><path d="M-5 32 L105 50 M28 -5 L40 105 M70 -5 L62 105 M-5 78 L105 84" /></svg>
-      {!remoto && <span className="at-mapa-zona" />}
-      {buscando && <span className="at-mapa-haz" />}
-      {buscando ? <span className="at-mapa-centro" />
-        : remoto ? <><span className="at-mapa-casa"><House size="1.3em" /></span><span className="at-mapa-aqui">Está aquí</span></>
-          : <span className={`at-mapa-punto${dentro === false ? ' fuera' : ''}`} />}
-    </div>
-  )
-}
-
-/* La cámara frontal si el navegador la da; si no, el retrato de la persona. Nunca se guarda nada
-   de lo que se ve aquí: en la maqueta es sólo para que se sienta como el teléfono de verdad. */
-function Camara({ persona, listo }) {
-  const video = useRef(null)
-  const [vivo, setVivo] = useState(false)
-  useEffect(() => {
-    let flujo
-    navigator.mediaDevices?.getUserMedia?.({ video: { facingMode: 'user' }, audio: false })
-      .then(s => { flujo = s; if (video.current) { video.current.srcObject = s; setVivo(true) } })
-      .catch(() => setVivo(false))
-    return () => flujo?.getTracks().forEach(tr => tr.stop())
-  }, [])
-  /* Sin foto en el directorio (los usuarios de la demo), la misma foto que usa el inicio del teléfono. */
-  const foto = fotoDe(persona) || avatarUrl(persona.name, 240)
-  return (
-    <>
-      <div className={`at-ovalo${listo ? ' ok' : ''}`}>
-        <video ref={video} autoPlay playsInline muted style={{ display: vivo ? 'block' : 'none' }} />
-        {!vivo && (foto ? <img src={foto} alt="" /> : <div className="ini" style={{ background: persona.color }}>{persona.initials}</div>)}
-        {!listo && <><span className="at-ovalo-malla" /><span className="at-ovalo-linea" /></>}
-      </div>
-    </>
   )
 }

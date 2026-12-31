@@ -277,7 +277,7 @@ export function AsistenciaProvider({ children }) {
 
   /* Marcar desde el teléfono o la web: la hora la pone «el servidor» (el reloj de aquí), nunca el
      dispositivo. La geocerca y el rostro llegan ya evaluados por el flujo de captura. */
-  const marcar = useCallback((p, tipo, { lat, lng, score } = {}) => {
+  const marcar = useCallback((p, tipo, { lat, lng, score, precision, revisar } = {}) => {
     const ex = exigenciasDe(p, hoyISO())
     /* Si puede marcar en varios lugares, cuenta el más cercano: ahí marcó. */
     const opciones = (p.lugares?.length ? p.lugares : [p.lugar]).filter(l => l?.geo)
@@ -287,8 +287,11 @@ export function AsistenciaProvider({ children }) {
     const m = {
       id: nuevaId(), personaId: p.id, fecha: hoyISO(), tipo, min: alSegundo(minutosAhora()),
       lat: lat ?? null, lng: lng ?? null, distancia: dist, lugarId: cerca?.l.id || p.lugar?.id || null,
-      dentro: ex.geocerca ? dist != null && dist <= (p.politica?.radio || geo?.radio || 150) : null,
+      dentro: ex.geocerca && !revisar && dist != null ? dist != null && dist <= (p.politica?.radio || geo?.radio || 150) : null,
       score: ex.rostro ? score ?? null : null, origen: 'app', remoto: ex.remotoHoy, nueva: true,
+      ...(precision != null ? { precision } : {}),
+      /* Su equipo no dio una ubicación exacta (31 dic 2026): vale, y RR.HH. la revisa. */
+      ...(revisar ? { porRevisar: 'ubicacion' } : {}),
       /* Su rostro todavía espera a RR.HH.: la marca vale, pero queda por confirmar. */
       ...(ex.rostro && rostroPorAprobar(p.bio, ajustesGenerales) ? { porConfirmar: true } : {}),
     }

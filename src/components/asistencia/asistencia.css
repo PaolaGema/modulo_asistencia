@@ -923,24 +923,6 @@
 .at-flujo.claro .at-flujo-tit { font-size: 1.4em; }
 .at-flujo-chip { display: inline-flex; align-items: center; gap: .4em; padding: .45em .9em; border-radius: 999px; background: #E3FAF0; color: #0A7F55; font-size: .86em; font-weight: 700; }
 
-/* El mapa que gira buscando: calles, la zona y un haz de luz que barre. */
-.at-mapa { position: relative; width: 15em; height: 15em; border-radius: 50%; background: #fff; overflow: hidden; box-shadow: 0 1.4em 2.6em -1.6em rgba(12,45,64,.4); }
-.at-mapa-calles { position: absolute; inset: 0; width: 100%; height: 100%; }
-.at-mapa-calles path { fill: none; stroke: #EEF2F6; stroke-width: 5; }
-.at-mapa-zona { position: absolute; inset: 19%; border-radius: 50%; background: rgba(0,224,145,.14); border: .14em dashed #00E091; }
-.at-mapa.fuera .at-mapa-zona { background: rgba(98,120,138,.1); border-color: #9AABBB; }
-.at-mapa-haz { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(0,224,145,.55), rgba(0,224,145,0) 26%, transparent 100%); animation: at-gira 2.2s linear infinite; }
-@keyframes at-gira { to { transform: rotate(1turn); } }
-.at-mapa-centro { position: absolute; left: 50%; top: 50%; width: 1.1em; height: 1.1em; margin: -.55em 0 0 -.55em; border-radius: 50%; background: #0C2D40; box-shadow: 0 0 0 .35em #fff; animation: at-late 1.1s ease-in-out infinite; }
-@keyframes at-late { 50% { box-shadow: 0 0 0 .35em #fff, 0 0 0 .9em rgba(0,224,145,.25); } }
-.at-mapa-punto { position: absolute; left: 44%; top: 40%; width: 1.25em; height: 1.25em; margin: -.62em 0 0 -.62em; border-radius: 50%; background: #0C2D40; box-shadow: 0 0 0 .38em #fff, 0 0 0 .9em rgba(12,45,64,.12); animation: at-pop .45s cubic-bezier(.2,1.6,.4,1); }
-.at-mapa-punto.fuera { left: 84%; top: 78%; background: #D9473A; box-shadow: 0 0 0 .38em #fff, 0 0 0 .9em rgba(217,71,58,.18); }
-@media (prefers-reduced-motion: reduce) { .at-mapa-haz, .at-mapa-centro { animation: none; } }
-/* Día remoto: sin zona, haz azul y una casita en tu lugar. */
-.at-mapa.remoto { background: #F4F7FD; }
-.at-mapa.remoto .at-mapa-haz { background: conic-gradient(from 0deg, rgba(47,111,235,.45), rgba(47,111,235,0) 26%, transparent 100%); }
-.at-mapa-casa { position: absolute; left: 50%; top: 46%; width: 2.8em; height: 2.8em; margin: -1.4em 0 0 -1.4em; border-radius: 50%; background: #2F6FEB; color: #fff; display: grid; place-items: center; box-shadow: 0 0 0 .3em #fff, 0 0 0 2.4em rgba(47,111,235,.12), 0 0 0 4.4em rgba(47,111,235,.06); animation: at-pop .45s cubic-bezier(.2,1.6,.4,1); }
-.at-mapa-aqui { position: absolute; left: 50%; top: 46%; margin-top: 2em; transform: translateX(-50%); padding: .35em .75em; border-radius: 999px; background: #0C2D40; color: #fff; font-size: .72em; font-weight: 600; white-space: nowrap; animation: at-pop .45s ease; }
 .at-remoto-nota { width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: .8em; padding: .8em 1em; border-radius: 1.2em; background: #fff; box-shadow: 0 .8em 2em -1.3em rgba(12,45,64,.45); text-align: left; animation: at-pop .4s ease; }
 .at-remoto-nota .ico { width: 2.2em; height: 2.2em; flex: none; border-radius: 50%; background: #00E091; color: #0C2D40; display: grid; place-items: center; }
 .at-remoto-nota div { display: flex; flex-direction: column; gap: .15em; font-size: .86em; }

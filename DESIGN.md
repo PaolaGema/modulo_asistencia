@@ -631,6 +631,16 @@ Si algo no existe en esas cuatro, se propone antes de inventarlo.
 - Como en Asistencia: **la hoja formal a la izquierda y lo que hace falta para decidir a la derecha** (`DetalleSolicitud`, `.ap-sol`). La hoja es el
   mismo PDF que se imprime (`solicitudPdf.js`): secciones numeradas, la fila clave en verde suave, sello de estado y firmas. Nunca una lista de datos suelta.
 
+### La terminal del escaneo (Asistencia Pro)
+
+- **El escaneo del rostro se ve como un biométrico de pared** (30 dic 2026, `Terminal.jsx`, `terminal.css`; desde el 31 dic, también en Asistencia): una lámina de vidrio negro, una sola cámara chica, imagen a color y una luz fina abajo que tiñe el vidrio. **Moderno**: sin lentes de colores, puntos rojos, relieves, barras de título ni blanco y negro.
+- **Nada se enciende solo**: abre en reposo, con la cámara apagada, y un botón que nombra la marca («Marcar entrada»). Esa pantalla es la confirmación.
+- **La persona marca el ritmo**: ninguna foto sale por tiempo. Cada una con «Tomar foto» y, al final, se revisan antes de enviarlas.
+- **La ubicación es un radar** (31 dic 2026): late en azul mientras busca; después, el círculo es el lugar de trabajo y el punto azul, la persona. Lo que se ve es lo que se dice en el texto: sin mapa ni calles.
+- **Un color, un significado**: azul busca o lee, verde está bien, ámbar RR.HH. lo revisa o falta un permiso, rojo no se puede. El texto siempre dice lo mismo que la luz.
+- **Todo pasa en el equipo** (`EquipoPro.jsx`): el consentimiento, las tres fotos del registro, los avisos, la despedida y «Listo». No hay otra pantalla después. Al terminar de leer, la cámara se apaga.
+- En el celular va parado; en la web, acostado, con la cámara a la izquierda.
+
 ### Tabla simple (Solicitudes de Asistencia Pro)
 
 - **El encabezado es el de Horarios** (29 dic 2026): el claro de la casa (`.as-table`), en mayúsculas chicas y sin filas alternadas. La banda #0C2D40 queda

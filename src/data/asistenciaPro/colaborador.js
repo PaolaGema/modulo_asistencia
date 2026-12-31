@@ -23,7 +23,10 @@ export function diaDe(ap, yo, iso) {
   const js = jornadasDelDia(prog.horario, iso)
   const marcas = ap.marcacionesDe(yo.id, iso, iso).filter(m => fechaDeTs(m.ts) === iso).map(m => m.ts)
   const vac = ap.aprobadaEn(yo.id, iso, 'vacacion').find(v => !v.medioDia)
-  const per = ap.aprobadaEn(yo.id, iso, 'permiso').find(p => !p.porHora)
+  const permisos = ap.aprobadaEn(yo.id, iso, 'permiso')
+  /* El día remoto se trabaja y se marca como cualquiera, desde donde esté: no es un día libre. */
+  const remoto = permisos.some(p => p.remoto)
+  const per = permisos.find(p => !p.porHora && !p.remoto)
   const libreJust = vac ? 'Vacación' : per ? (ap.motivoPorId.get(per.motivoId)?.nombre || 'Permiso') : null
   const n = nombres(js)
   const total = js.length * 2
@@ -34,7 +37,7 @@ export function diaDe(ap, yo, iso) {
     const x = js[i / 2]?.desc
     trabajado += (marcas[i + 1] - marcas[i] - (x ? Math.min(x.seg, Math.max(0, Math.min(marcas[i + 1], x.fin) - Math.max(marcas[i], x.ini))) : 0)) / 60
   }
-  return { prog, js, marcas, n, total, k, trabajado: Math.round(trabajado), libreJust, feriado: ap.feriadoDe(iso, yo.regionalId) }
+  return { prog, js, marcas, n, total, k, trabajado: Math.round(trabajado), libreJust, remoto, feriado: ap.feriadoDe(iso, yo.regionalId) }
 }
 
 /* La marca que sigue: { i (0 a total-1), tipo, jornada, etiqueta del botón, qué se marca }. */
@@ -70,6 +73,29 @@ const MOTIVO_PRO = { medico: 'm-cns', estudio: 'm-examen', 'lic-medica': 'm-baja
 export const motivoProDe = tipo => MOTIVO_PRO[tipo] || null
 export const SUBTIPO_COMPENSA = { key: 'compensa', label: 'Compensación de horas', licencia: false, info: { Icono: Hourglass, linea: 'Usa sus horas por compensar' } }
 
+/* EL SALDO DE VACACIONES con la forma que usan el Inicio, Zona HR y el formulario: el del registro de Pro o,
+   sin Pro, el del Asistencia de siempre (`deSiempre`). */
+export function saldoCel(pro, deSiempre) {
+  if (!pro) return deSiempre
+  if (!pro.yo) return { derecho: 0, usados: 0, pedidos: 0, saldo: 0, disponible: 0 } // sin ficha: nunca el saldo del otro módulo
+  const s = pro.ap.saldoVacaciones(pro.yo.id)
+  return { derecho: s.puedeUsar ? s.ganados : 0, usados: s.tomados + s.porTomar, pedidos: s.pendientes, saldo: s.enteros, disponible: Math.max(0, s.libres) }
+}
+
+/* LO QUE YA TIENE PEDIDO (vacación, permiso, trabajo remoto) con la forma de siempre, para que los calendarios
+   del teléfono apaguen esos días. Una corrección de marcación no ocupa el día. */
+const VIVAS = { pendiente: 'pendiente', programada: 'pendiente', aprobado: 'aprobada' }
+export function solicitudesDeTiempo(pro, at) {
+  if (!pro) return at.solicitudes
+  if (!pro.yo) return []
+  return pro.ap.solicitudes
+    .filter(s => s.colabId === pro.yo.id && ['vacacion', 'permiso'].includes(s.tipo) && s.motivoId !== 'm-olvido' && VIVAS[s.estado])
+    .map(s => ({
+      id: s.id, personaId: at.yo.id, tipo: s.remoto ? 'remoto' : s.tipo === 'vacacion' ? 'vacaciones' : 'permiso', estado: VIVAS[s.estado], desde: s.desde, hasta: s.hasta || s.desde,
+      nombre: s.tipo === 'permiso' && !s.remoto ? pro.ap.motivoPorId.get(s.motivoId)?.nombre : null, ...(s.porHora ? { horaDesde: s.horaIni, horaHasta: s.horaFin } : {}),
+    }))
+}
+
 /* Lo que la persona pidió en Pro, con la forma de useMisPedidos (Mis solicitudes y la línea del Inicio). */
 const CORTO_PRO = { vacacion: 'vacación', permiso: 'permiso', he: 'horas extra', compensacion: 'trabajo por compensar', cambio: 'cambio de horario' }
 const fCorta = iso => `${+iso.slice(8)} ${MESES[+iso.slice(5, 7) - 1].slice(0, 3)}`
@@ -77,13 +103,13 @@ const fRango = (a, b) => (!b || a === b ? fCorta(a) : `${fCorta(a)} – ${fCorta
 export function pedidosPro(ap, yo) {
   return ap.solicitudes.filter(s => s.colabId === yo.id && s.solicitante === yo.name).map(s => {
     const mo = s.motivoId ? ap.motivoPorId.get(s.motivoId) : null
-    const corto = s.tipo === 'permiso' && mo ? (mo.id === 'm-olvido' ? 'corrección de marcación' : mo.nombre.toLowerCase()) : CORTO_PRO[s.tipo] || 'solicitud'
+    const corto = s.remoto ? 'trabajo remoto' : s.tipo === 'permiso' && mo ? (mo.id === 'm-olvido' ? 'corrección de marcación' : mo.nombre.toLowerCase()) : CORTO_PRO[s.tipo] || 'solicitud'
     const fechas = fRango(s.desde, s.hasta)
     const ult = s.historial?.[s.historial.length - 1]
     const horas = s.horaIni && s.horaFin ? `${s.horaIni} – ${s.horaFin}` : null
     const detalle = s.tipo === 'vacacion' ? `${s.dias} ${s.dias === 1 ? 'día' : 'días'}` : s.tipo === 'cambio' ? (ap.horarioPorId.get(s.horarioId)?.nombre || '') : horas || (s.minutos ? duracion(s.minutos) : '')
     return {
-      id: s.id, origen: 'asistencia-pro', tipo: s.tipo === 'permiso' && s.motivoId === 'm-olvido' ? 'correccion' : s.tipo, fecha: s.creada, corto, dias: s.tipo === 'vacacion' ? s.dias : 0, fechas,
+      id: s.id, origen: 'asistencia-pro', tipo: s.remoto ? 'remoto' : s.tipo === 'permiso' && s.motivoId === 'm-olvido' ? 'correccion' : s.tipo, fecha: s.creada, corto, dias: s.tipo === 'vacacion' ? s.dias : 0, fechas,
       titulo: `${corto[0].toUpperCase()}${corto.slice(1)} ${fechas}`, detalle,
       estado: s.estado === 'pendiente' ? 'pendiente' : s.estado === 'aprobado' ? 'ok' : s.estado === 'anulado' ? 'cancelada' : 'no',
       nota: s.estado === 'rechazado' ? (s.motivoRechazo || ult?.motivo) : null, respondida: s.estado !== 'pendiente' && ult ? ult.cuando.slice(0, 10) : null, motivo: s.obs, original: s,

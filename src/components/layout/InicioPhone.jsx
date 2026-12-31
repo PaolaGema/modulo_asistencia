@@ -1,8 +1,6 @@
 import { ScanFace, Coffee, Check, LogOut, RotateCcw, Sun, Moon, Calendar, Palmtree, ScrollText, Gift, Heart, MessageCircle, PartyPopper, Award, ChevronRight, X, Inbox, CalendarClock } from 'lucide-react'
 import { useState } from 'react'
-import { createPortal } from 'react-dom'
 import { useAsistencia } from '../../context/AsistenciaContext'
-import ConfirmarMarca from '../asistencia/ConfirmarMarca'
 import { ahora, hhmm, duracion, accionDelMomento, ETIQUETA_MARCA, saldoVacaciones, DIAS_LARGOS, diaISO, fechaCorta, rostroPorAprobar, rostroBloquea } from '../../data/asistenciaData'
 import { avatarUrl } from '../../utils/calendarEvents'
 import { EVENTOS_INICIO, diaCorto } from '../../data/eventosInicio'
@@ -15,6 +13,9 @@ import { PUBLICACIONES } from '../../data/publicacionesInicio'
 import { useTheme } from '../../context/ThemeContext'
 import { useConfig } from '../../context/ConfigContext'
 import { HoyCompactoPro } from '../asistenciaPro/MarcadorPro'
+import { useProColaborador } from '../../hooks/useProColaborador'
+import { useRostroPro } from '../../hooks/useRostroPro'
+import { saldoCel } from '../../data/asistenciaPro/colaborador'
 
 /* ── EL INICIO DEL TELÉFONO, ESTILO SUAVE (propuesta B1 del lienzo) ──
    Fondo blanco como la app; tarjetas sin borde con sombra suave. Arriba, «Hoy» compacto (franja navy
@@ -44,7 +45,7 @@ const CUMPLES = EVENTOS_INICIO.map(e => ({ ...e, dia: e.fecha, fecha: diaCorto(e
    el botón de lo que toca ahora. Reemplaza a la tarjeta grande «Hoy es» con sus tres fichas: el cargo
    la persona ya lo sabe, la actividad era fija y el saldo de vacaciones pasó al botón «Solicitar
    vacación». Así las acciones rápidas suben y se ven sin bajar.
-   Un toque en el botón no marca: abre la ventana «Vas a marcar…», igual que antes el deslizador. */
+   Un toque en el botón no marca: abre el biométrico en reposo, que dice qué se va a marcar. */
 function HoyCompacto({ onMarcar }) {
   const at = useAsistencia()
   const yo = at.yo
@@ -59,8 +60,6 @@ function HoyCompacto({ onMarcar }) {
   /* Su rostro espera a RR.HH. y la empresa eligió «No puede marcar»: sin botón, y la línea dice por qué. */
   const bloqueado = rostroBloquea(yo.bio, at.ajustesGenerales) && at.exigenciasDe(yo, at.hoy).rostro
   const siguiente = yo.asig && !libreHoy && !bloqueado ? acc.principal : null
-  const [pedido, setPedido] = useState(null)
-  const marco = typeof document !== 'undefined' ? document.getElementById('marco-telefono') : null
   const turno = !h ? 'Sin horario asignado' : h.modo === 'fijo' ? `Turno ${h.entrada}–${h.salida}` : `Turno flexible · ${duracion(h.meta)}`
   /* Con permiso por horas en la mañana, la franja lo dice en vez de «Sin marcar». */
   const permisoIni = h?.permisoHoras?.inicio && j.entrada == null ? `${h.permisoHoras.inicio.label} hasta ${hhmm(h.permisoHoras.inicio.hasta)}` : null
@@ -94,7 +93,7 @@ function HoyCompacto({ onMarcar }) {
           </span>
         </span>
         {siguiente ? (
-          <button type="button" onClick={() => setPedido(siguiente)} style={{
+          <button type="button" onClick={() => onMarcar(siguiente)} style={{
             display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0, border: 'none', cursor: 'pointer',
             background: C.acento, color: '#0C2D40', borderRadius: 99, padding: '7px 11px', fontFamily: 'inherit', fontSize: 8.6, fontWeight: 600, whiteSpace: 'nowrap',
           }}>
@@ -117,7 +116,7 @@ function HoyCompacto({ onMarcar }) {
             <span style={{ display: 'block', width: `${avance}%`, height: '100%', borderRadius: 99, background: C.acento }} />
           </span>
           {acc.secundaria && (
-            <button type="button" onClick={() => setPedido(acc.secundaria)} style={enlace}>
+            <button type="button" onClick={() => onMarcar(acc.secundaria)} style={enlace}>
               {acc.secundaria === 'salida' ? <LogOut size={9} /> : <Coffee size={9} />} {acc.secundaria === 'salida' ? 'Marcar salida' : 'Descanso'}
             </button>
           )}
@@ -128,15 +127,8 @@ function HoyCompacto({ onMarcar }) {
           <RotateCcw size={9} /> ¿Se equivocó? Deshacer salida
         </button>
       )}
-
-      {/* En el teléfono de la demo, la ventana se centra en él; en la web (Mi espacio › Inicio), en la pantalla,
-          como la del marcador de Mi asistencia. */}
-      {pedido && createPortal(
-        <div style={{ position: marco ? 'absolute' : 'fixed', inset: 0, zIndex: marco ? 40 : 300, fontSize: marco ? 9.4 : 15 }}>
-          <ConfirmarMarca tipo={pedido} onCancelar={() => setPedido(null)} onConfirmar={t => { setPedido(null); onMarcar(t) }} />
-        </div>, marco || document.body)}
     </div>
-    {aviso && <LineaAviso aviso={aviso} onAbrir={siguiente ? () => setPedido(siguiente) : null} />}
+    {aviso && <LineaAviso aviso={aviso} onAbrir={siguiente ? () => onMarcar(siguiente) : null} />}
     </>
   )
 }
@@ -259,13 +251,13 @@ function LineaSolicitudes({ pedidos, onAbrir }) {
 
   if (nueva) {
     const ok = nueva.estado === 'ok'
-    const que = nueva.origen.startsWith('asistencia') ? `Su ${nueva.corto}` : nueva.titulo
-    const verbo = nueva.origen.startsWith('asistencia') ? (ok ? 'fue aprobada' : 'no fue aprobada') : (ok ? 'está lista' : 'fue rechazada')
+    /* «Se aprobó su…» vale para «trabajo remoto» y para «vacación»: no hay que acertar el género. */
+    const que = nueva.origen.startsWith('asistencia') ? `${ok ? 'Se aprobó' : 'No se aprobó'} su ${nueva.corto}` : `${nueva.titulo} ${ok ? 'está lista' : 'fue rechazada'}`
     return (
       <div role="button" tabIndex={0} onClick={() => { marcarVista(nueva.id); onAbrir() }} onKeyDown={e => { if (e.key === 'Enter') { marcarVista(nueva.id); onAbrir() } }}
         style={{ ...fila, background: ok ? C.okBg : C.carta, boxShadow: `inset 0 0 0 1px ${ok ? '#9FE3C6' : '#F3C7C2'}, ${C.sombra}` }}>
         {cuadro(ok ? Check : X, ok ? '#00B876' : '#FDECEA', ok ? '#fff' : '#B42318')}
-        {textos(`${que} ${verbo}`, `${!ok && nueva.nota ? nueva.nota : nueva.titulo}${masEsperando}`)}
+        {textos(que, `${!ok && nueva.nota ? nueva.nota : nueva.titulo}${masEsperando}`)}
         <button type="button" aria-label="Cerrar aviso" onClick={e => { e.stopPropagation(); marcarVista(nueva.id) }}
           style={{ border: 'none', background: 'none', padding: 2, cursor: 'pointer', color: C.suave, display: 'grid', placeItems: 'center' }}><X size={12} /></button>
       </div>
@@ -307,7 +299,9 @@ export default function InicioPhone({ currentUser, onMarcar, onVacacion, onPermi
   const viejo = moduloAsistencia !== 'pro'
   /* Un permiso por horas de hoy: la línea verde «Su permiso cubre la mañana». */
   const permiso = textoPermiso(at.horarioDe(at.yo, at.hoy), at.jornadaDe(at.yo, at.hoy))
-  const vacacion = saldoVacaciones(at.yo, at.solicitudes, at.hoy)
+  const pro = useProColaborador()
+  const avisoPro = useRostroPro()?.aviso || null
+  const vacacion = saldoCel(pro, saldoVacaciones(at.yo, at.solicitudes, at.hoy))
   const { theme, toggleTheme } = useTheme()
   const circulo = { width: 29, height: 29, borderRadius: '50%', background: C.carta, boxShadow: C.sombra, display: 'grid', placeItems: 'center' }
   /* Las piezas, en el orden del teléfono. La web las reparte en dos columnas. */
@@ -348,10 +342,10 @@ export default function InicioPhone({ currentUser, onMarcar, onVacacion, onPermi
   )
   const loSuyo = (
     <>
-      {moduloAsistencia === 'pro' ? <HoyCompactoPro onMarcar={onMarcar} /> : <HoyCompacto onMarcar={onMarcar} />}
+      {moduloAsistencia === 'pro' ? <HoyCompactoPro onMarcar={onMarcar} linea={abrir => avisoPro && <LineaAviso aviso={avisoPro} onAbrir={abrir} />} /> : <HoyCompacto onMarcar={onMarcar} />}
 
       {/* Una sola línea de estado: la entrada tarde, si la hay, va antes que las solicitudes. */}
-      {viejo && avisoDeInicio(at) ? null
+      {(viejo ? avisoDeInicio(at) : avisoPro) ? null
         : viejo && tarde.ver && onCorregir
         ? <LineaTarde tardanza={tarde.tardanza} onCorregir={() => onCorregir('entrada')} onCerrar={tarde.cerrar} estilo={{ marginBottom: 12 }} />
         : viejo && permiso ? <LineaPermiso texto={permiso} estilo={{ marginBottom: 12 }} />

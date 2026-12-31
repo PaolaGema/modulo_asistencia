@@ -1,17 +1,19 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
-import { LogIn, LogOut, X, Check, ScanFace, MapPin, Clock, Plus, PencilLine, Repeat, Hourglass, ChevronLeft, ChevronRight, RotateCcw, Navigation } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { LogIn, LogOut, Check, ScanFace, Clock, Plus, PencilLine, Repeat, Hourglass, ChevronLeft, ChevronRight, House, Users } from 'lucide-react'
 import BarraVolver from '../layout/BarraVolver'
 import { DosCol } from '../layout/webDos'
 import { useAncho } from '../../hooks/useAncho'
 import { useProColaborador } from '../../hooks/useProColaborador'
-import { fotoDe } from '../../pages/personas/colaboradoresData'
-import { avatarUrl } from '../../utils/calendarEvents'
-import viaSaludando from '../../assets/imagenes/via_saludando.png'
 import { sumarDias, diaSemana, fechasEntre } from '../../data/asistenciaPro/motor'
 import { DIAS_CORTOS, DIAS_LARGOS, MESES, minDe, hhmm, hm, duracion, minDeHoy, diaDe, siguienteDe, estadoDia } from '../../data/asistenciaPro/colaborador'
 import { hoyPro } from '../../data/asistenciaPro/util'
-import { PedirExtraPro, CambioHorarioPro, CompensarPro, CorregirPro, ResponderPropuestaPro } from './PedidosPro'
+import { PedirExtraPro, CambioHorarioPro, CompensarPro, CorregirPro, ResponderPropuestaPro, PedirExtraEquipoPro } from './PedidosPro'
+import { RegistroRostroPro, EsperaRostroPro } from './RostroPro'
+import TerminalPro from './TerminalPro'
+import { AvisoEquipo } from './EquipoPro'
+import { useAsistencia } from '../../context/AsistenciaContext'
+import { useRostroPro } from '../../hooks/useRostroPro'
+import { useEquipoPro } from '../../hooks/useEquipoPro'
 import '../asistencia/asistencia.css'
 
 /* ── MI ASISTENCIA EN ASISTENCIA PRO (Parte 3 · opciones A1 + C1 de la página de propuestas) ──────
@@ -37,17 +39,17 @@ function useHora() {
 
 export default function MarcadorPro({ onVolver, volverA = 'Zona HR', iniciar = false, web = false }) {
   const pro = useProColaborador()
+  const rostro = useRostroPro()
+  const { geocercas } = useAsistencia()
+  const { equipo } = useEquipoPro()
   const ancho = useAncho()
   const dos = web && ancho
   const t = useHora()
   const [flujo, setFlujo] = useState(!!iniciar)
-  const [hoja, setHoja] = useState(false)
   const [menuMas, setMenuMas] = useState(false)
   const [encima, setEncima] = useState(null) // { p: 'extra' | 'cambio' | 'compensar' | 'corregir' | 'propuesta', fecha, cuando, id }
   const [verMes, setVerMes] = useState(false)
   const [aviso, setAviso] = useState(null)
-  const raiz = useRef(null)
-  const [enTelefono, setEnTelefono] = useState(null)
   if (!pro?.yo) return <SinFicha onVolver={onVolver} volverA={volverA} />
   const { ap, yo } = pro
   const hoy = hoyPro()
@@ -59,7 +61,11 @@ export default function MarcadorPro({ onVolver, volverA = 'Zona HR', iniciar = f
   const cerrarFlujo = () => { setFlujo(false); if (iniciar && onVolver) onVolver() }
   const apagado = ap.marcadores.find(m => m.id === `mv-${yo.regionalId}`)?.estado === 'inactivo'
   if (flujo && apagado) return <div className="at-marcador"><SinVirtual lugar={yo.sucursalNombre} onCerrar={cerrarFlujo} /></div>
-  if (flujo) return <div className="at-marcador"><FlujoPro sig={sig} yo={yo} radio={+ap.parametros.generales.virtualDistancia || 50} onMarcar={() => ap.marcarApp(yo.id)} onCerrar={cerrarFlujo} /></div>
+  /* Mientras RR.HH. revisa su rostro, la marca vale pero queda «Por confirmar»; un día remoto, lo dice. */
+  /* Su sucursal en el mapa (Puntos de marcación › Ubicación de las sucursales). Sin punto, no se le puede exigir. */
+  const geo = geocercas[yo.sucursalId]
+  const puntos = geo ? [{ nombre: yo.sucursalNombre, geo, radio: +ap.parametros.generales.virtualDistancia || 100 }] : []
+  if (flujo) return <div className="at-marcador"><FlujoConRostro sig={sig} d={d} yo={yo} rostro={rostro} remoto={d.remoto} puntos={puntos} onMarcar={({ ubicacion, revisar, enSuLugar }) => { rostro.ubicar(enSuLugar); return ap.marcarApp(yo.id, { ubicacion, ...(revisar ? { porRevisar: 'ubicacion' } : {}), ...(rostro.revision ? { porConfirmar: true } : {}), ...(d.remoto ? { remoto: true } : {}) }) }} onCerrar={cerrarFlujo} /></div>
 
   const enviada = texto => { setEncima(null); setVerMes(false); setAviso(texto) }
   const volverA2 = dos ? 'Mi mes' : 'Mi asistencia'
@@ -67,21 +73,22 @@ export default function MarcadorPro({ onVolver, volverA = 'Zona HR', iniciar = f
     : encima.p === 'propuesta' ? <ResponderPropuestaPro id={encima.id} volverA={volverA2} onVolver={() => setEncima(null)} onListo={enviada} />
     : encima.p === 'extra' ? <PedirExtraPro key={encima.cuando || 'antes'} cuando={encima.cuando} fecha={encima.cuando ? encima.fecha : undefined} volverA={volverA2} onVolver={() => setEncima(null)} onEnviada={() => enviada('Pidió horas extra. Su jefe le responderá.')} />
       : encima.p === 'cambio' ? <CambioHorarioPro fecha={encima.fecha} volverA={volverA2} onVolver={() => setEncima(null)} onEnviada={() => enviada('Pidió un cambio de horario. Su jefe le responderá.')} />
+        : encima.p === 'equipo' ? <PedirExtraEquipoPro volverA={volverA2} onVolver={() => setEncima(null)} onEnviada={n => enviada(`Propuso horas extra a ${n === 1 ? '1 persona' : `${n} personas`}. Cada una le responderá.`)} />
         : encima.p === 'compensar' ? <CompensarPro volverA={volverA2} onVolver={() => setEncima(null)} onEnviada={() => enviada('Registró un trabajo por compensar. Su jefe le responderá.')} />
           : <CorregirPro fecha={encima.fecha} volverA={volverA2} onVolver={() => setEncima(null)} onEnviada={() => enviada('Pidió corregir una marcación. Su jefe le responderá.')} />
   if (!dos && pantallaEncima) return pantallaEncima
   if (!dos && verMes) return <MesPro onVolver={() => setVerMes(false)} onCorregir={f => setEncima({ p: 'corregir', fecha: f })} onCambio={f => setEncima({ p: 'cambio', fecha: f })} />
 
-  const pedir = () => { setEnTelefono(raiz.current?.closest('#marco-telefono') || null); setHoja(true) }
   const opciones = [
     [Clock, 'var(--tn-violeta)', 'var(--tx-violeta)', 'Pedir horas extra', 'Antes o después de quedarse', 'extra'],
+    ...(equipo.length ? [[Users, 'var(--tn-azul)', 'var(--tx-azul)', 'Horas extra para mi equipo', 'Cada uno acepta en su celular', 'equipo']] : []),
     [Repeat, 'var(--tn-azul)', 'var(--tx-azul)', 'Cambiar el horario de un día', 'Trabajar con otro horario', 'cambio'],
     [Hourglass, 'var(--tn-verde)', 'var(--tx-verde)', 'Trabajo por compensar', `Tiene ${duracion(ap.saldoCompensacion(yo.id).saldo)} para usar`, 'compensar'],
     [PencilLine, 'var(--tn-ambar)', 'var(--tx-ambar)', 'Corregir una marcación', 'Olvidó marcar o marcó mal', 'corregir'],
   ]
 
   const principal = (
-    <div ref={raiz} style={{ display: 'flex', flexDirection: 'column', gap: 8, fontFamily: 'Poppins, sans-serif', color: 'var(--in-texto)' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontFamily: 'Poppins, sans-serif', color: 'var(--in-texto)' }}>
       {onVolver && <BarraVolver texto={volverA} onVolver={onVolver} conTema />}
       <span style={{ fontSize: 7, color: 'var(--in-mute)', margin: '-6px 2px -6px' }}>{`${DIAS_LARGOS[diaSemana(hoy)]} ${+hoy.slice(8)} de ${MESES[+hoy.slice(5, 7) - 1]}`}</span>
       <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, margin: '0 2px' }}>
@@ -107,12 +114,8 @@ export default function MarcadorPro({ onVolver, volverA = 'Zona HR', iniciar = f
       </div>
       {aviso && <span style={{ fontSize: 7, fontWeight: 600, color: 'var(--tx-verde)', background: 'var(--tn-verde)', borderRadius: 9, padding: '6px 9px', display: 'flex', alignItems: 'center', gap: 5 }}><Check size={10} strokeWidth={2.6} /> {aviso}</span>}
       {!aviso && <AvisoHorasExtra ap={ap} yo={yo} hoy={hoy} onAbrir={setEncima} />}
-      <HoyPro d={d} sig={sig} t={t} onPedir={pedir} />
+      <HoyPro d={d} sig={sig} t={t} onPedir={() => setFlujo(true)} bloqueado={rostro.bloquea} />
       <SemanaPro onMes={dos ? null : () => setVerMes(true)} onCorregir={f => setEncima({ p: 'corregir', fecha: f })} onCambio={f => setEncima({ p: 'cambio', fecha: f })} />
-      {hoja && sig && createPortal(
-        <div style={{ position: enTelefono ? 'absolute' : 'fixed', inset: 0, zIndex: enTelefono ? 40 : 300, fontSize: enTelefono ? 9.4 : 15 }}>
-          <ConfirmarPro sig={sig} d={d} yo={yo} onCancelar={() => setHoja(false)} onConfirmar={() => { setHoja(false); setFlujo(true) }} />
-        </div>, enTelefono || document.body)}
     </div>
   )
   if (!dos) return principal
@@ -155,7 +158,7 @@ function AvisoHorasExtra({ ap, yo, hoy, onAbrir }) {
 }
 
 /* ── HOY (A1) ── etiqueta del momento, reloj y un solo botón: lo que sigue. */
-function HoyPro({ d, sig, t, onPedir }) {
+function HoyPro({ d, sig, t, onPedir, bloqueado }) {
   const ahora = minDeHoy(t)
   const fin = d.total > 0 && d.k >= d.total
   let tono, chip
@@ -183,7 +186,9 @@ function HoyPro({ d, sig, t, onPedir }) {
         {fin ? <>{duracion(d.trabajado)}<small style={{ fontSize: 9, color: 'var(--tx-verde)', fontWeight: 700, letterSpacing: 0 }}> trabajadas</small></>
           : <>{String(t.getHours()).padStart(2, '0')}:{String(t.getMinutes()).padStart(2, '0')}<small style={{ fontSize: 11, color: 'var(--tx-verde)', fontWeight: 700 }}>:{String(t.getSeconds()).padStart(2, '0')}</small></>}
       </div>
-      {sig && (
+      {d.remoto && !fin && <span style={{ alignSelf: 'center', display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 6.8, color: 'var(--in-mute)' }}><House size={9} /> Hoy trabaja desde casa: marca desde donde esté</span>}
+      {sig && bloqueado && <span style={{ textAlign: 'center', fontSize: 7.2, lineHeight: 1.5, color: 'var(--tx-ambar)', background: 'var(--tn-ambar)', borderRadius: 10, padding: '7px 9px' }}>RR.HH. revisa su rostro. Cuando lo apruebe, podrá marcar.</span>}
+      {sig && !bloqueado && (
         <button type="button" onClick={onPedir} style={{ height: 30, borderRadius: 99, border: 'none', fontFamily: 'inherit', fontWeight: 600, fontSize: 8.6, background: '#00E091', color: NAVY, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, cursor: 'pointer' }}>
           <IcoPrin size={11} /> {sig.boton}
         </button>
@@ -194,37 +199,6 @@ function HoyPro({ d, sig, t, onPedir }) {
 
 /* La ventana «Va a marcar…» (la V2 de siempre, con las mismas clases): qué marca, la hora y un chip
    que dice qué significa. El escaneo empieza al tocar el botón. */
-function ConfirmarPro({ sig, d, yo, onCancelar, onConfirmar }) {
-  const ahora = minDeHoy(new Date())
-  let tono = 'bien', chip, nota = null
-  if (sig.jornada.flexible) chip = 'Horario flexible · cuentan sus horas'
-  else if (sig.tipo === 'entrada') {
-    const tarde = ahora - minDe(sig.jornada.ini)
-    if (tarde > 0) { tono = 'ojo'; chip = `Llega ${duracion(tarde)} tarde`; nota = 'Se registra como atraso. Si tuvo un motivo, puede justificarlo después con un permiso.' }
-    else chip = `Llega a tiempo · ${sig.i === 0 ? 'su entrada es' : 'vuelve a las'} ${hhmm(sig.jornada.ini)}`
-  } else {
-    const antes = minDe(sig.jornada.fin) - ahora
-    if (antes > 0) { tono = 'ojo'; chip = `Sale ${duracion(antes)} antes · termina ${hhmm(sig.jornada.fin)}`; nota = 'Se registra como salida anticipada (abandono).' }
-    else chip = sig.i === d.total - 1 ? 'Jornada completa' : `Termina su jornada ${d.n[sig.jn].de}`.trim()
-  }
-  return (
-    <div className="at-hoja-marca" role="dialog" aria-modal="true" aria-label={`Va a marcar ${sig.que}`}>
-      <button type="button" className="at-hoja-fondo" aria-label="Cancelar" onClick={onCancelar} />
-      <div className="at-hoja-cuerpo at-v2">
-        <span className="at-v2-que">Va a marcar {sig.que}</span>
-        <b className="at-v2-hora">{hm(ahora)}</b>
-        <span className={`at-v2-chip ${tono}`}><Clock size="1.15em" /> {chip}</span>
-        <span className="at-v2-linea"><MapPin size="1.1em" /> {yo.sucursalNombre} · con su rostro</span>
-        {nota && <span className="at-v2-nota">{nota}</span>}
-        <div className="at-v2-botones">
-          <button type="button" className="prin" onClick={onConfirmar} autoFocus><ScanFace size="1.2em" /> Escanear rostro</button>
-          <button type="button" className="cancelar" onClick={onCancelar}>Cancelar</button>
-        </div>
-      </div>
-    </div>
-  )
-}
-
 function SemanaPro({ onMes, onCorregir, onCambio }) {
   const { ap, yo } = useProColaborador()
   const hoy = hoyPro()
@@ -386,176 +360,53 @@ function MesPro({ onVolver, onCorregir, onCambio, embebido = false }) {
 }
 const FLECHA = { width: 22, height: 22, borderRadius: '50%', border: 'none', background: 'var(--in-fondo)', color: 'var(--in-texto)', display: 'grid', placeItems: 'center', cursor: 'pointer' }
 
-/* ── EL FLUJO DE MARCAR ── el de siempre (ubicación → rostro → listo, con las mismas clases y Vía),
-   copiado de Marcador.jsx sin el registro ni el consentimiento del rostro, que siguen en Asistencia. */
-const PASO_MS = 1300
+/* ── EL FLUJO DE MARCAR ── la terminal (TerminalPro.jsx), que también despide. La primera vez va antes el registro del rostro (RostroPro.jsx). */
 /* RR.HH. desactivó el marcador virtual de su regional: no se marca desde aquí. */
-function SinVirtual({ lugar, onCerrar }) {
-  return (
-    <div className="at-flujo claro" role="dialog" aria-modal="true" aria-label="No se puede marcar desde aquí">
-      <button type="button" className="at-flujo-cerrar" onClick={onCerrar} aria-label="Cerrar"><X size="1.1em" /></button>
-      <div className="at-flujo-enc"><h2>Hoy no puede marcar desde aquí</h2><p>Marque en el biométrico de {lugar || 'su sucursal'}. Si no puede, hable con RR.HH.</p></div>
-      <div className="at-flujo-cuerpo fin"><button type="button" className="at-flujo-btn" onClick={onCerrar}>Entendido</button></div>
-    </div>
-  )
+const SinVirtual = ({ lugar, onCerrar }) => <AvisoEquipo titulo="Hoy no puede marcar desde aquí" sub={`Marque en el biométrico de ${lugar || 'su sucursal'}. Si no puede, hable con RR.HH.`} onCerrar={onCerrar} />
+
+/* Primero el rostro: si le falta, lo registra aquí mismo y sigue con su marca; si RR.HH. lo revisa y la empresa
+   eligió esperar, no se marca. Se decide al abrir. */
+function FlujoConRostro({ rostro, ...props }) {
+  const [previo, setPrevio] = useState(rostro.falta ? 'aviso' : null)
+  if (previo === 'aviso' && props.sig) return <TerminalPro {...props} falta bio={rostro.bio} onRegistrar={() => setPrevio('registro')} />
+  if (previo && props.sig) return <RegistroRostroPro yo={props.yo} rostro={rostro} tipo={props.sig.tipo} onSeguir={() => setPrevio(null)} onVolver={() => setPrevio('aviso')} onCerrar={props.onCerrar} />
+  if (rostro.bloquea) return <EsperaRostroPro onCerrar={props.onCerrar} />
+  /* Demo: como quien nunca registró su rostro. Borra el suyo, solo en este navegador. */
+  const primeraVez = () => { rostro.guardar({ consentimiento: null, enrolado: null, porAprobar: null, aprobado: null, rechazado: null, pedidoRegistro: null }); setPrevio('aviso') }
+  return <FlujoPro {...props} onPrimeraVez={primeraVez} />
 }
 
-function FlujoPro({ sig: sigInicial, yo, radio, onMarcar, onCerrar }) {
+function FlujoPro({ sig: sigInicial, d: dInicial, ...props }) {
   /* La marca con la que empezó: al guardarla, «lo que sigue» cambia (o se acaba) y el flujo no debe cambiar con ella. */
-  const [sig] = useState(sigInicial)
-  const [paso, setPaso] = useState('ubicacion')
-  const [pos, setPos] = useState(null)
-  const [score, setScore] = useState(null)
-  const [hecha, setHecha] = useState(null)
-  const [lejos, setLejos] = useState(false)
-  useEffect(() => {
-    if (paso !== 'ubicacion') return
-    /* En la maqueta, un punto dentro de la distancia de Parámetros › Generales (o lejos, si se pide). */
-    const tm = setTimeout(() => setPos({ distancia: lejos ? radio + 590 : Math.max(1, Math.round(radio * (0.2 + Math.random() * 0.6))) }), PASO_MS)
-    return () => clearTimeout(tm)
-  }, [paso, lejos, radio])
-  const fuera = !!pos && pos.distancia > radio
-  useEffect(() => {
-    if (paso !== 'rostro') return
-    let siguiente
-    const tm = setTimeout(() => {
-      setScore(+(0.86 + Math.random() * 0.1).toFixed(2))
-      siguiente = setTimeout(() => { setHecha(onMarcar()); setPaso('listo') }, 700)
-    }, PASO_MS + 900)
-    return () => { clearTimeout(tm); clearTimeout(siguiente) }
-  }, [paso]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (!sig) onCerrar() }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  if (!sig) return null
-  const pasos = ['ubicacion', 'rostro', 'listo']
-  const idx = paso === 'listo' ? 3 : pasos.indexOf(paso)
-  const Icono = sig.tipo === 'entrada' ? LogIn : LogOut
-  const lugar = yo.sucursalNombre || 'su lugar'
-  const ceja = sig.boton.replace(/^Marcar /, '').toUpperCase()
-  const enc = paso === 'ubicacion' ? (fuera ? { titulo: 'Está fuera de su lugar', sub: `A ${pos.distancia} m de ${lugar} · se puede hasta ${radio} m` } : pos ? { titulo: 'Está en su lugar', sub: `${lugar} · a ${pos.distancia} m` } : { titulo: 'Buscando su ubicación', sub: `${lugar} · hasta ${radio} m` })
-    : paso === 'rostro' ? (score != null ? { titulo: 'Es usted', sub: 'Rostro verificado' } : { titulo: 'Mire la cámara', sub: 'Un segundo, quédese quieto · sin lentes oscuros ni gorra' }) : null
-  const tarde = hecha != null && sig.tipo === 'entrada' ? minDe(hecha) - minDe(sig.jornada.ini) : null
-  const despedida = sig.i === 0 ? { titulo: '¡Que tenga un gran día! ☀️', sub: 'Su entrada ya quedó guardada.' }
-    : sig.tipo === 'salida' && sig.i < 3 && sig.jn === 0 ? { titulo: '¡Buen provecho! 🍽️', sub: 'Lo esperamos a su vuelta.' }
-      : sig.tipo === 'entrada' ? { titulo: '¡Qué bueno verlo de vuelta! 💪', sub: 'Seguimos con su jornada.' }
-        : { titulo: '¡Buen trabajo hoy! 🌙', sub: 'Descanse, nos vemos en su próxima jornada.' }
-  return (
-    <div className="at-flujo claro" role="dialog" aria-modal="true" aria-label={sig.boton}>
-      <button type="button" className="at-flujo-cerrar" onClick={onCerrar} aria-label="Cerrar"><X size="1.1em" /></button>
-      {enc && (
-        <div className="at-flujo-enc">
-          <span className="at-flujo-ceja"><Icono size="1.1em" /> {ceja} · {Math.min(idx + 1, 2)} DE 2</span>
-          <h2>{enc.titulo}</h2>
-          {enc.sub && <p>{enc.sub}</p>}
-        </div>
-      )}
-      <div className={`at-flujo-cuerpo${paso === 'listo' ? ' fin' : ''}`}>
-        {paso === 'ubicacion' && (
-          <>
-            <div className="at-flujo-centro"><MapaBusqueda buscando={!pos} dentro={pos ? pos.distancia <= radio : null} /></div>
-            {fuera ? (
-              <div style={{ width: '100%' }}>
-                <button type="button" className="at-flujo-btn" onClick={() => { setLejos(false); setPos(null) }}><RotateCcw size="1em" style={{ verticalAlign: '-.15em' }} /> Volver a intentar</button>
-                <button type="button" className="at-flujo-btn sec" onClick={onCerrar}>Cancelar</button>
-              </div>
-            ) : !pos ? (
-              <button type="button" onClick={() => setLejos(true)} style={{ border: 'none', background: 'none', color: '#9AABBB', font: 'inherit', fontSize: '.7em', cursor: 'pointer', textDecoration: 'underline' }}>
-                <Navigation size="1em" style={{ verticalAlign: '-.15em' }} /> Demo: probar desde lejos
-              </button>
-            ) : (
-              <div className="at-flujo-decide">
-                <button type="button" className="at-flujo-btn verde" onClick={() => setPaso('rostro')} autoFocus><ScanFace size="1.2em" /> Escanear rostro</button>
-                <button type="button" className="at-flujo-btn texto" onClick={onCerrar}>Ahora no, cancelar</button>
-              </div>
-            )}
-          </>
-        )}
-        {paso === 'rostro' && (
-          <>
-            <div className="at-flujo-centro"><Camara persona={yo} listo={score != null} /></div>
-            <Globo titulo={score != null ? '¡Es usted! 🙌' : `Sonría, ${yo.name.split(' ')[0]} 😄`} sub={score != null ? 'Guardando su marca…' : 'Quédese quieto un segundo.'} />
-            <div className="at-flujo-pie doble">
-              <span><Check size="1.15em" strokeWidth={3} /> Ubicación</span>
-              <span className={score != null ? '' : 'ahora'}><ScanFace size="1.15em" /> {score != null ? 'Rostro reconocido' : 'Reconociendo…'}</span>
-            </div>
-          </>
-        )}
-        {paso === 'listo' && hecha != null && (
-          <>
-            <span className="at-flujo-ok"><Check size="2.6em" strokeWidth={3} /></span>
-            <h2 className="at-flujo-tit" style={{ marginTop: '.4em' }}>{sig.tipo === 'entrada' ? 'Entrada registrada' : 'Salida registrada'}</h2>
-            <div className="at-flujo-hora">{hhmm(hecha)}</div>
-            <Globo {...despedida} />
-            {tarde != null && (
-              <div className="at-flujo-resumen">
-                <div><span><Clock size="1.15em" /> Llegada</span><b className={tarde > 0 ? 'tarde' : ''}>{tarde <= 0 ? `${duracion(-tarde)} antes` : `${duracion(tarde)} tarde`}</b></div>
-              </div>
-            )}
-            <button type="button" className="at-flujo-btn" onClick={onCerrar} style={{ marginTop: '.4em' }}>Listo</button>
-          </>
-        )}
-      </div>
-    </div>
-  )
+  const [{ sig, d }] = useState({ sig: sigInicial, d: dInicial })
+  useEffect(() => { if (!sig) props.onCerrar() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  return sig ? <TerminalPro {...props} sig={sig} d={d} /> : null
 }
-function Globo({ titulo, sub }) {
-  return (
-    <div className="at-globo">
-      <img src={viaSaludando} alt="" />
-      <div className="at-globo-txt"><b>{titulo}</b>{sub && <span>{sub}</span>}</div>
-    </div>
-  )
-}
-function MapaBusqueda({ buscando, dentro }) {
-  return (
-    <div className={`at-mapa${dentro === false ? ' fuera' : ''}`} aria-hidden="true">
-      <svg viewBox="0 0 100 100" className="at-mapa-calles"><path d="M-5 32 L105 50 M28 -5 L40 105 M70 -5 L62 105 M-5 78 L105 84" /></svg>
-      <span className="at-mapa-zona" />
-      {buscando && <span className="at-mapa-haz" />}
-      {buscando ? <span className="at-mapa-centro" /> : <span className={`at-mapa-punto${dentro === false ? ' fuera' : ''}`} />}
-    </div>
-  )
-}
-function Camara({ persona, listo }) {
-  const video = useRef(null)
-  const [vivo, setVivo] = useState(false)
-  useEffect(() => {
-    let flujo
-    navigator.mediaDevices?.getUserMedia?.({ video: { facingMode: 'user' }, audio: false })
-      .then(s => { flujo = s; if (video.current) { video.current.srcObject = s; setVivo(true) } })
-      .catch(() => setVivo(false))
-    return () => flujo?.getTracks().forEach(tr => tr.stop())
-  }, [])
-  const foto = fotoDe(persona) || avatarUrl(persona.name, 240)
-  return (
-    <div className={`at-ovalo${listo ? ' ok' : ''}`}>
-      <video ref={video} autoPlay playsInline muted style={{ display: vivo ? 'block' : 'none' }} />
-      {!vivo && (foto ? <img src={foto} alt="" /> : <div className="ini" style={{ background: persona.color }}>{persona.initials}</div>)}
-      {!listo && <><span className="at-ovalo-malla" /><span className="at-ovalo-linea" /></>}
-    </div>
-  )
-}
-
 
 /* ── «HOY» DEL INICIO, EN PRO ── la misma franja navy de InicioPhone (HoyCompacto), con el botón de la
-   marca que sigue (A1). Un toque abre «Va a marcar…»; al confirmar, Mi asistencia empieza el escaneo. */
-export function HoyCompactoPro({ onMarcar }) {
+   marca que sigue (A1). Un toque abre la terminal en reposo (TerminalPro.jsx). */
+/* `linea`: la línea de estado del rostro (LineaAviso del Inicio), que al tocarla abre la terminal. */
+export function HoyCompactoPro({ onMarcar, linea }) {
   const pro = useProColaborador()
+  const rostro = useRostroPro()
   const t = useHora()
-  const [pedido, setPedido] = useState(false)
-  if (!pro?.yo) return null
+  if (!pro) return null
+  /* Sin ficha se dice: un Inicio sin la franja parecía que faltaba la asistencia. */
+  if (!pro.yo) return <div style={{ ...TARJETA, marginBottom: 12, fontSize: 8, color: 'var(--in-mute)', lineHeight: 1.5 }}><b style={{ display: 'block', fontSize: 9.4, fontWeight: 600, color: 'var(--in-texto)' }}>Todavía no puede marcar</b>Su usuario no tiene ficha de colaborador. Pida a RR.HH. que la cree.</div>
   const { ap, yo } = pro
   const hoy = hoyPro()
   const d = diaDe(ap, yo, hoy)
-  const sig = siguienteDe(d)
-  const marco = document.getElementById('marco-telefono')
+  const bloqueado = rostro.bloquea
+  const sig = bloqueado ? null : siguienteDe(d)
   const dia = `${DIAS_LARGOS[diaSemana(hoy)]} ${+hoy.slice(8)} ${MESES[+hoy.slice(5, 7) - 1].slice(0, 3)}`
   const turno = d.js.length ? `Turno ${d.js.map(j => `${hhmm(j.ini)}–${hhmm(j.fin)}`).join(' · ')}` : d.prog.libre ? 'Hoy es su día libre' : 'Sin jornada hoy'
   const fin = d.total > 0 && d.k >= d.total
   const ultima = d.marcas[d.marcas.length - 1]
   const detalle = d.libreJust ? `${d.libreJust} · no marca` : fin ? `Salió ${hhmm(ultima)} · ${duracion(d.trabajado)}`
-    : !d.marcas.length ? 'Sin marcar' : sig?.tipo === 'entrada' ? `Almuerzo · vuelve a las ${hhmm(sig.jornada.ini)}` : `Entró ${hhmm(ultima)} · ${duracion(d.trabajado)}`
+    : bloqueado && !d.marcas.length ? 'Todavía no puede marcar' : !d.marcas.length ? d.remoto ? 'Hoy trabaja desde casa' : 'Sin marcar' : sig?.tipo === 'entrada' && !bloqueado ? `Almuerzo · vuelve a las ${hhmm(sig.jornada.ini)}` : `Entró ${hhmm(ultima)} · ${duracion(d.trabajado)}`
   const enTurno = sig?.tipo === 'salida'
   return (
+    <>
     <div style={{ position: 'relative', overflow: 'hidden', background: 'var(--in-banda)', color: '#fff', borderRadius: 18, padding: '11px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10, boxShadow: '0 10px 22px -14px rgba(12,45,64,.6)' }}>
       <span aria-hidden="true" style={{ position: 'absolute', right: -40, top: -50, width: 130, height: 130, borderRadius: '50%', background: 'rgba(0,224,145,.08)' }} />
       <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1, position: 'relative' }}>
@@ -567,7 +418,7 @@ export function HoyCompactoPro({ onMarcar }) {
         </span>
       </span>
       {sig ? (
-        <button type="button" onClick={() => setPedido(true)} style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0, border: 'none', cursor: 'pointer', background: '#00E091', color: NAVY, borderRadius: 99, padding: '7px 11px', fontFamily: 'inherit', fontSize: 8.6, fontWeight: 600, whiteSpace: 'nowrap', maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        <button type="button" onClick={() => onMarcar(sig.tipo)} style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0, border: 'none', cursor: 'pointer', background: '#00E091', color: NAVY, borderRadius: 99, padding: '7px 11px', fontFamily: 'inherit', fontSize: 8.6, fontWeight: 600, whiteSpace: 'nowrap', maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis' }}>
           <ScanFace size={12} /> {sig.boton.replace(/^Marcar /, '').replace(/^./, c => c.toUpperCase())}
         </button>
       ) : fin && (
@@ -575,10 +426,8 @@ export function HoyCompactoPro({ onMarcar }) {
           <Check size={11} strokeWidth={2.4} /> Listo por hoy
         </button>
       )}
-      {pedido && sig && createPortal(
-        <div style={{ position: marco ? 'absolute' : 'fixed', inset: 0, zIndex: marco ? 40 : 300, fontSize: marco ? 9.4 : 15 }}>
-          <ConfirmarPro sig={sig} d={d} yo={yo} onCancelar={() => setPedido(false)} onConfirmar={() => { setPedido(false); onMarcar(sig.tipo) }} />
-        </div>, marco || document.body)}
     </div>
+    {linea?.(sig ? () => onMarcar(sig.tipo) : null)}
+    </>
   )
 }

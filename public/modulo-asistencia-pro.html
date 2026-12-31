@@ -1125,6 +1125,8 @@ td.rg{color:var(--tinta-3);font-weight:700}
     <li><a href="#BR-ASP-038">038 · Cuánto se descuenta por los atrasos del mes</a></li>
     <li><a href="#BR-ASP-029">029 · El botón es la marca que sigue</a></li>
     <li><a href="#BR-ASP-030">030 · Lo del colaborador sigue al módulo elegido</a></li>
+    <li><a href="#BR-ASP-039">039 · El trabajo remoto se marca</a></li>
+    <li><a href="#BR-ASP-040">040 · Un rostro por colaborador, y RR.HH. lo confirm…</a></li>
   </ul>
 </div>
 <div class="rail-s" data-sec="s5">
@@ -1327,7 +1329,7 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <h3 id="p1-6">1.6 Alcance y límites</h3>
 <ul>
 <li>Entra: la cadena completa de configurar a liquidar, la marcación desde la app y las solicitudes del colaborador.</li>
-<li>No entra todavía: la importación automática del resumen a Remuneración (hoy se baja como archivo), la aprobación por el líder desde su propia vista, el trabajo remoto y las horas extra para el equipo (son del módulo Asistencia).</li>
+<li>No entra todavía: la importación automática del resumen a Remuneración (hoy se baja como archivo).</li>
 </ul>
   </section>
 
@@ -1344,7 +1346,7 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <h3 id="p2-2">2.2 Organización</h3>
 <p>Las regionales y sus sucursales salen de Organización › Estructura física. Mientras la empresa no las cargue, se usan las tres de la demo (Oriente, Occidente y Valles) y cada sucursal cae en la suya por su ciudad.</p>
 <h3 id="p2-3">2.3 Mi espacio y la app del colaborador</h3>
-<p>Con Pro elegida, el Inicio, Mi asistencia, «¿Qué necesita?» y Mis solicitudes del colaborador usan Pro. Las marcas de la app llegan con origen «App» y las solicitudes, a «Por aprobar».</p>
+<p>Con Pro elegida, el Inicio, Mi asistencia, «¿Qué necesita?» y Mis solicitudes del colaborador usan Pro. Las marcas de la app llegan con origen «App» y las solicitudes, a «Por aprobar». El <strong>rostro</strong> es del colaborador, no del módulo: se registra una vez y vale en Asistencia y en Asistencia Pro.</p>
 <h3 id="p2-4">2.4 Configuración › Módulos</h3>
 <p>Decide qué módulo de asistencia usa la empresa. Pide confirmación antes de cambiar y avisa que no se borra nada.</p>
 <h3 id="p2-5">2.5 Remuneración</h3>
@@ -1435,7 +1437,7 @@ td.rg{color:var(--tinta-3);font-weight:700}
 </tbody>
 </table></div>
 <h3 id="p3-5">3.5 Marcaciones</h3>
-<p>Una sola lista con lo que llega por los cuatro caminos, con filtros de búsqueda, regional, origen, estado y fechas (de fábrica, la última semana hasta hoy). Cada marcación dice colaborador, sucursal, día, hora al segundo, tipo, origen, marcador y estado. Se puede <strong>registrar a mano</strong>, <strong>importar un Excel</strong> (revisa fila por fila antes de importar), <strong>anular</strong> con motivo y <strong>restaurar</strong>. Los equipos se llevan aparte, en <strong>Ajustes › Puntos de marcación</strong>: cada sucursal trae su biométrico y cada regional su marcador virtual. RR.HH. suma otros biométricos con «Nuevo biométrico» (nombre, código del equipo, regional, sucursal, cuántos días puede tardar en enviar y si se toman en cuenta sus marcaciones). Tocar uno solo lo muestra; no se borra ninguno, se <strong>desactiva</strong>. El virtual solo se activa o desactiva.</p>
+<p>Una sola lista con lo que llega por los cuatro caminos, con filtros de búsqueda, regional, origen, estado y fechas (de fábrica, la última semana hasta hoy). Cada marcación dice colaborador, sucursal, día, hora al segundo, tipo, origen, marcador y estado. Se puede <strong>registrar a mano</strong>, <strong>importar un Excel</strong> (revisa fila por fila antes de importar), <strong>anular</strong> con motivo y <strong>restaurar</strong>. Los equipos se llevan aparte, en <strong>Ajustes › Puntos de marcación</strong>: cada sucursal trae su biométrico y cada regional su marcador virtual. RR.HH. suma otros biométricos con «Nuevo biométrico» (nombre, código del equipo, regional, sucursal, cuántos días puede tardar en enviar y si se toman en cuenta sus marcaciones). Tocar uno solo lo muestra; no se borra ninguno, se <strong>desactiva</strong>. El virtual solo se activa o desactiva. En la pestaña <strong>Ubicación de las sucursales</strong> se pone el punto de cada una en el mapa: desde ahí se mide la distancia al marcar con el celular o la web. Una sucursal sin punto no se comprueba. En cada marca de la app, <strong>Ver dónde marcó</strong> muestra el mapa con la sucursal y la persona.</p>
 <div class="tbl"><table>
 <thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
 <tbody>
@@ -1447,6 +1449,14 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <tr><td class="id" id="RF-ASP-112">RF‑ASP‑112</td><td>Registrar y editar un biométrico, con un código de equipo que no se repite</td><td>Oblig.</td><td>Dos biométricos en una misma sucursal</td></tr>
 <tr><td class="id" id="RF-ASP-113">RF‑ASP‑113</td><td>Desactivar y activar un marcador, con confirmación; lo ya marcado se conserva</td><td>Oblig.</td><td>Sin el virtual, el colaborador ve «Hoy no puede marcar desde aquí»</td></tr>
 <tr><td class="id" id="RF-ASP-114">RF‑ASP‑114</td><td>Un marcador que no se toma en cuenta se ve en la lista, pero no entra en el cálculo; al procesar, avisar de eso y de los días en que todavía pueden llegar marcaciones</td><td>Import.</td><td>Los períodos cerrados no cambian</td></tr>
+</tbody>
+</table></div>
+<p><strong>Rostros</strong> (menú Marcaciones › Rostros) dice quién registró su rostro y cuáles esperan que RR.HH. los revise, primero esos. Se abre la foto de su ficha al lado de las tres tomas para <strong>aprobar</strong> o <strong>rechazar</strong> con motivo, y se puede pedir que alguien lo registre de nuevo. En <strong>Reglas</strong>: el parecido mínimo y qué pasa al registrar un rostro (queda activo, RR.HH. lo revisa y puede marcar, o RR.HH. lo revisa y espera).</p>
+<div class="tbl"><table>
+<thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
+<tbody>
+<tr><td class="id" id="RF-ASP-140">RF‑ASP‑140</td><td>Ver, aprobar y rechazar el rostro de cada colaborador desde Asistencia Pro</td><td>Oblig.</td><td>El menú dice cuántos esperan</td></tr>
+<tr><td class="id" id="RF-ASP-141">RF‑ASP‑141</td><td>La marca hecha con un rostro en revisión dice «Por confirmar» y cuenta; si se rechaza porque no es la persona, «Por revisar»</td><td>Oblig.</td><td>RR.HH. la anula o dice «Sí era la persona»</td></tr>
 </tbody>
 </table></div>
 <h3 id="p3-6">3.6 Por aprobar</h3>
@@ -1652,7 +1662,7 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <tr><td class="id" id="RF-ASP-092">RF‑ASP‑092</td><td>El tiempo trabajado sale de las marcaciones o del horario, y suma o no las vacaciones y permisos con goce</td><td>Oblig.</td><td>Vacación de un día de 8 h: 8 h, o 0 apagado</td></tr>
 <tr><td class="id" id="RF-ASP-093">RF‑ASP‑093</td><td>Un horario que pasa el tope semanal avisa al crearlo y al asignarlo, según el sexo de la ficha</td><td>Import.</td><td>48 h: avisa solo para mujeres. Sin sexo en la ficha, no avisa</td></tr>
 <tr><td class="id" id="RF-ASP-094">RF‑ASP‑094</td><td>Cerrar antes del plazo de revisión avisa y deja cerrar</td><td>Import.</td><td>Procesado hoy, plazo 1 día: avisa hasta mañana</td></tr>
-<tr><td class="id" id="RF-ASP-095">RF‑ASP‑095</td><td>El marcador del celular y la web no deja marcar más lejos que la distancia de Parámetros</td><td>Oblig.</td><td>50 m: a 640 m dice «Está fuera de su lugar»</td></tr>
+<tr><td class="id" id="RF-ASP-095">RF‑ASP‑095</td><td>El marcador del celular y la web no deja marcar más lejos que la distancia de Parámetros</td><td>Oblig.</td><td>100 m de fábrica: a 640 m dice «Está fuera de su lugar»</td></tr>
 <tr><td class="id" id="RF-ASP-096">RF‑ASP‑096</td><td>El valor del día de falta se lee de Remuneración</td><td>Oblig.</td><td>—</td></tr>
 <tr><td class="id" id="RF-ASP-097">RF‑ASP‑097</td><td>Con «Limitar cuándo se piden» prendido, el colaborador pide permisos dentro del plazo</td><td>Oblig.</td><td>Anticipación 2: ni hoy ni mañana. Las licencias, sin anticipación y hasta 7 días después</td></tr>
 <tr><td class="id" id="RF-ASP-098">RF‑ASP‑098</td><td>RR.HH. puede registrar un permiso fuera de plazo, con un aviso</td><td>Import.</td><td>La confirmación dice «está fuera de plazo»</td></tr>
@@ -1689,10 +1699,22 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <p class="rol-d">Con Asistencia Pro elegida, lo que el colaborador ve en Mi espacio —teléfono y web— usa Pro. Las pantallas son las de siempre, copiadas y conectadas a Pro; lo nuevo es lo que Pro trae.</p>
 
 <h3 id="p3-17">3.17 Marcar</h3>
-<p>En el Inicio, la franja «Hoy» con el turno (una o dos jornadas) y un botón con <strong>la marca que sigue</strong>: «Entrada», «Salida de la mañana», «Entrada de la tarde», «Salida». En Mi asistencia, la tarjeta de hoy con una etiqueta del momento («Mañana · 08:00 a 12:00», «Almuerzo · vuelve a las 13:00», «Día completo»), el reloj y el mismo botón. Un toque abre «Va a marcar…» con la hora, si llega a tiempo o tarde y dónde; después, ubicación, rostro y listo.</p>
+<p>En el Inicio, la franja «Hoy» con el turno (una o dos jornadas) y un botón con <strong>la marca que sigue</strong>: «Entrada», «Salida de la mañana», «Entrada de la tarde», «Salida». En Mi asistencia, la tarjeta de hoy con una etiqueta del momento («Mañana · 08:00 a 12:00», «Almuerzo · vuelve a las 13:00», «Día completo»), el reloj y el mismo botón. Un toque abre <strong>la terminal</strong>, que se ve como el biométrico de la pared, <strong>en reposo</strong>, con la cámara apagada, y primero busca su ubicación con un <strong>radar</strong> que late. Después muestra el círculo de su sucursal y, con un punto azul, dónde está la persona: «Está en su lugar · a 20 m», y si llega a tiempo o tarde. Lejos, sin permiso o sin ubicación no se puede marcar, y dice qué hacer. Si el equipo no da una ubicación exacta (pasa en muchas computadoras), puede marcar y RR.HH. la revisa. En un día remoto vale cualquier lugar. Recién al tocar «Marcar entrada» se enciende la cámara: el colaborador decide cuándo.</p>
+<ul>
+<li><strong>Lee</strong> (luz azul): «Leyendo… Quédese quieto un segundo». Con la «×» cancela y no se marca nada.</li>
+<li><strong>Reconoce</strong> (verde): qué se registró, la hora en grande, la despedida con su nombre y, abajo, su turno y cómo le fue («5 min antes», «12 min tarde», «Completa»); después «Listo». Todo en el mismo equipo: no hay otra pantalla después.</li>
+<li><strong>No reconoce</strong> (rojo): «Busque más luz y pruebe otra vez», con «Intentar otra vez». No se marca nada.</li>
+<li><strong>Fuera de su lugar:</strong> dice a cuántos metros está y no deja marcar.</li>
+</ul>
+<ul>
+<li><strong>La primera vez</strong>, en el mismo equipo: dice «Primero registraremos su rostro. Es solo esta vez. Se toma tres fotos y después marca su entrada»; acepta el uso de su rostro, se acomoda con calma y toca «Tomar foto» en cada una (derecha, izquierda y frente). Al final ve las tres y elige «Usar estas fotos» o «Tomarlas de nuevo»; después vuelve al reposo para marcar. Nada se toma por tiempo.</li>
+</ul>
+<p>En la web el equipo se ve acostado, con la cámara a la izquierda.</p>
 <div class="tbl"><table>
 <thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
 <tbody>
+<tr><td class="id" id="RF-ASP-142">RF‑ASP‑142</td><td>La primera vez, antes de marcar: consentimiento y tres tomas del rostro, dentro de la misma terminal; después sigue con su marca</td><td>Oblig.</td><td>«Primero registraremos su rostro»</td></tr>
+<tr><td class="id" id="RF-ASP-143">RF‑ASP‑143</td><td>Un día de trabajo remoto aprobado se marca desde cualquier lugar, con el rostro</td><td>Oblig.</td><td>«Hoy trabaja en remoto»</td></tr>
 <tr><td class="id" id="RF-ASP-054">RF‑ASP‑054</td><td>El botón nombra la marca que sigue según las jornadas del día</td><td>Oblig.</td><td>Con dos jornadas y dos marcas: «Entrada de la tarde»</td></tr>
 </tbody>
 </table></div>
@@ -1707,10 +1729,24 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <h3 id="p3-19">3.19 Pedir</h3>
 <p>Desde el «+» de Mi asistencia y desde «¿Qué necesita?»: horas extra, cambio de horario, trabajo por compensar (con su saldo) y corregir una marcación; vacación y permiso con las pantallas de siempre. Lo pedido aparece en Mis solicitudes con su estado y se puede cancelar mientras está pendiente.</p>
 <p><strong>Horas extra</strong> tiene dos opciones: <strong>Me voy a quedar</strong> (hoy o después, con desde y hasta) y <strong>Ya las trabajé</strong> (su jefe se lo pidió y no se cargó antes): elige el día, ve «Su salida era 17:30 · marcó 18:45» y «Serían 1 h 15 min»; las horas salen de su marca. Se puede mientras el mes no esté cerrado. Si el jefe le <strong>propone</strong> horas extra, se abre «Juan le propone horas extra» con el día y el horario, y «No puedo» o «Acepto».</p>
+<p><strong>Trabajo remoto</strong>: elige los días y el motivo es opcional. Es un permiso «Trabajo asignado fuera de la oficina» que no justifica el día: solo quita la revisión del lugar.</p>
+<p><strong>Por aprobar</strong> (solo quien tiene gente a cargo): en Zona HR y en Mis solicitudes, lo que pidió su equipo, primero lo que más espera. Cada una dice qué pasa si la aprueba.</p>
 <p><strong>Una línea de horas extra en el Inicio</strong> (como mucho una): primero «Juan le propone horas extra el 17 de diciembre · Ver»; si no hay, «Ayer marcó su salida a las 18:45. Si fueron horas extra, pídalas antes del cierre · Pedirlas» (15 minutos o más después de su salida, sin nada pedido para ese día).</p>
 <div class="tbl"><table>
 <thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
 <tbody>
+<tr><td class="id" id="RF-ASP-144">RF‑ASP‑144</td><td>Pedir trabajo remoto, por días sueltos o seguidos</td><td>Oblig.</td><td>Dos días sueltos: dos solicitudes</td></tr>
+<tr><td class="id" id="RF-ASP-145">RF‑ASP‑145</td><td>El jefe aprueba o rechaza lo de su equipo desde su celular o su web</td><td>Oblig.</td><td>Rechazar pide motivo; solo ve lo que le toca según Parámetros › Solicitudes</td></tr>
+<tr><td class="id" id="RF-ASP-146">RF‑ASP‑146</td><td>El jefe propone horas extra a varias personas de su equipo a la vez</td><td>Oblig.</td><td>Una propuesta por persona; cada una acepta o no</td></tr>
+<tr><td class="id" id="RF-ASP-147">RF‑ASP‑147</td><td>El saldo de vacaciones es el mismo en el Inicio, el formulario y Zona HR, y no se puede pedir un día ya pedido</td><td>Oblig.</td><td>El día sale marcado y no se deja elegir</td></tr>
+<tr><td class="id" id="RF-ASP-148">RF‑ASP‑148</td><td>La cámara no se enciende hasta que el colaborador toca «Marcar…»</td><td>Oblig.</td><td>Abrir la terminal no pide permiso de cámara; cancelar no marca</td></tr>
+<tr><td class="id" id="RF-ASP-149">RF‑ASP‑149</td><td>Si no lo reconoce, no se marca y puede intentar otra vez</td><td>Oblig.</td><td>«No reconocido» en rojo, con «Intentar otra vez»</td></tr>
+<tr><td class="id" id="RF-ASP-150">RF‑ASP‑150</td><td>Las fotos del registro las toma el colaborador, una por una, y las revisa antes de enviarlas</td><td>Oblig.</td><td>Sin tocar «Tomar foto» no se toma ninguna</td></tr>
+<tr><td class="id" id="RF-ASP-151">RF‑ASP‑151</td><td>Antes de marcar con el celular o la web se busca la ubicación real y se dice el resultado</td><td>Oblig.</td><td>Radar; «Está en su lugar · Sucursal Sopocachi · a 33 m»</td></tr>
+<tr><td class="id" id="RF-ASP-152">RF‑ASP‑152</td><td>Si el equipo no da una ubicación exacta, se puede marcar y la marca queda «Por revisar»</td><td>Oblig.</td><td>Computadora con error de 3 km: marca, y RR.HH. dice «Sí estaba en su lugar» o la anula</td></tr>
+<tr><td class="id" id="RF-ASP-153">RF‑ASP‑153</td><td>Cada marca de la app guarda desde dónde se hizo</td><td>Oblig.</td><td>«Ver dónde marcó»: mapa, distancia y margen de error</td></tr>
+<tr><td class="id" id="RF-ASP-154">RF‑ASP‑154</td><td>RR.HH. pone el punto de cada sucursal en el mapa</td><td>Oblig.</td><td>Puntos de marcación › Ubicación de las sucursales</td></tr>
+<tr><td class="id" id="RF-ASP-155">RF‑ASP‑155</td><td>Al revisar un rostro se ven las tres fotos que se tomó la persona, y se borran al decidir</td><td>Oblig.</td><td>Aprobar o rechazar las borra</td></tr>
 <tr><td class="id" id="RF-ASP-056">RF‑ASP‑056</td><td>Corregir una marcación es un permiso «Olvido de marcación»</td><td>Oblig.</td><td>—</td></tr>
 <tr><td class="id" id="RF-ASP-057">RF‑ASP‑057</td><td>El permiso suma «Compensación de horas» con el saldo</td><td>Oblig.</td><td>—</td></tr>
 <tr><td class="id" id="RF-ASP-058">RF‑ASP‑058</td><td>Mis solicitudes muestra lo pedido en Pro y deja cancelar lo pendiente</td><td>Oblig.</td><td>—</td></tr>
@@ -2881,7 +2917,66 @@ td.rg{color:var(--tinta-3);font-weight:700}
 </div>
 <h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
 <ul class="br-cond">
-<li>Con Pro, «¿Qué necesita?» no ofrece trabajo remoto ni horas extra para el equipo.</li>
+<li>«Horas extra para mi equipo» y «Por aprobar» solo los ve quien lidera un área.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.39</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-039</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-039">El trabajo remoto se marca</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-039</dd></div>
+<div><dt>Grupo</dt><dd>Marcar y pedir</dd></div>
+<div><dt>Qué gobierna</dt><dd>App del colaborador y motor</dd></div>
+<div><dt>Antes</dt><dd>Nueva · en SALAR, el motivo «Trabajo asignado fuera de la oficina»</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Un día remoto aprobado es un día de trabajo: el colaborador marca con su rostro desde donde esté y la jornada se calcula como cualquiera (atrasos, horas extra, faltas). Solo cambia que no se exige estar cerca de su sucursal; su ubicación queda como registro.</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>No marcó</div><ul><li><b>Dado que</b>Carlos tiene aprobado trabajo remoto el miércoles</li><li><b>Cuando</b>ese día no marca</li><li><b>Entonces</b>cuenta como falta</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>El mismo motivo, pedido como permiso común, sí justifica el día y no se marca.</li>
+</ul>
+<h4 class="br-h"><em>4</em>Trazabilidad</h4>
+<dl class="br-traza">
+
+</dl>
+</div>
+</li>
+<li class="br">
+<span class="br-n">4.40</span>
+<div>
+<div class="br-cab"><span class="br-id">BR-ASP-040</span><span class="br-estado">Borrador</span></div>
+<h3 id="BR-ASP-040">Un rostro por colaborador, y RR.HH. lo confirma</h3>
+<h4 class="br-h"><em>1</em>Información básica</h4>
+<dl class="br-meta">
+<div><dt>Código</dt><dd>BR-ASP-040</dd></div>
+<div><dt>Grupo</dt><dd>Marcar y pedir</dd></div>
+<div><dt>Qué gobierna</dt><dd>Registro del rostro</dd></div>
+<div><dt>Antes</dt><dd>Nueva · en SALAR el marcador virtual solo revisa la ubicación</dd></div>
+<div><dt>Estado</dt><dd>Borrador</dd></div>
+</dl>
+<p class="br-dg-t">Descripción general</p>
+<p>Sin rostro registrado no se marca desde el celular ni la web. Si la empresa eligió que RR.HH. lo revise, las marcas quedan «Por confirmar» hasta que decida, o el colaborador espera sin marcar. Aprobar deja esas marcas normales. Rechazar borra el rostro; si fue porque no es la persona, sus marcas pasan a «Por revisar».</p>
+<h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
+<div class="escenarios">
+<div class="esc ok"><div class="esc-t"><i></i>No era la persona</div><ul><li><b>Dado que</b>Carlos marcó con un rostro en revisión</li><li><b>Cuando</b>RR.HH. lo rechaza con «No es la persona de la ficha»</li><li><b>Entonces</b>su marca dice «Por revisar» y Carlos registra su rostro de nuevo antes de volver a marcar</li></ul></div>
+</div>
+<h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
+<ul class="br-cond">
+<li>«Por confirmar» y «Por revisar» cuentan en el cálculo hasta que RR.HH. las anule.</li>
+<li>Con el marcador virtual de su regional desactivado, el rostro no se pide.</li>
 </ul>
 <h4 class="br-h"><em>4</em>Trazabilidad</h4>
 <dl class="br-traza">
@@ -2950,7 +3045,6 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <thead><tr><th>Tema</th><th>Qué falta</th></tr></thead>
 <tbody>
 <tr><td>Remuneración</td><td>Que la planilla lea sola el resumen del período cerrado</td></tr>
-<tr><td>El líder</td><td>Aprobar las solicitudes de su equipo desde su vista</td></tr>
 <tr><td>Avisos</td><td>El recordatorio al aprobador a los 3 días y el aviso al colaborador cuando se decide</td></tr>
 <tr><td>Motivos</td><td>Un motivo propio para «Trámite personal» y «Asunto familiar» del teléfono</td></tr>
 </tbody>
@@ -2985,7 +3079,7 @@ td.rg{color:var(--tinta-3);font-weight:700}
 
 <h3 id="p7-3">7.3 Un día partido</h3>
 <ol>
-<li>Inicio › «Entrada» › «Va a marcar su entrada» › Escanear rostro › Listo.</li>
+<li>Inicio › «Entrada» › la terminal busca su ubicación › «Está en su lugar» › Marcar entrada › Listo.</li>
 <li>A mediodía, «Salida de la mañana»; la etiqueta dice «Almuerzo · vuelve a las 13:00».</li>
 <li>«Entrada de la tarde» y, al final, «Salida»: «Día completo».</li>
 </ol>
@@ -3029,6 +3123,7 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <tr><td class="id" id="W-ASP-16">W‑ASP‑16</td><td>Parámetros</td><td>/asistencia-pro/parametros</td></tr>
 <tr><td class="id" id="W-ASP-17">W‑ASP‑17</td><td>Períodos y feriados</td><td>/asistencia-pro/calendario</td></tr>
 <tr><td class="id" id="W-ASP-25">W‑ASP‑25</td><td>Puntos de marcación</td><td>/asistencia-pro/marcadores</td></tr>
+<tr><td class="id" id="W-ASP-26">W‑ASP‑26</td><td>Rostros</td><td>/asistencia-pro/rostros</td></tr>
 <tr><td class="id" id="W-ASP-18">W‑ASP‑18</td><td>Configuración › Módulos</td><td>/configuracion/modulos</td></tr>
 </tbody>
 </table></div>
@@ -3044,6 +3139,9 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <tr><td class="id" id="W-ASP-22">W‑ASP‑22</td><td>Marcar (confirmar, ubicación, rostro, listo)</td><td>Desde Inicio o Mi asistencia</td></tr>
 <tr><td class="id" id="W-ASP-23">W‑ASP‑23</td><td>Pedir: horas extra, cambio de horario, trabajo por compensar, corregir</td><td>El «+» de Mi asistencia y «¿Qué necesita?»</td></tr>
 <tr><td class="id" id="W-ASP-24">W‑ASP‑24</td><td>Mis solicitudes</td><td>Zona HR › Mis solicitudes</td></tr>
+<tr><td class="id" id="W-ASP-27">W‑ASP‑27</td><td>Registro del rostro</td><td>La primera vez que marca</td></tr>
+<tr><td class="id" id="W-ASP-28">W‑ASP‑28</td><td>Por aprobar (jefe)</td><td>Zona HR › Por aprobar</td></tr>
+<tr><td class="id" id="W-ASP-29">W‑ASP‑29</td><td>Horas extra para mi equipo (jefe)</td><td>¿Qué necesita? y el «+» de Mi asistencia</td></tr>
 </tbody>
 </table></div>
 <div class="nota"><p>Las capturas de todas estas pantallas, con datos de la demo, están en <strong><a href="casos-asistencia-pro.html">Casos de Asistencia Pro</a></strong>.</p></div>
@@ -3085,6 +3183,8 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <tr><td class="id" id="HU-ASP-12">HU‑ASP‑12</td><td><strong>Como</strong> colaborador, <strong>quiero</strong> que el botón me diga qué marca sigue <strong>para</strong> no equivocarme en un día partido</td><td>Entrada · Salida de la mañana · Entrada de la tarde · Salida</td></tr>
 <tr><td class="id" id="HU-ASP-13">HU‑ASP‑13</td><td><strong>Como</strong> colaborador, <strong>quiero</strong> ver qué horario me toca un día que viene <strong>para</strong> organizarme</td><td>Tocar el día · Jornadas · Cambio aprobado</td></tr>
 <tr><td class="id" id="HU-ASP-14">HU‑ASP‑14</td><td><strong>Como</strong> colaborador, <strong>quiero</strong> pedir un cambio de horario o registrar horas por compensar desde el teléfono <strong>para</strong> no ir a RR.HH.</td><td>Formularios del teléfono · Saldo · Mis solicitudes</td></tr>
+<tr><td class="id" id="HU-ASP-15">HU‑ASP‑15</td><td><strong>Como</strong> jefe, <strong>quiero</strong> aprobar lo de mi equipo desde el celular <strong>para</strong> no hacerlo esperar</td><td>Por aprobar · Motivo al rechazar</td></tr>
+<tr><td class="id" id="HU-ASP-16">HU‑ASP‑16</td><td><strong>Como</strong> colaborador, <strong>quiero</strong> marcar desde casa el día que trabajo remoto <strong>para</strong> que cuente mi jornada</td><td>Rostro · Sin revisar la oficina</td></tr>
 </tbody>
 </table></div>
   </section>
@@ -3096,8 +3196,8 @@ td.rg{color:var(--tinta-3);font-weight:700}
       
     </header>
 
-<p>Las pruebas del módulo están en un documento aparte, para que QA las vaya marcando: <strong><a href="pruebas-asistencia-pro.html">Pruebas de Asistencia Pro</a></strong> (fuente: <code>pruebas-asistencia-pro.md</code>). Son <strong>140 casos</strong>: RR.HH. en la web y el colaborador en el teléfono y la web.</p>
-<p>Para desarrollo, cada situación del módulo está en fichas con capturas de la demo: <strong><a href="casos-asistencia-pro.html">Casos de Asistencia Pro</a></strong> (fuente: <code>casos-asistencia-pro.md</code>). Son <strong>28 casos</strong>, con lo que calcula el motor y dónde está en el código del prototipo.</p>
+<p>Las pruebas del módulo están en un documento aparte, para que QA las vaya marcando: <strong><a href="pruebas-asistencia-pro.html">Pruebas de Asistencia Pro</a></strong> (fuente: <code>pruebas-asistencia-pro.md</code>). Son <strong>283 casos</strong>: RR.HH. en la web y el colaborador en el teléfono y la web.</p>
+<p>Para desarrollo, cada situación del módulo está en fichas con capturas de la demo: <strong><a href="casos-asistencia-pro.html">Casos de Asistencia Pro</a></strong> (fuente: <code>casos-asistencia-pro.md</code>). Son <strong>38 casos</strong>, con lo que calcula el motor y dónde está en el código del prototipo.</p>
   </section>
 
   <section id="como-se-mantiene-este-documento">
@@ -3129,6 +3229,8 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <tr><td><strong>1.0</strong></td><td>15 dic 2026</td><td><strong>Primera versión.</strong> Asistencia Pro como módulo aparte, que se elige en Configuración › Módulos (nunca junto con Asistencia). <strong>Parte 1</strong>: parámetros, horarios con dos jornadas, grupos y asignación, programación, marcaciones por cuatro caminos, el motor verificado con los cinco casos reales del informe de SALAR, procesamiento por período y regional con CAL/EFE, cierre y reapertura. <strong>Parte 2</strong>: un solo modelo de solicitud para permisos, vacaciones, horas extra, trabajos por compensar y cambios de horario, la bandeja Por aprobar y el bloqueo por HE pendientes. <strong>Parte 3</strong>: seis reportes y el lado del colaborador (opciones A1, B1 y C1): el botón con la marca que sigue, el día que viene con lo que le toca y los pedidos nuevos desde el teléfono. 30 reglas BR‑ASP, 58 requisitos, 14 historias y 24 pantallas</td></tr>
 <tr><td><strong>1.1</strong></td><td>17 dic 2026</td><td><strong>Revisión pantalla por pantalla.</strong> <strong>Jornada</strong> pasa a ser el día y sus partes, <strong>tramos</strong> (Mañana y Tarde; nunca H1/H2); «Si falta, cuenta como: Medio día / Un día». <strong>Marca faltante</strong>: sin marcas es falta siempre; con una, «Falta una marca» para corregir, y en Parámetros «¿Se descuenta…?» con «¿Cuánto?» (se conservan las tres de SALAR); sale «Cuándo hay falta» del horario. <strong>Parámetros</strong>: un «?» con ejemplo en los 32 ajustes; quién aprueba por tipo, con «Su jefe y después RR.HH.». <strong>Horas extra como acuerdo</strong>: el jefe propone y el colaborador acepta, el colaborador pide después hasta el cierre, línea de aviso en su Inicio. <strong>Períodos y feriados</strong>: años separados con línea, meses con viñeta y solo lo que falta, feriados en una tabla con filtros y 10 por página, eliminar un feriado fijo solo un año o desde un año. <strong>En todo el módulo</strong>: filtros siempre en lista desplegable en la barra de siempre, fechas con el calendario del sistema, el «+» verde en los botones de crear y un selector para revisar el módulo por partes. <strong>Revisar asistencia</strong>: la HE potencial de un día sin horas extra pedidas se convierte en horas extra desde «Ajustar jornada». Reglas nuevas BR‑ASP‑031 a 034; requisitos RF‑ASP‑059 a 074. <strong>Marcador virtual</strong>: se quita «Días previos visibles» de SALAR; el colaborador ve todo su historial y nunca marca un día pasado.</td></tr>
 <tr><td><strong>1.2</strong></td><td>28 dic 2026</td><td><strong>Parámetros por tema.</strong> Pestañas nuevas <strong>Horas extra</strong>, <strong>Domingos</strong> y <strong>Feriados</strong>, y «Lo que pasa del tope» en Recargo nocturno. Cuánto se paga cada hora se define solo en Remuneración. <strong>El cálculo</strong>: horas extra separadas por tipo, dominical por semana, tope de noche aplicado y recargo solo dentro del horario. Sale el multiplicador único de horas extra. <strong>Valor de falta en número</strong>, como en SALAR: en el horario se escribe (0,5) y en Parámetros se ve el resultado de cada opción. Columnas nuevas en Procesamiento, Resultados y el resumen para planilla. Reglas BR‑ASP‑035 y 036; requisitos RF‑ASP‑080 a 084. <strong>Quién asume las horas extra</strong>: la empresa, un cliente o compartido entre varios, con su lista de clientes y el reporte «Por cliente» (BR‑ASP‑037; RF‑ASP‑085 a 088). <strong>Atrasos</strong>: sus ajustes ya calculan el descuento del mes; «Atraso a disminuir» sale de Resultados porque lo reemplaza la tolerancia del mes (BR‑ASP‑038; RF‑ASP‑089 a 091). <strong>Generales y Faltas</strong> ordenadas: la marcación que falta pasa a Faltas y todos los ajustes tienen efecto; salen «¿De qué sueldo sale el descuento?» y «Si hay permiso, no hay falta», que ya pasa siempre con goce (RF‑ASP‑092 a 096). <strong>Plazo para pedir permisos</strong> y <strong>aviso por muchas horas extra</strong> (RF‑ASP‑097 a 099). <strong>Máximo de días que se descuentan</strong> y <strong>permiso por horas dentro del horario</strong>, como SALAR (RF‑ASP‑100 a 102). <strong>Fecha límite del período</strong>, <strong>redondeo</strong>, <strong>clasificaciones de horas extra</strong>, <strong>papeleta de permiso para firmar</strong> y <strong>columnas del resumen para planilla</strong> (RF‑ASP‑103 a 108). <strong>Grupos</strong> con buscador, y sus colaboradores en una tabla con páginas (RF‑ASP‑109); tocar un grupo solo lo muestra (RF‑ASP‑110), y en Programación, tocar un día también (RF‑ASP‑111). <strong>Ajustes › Puntos de marcación</strong> (antes, una pestaña de Marcaciones): se registran, editan y desactivan (RF‑ASP‑112 a 114). <strong>Cerrar</strong> exige haber respondido las solicitudes del período (RF‑ASP‑115). <strong>Inicio › Indicadores</strong>: tablero para decidir, con filtros demográficos, comparaciones, cruces y quiénes son. <strong>Procesamiento con las columnas completas</strong>: aviso y lista de marcaciones por revisar, ventana de cierre con lo que falta, la tolerancia a la vista, el porqué de cada descuento y la licencia sin goce aparte en el archivo para planilla (RF‑ASP‑125 a 131).</td></tr>
+<tr><td><strong>1.3</strong></td><td>30 dic 2026</td><td><strong>Lo que faltaba del colaborador y su jefe.</strong> <strong>Rostros</strong>: registro con consentimiento y tres tomas, aprobación de RR.HH. y reglas, sin salir de Asistencia Pro (BR‑ASP‑040; RF‑ASP‑140 a 142). <strong>Trabajo remoto</strong> (BR‑ASP‑039; RF‑ASP‑143 y 144). <strong>El jefe</strong> aprueba desde su celular y propone horas extra a su equipo (RF‑ASP‑145 y 146). <strong>Correcciones</strong>: el saldo de vacaciones del Inicio es el de Pro, no se envía una vacación en días ya pedidos y un permiso de días sueltos ya no justifica los días del medio (RF‑ASP‑147). <strong>La terminal</strong>: el escaneo se ve como un biométrico de pared y la cámara se enciende solo al tocar «Marcar…» (RF‑ASP‑148 a 150).</td></tr>
+<tr><td><strong>1.4</strong></td><td>31 dic 2026</td><td><strong>Dónde se marca.</strong> La terminal busca la <strong>ubicación real</strong> con un radar, en el celular y en la web (RF‑ASP‑151). Ubicación imprecisa: marca y queda «Por revisar» (RF‑ASP‑152). RR.HH. ve <strong>dónde se marcó</strong> (RF‑ASP‑153) y ubica cada sucursal en el mapa (RF‑ASP‑154). La distancia de fábrica pasa de 50 a <strong>100 m</strong>. <strong>Rostros</strong>: RR.HH. ve las tres fotos reales (RF‑ASP‑155) y el rechazo dice «RR.HH. no aprobó su rostro». Asistencia usa la misma terminal.</td></tr>
 </tbody>
 </table></div>
   </section>
@@ -3168,7 +3270,7 @@ td.rg{color:var(--tinta-3);font-weight:700}
     <header class="sec-h">
       <span class="sec-n x" aria-hidden="true">+</span>
       <h2>Anexo · El módulo en el prototipo, hoy</h2>
-      <p class="sec-d">Cómo está construido Asistencia Pro en el prototipo al 17 de diciembre de 2026. Todo sale del código de este repositorio.</p>
+      <p class="sec-d">Cómo está construido Asistencia Pro en el prototipo al 30 de diciembre de 2026. Todo sale del código de este repositorio.</p>
     </header>
 
 
@@ -3182,12 +3284,14 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <tr><td><code>/asistencia-pro/grupos</code></td><td><code>Grupos.jsx</code></td><td>Grupos y asignación</td></tr>
 <tr><td><code>/asistencia-pro/programacion</code></td><td><code>Programacion.jsx</code></td><td>Programación</td></tr>
 <tr><td><code>/asistencia-pro/marcaciones</code></td><td><code>Marcaciones.jsx</code></td><td>Marcaciones</td></tr>
+<tr><td><code>/asistencia-pro/rostros</code></td><td><code>Rostros.jsx</code> (usa <code>RevisarRostro</code> de Asistencia)</td><td>Rostros y sus reglas</td></tr>
 <tr><td><code>/asistencia-pro/bandeja</code></td><td><code>Bandeja.jsx</code>, <code>solicitudesComunes.jsx</code></td><td>Por aprobar</td></tr>
 <tr><td><code>/asistencia-pro/permisos</code> … <code>/cambios</code></td><td><code>Permisos.jsx</code>, <code>Vacaciones.jsx</code>, <code>HorasExtra.jsx</code>, <code>Compensaciones.jsx</code>, <code>Cambios.jsx</code></td><td>Las solicitudes</td></tr>
 <tr><td><code>/asistencia-pro/procesamiento</code></td><td><code>Procesamiento.jsx</code>, <code>TablaCierre.jsx</code>, <code>Revisar.jsx</code>, <code>procesamiento.css</code></td><td>Procesar, revisar y cerrar</td></tr>
 <tr><td><code>/asistencia-pro/reportes</code></td><td><code>Reportes.jsx</code>, <code>Ranking.jsx</code>, <code>useHechos.js</code>, <code>ReporteClientes.jsx</code>, <code>BotonExportar.jsx</code>, <code>reportePdf.js</code></td><td>Reportes</td></tr>
 <tr><td><code>/asistencia-pro/parametros</code>, <code>/calendario</code>, <code>/marcadores</code></td><td><code>Parametros.jsx</code>, <code>Calendario.jsx</code>, <code>Marcadores.jsx</code></td><td>Configurar</td></tr>
 <tr><td>Mi espacio</td><td><code>components/asistenciaPro/MarcadorPro.jsx</code>, <code>PedidosPro.jsx</code></td><td>Lo del colaborador (y desde 1.1: «Ya las trabajé», responder una propuesta y la línea de aviso)</td></tr>
+<tr><td>Mi espacio</td><td><code>components/asistenciaPro/RostroPro.jsx</code>, <code>PorAprobarPro.jsx</code></td><td>Registro del rostro y lo que aprueba el jefe</td></tr>
 <tr><td>Barra superior</td><td><code>components/layout/EncabezadoPropuesta.jsx</code>, <code>components/asistenciaPro/partes.js</code></td><td>Selector «Todo el módulo / Parte 1 / Parte 2 / Parte 3» para revisar el módulo por partes (solo filtra el menú; herramienta de revisión)</td></tr>
 </tbody>
 </table></div>
@@ -3201,6 +3305,7 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <tr><td><code>data/asistenciaPro/semilla.js</code></td><td>Lo de fábrica: parámetros, horarios, períodos, feriados, marcadores y grupos de la demo</td></tr>
 <tr><td><code>data/asistenciaPro/solicitudes.js</code></td><td>Tipos, estados, motivos, parámetros de solicitudes y saldos</td></tr>
 <tr><td><code>data/asistenciaPro/colaborador.js</code></td><td>El día del colaborador, la marca que sigue y sus pedidos</td></tr>
+<tr><td><code>hooks/useRostroPro.js</code>, <code>hooks/useEquipoPro.js</code></td><td>Cómo está su rostro; el equipo del jefe y lo que le toca aprobar</td></tr>
 <tr><td><code>hooks/useProColaborador.js</code></td><td>Decide si el colaborador usa Pro (Configuración › Módulos)</td></tr>
 </tbody>
 </table></div>
@@ -3208,7 +3313,7 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <ul>
 <li>Las marcaciones de la demo se generan solas (deterministas) para cada colaborador y día pasado; solo se guardan las manuales, las de la app y las del Excel.</li>
 <li>Todo se guarda en el navegador con llaves <code>ap_*</code>, aparte de Asistencia.</li>
-<li>La ubicación y el rostro al marcar son simulados, como en Asistencia.</li>
+<li>La demo simula que está en su lugar, para no pedir la ubicación; «Demo: ubicación real» usa la del navegador. El reconocimiento del rostro sigue simulado.</li>
 </ul>
   </section>
 

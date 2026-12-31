@@ -1,9 +1,12 @@
 import { useMemo, useState } from 'react'
-import { Plus, Pencil, Eye, Power, Fingerprint, MonitorSmartphone } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
+import { Plus, Pencil, Eye, Power, Fingerprint, MonitorSmartphone, MapPin } from 'lucide-react'
+import { useAsistencia } from '../../context/AsistenciaContext'
+import MapaGeocerca from '../../components/asistencia/MapaGeocerca'
 import Desplegable from '../../components/layout/Desplegable'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { fmtFecha, hoyPro, nuevoId, coincide } from '../../data/asistenciaPro/util'
-import { Cabecera, Buscador, Filtro, Modal, Campo, Ajuste, Numero, Interruptor, MenuAcciones, Etiqueta, Vacio, TablaPaginada, ConfirmarAccionModal } from './comunes'
+import { Cabecera, Buscador, Filtro, Modal, Campo, Ajuste, Numero, Interruptor, Carpeta, MenuAcciones, Etiqueta, Vacio, TablaPaginada, ConfirmarAccionModal } from './comunes'
 
 /* ── ASISTENCIA PRO › AJUSTES › MARCADORES (28 dic 2026) ────────────────────────────────────────
    Los equipos donde se marca. Cada sucursal trae su biométrico y cada regional su marcador virtual;
@@ -15,6 +18,90 @@ const activo = m => m.estado === 'activo'
 const icono = m => (m.tipo === 'virtual' ? MonitorSmartphone : Fingerprint)
 
 export default function Marcadores() {
+  const [params, setParams] = useSearchParams()
+  const vista = params.get('ver') === 'ubicacion' ? 'ubicacion' : 'puntos'
+  return (
+    <div className="content-scroll">
+      <div className="ap-pagina">
+        <Cabecera titulo="Puntos de marcación" sub="Dónde se puede marcar: el biométrico de cada sucursal, el celular y la web." />
+        <Carpeta valor={vista} onCambio={v => setParams(v === 'ubicacion' ? { ver: 'ubicacion' } : {}, { replace: true })} aria="Sección de puntos de marcación" items={[['puntos', 'Equipos'], ['ubicacion', 'Ubicación de las sucursales']]}>
+          {vista === 'puntos' ? <Puntos /> : <Ubicaciones />}
+        </Carpeta>
+      </div>
+    </div>
+  )
+}
+
+/* DÓNDE ESTÁ CADA SUCURSAL (31 dic 2026). Con su punto en el mapa, el celular y la web comprueban que la persona está
+   en su lugar. Es el mismo punto de Asistencia (`at_geocercas`); en Pro la distancia es una sola, la de Parámetros. */
+function Ubicaciones() {
+  const ap = useAsistenciaPro()
+  const { geocercas } = useAsistencia()
+  const [busca, setBusca] = useState('')
+  const [regional, setRegional] = useState('')
+  const [estado, setEstado] = useState('')
+  const [ubicar, setUbicar] = useState(null)
+  const metros = ap.parametros.generales.virtualDistancia
+  /* Las que faltan van primero. */
+  const lista = ap.sucursales.filter(s => (!regional || s.regionalId === regional) && (!estado || (estado === 'con') === !!geocercas[s.id]) && coincide(`${s.nombre} ${s.ciudad || ''}`, busca))
+    .sort((a, b) => !!geocercas[a.id] - !!geocercas[b.id])
+  return (
+    <section className="ap-lista">
+      <div className="ap-barra">
+        <Buscador valor={busca} onCambio={setBusca} ph="Sucursal o ciudad…" aria="Buscar sucursal" />
+        <Filtro valor={regional} onCambio={setRegional} ph="Regional" opciones={[{ valor: '', etiqueta: 'Todas las regionales' }, ...ap.regionales.map(r => ({ valor: r.id, etiqueta: r.nombre }))]} />
+        <Filtro valor={estado} onCambio={setEstado} ph="Ubicación" ancho={170} opciones={[{ valor: '', etiqueta: 'Todas' }, { valor: 'con', etiqueta: 'En el mapa' }, { valor: 'sin', etiqueta: 'Sin ubicación' }]} />
+      </div>
+      <TablaPaginada lista={lista} clave={`${busca}|${regional}|${estado}`} nombre="sucursales" nombreUno="sucursal"
+        vacio={<Vacio Icono={MapPin} titulo="No hay sucursales con ese filtro" texto="Prueba con otro nombre u otra regional." />}>
+        {visibles => <table className="as-table ap-tabla">
+          <thead><tr><th>Sucursal</th><th>Regional</th><th>Ubicación</th><th>Desde el celular y la web</th><th /></tr></thead>
+          <tbody>{visibles.map(s => {
+            const geo = geocercas[s.id]
+            return (
+              <tr key={s.id} className="ap-clic" onClick={() => setUbicar(s)}>
+                <td><strong>{s.nombre}</strong></td>
+                <td>{ap.regionalPorId.get(s.regionalId)?.nombre || '—'}</td>
+                <td>{geo ? <Etiqueta tono="verde">En el mapa</Etiqueta> : <Etiqueta tono="ambar">Sin ubicación</Etiqueta>}</td>
+                <td className="dc-muted">{geo ? `Se marca hasta a ${metros} m` : 'No se comprueba dónde están'}</td>
+                <td onClick={e => e.stopPropagation()} style={{ width: 44 }}><MenuAcciones items={[{ label: geo ? 'Cambiar su ubicación' : 'Ubicar en el mapa', Icono: MapPin, onClick: () => setUbicar(s) }]} /></td>
+              </tr>
+            )
+          })}</tbody>
+        </table>}
+      </TablaPaginada>
+      {ubicar && <UbicarSucursal s={ubicar} onCerrar={() => setUbicar(null)} />}
+    </section>
+  )
+}
+
+function UbicarSucursal({ s, onCerrar }) {
+  const ap = useAsistenciaPro()
+  const { geocercas, setGeocerca } = useAsistencia()
+  const antes = geocercas[s.id] || null
+  const [punto, setPunto] = useState(antes)
+  const [confirmar, setConfirmar] = useState(false)
+  const metros = +ap.parametros.generales.virtualDistancia || 100
+  /* Sin punto todavía, el mapa abre cerca: en otra sucursal de su ciudad o de su regional. */
+  const vecina = antes ? null : [...ap.sucursales].sort((a, b) => (b.ciudad === s.ciudad) - (a.ciudad === s.ciudad)).find(x => geocercas[x.id] && (x.ciudad === s.ciudad || x.regionalId === s.regionalId))
+  const g = vecina && geocercas[vecina.id]
+  const cambio = punto && (punto.lat !== antes?.lat || punto.lng !== antes?.lng)
+  return (
+    <Modal titulo={`Ubicación de ${s.nombre}`} Icono={MapPin} onCerrar={onCerrar}
+      pie={<><button type="button" className="pl-btn-cancel" onClick={onCerrar}>Cancelar</button><button type="button" className="pl-btn-save" disabled={!cambio} onClick={() => setConfirmar(true)}>Guardar ubicación</button></>}>
+      <p className="dc-muted" style={{ fontSize: 13, margin: '0 0 10px' }}>Toca el mapa donde está la sucursal, o arrastra el punto.</p>
+      <MapaGeocerca geo={punto && { ...punto, radio: metros }} cerca={g ? [g.lat, g.lng] : null} onCambio={p => setPunto(x => ({ radio: 150, ...x, ...p }))} />
+      <p className="dc-muted" style={{ fontSize: 12.5, margin: '10px 0 0' }}>El círculo son los {metros} m desde donde se puede marcar. Se cambian en Parámetros › Generales.</p>
+      {confirmar && (
+        <ConfirmarAccionModal tono="normal" icono={MapPin} zIndex={1100} titulo={`¿Guardar la ubicación de ${s.nombre}?`}
+          descripcion={`Desde ahora, para marcar con el celular o la web, su gente tiene que estar a ${metros} m o menos de este punto. Lo que ya se marcó no cambia.`}
+          textoConfirmar="Sí, guardar" onCancelar={() => setConfirmar(false)} onConfirmar={() => { setGeocerca(s.id, punto); onCerrar() }} />
+      )}
+    </Modal>
+  )
+}
+
+function Puntos() {
   const ap = useAsistenciaPro()
   const [busca, setBusca] = useState('')
   const [regional, setRegional] = useState('')
@@ -35,10 +122,8 @@ export default function Marcadores() {
   }
 
   return (
-    <div className="content-scroll">
-      <div className="ap-pagina">
-      <Cabecera titulo="Puntos de marcación" sub="Dónde se puede marcar: el biométrico de cada sucursal, el celular y la web." />
-      <section className="at-q-card ap-lista">
+    <>
+      <section className="ap-lista">
       <div className="ap-barra">
         <Buscador valor={busca} onCambio={setBusca} ph="Código, nombre o sucursal…" aria="Buscar punto de marcación" />
         <Filtro valor={regional} onCambio={setRegional} ph="Regional" opciones={[{ valor: '', etiqueta: 'Todas las regionales' }, ...ap.regionales.map(r => ({ valor: r.id, etiqueta: r.nombre }))]} />
@@ -72,7 +157,6 @@ export default function Marcadores() {
       </TablaPaginada>
       </section>
       <p className="ap-resultado" style={{ marginTop: 0 }}>Cada sucursal nueva de Organización trae su biométrico, y cada regional, su marcación por celular y web.</p>
-      </div>
 
       {ver && <VerMarcador m={ver} donde={donde(ver)} onCerrar={() => setVer(null)} onEditar={() => { setEditar(ver); setVer(null) }} />}
       {editar && <EditarMarcador m={editar.nuevo ? null : editar} donde={donde(editar)} onCerrar={() => setEditar(null)} />}
@@ -83,7 +167,7 @@ export default function Marcadores() {
           textoConfirmar={activo(cambiar) ? 'Sí, desactivar' : 'Sí, activar'} onCancelar={() => setCambiar(null)}
           onConfirmar={() => { ap.guardarMarcador(cambiar.id, activo(cambiar) ? { estado: 'inactivo', inactivoDesde: hoyPro() } : { estado: 'activo', inactivoDesde: null }); setCambiar(null) }} />
       )}
-    </div>
+    </>
   )
 }
 

@@ -121,7 +121,7 @@ function filasPedido(s, ap) {
   const fechas = unDia ? [['Fecha', fmtFecha(s.desde)]] : [['Desde', fmtFecha(s.desde)], ['Hasta', fmtFecha(s.hasta)]]
   const dias = s.dias ? `${String(s.dias).replace('.', ',')} ${s.dias <= 1 ? 'día' : 'días'}` : ''
   return [
-    ...(s.tipo === 'permiso' ? [['Motivo', m?.nombre || 'Permiso'], ...fechas, s.porHora ? ['Horario', `De ${s.horaIni} a ${s.horaFin}`, true] : dias && ['Duración', dias, true], ['Con goce de haber', m?.goce === false ? 'No: se descuenta como falta con licencia' : 'Sí']]
+    ...(s.tipo === 'permiso' ? [['Motivo', s.remoto ? 'Trabajo remoto' : m?.nombre || 'Permiso'], ...fechas, s.remoto && ['Marcación', 'Con rostro, sin pedir estar en su lugar', true], s.porHora ? ['Horario', `De ${s.horaIni} a ${s.horaFin}`, true] : dias && ['Duración', dias, true], !s.remoto && ['Con goce de haber', m?.goce === false ? 'No: se descuenta como falta con licencia' : 'Sí']]
       : s.tipo === 'vacacion' ? [...fechas, dias && ['Duración', dias, true], s.retorno && ['Vuelve a trabajar', fmtFecha(s.retorno)]]
         : [...fechas, [{ he: 'Horas', compensacion: 'Horario y horas', cambio: 'Horario nuevo' }[s.tipo] || 'Detalle', detalleDe(s, ap), true]]),
     s.tipo === 'he' && s.sugeridos > 0 && ['Sugeridas por marcaciones', `${fmtHHMM(s.sugeridos)} h`],
@@ -218,7 +218,7 @@ function efecto(accion, s, ap) {
   if (accion === 'rechazar') return `${quien} verá el rechazo con tu motivo. No justifica nada en la asistencia.`
   if (accion === 'anular') return s.estado === 'aprobado' ? `Deja de justificar el ${fmtRango(s)}: al volver a procesar, esos días se calculan sin ella.` : 'Queda anulada con tu motivo.'
   return {
-    permiso: `Justifica el ${fmtRango(s)} de ${quien}: no cuenta falta, atraso ni abandono en lo que cubre.`,
+    permiso: s.remoto ? `${quien} trabaja desde donde esté el ${fmtRango(s)}: marca con su rostro, sin estar en su sucursal. Si no marca, cuenta como falta.` : `Justifica el ${fmtRango(s)} de ${quien}: no cuenta falta, atraso ni abandono en lo que cubre.`,
     vacacion: `Descuenta ${String(s.dias).replace('.', ',')} días del saldo de ${quien} y justifica esas fechas.${libre < 0 ? ` Ojo: no le alcanza, su saldo queda en ${String(Math.round(libre * 100) / 100).replace('.', ',')} días.` : ''}`,
     he: `Las ${fmtHHMM(s.minutos)} h pasan a «HE aprobada» del ${fmtFecha(s.desde)}, hasta lo que respalden las marcaciones.`,
     compensacion: `Suma ${fmtHHMM(s.minutos)} h al saldo por compensar de ${quien}.`,

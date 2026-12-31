@@ -3258,8 +3258,8 @@ La maqueta es la referencia de pantallas y comportamiento; este documento, la de
 ### 7.9 Marcar la entrada
 
 1. En Inicio, «Marcar entrada».
-2. La ventana dice «Va a marcar su entrada · 08:27» y «Llega a tiempo»; «Escanear rostro».
-3. «Está en su lugar · a 24 m»; «Escanear rostro» de nuevo, y «Mire la cámara».
+2. Se abre la terminal: «Buscando su ubicación…» y después «Está en su lugar · a 24 m», con «A tiempo».
+3. «Marcar entrada»: se enciende la cámara y lee su rostro.
 4. «Entrada registrada» con la hora; «Listo».
 
 ### 7.10 Justificar un atraso
@@ -3502,7 +3502,7 @@ Las primeras ventanas eran la de los formularios (cabecera navy), y no se leían
 | `/asistencia/configuracion` | `Configuracion.jsx`, `MapaGeocerca.jsx`, `components/asistencia/ModalAsignar.jsx`, `SelectorHorario.jsx`, `CampoHora.jsx`, `ConfirmarEliminar.jsx`, `RevisarRostro.jsx`, `ConfirmarRostro.jsx` | Las cinco partes de la configuración: Horarios, Modalidades, Avisos, Lugares y Asignaciones; `?ver=politicas` abre Modalidades y `?ver=biometria`, Asignaciones; `/asistencia/cierre` vuelve a Hoy |
 | alta de un colaborador | `components/personas/AsignacionAsistencia.jsx` | La asignación desde el alta (con `SelectorHorario`) |
 | `/mi-espacio/mi-asistencia` | `pages/colaborador/MiAsistencia.jsx`, `components/asistencia/Marcador.jsx` | Mi asistencia en la web |
-| celular | `Marcador.jsx`, `ConfirmarMarca.jsx`, `layout/InicioPhone.jsx`, `layout/AvisoPhone.jsx` | Marcar, su semana, su mes, pedir horas extra, corregir y los avisos |
+| celular | `Marcador.jsx`, `FlujoMarca.jsx`, `asistenciaPro/Terminal.jsx`, `layout/InicioPhone.jsx`, `layout/AvisoPhone.jsx` | Marcar, su semana, su mes, pedir horas extra, corregir y los avisos |
 
 ### Los datos
 

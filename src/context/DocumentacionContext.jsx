@@ -103,9 +103,11 @@ export function DocumentacionProvider({ children }) {
   const [bitacora, setBitacora] = useLocalStorage('doc_bitacora_v3', s.bitacora)
 
   /* Con Carlos y María, que se demuestran desde su lado y no están en el directorio
-     (`COLABORADORES_APP`). Si algún día se los da de alta, manda el directorio. */
+     (`COLABORADORES_APP`). Si algún día se los da de alta, manda el directorio.
+     La «Empresa grande de ejemplo» numera a su gente desde el 1001, el id de Juan: con el id ocupado van con otro,
+     y no se pierden (30 dic 2026: Juan, Carlos y María quedaban sin ficha y sin poder marcar). */
   const personas = useMemo(
-    () => [...colaboradores, ...COLABORADORES_APP.filter(d => !colaboradores.some(c => c.id === d.id || c.name === d.name))]
+    () => [...colaboradores, ...COLABORADORES_APP.filter(d => !colaboradores.some(c => c.name === d.name)).map(d => (colaboradores.some(c => c.id === d.id) ? { ...d, id: d.id + 100000 } : d))]
       .map(c => enriquecer(c, organigrama, sucursales)),
     [colaboradores, organigrama, sucursales],
   )

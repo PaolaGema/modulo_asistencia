@@ -4,6 +4,7 @@ import { useLocalStorage } from '../hooks/useLocalStorage'
 import { useOnboardingData } from './OnboardingDataContext'
 import { useDocumentacion } from './DocumentacionContext'
 import { useUser } from './UserContext'
+import { useAsistencia } from './AsistenciaContext'
 import { useConfig } from './ConfigContext'
 import { useVacaciones, useConfigVacaciones } from '../pages/remuneracion/useRemuneracion'
 import { fotosDeEjemplo } from '../data/asistenciaPro/fotosEjemplo'
@@ -34,7 +35,7 @@ const ahoraLocal = () => { const d = new Date(); return new Date(d - d.getTimezo
 export function AsistenciaProProvider({ children }) {
   const { nodos, sucursales: sucursalesBase } = useOnboardingData()
   const doc = useDocumentacion()
-  const { currentUser } = useUser()
+  const { currentUser, users } = useUser()
   const yo = currentUser?.name || 'RR.HH.'
 
   /* ── LA ESTRUCTURA: regionales y sucursales de Organización ── */
@@ -66,6 +67,13 @@ export function AsistenciaProProvider({ children }) {
 
   /* ── CONFIGURAR ── */
   const [parametrosGuardados, setParametros] = useLocalStorage(LLAVES.parametros, PARAMETROS_FABRICA)
+  /* La distancia de fábrica pasó de 50 a 100 m (31 dic 2026): lo guardado con la vieja se pone al día una vez. */
+  const [distanciaAlDia, setDistanciaAlDia] = useLocalStorage('ap_distancia_100', false)
+  useEffect(() => {
+    if (distanciaAlDia) return
+    setParametros(prev => (+prev.generales?.virtualDistancia === 50 ? { ...prev, generales: { ...prev.generales, virtualDistancia: 100 } } : prev))
+    setDistanciaAlDia(true)
+  }, [distanciaAlDia, setParametros, setDistanciaAlDia])
   /* Lo guardado antes de la Parte 2 no trae la pestaña «Solicitudes»: se completa con la de fábrica. */
   /* Los generales se completan con los de fábrica (un ajuste nuevo no queda vacío). El viejo `sinMarcacion`
      pasa a `marcaIncompleta`: «atraso» era no descontar; lo demás, falta. */
@@ -179,7 +187,7 @@ export function AsistenciaProProvider({ children }) {
       if (iso < DEMO_DESDE || iso >= hoy) continue
       const { horario } = programacionDe(colabId, iso)
       /* De vacaciones o con licencia todo el día, la demo no marca (el olvido de marcación sí marca: se olvidó). */
-      if (aprobadaEn(colabId, iso, 'vacacion').some(v => !v.medioDia) || aprobadaEn(colabId, iso, 'permiso').some(x => !x.porHora && !['m-olvido', 'm-biometrico'].includes(x.motivoId))) continue
+      if (aprobadaEn(colabId, iso, 'vacacion').some(v => !v.medioDia) || aprobadaEn(colabId, iso, 'permiso').some(x => !x.porHora && !x.remoto && !['m-olvido', 'm-biometrico'].includes(x.motivoId))) continue
       /* El día que pidió horas extra, en la demo se quedó: su última salida va a la hora de fin más
          lo pedido (y unos minutos). Así las HE de ejemplo tienen respaldo en marcaciones. */
       const pidioHe = solicitudes.find(x => x.tipo === 'he' && x.colabId === colabId && x.desde === iso && x.estado !== 'anulado')
@@ -249,7 +257,8 @@ export function AsistenciaProProvider({ children }) {
       if (!jornadas.length) { if (!antes) filas.push({ fecha: iso, n: 0, sinJornada: true, libre: prog.libre, feriado: feriado?.nombre || null, futuro: iso >= hoyPro() }); continue }
       /* Lo que justifica ese día: vacaciones, permisos y HE aprobadas. */
       const vacs = aprobadaEn(colabId, iso, 'vacacion')
-      const perms = aprobadaEn(colabId, iso, 'permiso')
+      // (el trabajo remoto no justifica: ese día se marca desde donde esté y se calcula como cualquiera)
+      const perms = aprobadaEn(colabId, iso, 'permiso').filter(x => !x.remoto)
       const hes = aprobadaEn(colabId, iso, 'he')
       let heDia = hes.reduce((t, x) => t + (x.minutos || 0), 0)
       const potDia = jornadas.reduce((t, j) => t + j.heMin, 0)
@@ -456,6 +465,37 @@ export function AsistenciaProProvider({ children }) {
     return ts
   }, [setManuales, personaPorId, yo])
 
+  /* LAS MARCAS CON UN ROSTRO EN REVISIÓN (30 dic 2026). El rostro es de la persona y se decide en un solo lugar
+     (AsistenciaContext › resolverRostro). Cuando RR.HH. lo aprueba, sus marcas «Por confirmar» quedan normales;
+     si lo rechaza porque no es la persona, pasan a «Por revisar». */
+  const { biometria, ajustesGenerales, actualizarBio } = useAsistencia()
+  const apruebaRostro = !!ajustesGenerales.aprobarRostro?.on
+  useEffect(() => {
+    const espera = m => m.porConfirmar && apruebaRostro && biometria[m.colabId]?.porAprobar
+    if (!manuales.some(m => m.porConfirmar && !espera(m))) return
+    setManuales(prev => prev.map(m => {
+      if (!m.porConfirmar || espera(m)) return m
+      const { porConfirmar, ...resto } = m // eslint-disable-line no-unused-vars
+      return biometria[m.colabId]?.rechazado?.motivo === 'persona' ? { ...resto, porRevisar: 'rostro' } : resto
+    }))
+  }, [manuales, biometria, apruebaRostro, setManuales])
+  /* LA DEMO EMPIEZA POR EL REGISTRO DEL ROSTRO (30 dic 2026). Los usuarios con los que se entra a la demo no traen
+     rostro: su primera marca, también después de «Resetear demo», empieza por registrarlo. Va una sola vez por
+     persona; el resto del directorio conserva el suyo, para que RR.HH. tenga qué ver. */
+  const [rostroInicio, setRostroInicio] = useLocalStorage('ap_rostro_inicio', {})
+  useEffect(() => {
+    /* Vacía = Asistencia todavía no escribió sus rostros de ejemplo: se espera. */
+    if (moduloAsistencia !== 'pro' || !Object.keys(biometria || {}).length) return
+    const faltan = personas.filter(p => !rostroInicio[p.id] && users.some(u => u.name === p.name))
+    if (!faltan.length) return
+    /* Se da por hecho recién cuando ya no lo tienen. */
+    const conRostro = faltan.filter(p => biometria[p.id]?.enrolado || biometria[p.id]?.consentimiento)
+    if (conRostro.length) conRostro.forEach(p => actualizarBio(p.id, { consentimiento: null, enrolado: null, porAprobar: null, aprobado: null, rechazado: null, pedidoRegistro: null }))
+    else setRostroInicio(prev => ({ ...prev, ...Object.fromEntries(faltan.map(p => [p.id, true])) }))
+  }, [moduloAsistencia, biometria, personas, users, rostroInicio, actualizarBio, setRostroInicio])
+  /* Una marca «Por revisar» que sí era de la persona queda normal, con quién lo dijo. */
+  const validarMarcacion = useCallback(id => setManuales(prev => prev.map(m => (m.id === id ? { ...m, porRevisar: null, validada: { por: yo, cuando: ahoraLocal() } } : m))), [setManuales, yo])
+
   /* Volver todo a como vino de fábrica (Datos de la demo). */
   const reiniciar = useCallback(() => {
     setParametros(PARAMETROS_FABRICA); setPeriodos(PERIODOS_FABRICA); setFeriados(FERIADOS_FABRICA); setHorarios(HORARIOS_FABRICA)
@@ -466,7 +506,7 @@ export function AsistenciaProProvider({ children }) {
     regionales, sucursales, regionalPorId, sucursalPorId, personas, personaPorId,
     parametros, setParametros, periodos, setPeriodos, feriados, setFeriados, feriadoDe,
     horarios, horarioPorId, guardarHorario, setHorarios, grupos, guardarGrupos, grupoDe, individuales, setIndividuales, reprog, setReprog, programacionDe,
-    marcadores, guardarMarcador, marcacionesDe, registrarMarcacion, importarMarcaciones, anularMarcacion, restaurarMarcacion, manuales,
+    marcadores, guardarMarcador, marcacionesDe, registrarMarcacion, importarMarcaciones, anularMarcacion, restaurarMarcacion, validarMarcacion, manuales,
     procesos, procesoDe, procesar, cerrar, reabrir, ediciones, editarEfe, revisarFalta, resultadoDe, fechaCerrada,
     pasoLimite,
     motivos, setMotivos, motivoPorId, solicitudes, crearSolicitud, aprobar, asignarAsume, rechazar, responderPropuesta, anularSolicitud, confirmarProgramada, seCruza, saldoVacaciones, saldoVacacionesAl, ajustarVacaciones, anularAjuste, retornoDeVacacion, papeletaSiguiente, cfgVacaciones, saldoCompensacion, hePendientes, solicitudesDelPeriodo, aprobadaEn,

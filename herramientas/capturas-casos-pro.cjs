@@ -19,7 +19,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms))
 
 ;(async () => {
   const b = await chromium.launch()
-  const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })
+  const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, permissions: ['geolocation'], geolocation: { latitude: -16.5112, longitude: -68.1258, accuracy: 15 } }) // en la Sucursal Sopocachi, la de Carlos
   const errores = []
   p.on('pageerror', e => errores.push(e.message))
   const quiere = k => !solo || solo.some(s => k.startsWith(s))
@@ -240,9 +240,25 @@ const espera = ms => new Promise(r => setTimeout(r, ms))
     await foto(tel, '21-cel-inicio')
     const marcar = async (i) => {
       await tel.locator('button', { hasText: /Entrada|Salida/ }).first().click(); await espera(300)
+      /* La demo empieza sin rostro: la primera marca lo registra. */
+      if (await tel.getByRole('button', { name: 'Registrar mi rostro' }).count()) {
+        await foto(tel, '51-cel-rostro-antes')
+        await tel.getByRole('button', { name: 'Registrar mi rostro' }).click(); await espera(300)
+        await tel.getByRole('button', { name: 'Acepto y continúo' }).click(); await espera(900)
+        for (let j = 0; j < 3; j++) { await tel.locator('.tm-btn').click(); await espera(500); if (j === 0) await foto(tel, '51-cel-rostro-tomas') }
+        await foto(tel, '51-cel-rostro-trio')
+        await tel.getByRole('button', { name: 'Usar estas fotos' }).click(); await espera(400)
+        await foto(tel, '51-cel-rostro-revision')
+        await tel.getByRole('button', { name: /Seguir con mi/ }).click()
+      }
+      if (i === 0) { await espera(500); await foto(tel, '22-cel-buscando') }
+      await espera(1700)
       if (i === 0) await foto(tel, '22-cel-confirmar')
-      await tel.getByRole('button', { name: /Escanear rostro/ }).first().click(); await espera(2000)
-      await tel.getByRole('button', { name: /Escanear rostro/ }).first().click().catch(() => {}); await espera(3300)
+      await tel.locator('.tm-btn').click(); await espera(900)
+      if (i === 0) await foto(tel, '22-cel-leyendo')
+      await espera(1900)
+      if (i === 0) await foto(tel, '22-cel-reconocido')
+      await espera(1700)
       if (i === 1) await foto(tel, '23-cel-listo')
       await tel.getByRole('button', { name: 'Listo' }).click(); await espera(600)
       await tel.locator('div:has(> svg.lucide-house)').last().click(); await espera(600)

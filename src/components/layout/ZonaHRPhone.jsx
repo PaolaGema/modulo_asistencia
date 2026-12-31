@@ -2,12 +2,15 @@ import { useRef, useState } from 'react'
 import {
   Users, Network, Route, ClipboardCheck, ClipboardList, TrendingUp,
   DollarSign, Bot, Folder, Calendar, Gift, Globe, Moon, Sun, Search, X, FileText, MessageSquarePlus, Clock,
-  Palmtree, Award, ScrollText, PencilLine, Timer, Flag, Inbox, ChevronRight,
+  Palmtree, UserCheck, Award, ScrollText, PencilLine, Timer, Flag, Inbox, ChevronRight,
 } from 'lucide-react'
 import { useTheme } from '../../context/ThemeContext'
 import { useMisPedidos } from '../../hooks/useMisPedidos'
 import { useAsistencia } from '../../context/AsistenciaContext'
 import { saldoVacaciones } from '../../data/asistenciaData'
+import { useProColaborador } from '../../hooks/useProColaborador'
+import { useEquipoPro } from '../../hooks/useEquipoPro'
+import { saldoCel } from '../../data/asistenciaPro/colaborador'
 import { useAncho } from '../../hooks/useAncho'
 import { useMisBoletas } from '../../pages/remuneracion/delColaborador'
 
@@ -25,6 +28,7 @@ const MODULOS = [
   { icon: Route, label: 'Onboarding', destino: 'onboarding', linea: 'Su recorrido de bienvenida', palabras: 'induccion bienvenida tareas' },
   { icon: FileText, label: 'Mis documentos', destino: 'documentos', pendientes: 'documentos', linea: 'Contratos, certificados y su expediente', palabras: 'archivos expediente contrato certificados subir' },
   { icon: MessageSquarePlus, label: 'Mis solicitudes', destino: 'solicitudes', pendientes: 'solicitudes', linea: 'Vacaciones, permisos y certificados', palabras: 'pedidos vacaciones permisos certificados tramites' },
+  { icon: UserCheck, label: 'Por aprobar', destino: 'por-aprobar', pendientes: 'equipo', linea: 'Lo que pidió su equipo', palabras: 'aprobar rechazar equipo jefe solicitudes pendientes permisos vacaciones' },
   { icon: Clock, label: 'Mi asistencia', destino: 'asistencia', linea: 'Sus marcas, la semana y el mes', palabras: 'marcar marcacion entrada salida horario turno pausa' },
   { icon: ClipboardCheck, label: 'Evaluaciones', linea: 'Su evaluación de desempeño', palabras: 'desempeno evaluacion' },
   { icon: ClipboardList, label: 'Encuestas', linea: 'Encuestas de la empresa', palabras: 'encuesta opinion clima' },
@@ -54,9 +58,11 @@ export default function ZonaHRPhone({ currentUser, onNavegar, conOnboarding = tr
   const campo = useRef(null)
   /* Mis remuneraciones lleva el número de boletas publicadas que todavía no abrió (Remuneración, 26/11/2026). */
   const { items: boletas } = useMisBoletas(currentUser.colaboradorId)
-  const cuantos = { solicitudes: pendientes.length, documentos: md?.porHacer?.length || 0, remuneraciones: boletas.filter(it => !it.est.vista).length }
+  const { equipo, porAprobar } = useEquipoPro()
+  const cuantos = { equipo: porAprobar.length, solicitudes: pendientes.length, documentos: md?.porHacer?.length || 0, remuneraciones: boletas.filter(it => !it.est.vista).length }
   const palabras = palabrasDe(q)
-  const visibles = conOnboarding ? MODULOS : MODULOS.filter(m => m.destino !== 'onboarding')
+  /* «Por aprobar» solo lo ve quien tiene gente a cargo, con Asistencia Pro (30 dic 2026). */
+  const visibles = MODULOS.filter(m => (conOnboarding || m.destino !== 'onboarding') && (equipo.length || m.destino !== 'por-aprobar'))
   const modulos = palabras.length ? visibles.filter(m => coincide(palabras, `${m.label} ${m.linea} ${m.palabras}`)) : visibles
 
   return (
@@ -97,7 +103,7 @@ export default function ZonaHRPhone({ currentUser, onNavegar, conOnboarding = tr
         {modulos.map(m => {
           const n = m.pendientes ? cuantos[m.pendientes] : 0
           return (
-            <button key={m.label} type="button" onClick={() => m.destino && onNavegar(m.destino)} style={{
+            <button key={m.label} type="button" onClick={() => m.destino && (m.destino === 'por-aprobar' ? onNavegar('solicitudes', [{ p: 'por-aprobar' }]) : onNavegar(m.destino))} style={{
               position: 'relative', background: 'var(--in-carta)', borderRadius: 13, padding: '10px 4px 8px', border: 'none', fontFamily: 'inherit',
               display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, boxShadow: SOMBRA, cursor: m.destino ? 'pointer' : 'default', color: 'var(--in-texto)',
             }}>
@@ -183,7 +189,7 @@ function Resaltado({ texto, q }) {
 function ResultadosHR({ q, palabras, hayModulos, currentUser, onNavegar }) {
   const { todos, md } = useMisPedidos(currentUser.name)
   const at = useAsistencia()
-  const libres = saldoVacaciones(at.yo, at.solicitudes, at.hoy).disponible
+  const libres = saldoCel(useProColaborador(), saldoVacaciones(at.yo, at.solicitudes, at.hoy)).disponible
 
   const nueva = paso => () => onNavegar('solicitudes', [{ p: 'nueva' }, paso])
   const acciones = [

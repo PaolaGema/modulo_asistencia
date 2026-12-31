@@ -4,7 +4,7 @@ import { useAsistencia } from '../../context/AsistenciaContext'
 import { useProColaborador } from '../../hooks/useProColaborador'
 import { primerDiaPermiso } from '../../data/asistenciaPro/solicitudes'
 import { permisoFueraDeHorario } from '../../data/asistenciaPro/motor'
-import { motivoProDe, SUBTIPO_COMPENSA } from '../../data/asistenciaPro/colaborador'
+import { motivoProDe, SUBTIPO_COMPENSA, solicitudesDeTiempo } from '../../data/asistenciaPro/colaborador'
 import { useOnboardingData } from '../../context/OnboardingDataContext'
 import BarraVolver from './BarraVolver'
 import { DosCol, RotuloDer, VacioDer } from './webDos'
@@ -91,7 +91,7 @@ export default function SolicitarPermisoPhone({ onVolver, volverA = 'Inicio', on
   const cerrado = d => !!pro?.yo && d < at.hoy && (pro.ap.fechaCerrada(d, pro.yo.regionalId) || !!pro.ap.pasoLimite(d))
   const antes = minimo > at.hoy ? Math.round((aFecha(minimo) - aFecha(at.hoy)) / 864e5) : 0
   const corridos = licencia && !info.habiles && (info.dias || info.corridos)
-  const ocupados = ocupadosDe(at.solicitudes, yo.id)
+  const ocupados = ocupadosDe(solicitudesDeTiempo(pro, at), yo.id)
   /* LOS DÍAS (días sueltos, opción A, 5 nov 2026): un toque marca el día, otro toque lo desmarca; arrastrar marca
      varios. Las licencias de ley con días fijos se completan solas desde el primer día. */
   const el = useDiasElegidos({ puede: d => d >= minimo && !cerrado(d) && !ocupados.dias.get(d) && (corridos || esHabil(d, h)) })
@@ -124,8 +124,9 @@ export default function SolicitarPermisoPhone({ onVolver, volverA = 'Inicio', on
 
   const enviar = () => {
     if (pro?.yo) {
-      const f = fechasDeDias(elegidos, corridos ? null : h)
-      pro.ap.crearSolicitud({ tipo: 'permiso', colabId: pro.yo.id, solicitante: pro.yo.name, desde: f.desde, hasta: f.hasta, porHora: !!conHoras, ...(conHoras ? { horaIni: horaDesde, horaFin: horaHasta } : {}), motivoId: motivoProDe(tipo), obs: motivo.trim() || sub.label, adjunto: respaldo?.nombre || null, desdeApp: true })
+      /* Días sueltos: un permiso por tramo seguido, como la vacación. Uno solo «de lunes a jueves» justificaba también
+         los días del medio que no pidió. */
+      for (const [a, b] of tramosDias(elegidos, corridos ? null : h)) pro.ap.crearSolicitud({ tipo: 'permiso', colabId: pro.yo.id, solicitante: pro.yo.name, desde: a, hasta: b, porHora: !!conHoras, ...(conHoras ? { horaIni: horaDesde, horaFin: horaHasta } : {}), motivoId: motivoProDe(tipo), obs: motivo.trim() || sub.label, adjunto: respaldo?.nombre || null, desdeApp: true })
       setEnviada(true); arriba(); return
     }
     at.crearSolicitud({
@@ -397,7 +398,7 @@ export function Hoja({ numero, sucursal, yo, empresa, sub, licencia, desde, fin,
   const filas = filasPedido || [
     ['Tipo', sub.label],
     ...(sueltos?.length ? [['Días', textoDias(sueltos, yo.horario, { completo: true })]] : fin !== desde ? [['Desde', largo(desde)], ['Hasta', largo(fin)]] : [['El día', largo(desde)]]),
-    licencia || fin !== desde ? ['Días', `${dias(n)}${corridos ? ' corridos' : ' hábiles'}`, true]
+    licencia || fin !== desde ? [sueltos?.length ? 'En total' : 'Días', `${dias(n)}${corridos ? ' corridos' : ' hábiles'}`, true]
       : ['Horario', porHoras ? `${horaDesde} a ${horaHasta}` : 'Todo el día', true],
     ...(licencia ? [['Vuelve a trabajar', largo(regreso)]] : []),
     ...(info.respaldo ? [['Respaldo', respaldo || `${info.respaldo} · lo sube después`]] : []),
@@ -471,6 +472,7 @@ export function SolicitarRemotoPhone({ onVolver, volverA = '¿Qué necesita?', o
   const at = useAsistencia()
   const yo = at.yo
   const h = yo.horario
+  const pro = useProColaborador()
   const { empresa } = useOnboardingData()
   const [paso, setPaso] = useState('fechas')
   const [ym, setYm] = useState(mesDe(at.hoy))
@@ -479,7 +481,7 @@ export function SolicitarRemotoPhone({ onVolver, volverA = '¿Qué necesita?', o
   const ir = p => { setPaso(p); arriba() }
 
   // Lo que ya tiene pedido o aprobado: esos días no se tocan.
-  const ocupados = ocupadosDe(at.solicitudes, yo.id)
+  const ocupados = ocupadosDe(solicitudesDeTiempo(pro, at), yo.id)
   /* Días sueltos (opción A, 5 nov 2026): un toque marca, otro desmarca; arrastrar marca varios. */
   const el = useDiasElegidos({ puede: d => d >= at.hoy && esHabil(d, h) && !ocupados.dias.get(d) })
   const { sel: elegidos } = el
@@ -494,12 +496,18 @@ export function SolicitarRemotoPhone({ onVolver, volverA = '¿Qué necesita?', o
   const linea = !desde ? 'Uno o varios días de trabajo' : `${dias(n)} desde casa`
   const filas = !desde ? [] : [
     ...(sueltos ? [['Días', textoDias(elegidos, h, { completo: true })]] : fin !== desde ? [['Desde', largo(desde)], ['Hasta', largo(fin)]] : [['El día', largo(desde)]]),
-    ['Días', `${dias(n)} hábiles`, true],
+    [sueltos ? 'En total' : 'Días', `${dias(n)} hábiles`, true],
     ['Marcación', 'Con rostro, sin pedir estar en su lugar'],
     ...(motivo.trim() ? [['Motivo', motivo.trim()]] : []),
   ]
 
   const enviar = () => {
+    /* En Asistencia Pro, como en SALAR, es un permiso «Trabajo asignado fuera de la oficina», marcado `remoto`: no
+       justifica el día (se marca con el rostro), solo quita la revisión del lugar. */
+    if (pro?.yo) {
+      for (const [a, b] of tramosDias(elegidos, h)) pro.ap.crearSolicitud({ tipo: 'permiso', remoto: true, motivoId: 'm-fuera', colabId: pro.yo.id, solicitante: pro.yo.name, desde: a, hasta: b, porHora: false, obs: motivo.trim() || 'Trabajo remoto', desdeApp: true })
+      setEnviada(true); arriba(); return
+    }
     at.crearSolicitud({ tipo: 'remoto', personaId: yo.id, ...fechasDeDias(elegidos, h), ...(motivo.trim() ? { motivo: motivo.trim() } : {}), solicitada: new Date().toISOString(), papeleta: numeroRemoto(at) })
     setEnviada(true); arriba()
   }

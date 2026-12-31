@@ -37,6 +37,7 @@ import RevisarPro from './pages/asistenciaPro/Revisar'
 import ParametrosPro from './pages/asistenciaPro/Parametros'
 import CalendarioPro from './pages/asistenciaPro/Calendario'
 import MarcadoresPro from './pages/asistenciaPro/Marcadores'
+import RostrosPro from './pages/asistenciaPro/Rostros'
 import { AsistenciaProProvider } from './context/AsistenciaProContext'
 import BandejaPro from './pages/asistenciaPro/Bandeja'
 import PermisosPro from './pages/asistenciaPro/Permisos'
@@ -489,6 +490,7 @@ export default function App() {
             <Route path="grupos" element={<GruposPro />} />
             <Route path="programacion" element={<ProgramacionPro />} />
             <Route path="marcaciones" element={<MarcacionesPro />} />
+            <Route path="rostros" element={<RostrosPro />} />
             <Route path="bandeja" element={<BandejaPro />} />
             <Route path="permisos" element={<PermisosPro />} />
             <Route path="vacaciones" element={<VacacionesPro />} />

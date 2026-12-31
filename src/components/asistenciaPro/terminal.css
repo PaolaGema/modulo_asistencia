@@ -1,0 +1,64 @@
+/* La terminal del escaneo (TerminalPro.jsx). Todo en em: el mismo equipo en el celular y en la web. */
+.tm-caja { container-type: inline-size; font-family: Poppins, sans-serif; }
+/* Una sola lámina de vidrio negro: sin plástico, sin relieves. El estado es un resplandor que sube desde abajo. */
+.tm { position: relative; display: flex; flex-direction: column; min-height: 50em; padding: 0 .8em; border-radius: 2.6em; color: #fff; --luz: #55636D; --halo: 0%;
+  background: radial-gradient(120% 46% at 50% 100%, color-mix(in srgb, var(--luz) var(--halo), transparent), transparent), #080C0F; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 2em 3.4em -2em rgba(8,12,15,.75); transition: background .3s; }
+.tm.lee, .tm.ok, .tm.no { --halo: 34%; }
+.tm.lee { --luz: #4da3ff; } .tm.ok { --luz: #19f0a0; } .tm.no { --luz: #ff5a4d; }
+/* Una sola cámara, chica y discreta; al leer, un aro fino del color de la luz. */
+.tm-lente { display: grid; place-items: center; height: 4em; }
+.tm-ojo { width: .8em; height: .8em; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #46545f 0 12%, #11171b 50%, #05080a); transition: box-shadow .25s; }
+.tm.lee .tm-ojo { box-shadow: 0 0 0 .14em var(--luz), 0 0 .9em var(--luz); }
+.tm-x { position: absolute; z-index: 3; top: .8em; right: .9em; width: 2.5em; height: 2.5em; padding: 0; border: none; border-radius: 50%; background: rgba(255,255,255,.1); color: #fff; font: inherit; display: grid; place-items: center; cursor: pointer; }
+.tm-x:hover { background: rgba(255,255,255,.26); } .tm-x:disabled { visibility: hidden; }
+.tm-lcd { flex: 1; display: flex; flex-direction: column; }
+
+.tm-reposo { flex: 1; min-height: 15em; display: grid; align-content: center; justify-items: center; gap: .3em; color: #A9BBC6; font-size: 1em; } .tm-reposo > svg { color: #00E091; } .tm-reposo > span { font-size: 1.15em; } .tm-reposo > small { font-size: .95em; color: #8497A3; }
+.tm-reposo b { font-size: 5.4em; line-height: 1.1; font-weight: 500; letter-spacing: -.045em; color: #fff; font-variant-numeric: tabular-nums; }
+.tm-vista { position: relative; flex: 1; border-radius: 1.9em; min-height: 22em; overflow: hidden; background: #000; }
+.tm-foto, .tm-foto > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tm-foto > video, .tm-foto > img { object-fit: cover; } .tm-foto > video, .tm-foto > .fija { transform: scaleX(-1); }
+.tm-foto .ini { display: grid; place-items: center; font-size: 6em; font-weight: 600; }
+.tm-marco { position: absolute; inset: 9% 14%; --m: #fff; } .tm.lee .tm-marco, .tm.ok .tm-marco { --m: #19f0a0; } .tm.no .tm-marco { --m: #ff5a4d; }
+.tm-marco i { position: absolute; width: 3em; height: 3em; border: .22em solid var(--m); border-right-color: transparent; border-bottom-color: transparent; border-radius: 1.3em 0 0 0; border-right: 0; border-bottom: 0; top: 0; left: 0; }
+.tm-marco i:nth-child(2) { left: auto; right: 0; transform: rotate(90deg); } .tm-marco i:nth-child(3) { left: auto; top: auto; right: 0; bottom: 0; transform: rotate(180deg); } .tm-marco i:nth-child(4) { top: auto; bottom: 0; transform: rotate(270deg); }
+.tm-linea { position: absolute; left: 0; right: 0; height: 5.5em; background: linear-gradient(transparent, rgba(25,240,160,.3)); border-bottom: .14em solid rgba(140,255,210,.85); animation: tm-baja 1.3s ease-in-out infinite alternate; }
+.tm-res { display: flex; flex-direction: column; gap: .9em; padding: 1.3em 1.3em 1.4em; min-height: 9em; transition: background .25s; }
+.tm-msg b { display: block; font-size: 1.7em; font-weight: 600; letter-spacing: -.015em; line-height: 1.25; } .tm-msg span { display: block; margin-top: .2em; font-size: 1.08em; line-height: 1.4; }
+/* Al marcar: qué se registró, la hora en grande, la despedida y dos datos en columnas. */
+.tm-hecho span { display: flex; align-items: center; gap: .35em; color: #19F0A0; font-size: 1.15em; font-weight: 600; } .tm-hecho b { display: block; margin: .06em 0 .04em -.03em; font-size: 4.2em; line-height: 1.1; font-weight: 500; letter-spacing: -.045em; font-variant-numeric: tabular-nums; } .tm-hecho p { margin: 0; font-size: 1.15em; }
+.tm-dos { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1em; margin: 0; padding-top: .9em; border-top: 1px solid rgba(255,255,255,.16); } .tm-dos dt { color: #A9BBC6; } .tm-dos dd { margin: .1em 0 0; font-size: 1.15em; font-weight: 600; font-variant-numeric: tabular-nums; } .tm-dos .ojo { color: #FFCF7A; }
+.tm.ok .tm-msg b { color: #19F0A0; } .tm.no .tm-msg b { color: #FF8A80; }
+.tm-datos { list-style: none; margin: 0; padding: 0; display: grid; gap: .5em; font-size: 1.08em; color: #C5D6E0; } .tm-datos li { display: flex; align-items: center; gap: .5em; } .tm-datos svg { flex: none; }
+.tm-datos .ojo { color: #FFCF7A; font-weight: 600; } .tm-datos .nota { font-size: .92em; line-height: 1.45; }
+.tm-btn { display: flex; align-items: center; justify-content: center; gap: .5em; width: 100%; margin-top: auto; padding: .95em 1em; border: none; border-radius: 99px; background: #00E091; color: #0C2D40; font: inherit; font-size: 1.2em; font-weight: 600; cursor: pointer; }
+.tm.no .tm-btn, .tm.ok .tm-btn { background: #fff; color: #0C2D40; } .tm-btn:disabled { opacity: .45; cursor: default; } .tm-btn:focus-visible, .tm-x:focus-visible { outline: .2em solid #fff; outline-offset: .15em; }
+.tm-pie { display: grid; justify-items: center; gap: .7em; padding: .4em 0 1.1em; color: #8497A3; font-size: .95em; font-weight: 500; }
+.tm-pie i { width: 9em; height: .26em; border-radius: 99px; background: var(--luz); transition: background .25s; } .tm:not(.reposo) .tm-pie i { box-shadow: 0 0 1.1em var(--luz); }
+.tm-demo { margin-top: .9em; text-align: center; color: var(--in-mute, #62788A); font-size: .95em; } .tm-demo button { border: none; background: none; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
+/* El radar de la ubicación: late mientras busca; después, el círculo es el lugar de trabajo y el punto azul, la persona. */
+.tm-radar { --k: #19F0A0; position: relative; flex: 1; min-height: 22em; overflow: hidden; border-radius: 1.9em; } .tm-radar.busca, .tm-radar.pide { --k: #4DA3FF; } .tm-radar.fuera { --k: #FF5A4D; } .tm-radar.aprox, .tm-radar.permiso, .tm-radar.falla { --k: #FFCF7A; }
+.tm-radar .c { position: absolute; left: 50%; top: 50%; width: 13em; height: 13em; margin: -6.5em; box-sizing: border-box; border-radius: 50%; border: 1px solid rgba(255,255,255,.13); } .tm-radar .a { width: 21em; height: 21em; margin: -10.5em; } .tm-radar .b { width: 29em; height: 29em; margin: -14.5em; }
+.tm-radar .zona { border: .14em solid var(--k); background: color-mix(in srgb, var(--k) 13%, transparent); } .tm-radar.aprox .zona { width: 19em; height: 19em; margin: -9.5em; border-style: dashed; }
+.tm-radar .onda { border: .14em solid var(--k); animation: tm-onda 2s ease-out infinite; } .tm-radar .dos { animation-delay: -1s; }
+.tm-radar .centro { position: absolute; left: 50%; top: 50%; width: 3.1em; height: 3.1em; margin: -1.55em; border-radius: 50%; display: grid; place-items: center; background: var(--k); color: #0C2D40; }
+.tm-radar .yo { position: absolute; left: 50%; top: 50%; width: 1.3em; height: 1.3em; margin: -.65em; box-sizing: border-box; border-radius: 50%; background: #fff; border: .28em solid #1F86F0; box-shadow: 0 0 0 .35em rgba(77,163,255,.3); }
+.tm-msg em { font-style: normal; color: #FFCF7A; }
+/* El registro del rostro: el consentimiento, hacia dónde mirar y las tres tomas. */
+.tm-reposo.chica { flex: none; min-height: 7em; }
+.tm-consent { list-style: none; margin: 0; padding: 0; display: grid; gap: .75em; font-size: 1.05em; line-height: 1.45; color: #C5D6E0; } .tm-consent li { padding-left: 1em; position: relative; } .tm-consent li::before { content: ""; position: absolute; left: 0; top: .55em; width: .35em; height: .35em; border-radius: 50%; background: #00E091; } .tm-consent b { color: #fff; font-weight: 600; }
+.tm-btn.texto { margin-top: -.5em; padding: .3em; background: none; color: #A9BBC6; font-size: 1.1em; }
+.tm-gira { position: absolute; top: 50%; margin-top: -1.9em; width: 3.8em; height: 3.8em; display: grid; place-items: center; border-radius: 50%; background: rgba(8,12,15,.6); animation: tm-gira .8s ease-in-out infinite alternate; } .tm-gira.der { right: .8em; --x: .5em; } .tm-gira.izq { left: .8em; --x: -.5em; }
+/* Las tres fotos, para revisarlas antes de enviarlas. */
+.tm-trio { flex: 1; min-height: 15em; display: grid; grid-template-columns: repeat(3, 1fr); gap: .6em; align-content: center; } .tm-trio figure { margin: 0; display: grid; gap: .5em; text-align: center; color: #C5D6E0; } .tm-trio img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 1.1em; } .tm-trio .espejo { transform: scaleX(-1); }
+.tm-flash { position: absolute; inset: 0; background: #fff; opacity: 0; animation: tm-flash .45s ease-out; }
+.tm-tomas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .7em; color: #8497A3; } .tm-tomas li { display: flex; align-items: center; gap: .3em; padding-top: .6em; border-top: .24em solid rgba(255,255,255,.18); font-weight: 500; transition: border-color .25s; } .tm-tomas .ahora { border-color: var(--luz); color: #fff; } .tm-tomas .ok { border-color: #19F0A0; color: #19F0A0; }
+/* En la web, acostada: la cámara a la izquierda y los datos a la derecha. */
+@container (min-width: 460px) {
+  .tm { max-width: 62em; min-height: 0; margin: 0 auto; padding: 0 1.1em; }
+  .tm-lcd { display: grid; grid-template-columns: 1.25fr 1fr; flex: none; min-height: 30em; }
+  .tm-vista, .tm-radar, .tm-reposo, .tm-reposo.chica { min-height: 0; } .tm-marco { inset: 9% 22%; } 
+  .tm-res { padding: 2em 1.8em 1.8em; justify-content: center; } .tm-res .tm-btn { margin-top: .8em; } .tm-res .tm-btn.texto { margin-top: -.4em; }
+}
+@keyframes tm-onda { from { transform: scale(.25); opacity: .95; } to { transform: scale(1.75); opacity: 0; } } @keyframes tm-gira { to { transform: translateX(var(--x)); } } @keyframes tm-flash { from { opacity: .75; } } @keyframes tm-baja { from { transform: translateY(-5em); } to { transform: translateY(26em); } }
+@media (prefers-reduced-motion: reduce) { .tm-linea, .tm-gira, .tm-flash, .tm-radar .onda { animation: none !important; } .tm-linea { top: 40%; } }

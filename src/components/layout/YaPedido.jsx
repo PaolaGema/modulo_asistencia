@@ -19,7 +19,7 @@ export default function YaPedido({ ocupados, celdas }) {
       <span style={{ fontSize: 8.3, fontWeight: 600, letterSpacing: '.02em', textTransform: 'uppercase', color: 'var(--in-texto)', margin: '4px 2px 0' }}>Ya tiene pedido</span>
       {aca.map(s => {
         const Icono = ICONO[s.tipo] || Clock
-        const sub = s.tipo === 'permiso' ? SUBTIPOS_PERMISO.find(t => t.key === s.subtipo)?.label : null
+        const sub = s.tipo === 'permiso' ? s.nombre || SUBTIPOS_PERMISO.find(t => t.key === s.subtipo)?.label : null
         const nombre = s.tipo === 'vacaciones' ? 'Vacación' : s.tipo === 'remoto' ? 'Trabajo remoto' : `Permiso${sub ? ` · ${sub}` : ''}`
         const cuando = s.hasta && s.hasta !== s.desde ? `${dia(s.desde)} – ${dia(s.hasta)}` : `${corto(s.desde)}${s.horaDesde ? ` · ${s.horaDesde} a ${s.horaHasta}` : ''}`
         const [txt, color, fondo] = ETIQUETA[s.estado] || ETIQUETA.pendiente

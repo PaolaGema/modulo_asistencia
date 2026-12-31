@@ -8,6 +8,7 @@ export const fmtRango = s => (s.hasta && s.hasta !== s.desde ? `${fmtFecha(s.des
 
 /* Lo propio de cada tipo, en una línea. */
 export function detalleDe(s, ap) {
+  if (s.remoto) return 'Trabajo remoto'
   if (s.tipo === 'permiso') {
     const m = ap.motivoPorId.get(s.motivoId)
     return `${m?.nombre || 'Permiso'}${s.porHora ? ` · ${s.horaIni}–${s.horaFin}` : ''}${m && !m.goce ? ' · sin goce' : ''}`
@@ -44,6 +45,7 @@ export function cuandoDe(s) {
 const enHoras = min => { const h = Math.floor(min / 60), m = min % 60; return [h && `${h} h`, m && `${m} min`].filter(Boolean).join(' ') || '0' }
 /* Lo que pide, y debajo lo que ayuda a decidir. `tono`: rojo si se descuenta, verde si se paga. */
 export function pideDe(s, ap) {
+  if (s.remoto) return { t: 'Trabajo remoto', d: 'Marca desde donde esté' }
   if (s.tipo === 'permiso') {
     const m = ap.motivoPorId.get(s.motivoId), t = (m?.nombre || 'Permiso').replace(/\s*\(\d+ días?\)$/, '')
     return { t, d: m?.goce === false ? 'Sin goce' : 'Con goce', tono: m?.goce === false ? 'rojo' : 'verde' }

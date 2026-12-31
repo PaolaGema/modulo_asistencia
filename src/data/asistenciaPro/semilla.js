@@ -38,7 +38,8 @@ export const PARAMETROS_FABRICA = {
     diasLimiteRevision: 1,
     // Marcación virtual
     // (17 dic 2026) «Días previos visibles» de SALAR no se replica: el colaborador ve todo su historial.
-    virtualDistancia: 50,
+    // (31 dic 2026) De 50 a 100 m: dentro de un edificio el celular falla por varios metros.
+    virtualDistancia: 100,
     // Redondeo de horas extra y recargo nocturno: cada cuántos minutos (0 = no) y hacia dónde
     redondeoHE: 0, redondeoHEModo: 'abajo', redondeoRN: 0, redondeoRNModo: 'abajo',
   },

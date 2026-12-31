@@ -2,8 +2,8 @@ Souly HR · Módulo Asistencia Pro · Casos para desarrollo
 
 # Casos de Asistencia Pro
 
-- **Versión del módulo:** 1.2
-- **Fecha:** 28 de diciembre de 2026
+- **Versión del módulo:** 1.3
+- **Fecha:** 30 de diciembre de 2026
 - **Documento del módulo:** modulo-asistencia-pro.html
 
 Cada situación real de Asistencia Pro en una ficha, para construirla igual que en el prototipo. La ficha dice la situación («Dado que · Cuando · Entonces»), los datos, lo que calcula el sistema, cómo verlo en la maqueta, dónde está en el código del prototipo y las capturas de la web de RR.HH. y del teléfono. Las reglas no se repiten aquí: cada ficha nombra las suyas (BR‑ASP) y su pantalla (W‑ASP) del documento del módulo.
@@ -317,10 +317,20 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - **Calcula:** `k = marcas de hoy; i = k (0 a 2n − 1); jornada = ⌊i/2⌋; tipo = i par ? entrada : salida`
   `i = 0 → «Entrada» · i = 2n − 1 → «Salida» · otras → «Salida de la mañana», «Entrada de la tarde»`
 - **Para probarlo:** como Carlos, teléfono › Inicio › Entrada (cuatro veces).
-- **En el código:** `data/asistenciaPro/colaborador.js › diaDe()` y `siguienteDe()`, `components/asistenciaPro/MarcadorPro.jsx › HoyCompactoPro` y `FlujoPro`.
-- **Qué mirar:** la ventana «Va a marcar…» con si llega a tiempo o tarde; el flujo recuerda la marca con la que empezó, aunque al guardarla cambie la que sigue.
+- **En el código:** `data/asistenciaPro/colaborador.js › diaDe()` y `siguienteDe()`, `components/asistenciaPro/MarcadorPro.jsx › HoyCompactoPro` y `FlujoPro`, `components/asistenciaPro/TerminalPro.jsx` y `EquipoPro.jsx`.
+- **Qué mirar:** la terminal abre en reposo, con si llega a tiempo o tarde, y la cámara se enciende solo al tocar el botón; el flujo recuerda la marca con la que empezó, aunque al guardarla cambie la que sigue.
 - ![Teléfono · Inicio con dos jornadas](public/assets/casos-pro/21-cel-inicio.png)
-- ![Teléfono · Va a marcar su entrada](public/assets/casos-pro/22-cel-confirmar.png)
+- **Ubicación:** `distancia = metros entre la persona y el punto de su sucursal; precisa si error ≤ máx(100, distancia de Parámetros)` · precisa y dentro: marca; precisa y lejos: no marca; imprecisa: marca y queda «Por revisar». En el código: `hooks/useUbicacion.js › comparar`, `components/asistenciaPro/Terminal.jsx`.
+- ![Teléfono · Busca su ubicación](public/assets/casos-pro/22-cel-buscando.png)
+- ![Teléfono · Está en su lugar](public/assets/casos-pro/22-cel-confirmar.png)
+- ![Teléfono · Está lejos](public/assets/casos-pro/22-cel-lejos.png)
+- ![Teléfono · Lee](public/assets/casos-pro/22-cel-leyendo.png)
+- ![Teléfono · Lo reconoce](public/assets/casos-pro/22-cel-reconocido.png)
+- ![Teléfono · No lo reconoce](public/assets/casos-pro/22-cel-no-reconocido.png)
+- ![Web · Está en su lugar](public/assets/casos-pro/22-web-terminal.png)
+- ![Web · Ubicación aproximada](public/assets/casos-pro/22-web-aproximada.png)
+- ![Web · Dónde marcó](public/assets/casos-pro/52-donde-marco.png)
+- ![Web · Ubicación de las sucursales](public/assets/casos-pro/52-ubicaciones.png)
 - ![Teléfono · Salida registrada](public/assets/casos-pro/23-cel-listo.png)
 - ![Teléfono · Almuerzo: Entrada de la tarde](public/assets/casos-pro/24-cel-almuerzo.png)
 
@@ -500,3 +510,40 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - ![Web · Quiénes son](public/assets/casos-pro/48-indicadores-quienes.png)
 - ![Web · Para reconocer y Para atender](public/assets/casos-pro/48-indicadores-reconocer.png)
 - ![Web · Sin vacaciones](public/assets/casos-pro/48-indicadores-vacaciones.png)
+
+### CASO-ASP-36 · El rostro, del registro a la aprobación
+
+- **Reglas:** BR‑ASP‑040 · RF‑ASP‑140 a 142
+- **Situación:** **Dado que** Carlos no tiene rostro y RR.HH. revisa los nuevos · **Cuando** lo registra y marca su entrada · **Entonces** la marca queda «Por confirmar»; al aprobar pasa a «Vigente» y, si no es la persona, a «Por revisar».
+- **Datos:** `biometría: { consentimiento, enrolado, porAprobar, rechazado, pedidoRegistro }`, la misma de Asistencia; la marca lleva `porConfirmar` o `porRevisar`.
+- **Para probarlo:** Asistencia Pro › Rostros y el teléfono como Carlos.
+- **En el código:** `hooks/useRostroPro.js`, `components/asistenciaPro/RostroPro.jsx`, `pages/asistenciaPro/Rostros.jsx`, `context/AsistenciaProContext.jsx (validarMarcacion)`.
+- **Qué mirar:** «Por confirmar» y «Por revisar» cuentan en el cálculo hasta que se anulen.
+- ![Web · Rostros](public/assets/casos-pro/50-rostros.png)
+- ![Web · Rostros › Reglas](public/assets/casos-pro/50-rostros-reglas.png)
+- ![Teléfono · Antes de marcar](public/assets/casos-pro/51-cel-rostro-antes.png)
+- ![Teléfono · Las tres fotos](public/assets/casos-pro/51-cel-rostro-tomas.png)
+- ![Teléfono · Revisar las tres](public/assets/casos-pro/51-cel-rostro-trio.png)
+- ![Teléfono · En revisión](public/assets/casos-pro/51-cel-rostro-revision.png)
+- ![Web · Revisar un rostro](public/assets/casos-pro/50-rostros-revisar.png)
+
+### CASO-ASP-37 · Un día de trabajo remoto
+
+- **Reglas:** BR‑ASP‑039 · RF‑ASP‑143 y 144
+- **Situación:** **Dado que** Carlos tiene aprobado trabajo remoto hoy · **Cuando** marca desde su casa · **Entonces** no se le exige estar en su sucursal y su jornada se calcula como cualquiera; si no marca, es falta.
+- **Datos:** `solicitud: { tipo: 'permiso', motivoId: 'm-fuera', remoto: true }`; la marca lleva `remoto: true`.
+- **En el código:** `components/layout/PermisoPhone.jsx (SolicitarRemotoPhone)`, `context/AsistenciaProContext.jsx (resultadoDe)`, `components/asistenciaPro/MarcadorPro.jsx`.
+- **Qué mirar:** el mismo motivo sin `remoto` sí justifica el día.
+- ![Teléfono · Elegir los días](public/assets/casos-pro/52-cel-remoto.png)
+- ![Teléfono · Marcar en remoto](public/assets/casos-pro/52-cel-remoto-marcar.png)
+
+### CASO-ASP-38 · El jefe, desde su celular
+
+- **Reglas:** BR‑ASP‑031 y 033 · RF‑ASP‑145 y 146
+- **Situación:** **Dado que** Ana lidera Marketing · **Cuando** Lucía pide algo que aprueba su jefe · **Entonces** Ana lo aprueba o lo rechaza con motivo desde Zona HR › Por aprobar, y puede proponer horas extra a varias personas a la vez.
+- **Datos:** le toca lo pendiente de su unidad cuya regla no sea «RR.HH.»; con «Su jefe y después RR.HH.», solo hasta que apruebe.
+- **En el código:** `hooks/useEquipoPro.js`, `components/asistenciaPro/PorAprobarPro.jsx`, `PedidosPro.jsx (PedirExtraEquipoPro)`.
+- ![Teléfono · Por aprobar](public/assets/casos-pro/53-cel-jefe-lista.png)
+- ![Teléfono · El detalle](public/assets/casos-pro/53-cel-jefe-detalle.png)
+- ![Teléfono · Rechazar](public/assets/casos-pro/53-cel-jefe-rechazar.png)
+- ![Teléfono · Horas extra para mi equipo](public/assets/casos-pro/53-cel-jefe-equipo.png)

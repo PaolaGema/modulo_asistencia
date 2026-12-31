@@ -21,6 +21,8 @@ export default function RevisarRostro({ persona, onCerrar }) {
   const pa = persona.bio?.porAprobar || {}
   const umbral = at.ajustesGenerales.marcacion.umbral
   const ficha = fotoDe(persona)
+  /* Las tres fotos que se tomó de verdad; los rostros de ejemplo solo traen una. */
+  const reales = pa.fotos?.length === 3 ? pa.fotos : null
   const tomada = pa.foto || ficha
   const nombre = persona.name.split(' ')[0]
   const por = at.yo?.name?.split(' ')[0] || 'RR.HH.'
@@ -56,9 +58,9 @@ export default function RevisarRostro({ persona, onCerrar }) {
           <div className="at-rr-tomas">
             <span className="at-rotulo-mini">Lo que registró {pa.fecha ? cuando(pa.fecha).toLowerCase() : ''}</span>
             <div className="at-rr-tres">
-              {TOMAS.map(([t, k]) => (
+              {TOMAS.map(([t, k], i) => (
                 <figure key={k}>
-                  <span className={`at-rr-foto toma-${k}`}>{tomada ? <img src={tomada} alt={`Toma de ${t.toLowerCase()}`} /> : <Avatar persona={persona} size={48} />}</span>
+                  <span className={`at-rr-foto${reales ? '' : ` toma-${k}`}`}>{reales || tomada ? <img src={reales?.[i] || tomada} alt={`Toma de ${t.toLowerCase()}`} /> : <Avatar persona={persona} size={48} />}</span>
                   <figcaption>{t}</figcaption>
                 </figure>
               ))}
@@ -69,7 +71,7 @@ export default function RevisarRostro({ persona, onCerrar }) {
         <div className="at-rr-datos">
           <div><Clock size={14} /><span><small>Registró</small>{pa.fecha ? `${cuando(pa.fecha)}, ${pa.hora || ''}` : '—'}</span></div>
           <div className={pa.telefono === 'nuevo' ? 'ojo' : ''}><Smartphone size={14} /><span><small>Desde</small>{pa.telefono === 'nuevo' ? 'Un teléfono nuevo' : 'Su teléfono de siempre'}</span></div>
-          <div className={pa.dentro === false ? 'ojo' : ''}><MapPin size={14} /><span><small>Dónde</small>{pa.dentro === false ? 'Fuera de su lugar' : persona.lugar?.nombre || 'En su lugar'}</span></div>
+          <div className={pa.dentro === false ? 'ojo' : ''}><MapPin size={14} /><span><small>Dónde</small>{pa.dentro === false ? 'Fuera de su lugar' : pa.dentro === null ? 'Sin comprobar' : persona.lugar?.nombre || 'En su lugar'}</span></div>
         </div>
         <p className="at-rr-priv">Las tres fotos se guardan solo hasta que usted decida. Después queda solo la huella en números.</p>
       </Modal>

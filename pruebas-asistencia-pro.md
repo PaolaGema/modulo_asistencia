@@ -2,8 +2,8 @@ Souly HR · Módulo Asistencia Pro · Pruebas para QA
 
 # Pruebas de Asistencia Pro
 
-- **Versión del módulo:** 1.2
-- **Fecha:** 28 de diciembre de 2026
+- **Versión del módulo:** 1.4
+- **Fecha:** 31 de diciembre de 2026
 - **Documento del módulo:** modulo-asistencia-pro.html
 
 El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué se prueba, qué requisito (RF) y qué regla de negocio (BR) prueba, los pasos y lo que tiene que pasar. Se mantiene junto con el documento del módulo: cuando cambia una regla o una pantalla, cambia su prueba.
@@ -305,7 +305,7 @@ El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué 
 | QA‑ASP‑187 | Tope al crear un horario | Abrir Administrativo 48 h | Bajo el nombre: «48 horas por semana · pasa el tope de 40 h para mujeres» | RF‑ASP‑093 |   |
 | QA‑ASP‑188 | Tope al asignar | Asignar un horario de 48 h a una colaboradora con sexo en su ficha | La confirmación dice que pasa su tope y deja asignar | RF‑ASP‑093 |   |
 | QA‑ASP‑189 | Plazo de revisión | Procesar una regional y cerrarla el mismo día | Dice hasta cuándo hay para revisar; la confirmación avisa y deja cerrar | RF‑ASP‑094 |   |
-| QA‑ASP‑190 | Marcar desde lejos | En el celular, marcar › «Demo: probar desde lejos» | «Está fuera de su lugar», con la distancia y el límite de Parámetros; solo «Volver a intentar» y «Cancelar». No queda marca | RF‑ASP‑095 |   |
+| QA‑ASP‑190 | Marcar desde lejos | En el celular, marcar › «Demo: desde lejos» | «Está fuera de su lugar», con la distancia y el límite de Parámetros; solo «Volver a intentar» y la «×». No queda marca | RF‑ASP‑095 |   |
 | QA‑ASP‑191 | Valor del día | Parámetros › Faltas | «Haber básico ÷ 30» solo se lee; «Cambiar en Remuneración» lleva a donde se cambia | RF‑ASP‑096 |   |
 | QA‑ASP‑192 | Anticipación | Solicitudes › prender «Limitar cuándo se piden», Anticipación: 2. En el celular, pedir un permiso personal | Hoy y mañana no se pueden tocar; dice «Se pide con al menos 2 días de anticipación» | RF‑ASP‑097 |   |
 | QA‑ASP‑193 | Licencia sin anticipación | Con lo anterior, pedir una licencia médica | Se puede desde 7 días atrás | RF‑ASP‑097 |   |
@@ -344,8 +344,8 @@ El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué 
 | ID | Qué se prueba | Pasos | Resultado esperado | Requisito y regla | Resultado |
 | --- | --- | --- | --- | --- | --- |
 | QA‑ASP‑95 | La franja del Inicio | Como Carlos, teléfono › Inicio | Día, hora, «Turno 08:00–12:00 · 13:00–17:30» completo (sin cortarse), «Sin marcar» y el botón «Entrada» | RF‑ASP‑054 · BR‑ASP‑029 |   |
-| QA‑ASP‑96 | Confirmar antes de escanear | Tocar «Entrada» | «Va a marcar su entrada», la hora, si llega a tiempo o tarde, «Sucursal Sopocachi · con su rostro» y «Escanear rostro» | BR‑ASP‑029 |   |
-| QA‑ASP‑97 | Marcar | «Escanear rostro» › ubicación › rostro | «Entrada registrada» con la hora y «¡Que tenga un gran día!»; «Listo» vuelve | BR‑ASP‑005 |   |
+| QA‑ASP‑96 | La terminal en reposo | Tocar «Entrada» | El radar late con «Buscando su ubicación…»; después «Está en su lugar», «Sucursal Sopocachi · a … m», si llega a tiempo o tarde y «Marcar entrada». La cámara sigue apagada. La demo simula la ubicación: el navegador no la pide | BR‑ASP‑029 · RF‑ASP‑151 |   |
+| QA‑ASP‑97 | Marcar | «Marcar entrada» y esperar | «Leyendo…» y, en verde, «Entrada registrada», la hora en grande, «¡Que tenga un gran día, Carlos!», su turno y su llegada, todo en la terminal; «Listo» vuelve | BR‑ASP‑005 |   |
 | QA‑ASP‑98 | La marca que sigue | Marcar cuatro veces seguidas | El botón dice, en orden: Entrada, Salida de la mañana, Entrada de la tarde, Salida; después, «Listo por hoy» | RF‑ASP‑054 · BR‑ASP‑029 |   |
 | QA‑ASP‑99 | El almuerzo | Después de la salida de la mañana | La franja dice «Almuerzo · vuelve a las 13:00» | BR‑ASP‑029 |   |
 | QA‑ASP‑100 | La marca llega a RR.HH. | Como Juan, Marcaciones, buscar a Carlos | Sus marcas de hoy con origen «App» y el marcador virtual de Occidente | RF‑ASP‑018 · BR‑ASP‑005 |   |
@@ -355,7 +355,7 @@ El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué 
 | QA‑ASP‑104 | Pedir un cambio de horario | «Pedir otro horario para ese día» › elegir horario › Enviar | «Ese día le toca…»; solo horarios no restringidos; aviso verde «Pidió un cambio de horario» | BR‑ASP‑023 |   |
 | QA‑ASP‑105 | Trabajo por compensar | «+» › Trabajo por compensar › horas y qué hizo › Enviar | Calcula «Por compensar · hábil × 1»; dice el saldo; aviso verde | BR‑ASP‑022 |   |
 | QA‑ASP‑106 | Corregir una marcación | «+» › Corregir una marcación › día, qué marca, a qué hora, qué pasó | Se envía como permiso «Olvido de marcación» y aparece en Por aprobar | RF‑ASP‑056 |   |
-| QA‑ASP‑107 | ¿Qué necesita? | Zona HR › Mis solicitudes › pedir algo nuevo | «Su tiempo» con Vacación (saldo de Pro), Permiso, Horas extra, Trabajo por compensar y Cambio de horario; sin Trabajo remoto | BR‑ASP‑030 |   |
+| QA‑ASP‑107 | ¿Qué necesita? | Zona HR › Mis solicitudes › pedir algo nuevo | «Su tiempo» con Vacación (saldo de Pro), Permiso, Horas extra, Trabajo remoto, Horas extra, Trabajo por compensar y Cambio de horario | BR‑ASP‑030 |   |
 | QA‑ASP‑108 | Mis solicitudes | Abrir Mis solicitudes | Lo pedido en Pro con «Por aprobar», «Aprobada», «No aprobada» o «Cancelada»; cancelar una pendiente pide confirmación | RF‑ASP‑058 |   |
 | QA‑ASP‑133 | Dos opciones al pedir HE | «+» › Pedir horas extra | «Me voy a quedar» y «Ya las trabajé» | RF‑ASP‑061 |   |
 | QA‑ASP‑134 | Ya las trabajé | «Ya las trabajé» › ayer | «Su salida era 17:30 · marcó …» y «Serían … de horas extra», calculadas con su marca; no se escriben | RF‑ASP‑061 · BR‑ASP‑032 |   |
@@ -365,6 +365,49 @@ El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué 
 | QA‑ASP‑138 | No puedo | Tocar «No puedo» | Queda «No aprobada» con «No aceptó el colaborador» | RF‑ASP‑060 |   |
 | QA‑ASP‑139 | Acepto con dos aprobaciones | Con HE en «Su jefe y después RR.HH.», tocar «Acepto» | Queda «Por aprobar»; en Por aprobar dice «Aceptó el colaborador · falta RR.HH.» | RF‑ASP‑064 · BR‑ASP‑031 |   |
 | QA‑ASP‑140 | Aviso de horas sin pedir | Ayer marcó su salida 15 min o más después de su hora y no pidió nada | «Ayer marcó su salida a las … Si fueron horas extra, pídalas antes del cierre» con «Pedirlas», que abre «Ya las trabajé» con ayer | RF‑ASP‑071 · BR‑ASP‑034 |   |
+
+## 17.1 · Rostro, trabajo remoto y el jefe
+
+El jefe se prueba como **Ana Martínez Ruiz** (Líder de Área Mobile — Marketing) y su gente como **Lucía Fernández Romero** (Colaboradora Mobile — Marketing).
+
+| ID | Qué se prueba | Pasos | Resultado esperado | Requisito y regla | Resultado |
+| --- | --- | --- | --- | --- | --- |
+| QA‑ASP‑267 | Pedir el rostro de nuevo | Como Juan, Rostros › Carlos › ⋯ › Pedir que lo registre de nuevo › escribir BORRAR | Queda «Debe registrarlo de nuevo» | RF‑ASP‑140 |   |
+| QA‑ASP‑268 | Avisar que falta el rostro | Después, como Carlos › Inicio › Entrada | Una línea dice que registre su rostro; la ventana dice «Primero registraremos su rostro de nuevo» | RF‑ASP‑142 |   |
+| QA‑ASP‑269 | Registrar el rostro | «Registrar mi rostro» y mirar a la derecha, izquierda y frente | «Su rostro está en revisión» y «Seguir con mi entrada», que marca | RF‑ASP‑142 · BR‑ASP‑040 |   |
+| QA‑ASP‑270 | Marca por confirmar | Como Juan, Registro de marcaciones › Carlos | Su marca de hoy dice «Por confirmar» | RF‑ASP‑141 |   |
+| QA‑ASP‑271 | Aprobar el rostro | Rostros › Carlos › Aprobar | «Registrado»; su marca pasa a «Vigente» | RF‑ASP‑140 |   |
+| QA‑ASP‑272 | Rechazar: no es la persona | Rostros › revisar › Rechazar › «No es la persona de la ficha» | Su marca dice «Por revisar»; Carlos lo registra de nuevo | RF‑ASP‑141 · BR‑ASP‑040 |   |
+| QA‑ASP‑273 | Sí era la persona | En una marca «Por revisar» › ⋯ › Sí era la persona | Pide confirmar y queda «Vigente» | RF‑ASP‑141 |   |
+| QA‑ASP‑274 | RR.HH. revisa y espera | Rostros › Reglas › «RR.HH. lo revisa y espera» › confirmar; registrar un rostro | «Todavía no puede marcar» y sin botón hasta que se apruebe | BR‑ASP‑040 |   |
+| QA‑ASP‑275 | Pedir trabajo remoto | Como Carlos, ¿Qué necesita? › Trabajo remoto › dos días sueltos | Dos solicitudes «Trabajo remoto»; no justifica los días del medio | RF‑ASP‑144 |   |
+| QA‑ASP‑276 | Marcar en remoto | Con un remoto aprobado hoy, marcar | «Hoy trabaja desde casa»; en la terminal, «Hoy trabaja en remoto · Puede marcar desde cualquier lugar»; en RR.HH., Marcador «Trabajo remoto» | RF‑ASP‑143 · BR‑ASP‑039 |   |
+| QA‑ASP‑277 | Remoto sin marcar | Un día pasado con remoto aprobado y sin marcaciones, en Revisar asistencia | Falta | BR‑ASP‑039 |   |
+| QA‑ASP‑278 | El jefe ve lo de su equipo | Como Ana, Zona HR | «Por aprobar» con su número. Carlos no lo ve | RF‑ASP‑145 |   |
+| QA‑ASP‑279 | El jefe aprueba | Por aprobar › una › Aprobar › Sí, aprobar | Sale de la lista; en RR.HH. dice que aprobó Ana. Con «Su jefe y después RR.HH.», «Ahora la revisa RR.HH.» | RF‑ASP‑145 |   |
+| QA‑ASP‑280 | El jefe rechaza | Rechazar sin motivo y con motivo | Sin motivo no deja; con motivo, el colaborador lo ve en Mis solicitudes | RF‑ASP‑145 |   |
+| QA‑ASP‑281 | Horas extra para el equipo | Como Ana, ¿Qué necesita? › Horas extra para mi equipo › dos personas › Proponer | Una propuesta por persona; Lucía ve «Ana le propone horas extra…» | RF‑ASP‑146 |   |
+| QA‑ASP‑282 | Un solo saldo | Comparar los días de vacación del Inicio y del formulario | El mismo número; al pedir, bajan los dos | RF‑ASP‑147 |   |
+| QA‑ASP‑283 | Vacación en días ya pedidos | Pedir vacación y volver a abrir el formulario | Esos días salen marcados con «Ya tiene pedido» y no se dejan elegir | RF‑ASP‑147 |   |
+| QA‑ASP‑284 | La cámara espera | Tocar «Entrada» y no hacer nada | El navegador no pide la cámara ni se enciende su luz hasta tocar «Marcar entrada» | RF‑ASP‑148 |   |
+| QA‑ASP‑285 | Cancelar mientras lee | «Marcar entrada» y la «×» antes de que reconozca | Se cierra y no hay marca nueva en Mi asistencia | RF‑ASP‑148 |   |
+| QA‑ASP‑286 | No lo reconoce | «Demo: no lo reconoce» › Marcar entrada | «No reconocido» en rojo, sin marca; «Intentar otra vez» lo reconoce | RF‑ASP‑149 |   |
+| QA‑ASP‑287 | Fuera de su lugar | «Demo: desde lejos» | «Está fuera de su lugar» con los metros, sin botón de marcar; «Volver a intentar» | RF‑ASP‑148 |   |
+| QA‑ASP‑288 | La terminal en la web | Mi espacio › Inicio › Entrada, con la ventana ancha y angosta | Ancha: cámara a la izquierda y datos a la derecha. Angosta: como en el celular | RF‑ASP‑148 |   |
+| QA‑ASP‑289 | Registrar el rostro en la terminal | Entrada › «Demo: primera vez» › Registrar mi rostro › Acepto y continúo | «Primero registraremos su rostro. Es solo esta vez…»; en el mismo equipo, con la flecha del lado y el avance; al tocar «Usar estas fotos», «Su rostro está en revisión» y «Seguir con mi entrada», que vuelve al reposo | RF‑ASP‑142 |   |
+| QA‑ASP‑290 | Las fotos no salen solas | En la primera foto, esperar 10 segundos sin tocar nada; después «Tomar foto» tres veces › «Tomarlas de nuevo» | No se toma ninguna hasta tocar el botón; se ven las tres para revisarlas y, al repetir, empieza de cero | RF‑ASP‑150 |   |
+| QA‑ASP‑291 | La demo empieza por el registro | Datos de la demo › Resetear demo; después Entrada, como Carlos y como Juan | Los dos ven «Primero registraremos su rostro»; tras registrarlo, la siguiente marca ya no lo pide | RF‑ASP‑142 |   |
+| QA‑ASP‑292 | «Ahora no» vuelve un paso | Registrar mi rostro › «Ahora no» | Vuelve a «Primero registraremos su rostro», sin salir del equipo. La «×» sí lo cierra | RF‑ASP‑142 |   |
+| QA‑ASP‑293 | Permiso de ubicación | En una ventana nueva, con el rostro ya registrado, abrir la terminal › «Demo: ubicación real» | El navegador pregunta y la terminal dice «Necesitamos su ubicación». Al permitir, sigue sola | RF‑ASP‑151 |   |
+| QA‑ASP‑294 | Sin permiso | «Demo: sin permiso» (o «ubicación real» con la ubicación bloqueada en el navegador) | «No podemos ver su ubicación», cómo activarla y solo «Volver a intentar» | RF‑ASP‑151 |   |
+| QA‑ASP‑295 | Ubicación aproximada | «Demo: aproximada» › Marcar entrada | Deja marcar; en Registro de marcaciones queda «Por revisar» en ámbar y cuenta | RF‑ASP‑152 |   |
+| QA‑ASP‑296 | Sí estaba en su lugar | En esa marca › ⋯ › Sí estaba en su lugar | Pide confirmar y queda «Vigente» | RF‑ASP‑152 |   |
+| QA‑ASP‑297 | Ver dónde marcó | En una marca de la app › ⋯ › Ver dónde marcó | Mapa con la sucursal en verde y la persona en azul, la distancia y cuánto puede fallar | RF‑ASP‑153 |   |
+| QA‑ASP‑298 | Ubicar una sucursal | Puntos de marcación › Ubicación de las sucursales › Sucursal 16 de Julio › tocar el mapa › Guardar ubicación | Pide confirmar; pasa a «En el mapa» y su gente ya no marca de más lejos | RF‑ASP‑154 |   |
+| QA‑ASP‑299 | Sucursal sin punto | Marcar como alguien de una sucursal «Sin ubicación» | La terminal muestra la hora y deja marcar, sin comprobar la distancia | RF‑ASP‑154 |   |
+| QA‑ASP‑300 | Las tres fotos reales | Registrar un rostro con la cámara › como Juan, Rostros › revisar | Se ven las tres fotos que se tomó; al aprobar o rechazar se borran | RF‑ASP‑155 |   |
+| QA‑ASP‑301 | Aviso del rechazo | Rechazar un rostro › como el colaborador, tocar la marca que sigue | «RR.HH. no aprobó su rostro», con el motivo, y «Registrar mi rostro» | RF‑ASP‑142 |   |
+| QA‑ASP‑302 | Asistencia usa la misma terminal | Configuración › Módulos › Asistencia; como Carlos, marcar entrada, salida antes de hora y descanso | Se abre la misma terminal; al salir antes ofrece «Mejor, iniciar su descanso» | RF‑ASP‑151 |   |
 
 ## 18 · El colaborador en la web y con Asistencia
 

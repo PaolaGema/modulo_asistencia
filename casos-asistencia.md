@@ -441,7 +441,7 @@ Cada situación real del módulo en una ficha, para construirla igual que en el 
   `Rostro: pedidoRegistro y sin enrolado → «Debe registrarlo de nuevo» · sin consentimiento → «Sin consentimiento» · nunca → «Sin registrar»`
   `Inicio: sin horario > sin rostro > tardanza > permiso > solicitudes (una sola línea)`
 - **Para probarlo:** Configuración › Asignaciones › buscar «carlo» › ⋯ › «Pedir que registre su rostro de nuevo» › BORRAR. Después, como Carlos › Inicio.
-- **En el código:** `pages/asistencia/Configuracion.jsx › Asignaciones` (columna Rostro), `components/layout/InicioPhone.jsx › avisoDeInicio, LineaAviso`, `components/asistencia/ConfirmarMarca.jsx` (`registrar`).
+- **En el código:** `pages/asistencia/Configuracion.jsx › Asignaciones` (columna Rostro), `components/layout/InicioPhone.jsx › avisoDeInicio, LineaAviso`, `components/asistencia/FlujoMarca.jsx` (`previo`).
 - **Qué mirar:** el menú ⋯ de Carlos dice «Cambiar horario y lugar» porque ya tiene horario. Al pasar el mouse por «Debe registrarlo de nuevo»: «Lo pidió Juan el 11 nov · todavía no marcó». En Inicio no aparece ninguna otra línea mientras esté pendiente; tocarla abre la ventana de marcar.
 - ![Web · Asignaciones: Debe registrarlo de nuevo y Cambiar horario y lugar](public/assets/casos/33-asignaciones.png)
 - ![Celular · Inicio con la línea violeta](public/assets/casos/33-inicio-cel.png)
@@ -530,7 +530,7 @@ Los ejemplos de esta parte usan el reloj de la demo (el último viernes antes de
   `marca mientras espera → la marca lleva porConfirmar: true (chip «Por confirmar» en el Libro)`
   `con «espera» → «Entendido» en vez de «Seguir con mi entrada», y en Inicio la línea ámbar sin botón`
 - **Para probarlo:** borrar el rostro de Carlos (caso 33), entrar como él › Inicio › «Registre su rostro de nuevo» › «Registrar mi rostro».
-- **En el código:** `components/asistencia/Marcador.jsx › Flujo` (paso `registrado`, `.at-rr-envio`), `components/layout/InicioPhone.jsx › avisoDeInicio` (`revision`, `rechazado`), `components/asistencia/ConfirmarMarca.jsx` (`bloqueado`).
+- **En el código:** `components/asistenciaPro/RostroPro.jsx` (paso `registrado`), `components/layout/InicioPhone.jsx › avisoDeInicio` (`revision`, `rechazado`), `components/asistencia/FlujoMarca.jsx` (`EsperaRostroPro`).
 - **Qué mirar:** al aprobarlo RR.HH., la línea se va y la entrada pierde el «Por confirmar». En los textos se dice siempre «rostro», nunca «cara».
 - ![Celular · Su rostro está en revisión](public/assets/casos/39-en-revision.png)
 - ![Celular · Inicio con la línea azul](public/assets/casos/39-inicio-cel.png)
