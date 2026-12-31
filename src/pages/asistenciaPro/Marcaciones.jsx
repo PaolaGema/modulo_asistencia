@@ -23,7 +23,7 @@ const ORIGENES = {
   app: { label: 'App', tono: 'verde', Icono: Smartphone },
 }
 const enMetros = m => (m >= 1000 ? `${(m / 1000).toLocaleString('es-BO', { maximumFractionDigits: 1 })} km` : `${m} m`)
-/* Si marcó en otra sucursal donde tiene permiso (Grupos y asignación › Más de una sucursal), cuál. */
+/* Si marcó en otra sucursal donde tiene permiso (Grupos y asignación › Sucursales por persona), cuál. */
 const otraSucursal = (ap, m) => (m.ubicacion?.lugarId && m.ubicacion.lugarId !== m.p.sucursalId ? ap.sucursalPorId.get(m.ubicacion.lugarId)?.nombre : null)
 /* Desde dónde marcó con el celular o la web: su sucursal en verde y la persona en azul. El círculo azul es cuánto
    puede fallar la ubicación de su equipo. */

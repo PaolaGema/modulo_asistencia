@@ -2,8 +2,8 @@ Souly HR · Módulo de asistencia · Pruebas para QA
 
 # Pruebas de Asistencia
 
-- **Versión del módulo:** 1.4
-- **Fecha:** 10 de diciembre de 2026
+- **Versión del módulo:** 1.5
+- **Fecha:** 31 de diciembre de 2026
 - **Documento del módulo:** modulo-asistencia.html
 
 El plan de pruebas del módulo, para quien lo testea. Cada caso dice qué se prueba, qué requisito (RF) y qué regla de negocio (BR) prueba, los pasos y lo que tiene que pasar. Se mantiene junto con el resto del documento: cuando cambia una regla o una pantalla, cambia su prueba.
@@ -227,13 +227,16 @@ Estos casos no se ven solo con la pantalla: se prueban con desarrollo, mirando l
 
 | ID | Qué se prueba | Pasos | Resultado esperado | Requisito y regla | Resultado |
 | --- | --- | --- | --- | --- | --- |
-| QA‑ASI‑109 | Primera vez: consentimiento y rostro | Como un colaborador sin rostro registrado, Inicio › marcar la entrada | Primero «Antes de usar su rostro» con qué pasa con su cara; al aceptar, «Registro de su rostro · 1 de 3»: el aro alrededor del óvalo con flechas a la derecha, luego a la izquierda y al final de frente; cada tramo se llena en menta y el pie marca Derecha · Izquierda · Frente. Después «Su rostro quedó registrado» y «Seguir con mi entrada» lleva a la ubicación. Si cierra con la X a la mitad, la próxima vez vuelve a pedir el registro | RF‑ASI‑056 · RF‑ASI‑096 · BR‑ASI‑006 · BR‑ASI‑061 |   |
+| QA‑ASI‑109 | Primera vez: consentimiento y rostro | Como un colaborador sin rostro registrado, Inicio › marcar la entrada | La terminal dice «Primero registraremos su rostro»; al seguir, «Antes de usar su rostro» y, al aceptar, tres fotos con «Tomar foto»: derecha, izquierda y frente. Las ve, «Usar estas fotos» y «Seguir con mi entrada» lleva a la ubicación. Si cierra con la «×» a la mitad, la próxima vez vuelve a pedir el registro | RF‑ASI‑056 · RF‑ASI‑096 · BR‑ASI‑006 · BR‑ASI‑061 |   |
 | QA‑ASI‑149 | Aviso de rostro borrado | Borrar el rostro de Carlos en Asignaciones; entrar como él › Inicio | Debajo de la franja, una sola línea violeta «Registre su rostro de nuevo · RR.HH. lo pidió · se hace al marcar» (no aparecen otras líneas). Al tocarla o al tocar «Marcar entrada», la ventana dice «Antes, registre su rostro de nuevo · tres fotos» y el botón «Registrar mi rostro». Después de las tres fotos la línea desaparece y en Asignaciones queda «Registrado» | RF‑ASI‑058 · RF‑ASI‑097 · BR‑ASI‑061 |   |
 | QA‑ASI‑150 | Sin horario | Entrar como alguien sin horario asignado › Inicio | La franja dice «Sin horario asignado · Todavía no puede marcar», sin botón; debajo, la línea ámbar «RR.HH. aún no le asignó horario · Cuando lo haga, aquí aparece «Marcar entrada»». Al asignarle horario desde Asignaciones, aparece el botón | RF‑ASI‑098 · BR‑ASI‑062 |   |
 | QA‑ASI‑160 | Registra y queda en revisión | Con «RR.HH. lo revisa y puede marcar», borrar el rostro de Carlos; como él › Inicio › registrar su rostro | Al terminar: «Su rostro está en revisión», sus tres fotos y tres pasos, «Seguir con mi entrada». En Inicio, la línea azul «Su rostro está en revisión · RR.HH. lo confirma · puede marcar». Su entrada aparece en el Libro con el chip «Por confirmar» | RF‑ASI‑104 · BR‑ASI‑063 |   |
 | QA‑ASI‑161 | Espera sin marcar | Igual, con «RR.HH. lo revisa y espera» | Al terminar el registro, «Entendido» en vez de seguir. En Inicio: «Todavía no puede marcar», sin botón, línea ámbar «RR.HH. revisa su rostro · Cuando lo apruebe, podrá marcar»; si abre la ventana de marcar, solo «Entendido» | RF‑ASI‑100, RF‑ASI‑104 · BR‑ASI‑063 |   |
 | QA‑ASI‑162 | Le rechazan el rostro | RR.HH. rechaza el rostro de Carlos con «Las fotos no se ven bien»; como él › Inicio | Línea roja «Registre su rostro de nuevo · RR.HH.: Las fotos no se ven bien»; la próxima marca pide registrar el rostro. En ningún texto dice «cara» | RF‑ASI‑103 · BR‑ASI‑063 |   |
 | QA‑ASI‑110 | Marcar la entrada | Inicio › botón de entrada | La terminal busca su ubicación, dice «Está en su lugar» y si llega a tiempo o tarde; pide el rostro según su modalidad; después dice «Entrada registrada»; si la cierra antes, no queda ninguna marca | RF‑ASI‑060 · BR‑ASI‑007 |   |
+| QA‑ASI‑164 | Fuera de su lugar | «Demo: desde lejos» en la terminal | «Está fuera de su lugar» con los metros; solo «Volver a intentar»; no queda marca | RF‑ASI‑061 |   |
+| QA‑ASI‑165 | Ubicación aproximada | «Demo: aproximada» › Marcar entrada | Marca; en el detalle del día dice «Por revisar · ubicación» | RF‑ASI‑105 |   |
+| QA‑ASI‑166 | No lo reconoce | «Demo: no lo reconoce» › Marcar entrada | «No reconocido», sin marca; «Intentar otra vez» lo reconoce | RF‑ASI‑107 |   |
 | QA‑ASI‑111 | Fuera de su lugar | Marcar lejos de la geocerca (modalidad presencial) | «Está fuera de su lugar»: la marca se rechaza y RR.HH. la ve en el Libro › Marcaciones rechazadas con la distancia | RF‑ASI‑061 · BR‑ASI‑003 |   |
 | QA‑ASI‑112 | Varios lugares | Con «También puede marcar en» (QA‑ASI‑82), marcar en el segundo lugar | Se acepta; el día dice dónde marcó | RF‑ASI‑087 · BR‑ASI‑004 |   |
 | QA‑ASI‑113 | Remoto | Un colaborador remoto (o híbrido en un día de casa) marca | «Hoy en remoto · sin verificar ubicación»; vale cualquier lugar, pide el rostro | RF‑ASI‑085 · BR‑ASI‑010 |   |

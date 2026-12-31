@@ -2,7 +2,7 @@ Souly HR · Módulo de asistencia · Documentación de producto
 
 # Módulo de asistencia
 
-> **Módulo de asistencia — versión en Markdown.** Reúne completo el documento de producto `public/modulo-asistencia.html` (versión 1.4, 10 de diciembre de 2026): glosario, contexto, integraciones, funcionalidades por rol, las reglas de negocio con sus escenarios, modelo de datos, roadmap, flujos, pantallas, historias de usuario, el anexo de decisiones y el anexo «El módulo en el prototipo, hoy». Se apoya en el análisis de RR.HH. (`REQUERIMIENTOS_ASISTENCIA.md`, 27 requerimientos) y en la arquitectura del backend (`ASISTENCIA_ARQUITECTURA.md`).
+> **Módulo de asistencia — versión en Markdown.** Reúne completo el documento de producto `public/modulo-asistencia.html` (versión 1.5, 31 de diciembre de 2026): glosario, contexto, integraciones, funcionalidades por rol, las reglas de negocio con sus escenarios, modelo de datos, roadmap, flujos, pantallas, historias de usuario, el anexo de decisiones y el anexo «El módulo en el prototipo, hoy». Se apoya en el análisis de RR.HH. (`REQUERIMIENTOS_ASISTENCIA.md`, 27 requerimientos) y en la arquitectura del backend (`ASISTENCIA_ARQUITECTURA.md`).
 
 ## Índice
 
@@ -24,8 +24,8 @@ Souly HR · Módulo de asistencia · Documentación de producto
 
 La asistencia deja de ser una planilla que se arma a fin de mes y pasa a ser *un registro que se escribe solo, al segundo, con la prueba de cada marca, y que RR.HH. y la persona leen con los mismos números*. Este documento define qué es el módulo, qué reglas cumple, qué tiene que hacer el producto y cómo se opera.
 
-- **Versión:** 1.4
-- **Fecha:** 10 de diciembre de 2026
+- **Versión:** 1.5
+- **Fecha:** 31 de diciembre de 2026
 - **Autoría:** Paola Gema — Diseñadora UX
 - **Revisa y aprueba:** Por definir
 - **Estado:** Borrador
@@ -35,10 +35,10 @@ La asistencia deja de ser una planilla que se arma a fin de mes y pasa a ser *un
 | roles con su vista | 3 |
 | estados de un día | 13 |
 | reglas de negocio | 64 |
-| requisitos funcionales | 104 |
+| requisitos funcionales | 107 |
 | historias de usuario | 21 |
-| pruebas para QA (documento aparte) | 163 |
-| pantallas | 23 |
+| pruebas para QA (documento aparte) | 166 |
+| pantallas | 26 |
 | decisiones abiertas | 14 |
 
 > **El módulo, de un vistazo.** Asistencia tiene tres capas sobre un solo dato, la **marcación**. Arriba, la **configuración**: horarios (cuándo, cada día con su entrada, su salida, hasta dos descansos y sus tolerancias), modalidades (qué se pide al marcar según se trabaje presencial, híbrido o remoto), lugares con su geocerca (dónde, tomados de Organización) y asignaciones (a quién le toca qué, y en qué lugares puede marcar). En el medio, el **cálculo del día**: de las marcas válidas salen la entrada, la salida, lo trabajado, la tardanza, las alertas del descanso, las horas extra autorizadas y el estado. Abajo, lo que se hace con eso: **Hoy** lo mira en vivo, el **Libro** lo consulta por día, semana, mes, en calendario y por tema —faltas, retrasos, salidas sin marcar—, **Solicitudes** lo corrige y el **resumen para planillas** lo lleva, en un formato fijo, al sistema de sueldos de la empresa. El colaborador marca desde el celular y ve los mismos números en Mi asistencia.
@@ -552,23 +552,27 @@ Lo que la persona hace y ve desde su celular y desde Mi espacio en la web.
 ### 3.17 Marcar desde el celular
 
 - **Inicio** muestra la franja del día: su turno, cómo va («Entraste 08:27 · 3 h 10») y el botón menta con la **próxima marca**: Marcar entrada, Iniciar descanso, Volver del descanso o Marcar salida. Al terminar, «Listo por hoy».
-- Un toque **no marca**: abre una ventana que dice qué va a marcar y a qué hora, y cómo le queda («Llega 12 min tarde», «Le faltan 2 h de jornada»). Recién **«Escanear rostro»** empieza.
-- **Sin rostro registrado** (la primera vez, o porque RR.HH. lo borró): Inicio muestra la línea violeta **«Registre su rostro»** o **«Registre su rostro de nuevo · RR.HH. lo pidió»**, que abre la ventana de marcar. La ventana avisa «Antes, registre su rostro · tres fotos» y el botón dice **«Registrar mi rostro»**.
+- Un toque **no marca**: abre **la terminal** (1.5), un equipo negro como el biométrico de la pared, con la cámara apagada. Primero busca su ubicación y después dice cómo le queda («12 min tarde», «Le faltan 2 h de jornada»). Recién **«Marcar entrada»** enciende la cámara. Es la misma terminal de Asistencia Pro.
+- **Sin rostro registrado** (la primera vez, o porque RR.HH. lo borró): Inicio muestra la línea violeta **«Registre su rostro»** o **«Registre su rostro de nuevo · RR.HH. lo pidió»**, que abre la terminal. La terminal dice «Primero registraremos su rostro» y el botón, **«Registrar mi rostro»**.
 - **Sin horario asignado**: la franja dice «Sin horario asignado · Todavía no puede marcar», sin botón, y la línea ámbar **«RR.HH. aún no le asignó horario · Cuando lo haga, aquí aparece «Marcar entrada»»**.
-- **Rostro en revisión** (1.4, con la aprobación prendida): al terminar el registro, la pantalla dice **«Su rostro está en revisión»** con sus tres fotos y tres pasos (Registró su rostro · RR.HH. lo revisa · Le avisamos). Después, Inicio muestra la línea azul **«Su rostro está en revisión · RR.HH. lo confirma · puede marcar»** y sus marcas quedan **«Por confirmar»**; si la empresa eligió que espere, la línea es ámbar, **«RR.HH. revisa su rostro · Cuando lo apruebe, podrá marcar»**, la franja dice «Todavía no puede marcar» y no hay botón.
-- **Rostro rechazado**: la línea roja **«Registre su rostro de nuevo · RR.HH.: (motivo)»**; la próxima marca vuelve a pedir el registro.
+- **Rostro en revisión** (1.4, con la aprobación prendida): al terminar el registro, la terminal dice **«Su rostro está en revisión»** y ofrece «Seguir con mi entrada». Después, Inicio muestra la línea azul **«Su rostro está en revisión · RR.HH. lo confirma · puede marcar»** y sus marcas quedan **«Por confirmar»**; si la empresa eligió que espere, la línea es ámbar, **«RR.HH. revisa su rostro · Cuando lo apruebe, podrá marcar»**, la franja dice «Todavía no puede marcar» y no hay botón.
+- **Rostro rechazado**: la línea roja **«Registre su rostro de nuevo · RR.HH.: (motivo)»**; la terminal dice **«RR.HH. no aprobó su rostro»** con el motivo y vuelve a pedir el registro.
 - Estas líneas van antes que la tardanza, el permiso y las solicitudes y las reemplazan: Inicio muestra una sola línea.
-- **Ubicación**: busca dónde está y dice «Está en su lugar · a 24 m»; fuera de la geocerca, «Está fuera de su lugar», con «Volver a intentar». En remoto: «Hoy es día remoto: vale cualquier lugar».
-- **Registro del rostro** (la primera vez, después del **consentimiento** y antes de la ubicación): tres tomas guiadas —«Mire un poco a su derecha», «Ahora, un poco a su izquierda», «Ahora mire al frente»— con un **aro de tres tramos** alrededor del óvalo: las flechas laten del lado hacia donde girar y el tramo se llena en menta cuando sale la toma; abajo, Derecha · Izquierda · Frente con su check. Cada toma sale sola, sin botón. Al terminar, «Su rostro quedó registrado» y **«Seguir con mi entrada»**. Si cierra antes, no queda nada registrado.
-- **Rostro**: «Mire la cámara».
-- **Listo**: «Entrada registrada» con la hora y cómo llegó; una despedida distinta en cada marca.
+- **Ubicación**: un radar late mientras la busca; después, el círculo es su lugar y el punto azul, la persona: «Está en su lugar · a 24 m». Fuera de la geocerca, «Está fuera de su lugar», con «Volver a intentar». Sin el permiso, dice cómo activarlo y no marca. En remoto: «Hoy trabaja en remoto · Puede marcar desde cualquier lugar».
+- **Ubicación aproximada** (1.5): si el equipo no da una ubicación exacta (muchas computadoras), puede marcar y la marca queda **«Por revisar · ubicación»** para RR.HH.
+- **Registro del rostro** (la primera vez, después del **consentimiento** y antes de la ubicación), dentro de la terminal: tres fotos —«Mire un poco a su derecha», «Ahora, un poco a su izquierda», «Ahora mire al frente»—. La persona se acomoda y toca **«Tomar foto»** en cada una; nada sale por tiempo. Al final las ve y elige «Usar estas fotos» o «Tomarlas de nuevo». Después, «Su rostro quedó registrado» (o «está en revisión») y **«Seguir con mi entrada»**. Si cierra antes, no queda nada registrado.
+- **Rostro**: «Leyendo… Quédese quieto un segundo». Si no lo reconoce, «No reconocido», con «Intentar otra vez», y no se marca.
+- **Listo**, en la misma terminal: «Entrada registrada» con la hora, cómo llegó y una despedida distinta en cada marca.
 - **Deshacer la salida** durante 10 minutos: la marca se anula y queda a la vista de RR.HH.
 
 | Código | Requisito | Prioridad | Criterio |
 | --- | --- | --- | --- |
 | RF‑ASI‑059 | La hora de la marca la pone el servidor | Oblig. | Cambiar la hora del celular no cambia la marca |
-| RF‑ASI‑060 | Marcar pide confirmar antes de escanear | Oblig. | Un roce en el bolsillo solo abre la ventana |
+| RF‑ASI‑060 | Marcar pide confirmar antes de escanear | Oblig. | Un roce en el bolsillo solo abre la terminal |
 | RF‑ASI‑061 | Fuera de la geocerca no se marca | Oblig. | A 640 m con un radio de 150 m: «Está fuera de su lugar» |
+| RF‑ASI‑105 | Si el equipo no da una ubicación exacta, se puede marcar y la marca queda «Por revisar · ubicación» | Oblig. | Margen de error mayor que el radio del lugar (y que 100 m) |
+| RF‑ASI‑106 | La cámara no se enciende hasta que la persona toca «Marcar…» | Oblig. | Abrir la terminal no pide la cámara |
+| RF‑ASI‑107 | Si no lo reconoce, no se marca y puede intentar otra vez | Oblig. | «No reconocido» en rojo |
 | RF‑ASI‑062 | La salida se puede deshacer 10 minutos | Import. | A los 11 minutos ya no aparece «Deshacer» |
 | RF‑ASI‑096 | El rostro se registra en tres tomas guiadas antes de la primera marca | Oblig. | Derecha, izquierda y frente con el aro; si cierra a la mitad, no queda registrado |
 | RF‑ASI‑097 | Quien no tiene rostro registrado lo sabe antes de marcar | Oblig. | Inicio: «Registre su rostro de nuevo · RR.HH. lo pidió»; la ventana: «Registrar mi rostro» |
@@ -874,12 +878,12 @@ Antes de la primera marca con rostro, la persona lee **«Antes de usar su rostro
 *La primera marca*
 
 - **Dado que** alguien no aceptó el consentimiento
-- **Cuando** toca «Escanear rostro»
+- **Cuando** toca «Registrar mi rostro»
 - **Entonces** ve el consentimiento y, si acepta, registra su rostro en tres tomas (derecha, izquierda, frente) antes de seguir con su marca
 
 **3. Condiciones y excepciones**
 
-- «Ahora no» cierra sin marcar.
+- «Ahora no» vuelve un paso, sin marcar; la «×» cierra.
 - Un cambio del texto del consentimiento cambia su versión y se vuelve a pedir.
 
 **4. Trazabilidad**
@@ -904,7 +908,7 @@ Antes de la primera marca con rostro, la persona lee **«Antes de usar su rostro
 
 *Descripción general*
 
-La primera vez que alguien marca con rostro, o después de que RR.HH. se lo borró, registra su cara en **tres tomas**: un poco a la derecha, un poco a la izquierda y de frente. Cada marcación se compara después contra esas tres. Una sola toma de frente fallaba cuando la persona marcaba con la cabeza un poco girada o con otra luz. La guía es un **aro de tres tramos** alrededor del óvalo (opción A de «Registro de rostro · Propuestas»).
+La primera vez que alguien marca con rostro, o después de que RR.HH. se lo borró, registra su rostro en **tres fotos**: un poco a la derecha, un poco a la izquierda y de frente. Cada marcación se compara después contra esas tres. Una sola toma de frente fallaba cuando la persona marcaba con la cabeza un poco girada o con otra luz. Desde la 1.5 las toma la persona, una por una, y las revisa antes de enviarlas.
 
 **2. Escenarios ágiles de ejecución**
 
@@ -912,7 +916,7 @@ La primera vez que alguien marca con rostro, o después de que RR.HH. se lo borr
 
 - **Dado que** Carlos aceptó el consentimiento y no tiene rostro registrado
 - **Cuando** toca «Registrar mi rostro»
-- **Entonces** ve «Registro de su rostro · 1 de 3 · Mire un poco a su derecha», las flechas laten a la derecha y el tramo de ese lado se llena en menta con la toma; sigue la izquierda y al final el frente; después, «Su rostro quedó registrado» y «Seguir con mi entrada» lo lleva a la ubicación
+- **Entonces** ve «Mire un poco a su derecha» con una flecha hacia ese lado y toca «Tomar foto»; sigue la izquierda y al final el frente; ve las tres, toca «Usar estas fotos» y «Seguir con mi entrada» lo lleva a la ubicación
 
 *Cierra a la mitad*
 
@@ -922,7 +926,7 @@ La primera vez que alguien marca con rostro, o después de que RR.HH. se lo borr
 
 **3. Condiciones y excepciones**
 
-- Cada toma sale sola cuando la cara está en el ángulo: no hay botón de foto.
+- Ninguna foto sale por tiempo: cada una se toma con «Tomar foto» (cambió en la 1.5; antes salían solas).
 - El orden es derecha, izquierda y frente; la última es la de mejor calidad.
 - Al registrarlo se borra la marca de «Debe registrarlo de nuevo» de Asignaciones.
 - Qué pasa si no logra registrarse (poca luz, cámara) está abierto: ABIERTA‑ASI‑13.
@@ -1091,7 +1095,7 @@ Cambiar la aprobación del rostro, aprobar uno o rechazarlo cambia lo que vive e
 
 *Descripción general*
 
-Un toque en el botón de marcar **no marca**: abre una ventana que dice qué va a marcar, a qué hora y cómo le queda —«Llega 12 min tarde», «Le faltan 2 h de jornada»—. El escaneo empieza recién con **«Escanear rostro»**. Encontrada la ubicación, tampoco avanza solo.
+Un toque en el botón de marcar **no marca**: abre la terminal, con la cámara apagada, que busca la ubicación y dice cómo le queda —«12 min tarde», «Le faltan 2 h de jornada»—. La marca empieza recién con **«Marcar entrada»**. Encontrada la ubicación, tampoco avanza sola.
 
 **2. Escenarios ágiles de ejecución**
 
@@ -1099,12 +1103,13 @@ Un toque en el botón de marcar **no marca**: abre una ventana que dice qué va 
 
 - **Dado que** el celular está desbloqueado en el bolsillo
 - **Cuando** se toca el botón sin querer
-- **Entonces** solo se abre la ventana; cancelar no deja ninguna marca
+- **Entonces** solo se abre la terminal; cerrarla no deja ninguna marca
 
 **3. Condiciones y excepciones**
 
 - Una salida temprana ofrece «Mejor, iniciar su descanso» si el descanso está pendiente.
-- Una entrada después de su salida dice «Fuera de su horario» y pide «Marcar igual».
+- Una entrada después de su salida dice «Fuera de su horario» y avisa que RR.HH. la va a revisar.
+- Una ubicación aproximada no bloquea: la marca queda «Por revisar · ubicación» (igual que BR‑ASP‑042 de Asistencia Pro).
 
 **4. Trazabilidad**
 
@@ -3392,6 +3397,7 @@ Para desarrollo, cada situación real del módulo está en fichas con capturas: 
 
 | Versión | Fecha | Qué cambió |
 | --- | --- | --- |
+| **1.5** | 31 dic 2026 | **La terminal.** Marcar pasa en un solo equipo, el mismo de Asistencia Pro: ubicación con radar, rostro y despedida; reemplaza la ventana de confirmar y los tres pasos (BR‑ASI‑007). Las tres fotos del registro las toma la persona y las revisa (BR‑ASI‑061). Ubicación aproximada: marca y queda «Por revisar · ubicación» (RF‑ASI‑105 a 107). RR.HH. ve las tres fotos reales al aprobar un rostro. |
 | **1.4** | 10 dic 2026 | **RR.HH. aprueba el rostro.** Nueva sección **Configuración › Rostro** (parecido mínimo, aprobación y privacidad, que salen de Modalidades). Cada empresa elige qué pasa cuando alguien registra su rostro: **queda activo enseguida, RR.HH. lo revisa y puede marcar, o RR.HH. lo revisa y espera** (BR‑ASI‑063), con un teléfono en vivo de lo que verá el colaborador. En Asignaciones, **«Rostro por aprobar»** y la ventana **Revisar**: foto de la ficha contra las tres tomas, parecido, teléfono y lugar; aprobar o **rechazar con motivo**. Hoy avisa «N rostros por aprobar». El colaborador ve «Su rostro está en revisión» y sus marcas quedan «Por confirmar», o «Registre su rostro de nuevo» con el motivo. Las decisiones se confirman en la ventana centrada **con el teléfono** de lo que verá la persona (BR‑ASI‑064). En los textos se dice siempre **rostro**, nunca «cara». |
 | **1.3** | 11 nov 2026 | **El rostro y el horario, sin sorpresas.** **Registro del rostro en tres tomas** —derecha, izquierda y frente— con un aro que se completa alrededor del óvalo, y la pantalla «Su rostro quedó registrado» (BR‑ASI‑061). Quien no tiene rostro registrado **lo sabe antes de marcar**: una línea en Inicio y «Registrar mi rostro» en la ventana. Quien **no tiene horario** no marca y se le dice por qué (BR‑ASI‑062). **Asignaciones**: la columna Rostro distingue «Debe registrarlo de nuevo» (RR.HH. lo borró) de «Sin registrar»; tocar la fila ya no selecciona; «Asignar» o «Cambiar horario y lugar» según la persona; con personas elegidas, la acción va junto a los filtros y no en una barra abajo. Tres decisiones abiertas nuevas (ABIERTA‑ASI‑13 a 15). |
 | **1.2** | 5 nov 2026 | **Pedir y aprobar más claro.** **Días sueltos** en vacaciones, permisos, licencia médica y trabajo remoto: un toque marca, otro desmarca (BR‑ASI‑060). **Horas extra**: «Revisar» con su papeleta y su día; **el jefe pide** para su equipo y la persona acepta (BR‑ASI‑059); la tabla pasa a **Solicitante · Para**. **Correcciones en lote** desde su propia pantalla. **Lugares** sin ubicación se avisan y se ubican desde Asistencia. **El descanso** se escribe libre, sin atajos de 1 h. El celular y el PDF dicen los mismos «días a tiempo». **Mi asistencia web** es la pantalla del celular. **Días libres** sale del menú por ahora. Las ventanas de revisar hablan de usted. Nuevo documento **Casos de Asistencia** para desarrollo. |

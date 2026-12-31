@@ -16,7 +16,7 @@ import { Cabecera, Buscador, Filtro, Carpeta, Modal, Campo, PersonaCelda, MenuAc
        regional). Se le asigna un horario desde una fecha; cambiarlo es agregar una asignación
        nueva, así lo anterior queda para los períodos pasados;
      · INDIVIDUAL: un horario solo para una persona, que manda sobre el de su grupo.
-   Y MÁS DE UNA SUCURSAL: quiénes marcan también en otra (MasDeUnaSucursal.jsx).
+   Y SUCURSALES POR PERSONA: quiénes marcan también en otra (MasDeUnaSucursal.jsx).
    Lo de un solo día (cambiar un turno, dar el día libre) va en Programación. */
 
 export default function Grupos() {
@@ -27,7 +27,7 @@ export default function Grupos() {
     <div className="content-scroll">
       <div className="ap-pagina">
         <Cabecera titulo="Grupos y asignación" sub="Quién trabaja con qué horario y dónde marca." />
-        <Carpeta valor={vista} onCambio={setVista} items={[['grupos', 'Grupos'], ['individual', 'Asignación individual'], ['sucursales', 'Más de una sucursal']]} aria="Sección de grupos y asignación">
+        <Carpeta valor={vista} onCambio={setVista} items={[['grupos', 'Horario por grupo'], ['individual', 'Horario por persona'], ['sucursales', 'Sucursales por persona']]} aria="Sección de grupos y asignación">
           {vista === 'grupos' ? <VistaGrupos /> : vista === 'individual' ? <VistaIndividual /> : <MasDeUnaSucursal />}
         </Carpeta>
       </div>

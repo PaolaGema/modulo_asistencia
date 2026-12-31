@@ -8,7 +8,7 @@ import { hoyPro, coincide } from '../../data/asistenciaPro/util'
 import { terminada, vale, textoCuando } from '../../data/asistenciaPro/sucursalesExtra'
 import { Buscador, Filtro, Modal, Campo, PersonaCelda, MenuAcciones, Vacio, TablaPaginada, ConfirmarAccionModal } from './comunes'
 
-/* ── GRUPOS Y ASIGNACIÓN › MÁS DE UNA SUCURSAL (31 dic 2026) ──
+/* ── GRUPOS Y ASIGNACIÓN › SUCURSALES POR PERSONA (31 dic 2026) ──
    Dónde marca es una asignación de la persona, como su horario. Solo aparecen las excepciones: un gerente que recorre
    varias, una cobertura de unos días. Los demás marcan en la sucursal de su ficha. Lo que ya terminó sale solo. */
 export default function MasDeUnaSucursal() {
@@ -27,6 +27,7 @@ export default function MasDeUnaSucursal() {
         <Filtro valor={regional} onCambio={setRegional} ph="Regional" opciones={[{ valor: '', etiqueta: 'Todas las regionales' }, ...ap.regionales.map(r => ({ valor: r.id, etiqueta: r.nombre }))]} />
         <div className="ap-barra-der"><button type="button" className="pl-btn-new" onClick={() => setEditar({ nuevo: true })}><Plus size={15} /> Agregar colaborador</button></div>
       </div>
+      <p className="ap-resultado" style={{ marginTop: 0 }}>Solo quienes marcan en otra sucursal además de la suya.</p>
       <TablaPaginada lista={filas} clave={`${busca}|${regional}`} nombre="colaboradores" nombreUno="colaborador"
         vacio={<Vacio Icono={MapPin} titulo={busca || regional ? 'Nadie con ese filtro' : 'Todos marcan solo en su sucursal'} texto="Agrega a quien trabaja en varias, siempre o por unos días." />}>
         {visibles => <table className="as-table ap-tabla">
@@ -58,7 +59,7 @@ export default function MasDeUnaSucursal() {
   )
 }
 
-/* La ventana: a qué otras sucursales y hasta cuándo. También se abre desde Asignación individual › ⋯. */
+/* La ventana: a qué otras sucursales y hasta cuándo. También se abre desde Horario por persona › ⋯. */
 export function DondePuedeMarcar({ persona, onCerrar }) {
   const ap = useAsistenciaPro()
   const { geocercas } = useAsistencia()

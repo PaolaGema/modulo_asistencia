@@ -2,8 +2,8 @@ Souly HR · Módulo de asistencia · Casos para desarrollo
 
 # Casos de Asistencia
 
-- **Versión del módulo:** 1.4
-- **Fecha:** 10 de diciembre de 2026
+- **Versión del módulo:** 1.5
+- **Fecha:** 31 de diciembre de 2026
 - **Documento del módulo:** modulo-asistencia.html
 
 Cada situación real del módulo en una ficha, para construirla igual que en el prototipo. La ficha dice la situación («Dado que · Cuando · Entonces»), los datos de entrada, lo que calcula el sistema, cómo verlo en la maqueta, dónde está en el código del prototipo y las capturas de la web de RR.HH. y del celular. Las reglas no se repiten aquí: cada ficha nombra las suyas (BR‑ASI) y su pantalla (W‑ASI) del documento del módulo.
@@ -21,15 +21,15 @@ Cada situación real del módulo en una ficha, para construirla igual que en el 
 ### CASO-ASI-01 · Marca su entrada desde el celular
 
 - **Reglas:** BR‑ASI‑001, BR‑ASI‑007, BR‑ASI‑010 · W‑ASI‑21
-- **Situación:** **Dado que** Carlos trabaja hoy en remoto y su turno empieza a las 08:30 · **Cuando** toca «Marcar entrada» a las 08:27 · **Entonces** ve primero una ventana para confirmar (la hora, si llega a tiempo, dónde marca) y recién después pasa a la ubicación y al rostro.
+- **Situación:** **Dado que** Carlos trabaja hoy en remoto y su turno empieza a las 08:30 · **Cuando** toca «Marcar entrada» a las 08:27 · **Entonces** se abre la terminal con la cámara apagada, dice si llega a tiempo y dónde marca, y recién al tocar «Marcar entrada» lee su rostro.
 - **Datos:** Carlos Mendoza Ríos · Oficina 08:30–18:00 · Híbrido (oficina martes y jueves) · viernes 30 oct = remoto.
 - **Calcula:** `remoto → no se revisa la geocerca; la ubicación queda solo como registro`
   `hora de la marca = la del servidor, al segundo (no la del celular)`
 - **Para probarlo:** como Carlos › celular › Inicio › «Marcar entrada».
-- **En el código:** `components/asistencia/Marcador.jsx` (los pasos), `context/AsistenciaContext.jsx › marcar()`.
-- **Qué mirar:** la ventana de confirmar va antes de escanear; en remoto dice «no se revisa la oficina».
-- ![Celular · Confirmar antes de escanear](public/assets/casos/01-confirmar-cel.png)
-- ![Celular · Paso 1 de 3: la ubicación](public/assets/casos/01-listo-cel.png)
+- **En el código:** `components/asistencia/FlujoMarca.jsx`, `components/asistenciaPro/Terminal.jsx`, `context/AsistenciaContext.jsx › marcar()`.
+- **Qué mirar:** la cámara no se enciende hasta tocar el botón; en remoto dice «Puede marcar desde cualquier lugar».
+- ![Celular · La terminal, antes de marcar](public/assets/casos/01-confirmar-cel.png)
+- ![Celular · Entrada registrada](public/assets/casos/01-listo-cel.png)
 
 ### CASO-ASI-02 · Marca lejos de su lugar: la marca se rechaza
 
@@ -420,14 +420,14 @@ Cada situación real del módulo en una ficha, para construirla igual que en el 
 ### CASO-ASI-32 · Registra su rostro en tres tomas
 
 - **Reglas:** BR‑ASI‑006, BR‑ASI‑061 · W‑ASI‑21
-- **Situación:** **Dado que** Carlos no tiene rostro registrado · **Cuando** toca «Registrar mi rostro» · **Entonces** registra su cara en tres tomas —un poco a la derecha, un poco a la izquierda y de frente— guiado por un aro de tres tramos alrededor del óvalo, y recién después sigue con su marca.
+- **Situación:** **Dado que** Carlos no tiene rostro registrado · **Cuando** toca «Registrar mi rostro» · **Entonces** toma tres fotos —un poco a la derecha, un poco a la izquierda y de frente—, las revisa y recién después sigue con su marca.
 - **Datos:** Carlos Mendoza Ríos · rostro borrado por RR.HH. (caso 33) · viernes 30 oct a las 08:27.
 - **Calcula:** `toma 1 = derecha · toma 2 = izquierda · toma 3 = frente (la de mejor calidad)`
   `con las 3 → rostro registrado (fecha de hoy) y se quita «Debe registrarlo de nuevo»`
   `cierra con la X antes de la 3.ª → no se guarda nada`
 - **Para probarlo:** borrar el rostro de Carlos (caso 33), entrar como él › Inicio › «Marcar entrada» › «Registrar mi rostro».
-- **En el código:** `components/asistencia/Marcador.jsx › Flujo` (pasos `registro` y `registrado`, `TRAMOS`, `TOMA_MS`), estilos `.at-registro*` en `asistencia.css`.
-- **Qué mirar:** las flechas laten del lado hacia donde girar; el tramo de ese lado se llena en menta con la toma; el pie repite el avance en palabras (Derecha · Izquierda · Frente). No hay botón de foto. En la maqueta cada toma avanza a los 2,4 s; en la app real sale cuando la cara está en el ángulo.
+- **En el código:** `components/asistenciaPro/RostroPro.jsx › RegistroRostroPro`, `components/asistencia/FlujoMarca.jsx`.
+- **Qué mirar:** la flecha dice hacia dónde girar; ninguna foto sale por tiempo, cada una con «Tomar foto»; al final se ven las tres y se pueden repetir.
 - ![Celular · 1 de 3: mire un poco a su derecha](public/assets/casos/32-registro-derecha.png)
 - ![Celular · 2 de 3: la derecha ya quedó](public/assets/casos/32-registro-izquierda.png)
 - ![Celular · Su rostro quedó registrado](public/assets/casos/32-registrado.png)
@@ -435,17 +435,17 @@ Cada situación real del módulo en una ficha, para construirla igual que en el 
 ### CASO-ASI-33 · RR.HH. borra un rostro y la persona se entera
 
 - **Reglas:** BR‑ASI‑055, BR‑ASI‑061 · W‑ASI‑20, W‑ASI‑21
-- **Situación:** **Dado que** Carlos tiene su rostro registrado · **Cuando** RR.HH. elige «Pedir que registre su rostro de nuevo» y escribe BORRAR · **Entonces** la columna Rostro dice «Debe registrarlo de nuevo» (no «Sin registrar»), y en su celular aparece la línea «Registre su rostro de nuevo · RR.HH. lo pidió». Al marcar, la ventana lo anticipa y el botón dice «Registrar mi rostro».
+- **Situación:** **Dado que** Carlos tiene su rostro registrado · **Cuando** RR.HH. elige «Pedir que registre su rostro de nuevo» y escribe BORRAR · **Entonces** la columna Rostro dice «Debe registrarlo de nuevo» (no «Sin registrar»), y en su celular aparece la línea «Registre su rostro de nuevo · RR.HH. lo pidió». Al marcar, la terminal lo dice y el botón es «Registrar mi rostro».
 - **Datos:** Carlos Mendoza Ríos · Oficina · Sucursal Sopocachi · Híbrido. Lo pide Juan (Administrador HR) el 11 nov.
 - **Calcula:** `al borrar → enrolado = vacío · pedidoRegistro = { por: «Juan», fecha }`
   `Rostro: pedidoRegistro y sin enrolado → «Debe registrarlo de nuevo» · sin consentimiento → «Sin consentimiento» · nunca → «Sin registrar»`
   `Inicio: sin horario > sin rostro > tardanza > permiso > solicitudes (una sola línea)`
 - **Para probarlo:** Configuración › Asignaciones › buscar «carlo» › ⋯ › «Pedir que registre su rostro de nuevo» › BORRAR. Después, como Carlos › Inicio.
 - **En el código:** `pages/asistencia/Configuracion.jsx › Asignaciones` (columna Rostro), `components/layout/InicioPhone.jsx › avisoDeInicio, LineaAviso`, `components/asistencia/FlujoMarca.jsx` (`previo`).
-- **Qué mirar:** el menú ⋯ de Carlos dice «Cambiar horario y lugar» porque ya tiene horario. Al pasar el mouse por «Debe registrarlo de nuevo»: «Lo pidió Juan el 11 nov · todavía no marcó». En Inicio no aparece ninguna otra línea mientras esté pendiente; tocarla abre la ventana de marcar.
+- **Qué mirar:** el menú ⋯ de Carlos dice «Cambiar horario y lugar» porque ya tiene horario. Al pasar el mouse por «Debe registrarlo de nuevo»: «Lo pidió Juan el 11 nov · todavía no marcó». En Inicio no aparece ninguna otra línea mientras esté pendiente; tocarla abre la terminal.
 - ![Web · Asignaciones: Debe registrarlo de nuevo y Cambiar horario y lugar](public/assets/casos/33-asignaciones.png)
 - ![Celular · Inicio con la línea violeta](public/assets/casos/33-inicio-cel.png)
-- ![Celular · La ventana avisa antes de marcar](public/assets/casos/33-ventana-cel.png)
+- ![Celular · La terminal lo dice antes de marcar](public/assets/casos/33-ventana-cel.png)
 
 ### CASO-ASI-34 · Todavía no tiene horario
 
@@ -524,7 +524,7 @@ Los ejemplos de esta parte usan el reloj de la demo (el último viernes antes de
 ### CASO-ASI-39 · Carlos registra su rostro y espera la revisión
 
 - **Reglas:** BR‑ASI‑061, BR‑ASI‑063 · RF‑ASI‑104 · W‑ASI‑21
-- **Situación:** **Dado que** la empresa eligió «RR.HH. lo revisa y puede marcar» y a Carlos le borraron el rostro · **Cuando** lo registra en tres tomas · **Entonces** ve «Su rostro está en revisión» con sus tres fotos y tres pasos, puede seguir con su entrada, y en Inicio queda la línea azul «Su rostro está en revisión · RR.HH. lo confirma · puede marcar»
+- **Situación:** **Dado que** la empresa eligió «RR.HH. lo revisa y puede marcar» y a Carlos le borraron el rostro · **Cuando** lo registra en tres tomas · **Entonces** ve «Su rostro está en revisión», puede seguir con su entrada, y en Inicio queda la línea azul «Su rostro está en revisión · RR.HH. lo confirma · puede marcar»
 - **Datos:** Carlos Mendoza Ríos · viernes 4 dic a las 08:27, antes de su entrada.
 - **Calcula:** `registro con aprobación prendida → bio.porAprobar = { fecha, hora, … }`
   `marca mientras espera → la marca lleva porConfirmar: true (chip «Por confirmar» en el Libro)`

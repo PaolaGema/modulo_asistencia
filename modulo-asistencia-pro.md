@@ -24,24 +24,24 @@ Souly HR · Módulo Asistencia Pro · Documentación de producto
 
 Asistencia Pro lleva la asistencia *del horario a la planilla*: lo que cada colaborador tenía que trabajar, lo que pasó de verdad y lo que se paga, con un motor que calcula cada jornada al segundo y una revisión donde RR.HH. corrige sin borrar lo que el sistema calculó. Este documento define qué es el módulo, qué reglas cumple y cómo se opera.
 
-- **Versión:** 1.2
-- **Fecha:** 28 de diciembre de 2026
+- **Versión:** 1.4
+- **Fecha:** 31 de diciembre de 2026
 - **Autoría:** Paola Gema — Diseñadora UX
 - **Revisa y aprueba:** Por definir
 - **Estado:** Borrador
 
 | En este documento | Cantidad |
 | --- | --- |
-| roles con su vista | 2 |
+| perfiles | 3 |
 | pasos de la cadena | 5 |
-| reglas de negocio | 38 |
-| requisitos funcionales | 115 |
-| historias de usuario | 14 |
-| pruebas para QA (documento aparte) | 220 |
-| casos para desarrollo (documento aparte) | 34 |
-| pantallas | 25 |
+| reglas de negocio | 44 |
+| requisitos funcionales | 162 |
+| historias de usuario | 20 |
+| pruebas para QA (documento aparte) | 318 |
+| casos para desarrollo (documento aparte) | 41 |
+| pantallas | 29 |
 
-> **El módulo, de un vistazo.** Asistencia Pro es una cadena de cinco pasos. **Configurar**: las reglas de la empresa (faltas, atrasos, recargo nocturno), los períodos y los feriados. **Planificar**: los horarios —cada día con una o dos jornadas, H1 y H2—, los grupos que comparten horario y la programación de cada día. **Capturar**: las marcaciones, que entran por el biométrico, el marcador virtual (la app), el registro manual o un Excel, y nunca se borran: se anulan con motivo. **Justificar**: permisos, vacaciones, horas extra, trabajos por compensar y cambios de horario, todos con el mismo modelo de solicitud y una sola bandeja «Por aprobar». **Liquidar**: se procesa por período y regional, RR.HH. revisa cada jornada con lo que calculó el motor (**CAL**) al lado de lo que va a planilla (**EFE**), cierra y baja el resumen para planilla. El colaborador marca y pide desde Mi espacio, en el teléfono y en la web.
+> **El módulo, de un vistazo.** Asistencia Pro es una cadena de cinco pasos, con los nombres del menú. **Ajustes**: las reglas de la empresa, los períodos, los feriados, los equipos y dónde está cada sucursal. **Turnos**: los horarios —la jornada en uno o dos tramos, Mañana y Tarde—, quién trabaja con cuál, en qué sucursales marca y la programación de cada día. **Marcaciones**: llegan por el biométrico, la app (celular y web, con ubicación y rostro), el registro manual o un Excel, y nunca se borran: se anulan con motivo. **Solicitudes**: permisos, vacaciones, horas extra, trabajos por compensar y cambios de horario, con un mismo modelo y una bandeja «Por aprobar». **Cierre del mes**: se procesa por período y regional, RR.HH. revisa cada jornada con lo que calculó el motor (**CAL**) al lado de lo que va a planilla (**EFE**), cierra y baja el resumen. El colaborador marca y pide desde Mi espacio, en el teléfono y en la web.
 
 ## 00 · Glosario
 
@@ -67,6 +67,14 @@ Asistencia Pro lleva la asistencia *del horario a la planilla*: lo que cada cola
 | **Marcador** | De dónde llega: un **biométrico** por sucursal o un **marcador virtual** por regional (la app del colaborador) |
 | **Origen** | Automático (biométrico), App (marcador virtual), Manual (RR.HH.) o Excel (carga masiva) |
 | **Anular** | Dejar una marcación sin efecto, con motivo. Sigue en la lista, tachada, y se puede restaurar |
+| **Terminal** | El equipo negro donde el colaborador marca en el celular y la web: busca su ubicación, lee su rostro y lo despide |
+| **Punto de la sucursal** | Dónde está la sucursal en el mapa (latitud y longitud). Desde ahí se mide la distancia |
+| **Distancia para marcar** | Hasta cuántos metros del punto se puede marcar. Una para toda la empresa; 100 m de fábrica |
+| **Ubicación aproximada** | La que da un equipo que no sabe bien dónde está: su margen de error pasa de la distancia permitida (y de 100 m). Se puede marcar y queda «Por revisar» |
+| **Por confirmar** | Marca hecha con un rostro que RR.HH. todavía no aprobó. Cuenta en el cálculo |
+| **Por revisar** | Marca que RR.HH. tiene que validar o anular: su ubicación era aproximada, o se rechazó el rostro porque no era la persona. Cuenta en el cálculo |
+| **Sucursal del colaborador** | La de su ficha. Ahí marca siempre |
+| **Sucursales por persona** | Las excepciones: quién marca además en otras sucursales, y hasta cuándo |
 
 ### 0.3 Lo que calcula el motor
 
@@ -129,18 +137,22 @@ Cada empresa usa uno de los dos módulos. Se elige en **Configuración › Módu
 3. **Al segundo.** Atrasos y abandonos se guardan y se calculan en segundos.
 4. **Un solo modelo de solicitud.** Los cinco tipos se piden, se aprueban y se anulan igual, en una sola bandeja.
 5. **Lo cerrado no se mueve.** En un período cerrado no se registra, no se anula, no se reprograma y no se aprueba nada que caiga en esas fechas.
-6. **Con el diseño de la casa.** Las mismas cabeceras, tarjetas, tablas, chips y ventanas de Documentación y Remuneración; nada del aspecto de SALAR.
+6. **Ante la duda, se revisa; no se bloquea.** Si el equipo no sabe bien dónde está, la marca entra y RR.HH. decide. Solo se bloquea lo que es seguro.
+7. **Con el diseño de la casa.** Las mismas cabeceras, tarjetas, tablas, chips y ventanas de Documentación y Remuneración; nada del aspecto de SALAR.
 
 ### 1.5 A quién sirve
 
 | Perfil | Qué hace |
 | --- | --- |
 | **Recursos Humanos** | Configura, planifica, revisa marcaciones, aprueba solicitudes, procesa, ajusta, cierra y baja el resumen para planilla |
-| **Colaborador** | Marca desde la app, ve su día, su semana y su mes, y pide permisos, vacaciones, horas extra, trabajos por compensar, cambios de horario y correcciones |
+| **Colaborador** | Marca desde la app con su ubicación y su rostro, ve su día, su semana y su mes, y pide permisos, trabajo remoto, vacaciones, horas extra, trabajos por compensar, cambios de horario y correcciones |
+| **Jefe inmediato** | Un colaborador con gente a cargo: además aprueba lo de su equipo y le propone horas extra, desde su celular o la web |
 
 ### 1.6 Alcance y límites
 
 - Entra: la cadena completa de configurar a liquidar, la marcación desde la app y las solicitudes del colaborador.
+- Entra: comprobar dónde está quien marca con el celular o la web, y que RR.HH. apruebe cada rostro.
+- No entra: comprobar la ubicación en los biométricos de pared; ya están en la sucursal.
 - No entra todavía: la importación automática del resumen a Remuneración (hoy se baja como archivo).
 
 ## 02 · Integraciones
@@ -157,13 +169,17 @@ Las regionales y sus sucursales salen de Organización › Estructura física. M
 
 ### 2.3 Mi espacio y la app del colaborador
 
-Con Pro elegida, el Inicio, Mi asistencia, «¿Qué necesita?» y Mis solicitudes del colaborador usan Pro. Las marcas de la app llegan con origen «App» y las solicitudes, a «Por aprobar». El **rostro** es del colaborador, no del módulo: se registra una vez y vale en Asistencia y en Asistencia Pro.
+Con Pro elegida, el Inicio, Mi asistencia, «¿Qué necesita?» y Mis solicitudes del colaborador usan Pro. Las marcas de la app llegan con origen «App» y las solicitudes, a «Por aprobar». El **punto de cada sucursal** en el mapa es el mismo en Asistencia y en Asistencia Pro. El **rostro** es del colaborador, no del módulo: se registra una vez y vale en Asistencia y en Asistencia Pro.
 
 ### 2.4 Configuración › Módulos
 
 Decide qué módulo de asistencia usa la empresa. Pide confirmación antes de cambiar y avisa que no se borra nada.
 
-### 2.5 Remuneración
+### 2.5 El equipo del colaborador
+
+Del navegador o la app se piden dos permisos, y solo al marcar: la **ubicación** (latitud, longitud y margen de error) y la **cámara**. La ubicación se pide al abrir la terminal; la cámara, recién al tocar «Marcar…» o al registrar el rostro. El mapa usa OpenStreetMap.
+
+### 2.6 Remuneración
 
 Al cerrar un período, su **resumen para planilla** (faltas, dominical perdido, días a descontar, atraso y abandono marcados y a descontar, HE aprobadas y separadas en día normal, de noche, domingo y feriado, horas de su horario en domingo y en feriado, recargo nocturno, tiempo programado y trabajado por colaborador) se baja como archivo. Remuneración todavía no lo lee solo.
 
@@ -173,13 +189,13 @@ Al cerrar un período, su **resumen para planilla** (faltas, dominical perdido, 
 
 ### Para Recursos Humanos
 
-Las pantallas del menú de Asistencia Pro: Inicio; Planificar (Horarios, Grupos y asignación, Programación); Capturar (Marcaciones); Justificar (Por aprobar, Permisos, Vacaciones, Horas extra, Trabajos por compensar, Cambios de horario); Liquidar (Procesamiento, Reportes); y Configurar (Parámetros, Períodos y feriados, Puntos de marcación).
+Las pantallas del menú de Asistencia Pro: Inicio; **Turnos** (Horarios, Grupos y asignación, Programación); **Marcaciones** (Registro de marcaciones, Rostros); **Solicitudes** (Por aprobar, Permisos, Vacaciones, Horas extra, Trabajos por compensar, Cambios de horario); **Cierre del mes** (Procesamiento, Reportes); y **Ajustes** (Parámetros, Períodos y feriados, Puntos de marcación).
 
 ### 3.1 Inicio
 
 Dos pestañas: **El mes**, para trabajar el cierre, e **Indicadores**, para decidir.
 
-**El mes.** En el banner, los cinco pasos del mes (Ajustes, Turnos, Marcaciones, Solicitudes y Cierre del mes), cada uno con su cifra y el enlace a su pantalla; el que toca va resaltado. Debajo, **Procesamiento por regional** del período elegido; a la derecha, las solicitudes por aprobar y los próximos feriados.
+**El mes.** En el banner, los cinco pasos del mes (Ajustes, Turnos, Marcaciones, Solicitudes y Cierre del mes), cada uno con su cifra y el enlace a su pantalla; el que toca va resaltado. Debajo, **Procesamiento por regional** del período elegido; a la derecha, los **rostros por aprobar** (hasta tres, primero lo más viejo; sin ninguno, la tarjeta no aparece), las solicitudes por aprobar y los próximos feriados.
 
 **Indicadores.** Un tablero para decidir. Arriba va **a quién reconocer y a quién atender**; debajo, los seis temas en una fila, para ver **uno a la vez**, cada uno con su cifra (Ausentismo, Faltas sin permiso, Bajas médicas, Llegadas tarde, Horas de más y Vacaciones sin tomar): el que se toca pone su color en toda la pantalla. **Al abrir muestra solo el mes en curso, hasta ayer**; los demás meses se calculan recién cuando se eligen, para que abra rápido. **Los filtros** mandan en todo: período (el mes en curso, uno terminado, o los últimos 3, 6 o 12), regional, área, sexo, edad y antigüedad, y en «Más filtros», sucursal y cargo; cada opción dice a cuántos colaboradores llega. **Tocar** una barra, una celda, las fotos o el aviso muestra quiénes son, y desde ahí «Ver solo este grupo» filtra todo.
 
@@ -236,9 +252,15 @@ Cada tramo puede ser **flexible** (no cuenta atraso: se comparan las horas traba
 
 ### 3.3 Grupos y asignación
 
-Quién trabaja con qué horario y **dónde marca**. En **Más de una sucursal** van solo las excepciones: quien marca también en otras (algunas o todas, siempre o unos días). Los demás marcan en la sucursal de su ficha. La misma ventana se abre en Asignación individual › ⋯ › Dónde puede marcar.
+Quién trabaja con qué horario y **dónde marca**, en tres pestañas. Las dos primeras dicen a qué hora trabaja; la tercera, en qué lugares puede marcar. Se combinan: alguien puede tener el horario de su grupo y marcar en varias sucursales.
+
+- **Horario por grupo**: muchos colaboradores con el mismo horario.
+- **Horario por persona**: un horario distinto para una sola, que manda sobre el de su grupo.
+- **Sucursales por persona**: solo quienes marcan en otra sucursal además de la suya. La tabla dice su sucursal, en cuáles más marca y hasta cuándo.
 
 Los grupos con su regional, sus miembros y su historial de asignaciones (horario y desde cuándo). Cambiar el horario de un grupo agrega una asignación nueva desde una fecha: lo anterior queda para los períodos pasados. Cada colaborador puede tener además un **horario individual**, que manda sobre el del grupo, y volver al del grupo cuando haga falta.
+
+**Dónde puede marcar** es la ventana para asignar sucursales. Se abre con «Agregar colaborador», al tocar una fila o desde Horario por persona › ⋯. Tiene dos preguntas: **También puede marcar en** (algunas sucursales, o todas, que incluye las que se abran después) y **¿Hasta cuándo?** (siempre, o solo unos días, desde y hasta). Guardar y quitar piden confirmación. Si una de las elegidas no tiene su punto en el mapa, lo avisa. Lo que ya terminó sale solo de la lista; lo que todavía no empieza dice «Todavía no empieza».
 
 | Código | Requisito | Prioridad | Criterio |
 | --- | --- | --- | --- |
@@ -247,6 +269,7 @@ Los grupos con su regional, sus miembros y su historial de asignaciones (horario
 | RF‑ASP‑010 | Agregar y quitar miembros de un grupo | Oblig. | — |
 | RF‑ASP‑109 | Buscar grupos por nombre, horario o colaborador; la lista y los miembros van de a 10 por página | Oblig. | 60 grupos: 6 páginas |
 | RF‑ASP‑110 | Tocar un grupo lo muestra sin poder cambiarlo; se edita con «Editar grupo» o desde el menú ⋯ | Oblig. | — |
+| RF‑ASP‑156 | Una persona puede marcar en otras sucursales, algunas o todas, siempre o entre dos fechas | Oblig. | Grupos y asignación › Sucursales por persona; al vencer, vuelve sola a la suya |
 
 ### 3.4 Programación
 
@@ -259,9 +282,11 @@ Lo que cada colaborador tiene que trabajar, por semana: una fila por colaborador
 | RF‑ASP‑013 | No se reprograma en un período cerrado | Oblig. | El día se puede ver, sin el botón y con «El período está cerrado» |
 | RF‑ASP‑111 | Tocar un día muestra su horario, de dónde sale y el motivo o el feriado, sin poder cambiarlo; se cambia con «Reprogramar este día» | Oblig. | — |
 
-### 3.5 Marcaciones
+### 3.5 Registro de marcaciones, puntos de marcación y rostros
 
-Una sola lista con lo que llega por los cuatro caminos, con filtros de búsqueda, regional, origen, estado y fechas (de fábrica, la última semana hasta hoy). Cada marcación dice colaborador, sucursal, día, hora al segundo, tipo, origen, marcador y estado. Se puede **registrar a mano**, **importar un Excel** (revisa fila por fila antes de importar), **anular** con motivo y **restaurar**. Los equipos se llevan aparte, en **Ajustes › Puntos de marcación**: cada sucursal trae su biométrico y cada regional su marcador virtual. RR.HH. suma otros biométricos con «Nuevo biométrico» (nombre, código del equipo, regional, sucursal, cuántos días puede tardar en enviar y si se toman en cuenta sus marcaciones). Tocar uno solo lo muestra; no se borra ninguno, se **desactiva**. El virtual solo se activa o desactiva. En la pestaña **Ubicación de las sucursales** se pone el punto de cada una en el mapa: desde ahí se mide la distancia al marcar con el celular o la web. Una sucursal sin punto no se comprueba. En cada marca de la app, **Ver dónde marcó** muestra el mapa con la sucursal y la persona.
+Una sola lista con lo que llega por los cuatro caminos, con filtros de búsqueda, regional, origen, estado y fechas (de fábrica, la última semana hasta hoy). Cada marcación dice colaborador, sucursal, día, hora al segundo, tipo, origen, marcador y estado. Se puede **registrar a mano**, **importar un Excel** (revisa fila por fila antes de importar), **anular** con motivo y **restaurar**. Los equipos se llevan aparte, en **Ajustes › Puntos de marcación**: cada sucursal trae su biométrico y cada regional su marcador virtual. RR.HH. suma otros biométricos con «Nuevo biométrico» (nombre, código del equipo, regional, sucursal, cuántos días puede tardar en enviar y si se toman en cuenta sus marcaciones). Tocar uno solo lo muestra; no se borra ninguno, se **desactiva**. El virtual solo se activa o desactiva. En la pestaña **Ubicación de las sucursales** se pone el punto de cada una en el mapa: desde ahí se mide la distancia al marcar con el celular o la web. Una sucursal sin punto no se comprueba: su gente marca desde cualquier lugar, y la tabla lo dice («Sin ubicación», primero en la lista). Guardar un punto pide confirmación.
+
+En cada marca de la app se ve a cuántos metros y de qué sucursal se hizo. **⋯ › Ver dónde marcó** abre el mapa con la sucursal (verde), la persona (azul) y el margen de error. Una marca **«Por revisar»** se resuelve ahí mismo: **«Sí estaba en su lugar»** o **«Sí era la persona»** la dejan vigente y guardan quién lo dijo; si no, se **anula**.
 
 | Código | Requisito | Prioridad | Criterio |
 | --- | --- | --- | --- |
@@ -274,12 +299,21 @@ Una sola lista con lo que llega por los cuatro caminos, con filtros de búsqueda
 | RF‑ASP‑113 | Desactivar y activar un marcador, con confirmación; lo ya marcado se conserva | Oblig. | Sin el virtual, el colaborador ve «Hoy no puede marcar desde aquí» |
 | RF‑ASP‑114 | Un marcador que no se toma en cuenta se ve en la lista, pero no entra en el cálculo; al procesar, avisar de eso y de los días en que todavía pueden llegar marcaciones | Import. | Los períodos cerrados no cambian |
 
-**Rostros** (menú Marcaciones › Rostros) dice quién registró su rostro y cuáles esperan que RR.HH. los revise, primero esos. Se abre la foto de su ficha al lado de las tres tomas para **aprobar** o **rechazar** con motivo, y se puede pedir que alguien lo registre de nuevo. En **Reglas**: el parecido mínimo y qué pasa al registrar un rostro (queda activo, RR.HH. lo revisa y puede marcar, o RR.HH. lo revisa y espera).
+**Rostros** (menú Marcaciones › Rostros) tiene tres pestañas. Si hay rostros esperando se abre en la primera; si no, en la segunda.
+
+- **Por aprobar**: la foto de su ficha junto a la que registró, el parecido, si es la **primera vez** o **lo repite** (RR.HH. lo rechazó o se lo pidió de nuevo) y cuándo. Primero lo más viejo. En rojo va solo lo que no llega al parecido mínimo; sin foto en la ficha, dice «Sin foto para comparar». «Revisar» abre las tres tomas con cuándo, desde qué teléfono y dónde; al **aprobar** o **rechazar** (con motivo) pasa al siguiente, y «Después» lo deja pendiente. No hay «aprobar todos». Con la aprobación apagada, la pestaña no aparece.
+- **Colaboradores**: el estado del rostro de cada uno, y pedir que lo registre de nuevo.
+- **Reglas**: el parecido mínimo y qué pasa al registrar un rostro (queda activo, RR.HH. lo revisa y puede marcar, o RR.HH. lo revisa y espera).
 
 | Código | Requisito | Prioridad | Criterio |
 | --- | --- | --- | --- |
 | RF‑ASP‑140 | Ver, aprobar y rechazar el rostro de cada colaborador desde Asistencia Pro | Oblig. | El menú dice cuántos esperan |
 | RF‑ASP‑141 | La marca hecha con un rostro en revisión dice «Por confirmar» y cuenta; si se rechaza porque no es la persona, «Por revisar» | Oblig. | RR.HH. la anula o dice «Sí era la persona» |
+| RF‑ASP‑160 | Una marca con ubicación aproximada dice «Por revisar» y cuenta; RR.HH. la valida o la anula | Oblig. | «Sí estaba en su lugar» pide confirmar y queda «Vigente», con quién lo dijo |
+| RF‑ASP‑154 | RR.HH. pone el punto de cada sucursal en el mapa | Oblig. | Puntos de marcación › Ubicación de las sucursales |
+| RF‑ASP‑155 | Al revisar un rostro se ven las tres fotos que se tomó la persona, y se borran al decidir | Oblig. | Aprobar o rechazar las borra |
+| RF‑ASP‑158 | Los rostros por aprobar se ven juntos, con la foto de la ficha al lado y si es la primera vez | Oblig. | Rostros › Por aprobar; se revisan uno detrás de otro |
+| RF‑ASP‑159 | El Inicio avisa cuántos rostros esperan | Import. | Sin ninguno, la tarjeta no aparece |
 
 ### 3.6 Por aprobar
 
@@ -451,7 +485,7 @@ Nueve pestañas: **Generales**, **Faltas**, **Atrasos**, **Horas extra**, **Reca
 - **¿Se descuenta si le falta una marcación?** (interruptor, de fábrica prendido). Prendido aparece debajo **¿Cuánto se descuenta?**: Toda la falta (0,5 → 0,5, de fábrica), La mitad (0,5 → 0,25) o Un cuarto (0,5 → 0,125), las tres de SALAR. El 0,5 es el valor de falta que esa parte del día tiene en su horario. Apagado, a la marcación que falta se le pone la hora de su horario y no se descuenta.
 - **Falta sin licencia** (faltar sin permiso): **1 día** en día hábil y **1 día** en domingo o feriado que le tocaba trabajar. El dominical ya no va aquí: se descuenta aparte, uno por semana como máximo (pestaña Domingos, BR‑ASP‑036). A quien tenía guardado 2 días le queda 1 más el dominical; a quien tenía menos de 2, el dominical le queda apagado. Lo decide cada empresa: no encontramos una ley que fije estos números, y el texto de ayuda no cita la ley hasta que el área legal confirme el artículo del dominical.
 - **Cuánto vale un día de falta**: haber básico ÷ 30. Solo se lee; se cambia en Remuneración › Parámetros › Horas y faltas. Reemplaza a «¿De qué sueldo sale el descuento?», que se podía cambiar y no movía ninguna cuenta.
-- **Generales**, en cuatro grupos. **Marcaciones**: tiempo mínimo entre dos y distancia máxima al marcar con el celular o la web (más lejos, no deja marcar). **Tiempo trabajado**: de las marcaciones (de fábrica) o del horario, y si suman las vacaciones y permisos con goce (prendido, como SALAR). **Tope de horas por semana**: 48 h hombres y 40 h mujeres; avisa al crear o asignar un horario, no lo impide. **Revisión**: los días para revisar; cerrar antes avisa.
+- **Generales**, en cuatro grupos. **Marcaciones**: tiempo mínimo entre dos y distancia máxima al marcar con el celular o la web (100 m de fábrica, una para todas las sucursales; más lejos, no deja marcar). **Tiempo trabajado**: de las marcaciones (de fábrica) o del horario, y si suman las vacaciones y permisos con goce (prendido, como SALAR). **Tope de horas por semana**: 48 h hombres y 40 h mujeres; avisa al crear o asignar un horario, no lo impide. **Revisión**: los días para revisar; cerrar antes avisa.
 - **Horas extra de más que se pueden pedir** (de fábrica, 10 min): el margen para redondear lo pedido sobre lo marcado.
 - **Tiempo mínimo para contar horas extra**: si se queda menos que esto después de su salida, no cuenta como hora extra, aunque la pida o se la aprueben. «Ya las trabajé» no deja pedir menos.
 - **Horas extra**: junta el tiempo mínimo, el margen de más y «No procesar con horas extra pendientes». Debajo, **Cuánto se paga cada hora extra** (día normal, de noche, domingo y feriado): solo se lee; se cambia en Remuneración › Parámetros › Horas y faltas, con «Cambiar en Remuneración».
@@ -475,8 +509,8 @@ Nueve pestañas: **Generales**, **Faltas**, **Atrasos**, **Horas extra**, **Reca
 | RF‑ASP‑052 | Lo que cambia vale desde el próximo procesamiento; lo cerrado no se mueve | Oblig. | — |
 | RF‑ASP‑063 | Quién aprueba se elige por tipo de solicitud, con la opción de las dos aprobaciones | Oblig. | Horas extra: «Su jefe y después RR.HH.»; permisos: su jefe |
 | RF‑ASP‑065 | La marca faltante se decide con un interruptor y, si se descuenta, cuánto | Oblig. | Apagado: «¿Cuánto se descuenta?» no aparece |
-| RF‑ASP‑066 | Cada ajuste tiene un «?» con qué hace, un ejemplo y una fila por opción | Import. | 45 globos de ayuda |
-| RF‑ASP‑080 | Horas extra, Domingos y Feriados tienen su propia pestaña | Oblig. | Ocho pestañas |
+| RF‑ASP‑066 | Cada ajuste tiene un «?» con qué hace, un ejemplo y una fila por opción | Import. | 44 globos de ayuda |
+| RF‑ASP‑080 | Horas extra, Domingos y Feriados tienen su propia pestaña | Oblig. | Nueve pestañas |
 | RF‑ASP‑081 | Cuánto se paga cada hora se define solo en Remuneración; en Parámetros se lee y se llega con un botón | Oblig. | Cambiar × 3 por × 2 en Remuneración se ve al volver |
 | RF‑ASP‑082 | Las horas extra aprobadas se separan en día normal, de noche, domingo y feriado | Oblig. | Los cuatro tipos suman las HE aprobadas |
 | RF‑ASP‑083 | El dominical perdido se calcula por semana y va en su columna | Oblig. | Procesamiento, Revisar, Resultados y el resumen para planilla |
@@ -533,17 +567,41 @@ En el Inicio, la franja «Hoy» con el turno (una o dos jornadas) y un botón co
 - **Lee** (luz azul): «Leyendo… Quédese quieto un segundo». Con la «×» cancela y no se marca nada.
 - **Reconoce** (verde): qué se registró, la hora en grande, la despedida con su nombre y, abajo, su turno y cómo le fue («5 min antes», «12 min tarde», «Completa»); después «Listo». Todo en el mismo equipo: no hay otra pantalla después.
 - **No reconoce** (rojo): «Busque más luz y pruebe otra vez», con «Intentar otra vez». No se marca nada.
-- **Fuera de su lugar:** dice a cuántos metros está y no deja marcar.
-
 - **La primera vez**, en el mismo equipo: dice «Primero registraremos su rostro. Es solo esta vez. Se toma tres fotos y después marca su entrada»; acepta el uso de su rostro, se acomoda con calma y toca «Tomar foto» en cada una (derecha, izquierda y frente). Al final ve las tres y elige «Usar estas fotos» o «Tomarlas de nuevo»; después vuelve al reposo para marcar. Nada se toma por tiempo.
 
 En la web el equipo se ve acostado, con la cámara a la izquierda.
+
+**Qué dice la terminal según la ubicación**
+
+| Situación | Qué ve | ¿Marca? |
+| --- | --- | --- |
+| Buscando | Radar azul · «Buscando su ubicación…» | Todavía no |
+| El navegador pregunta | «Necesitamos su ubicación · Toque «Permitir» en el aviso del navegador» | Todavía no |
+| Dentro de la distancia | Círculo verde · «Está en su lugar · (sucursal) · a 20 m» | Sí |
+| Más lejos | Rojo · «Está fuera de su lugar · A 640 m de (sucursal) · se puede hasta 100 m» | No; «Volver a intentar» |
+| Ubicación aproximada | Ámbar · «Este equipo no da su ubicación exacta. Puede marcar y RR.HH. la revisará» | Sí, queda «Por revisar» |
+| No dio permiso | Ámbar · «No podemos ver su ubicación · Actívela en los permisos del navegador» | No |
+| El celular no la encuentra | Ámbar · «No encontramos su ubicación · Encienda la ubicación de su equipo» | No |
+| La computadora no la encuentra | Igual que la aproximada | Sí, queda «Por revisar» |
+| Trabajo remoto aprobado | «Hoy trabaja en remoto · Puede marcar desde cualquier lugar» | Sí |
+| Su sucursal no tiene punto | La hora y «Va a marcar su entrada» | Sí |
+
+**Avisos del rostro**: sin registrar, «Primero registraremos su rostro»; si RR.HH. lo rechazó, «RR.HH. no aprobó su rostro» con el motivo; si espera la revisión y la empresa eligió que no marque, «RR.HH. todavía revisa su rostro».
 
 | Código | Requisito | Prioridad | Criterio |
 | --- | --- | --- | --- |
 | RF‑ASP‑142 | La primera vez, antes de marcar: consentimiento y tres tomas del rostro, dentro de la misma terminal; después sigue con su marca | Oblig. | «Primero registraremos su rostro» |
 | RF‑ASP‑143 | Un día de trabajo remoto aprobado se marca desde cualquier lugar, con el rostro | Oblig. | «Hoy trabaja en remoto» |
 | RF‑ASP‑054 | El botón nombra la marca que sigue según las jornadas del día | Oblig. | Con dos jornadas y dos marcas: «Entrada de la tarde» |
+| RF‑ASP‑148 | La cámara no se enciende hasta que el colaborador toca «Marcar…» | Oblig. | Abrir la terminal no pide permiso de cámara; cancelar no marca |
+| RF‑ASP‑149 | Si no lo reconoce, no se marca y puede intentar otra vez | Oblig. | «No reconocido» en rojo, con «Intentar otra vez» |
+| RF‑ASP‑150 | Las fotos del registro las toma el colaborador, una por una, y las revisa antes de enviarlas | Oblig. | Sin tocar «Tomar foto» no se toma ninguna |
+| RF‑ASP‑151 | Antes de marcar con el celular o la web se busca la ubicación real y se dice el resultado | Oblig. | Radar; «Está en su lugar · Sucursal Sopocachi · a 33 m» |
+| RF‑ASP‑152 | Si el equipo no da una ubicación exacta, se puede marcar y la marca queda «Por revisar» | Oblig. | Computadora con error de 3 km: marca, y RR.HH. dice «Sí estaba en su lugar» o la anula |
+| RF‑ASP‑153 | Cada marca de la app guarda desde dónde se hizo | Oblig. | «Ver dónde marcó»: mapa, distancia y margen de error |
+| RF‑ASP‑157 | Al marcar se reconoce en cuál de sus sucursales está, y la marca lo guarda | Oblig. | «A 45 m de Casa Matriz Equipetrol» en Registro de marcaciones |
+| RF‑ASP‑161 | Con el trabajo remoto aprobado o sin el punto de su sucursal, no se exige la ubicación | Oblig. | Marca sin comprobar la distancia |
+| RF‑ASP‑162 | La persona tiene que dar el permiso de ubicación para marcar cuando se le exige | Oblig. | Bloqueado: «No podemos ver su ubicación» y no marca |
 
 ### 3.18 Su semana y su mes
 
@@ -571,18 +629,6 @@ Desde el «+» de Mi asistencia y desde «¿Qué necesita?»: horas extra, cambi
 | RF‑ASP‑145 | El jefe aprueba o rechaza lo de su equipo desde su celular o su web | Oblig. | Rechazar pide motivo; solo ve lo que le toca según Parámetros › Solicitudes |
 | RF‑ASP‑146 | El jefe propone horas extra a varias personas de su equipo a la vez | Oblig. | Una propuesta por persona; cada una acepta o no |
 | RF‑ASP‑147 | El saldo de vacaciones es el mismo en el Inicio, el formulario y Zona HR, y no se puede pedir un día ya pedido | Oblig. | El día sale marcado y no se deja elegir |
-| RF‑ASP‑148 | La cámara no se enciende hasta que el colaborador toca «Marcar…» | Oblig. | Abrir la terminal no pide permiso de cámara; cancelar no marca |
-| RF‑ASP‑149 | Si no lo reconoce, no se marca y puede intentar otra vez | Oblig. | «No reconocido» en rojo, con «Intentar otra vez» |
-| RF‑ASP‑150 | Las fotos del registro las toma el colaborador, una por una, y las revisa antes de enviarlas | Oblig. | Sin tocar «Tomar foto» no se toma ninguna |
-| RF‑ASP‑151 | Antes de marcar con el celular o la web se busca la ubicación real y se dice el resultado | Oblig. | Radar; «Está en su lugar · Sucursal Sopocachi · a 33 m» |
-| RF‑ASP‑152 | Si el equipo no da una ubicación exacta, se puede marcar y la marca queda «Por revisar» | Oblig. | Computadora con error de 3 km: marca, y RR.HH. dice «Sí estaba en su lugar» o la anula |
-| RF‑ASP‑153 | Cada marca de la app guarda desde dónde se hizo | Oblig. | «Ver dónde marcó»: mapa, distancia y margen de error |
-| RF‑ASP‑154 | RR.HH. pone el punto de cada sucursal en el mapa | Oblig. | Puntos de marcación › Ubicación de las sucursales |
-| RF‑ASP‑155 | Al revisar un rostro se ven las tres fotos que se tomó la persona, y se borran al decidir | Oblig. | Aprobar o rechazar las borra |
-| RF‑ASP‑156 | Una persona puede marcar en otras sucursales, algunas o todas, siempre o entre dos fechas | Oblig. | Grupos y asignación › Más de una sucursal; al vencer, vuelve sola a la suya |
-| RF‑ASP‑157 | Al marcar se reconoce en cuál de sus sucursales está, y la marca lo guarda | Oblig. | «A 45 m de Casa Matriz Equipetrol» en Registro de marcaciones |
-| RF‑ASP‑158 | Los rostros por aprobar se ven juntos, con la foto de la ficha al lado y si es la primera vez | Oblig. | Rostros › Por aprobar; se revisan uno detrás de otro |
-| RF‑ASP‑159 | El Inicio avisa cuántos rostros esperan | Import. | Sin ninguno, la tarjeta no aparece |
 | RF‑ASP‑056 | Corregir una marcación es un permiso «Olvido de marcación» | Oblig. | — |
 | RF‑ASP‑057 | El permiso suma «Compensación de horas» con el saldo | Oblig. | — |
 | RF‑ASP‑058 | Mis solicitudes muestra lo pedido en Pro y deja cancelar lo pendiente | Oblig. | — |
@@ -743,6 +789,7 @@ Las marcaciones llegan por el biométrico (Automático), el marcador virtual (Ap
 **3. Condiciones y excepciones**
 
 - La hora la pone el servidor, al segundo.
+- Una marca de la app guarda además la latitud, la longitud, el margen de error, a cuántos metros estaba y de qué sucursal.
 
 #### 4.6 · BR-ASP-006 · Una marcación no se borra: se anula
 
@@ -1778,7 +1825,7 @@ Con Asistencia Pro elegida, marcar, Mi asistencia, «¿Qué necesita?» y Mis so
 
 *Descripción general*
 
-Un día remoto aprobado es un día de trabajo: el colaborador marca con su rostro desde donde esté y la jornada se calcula como cualquiera (atrasos, horas extra, faltas). Solo cambia que no se exige estar cerca de su sucursal; su ubicación queda como registro.
+Un día remoto aprobado es un día de trabajo: el colaborador marca con su rostro desde donde esté y la jornada se calcula como cualquiera (atrasos, horas extra, faltas). Solo cambia que no se exige estar cerca de su sucursal; su ubicación, si el equipo la da, queda como registro.
 
 **2. Escenarios ágiles de ejecución**
 
@@ -1806,7 +1853,7 @@ Un día remoto aprobado es un día de trabajo: el colaborador marca con su rostr
 
 *Descripción general*
 
-Sin rostro registrado no se marca desde el celular ni la web. Si la empresa eligió que RR.HH. lo revise, las marcas quedan «Por confirmar» hasta que decida, o el colaborador espera sin marcar. Aprobar deja esas marcas normales. Rechazar borra el rostro; si fue porque no es la persona, sus marcas pasan a «Por revisar».
+Sin rostro registrado no se marca desde el celular ni la web. Si la empresa eligió que RR.HH. lo revise, las marcas quedan «Por confirmar» hasta que decida, o el colaborador espera sin marcar. RR.HH. compara la foto de su ficha con las tres que se tomó. Aprobar deja esas marcas normales. Rechazar borra el rostro; si fue porque no es la persona, sus marcas pasan a «Por revisar».
 
 **2. Escenarios ágiles de ejecución**
 
@@ -1820,6 +1867,202 @@ Sin rostro registrado no se marca desde el celular ni la web. Si la empresa elig
 
 - «Por confirmar» y «Por revisar» cuentan en el cálculo hasta que RR.HH. las anule.
 - Con el marcador virtual de su regional desactivado, el rostro no se pide.
+- Rechazar pide un motivo («No es la persona», «Las fotos no se ven bien» u otro) y el colaborador lo ve en su Inicio y en la terminal.
+- Solo «No es la persona» pasa sus marcas a «Por revisar»; con los otros motivos quedan normales.
+- «Lo repite» sale cuando RR.HH. lo rechazó o le pidió registrarlo de nuevo; en los demás casos, «Primera vez».
+- No se aprueban varios a la vez: cada rostro se mira.
+
+#### 4.41 · BR-ASP-041 · Para marcar con la app hay que estar en la sucursal
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-041
+- **Grupo:** Marcar y pedir
+- **Qué gobierna:** Marcación desde el celular y la web
+- **Antes:** SALAR · el marcador virtual revisa la ubicación
+- **Estado:** Borrador
+
+*Descripción general*
+
+Al abrir la terminal se busca dónde está la persona y se mide la distancia, en línea recta, hasta el punto de su sucursal. Si es igual o menor que la **distancia para marcar** de Parámetros, puede marcar. Si es mayor, no. Vale igual en el celular y en la web.
+
+**2. Escenarios ágiles de ejecución**
+
+*Está en su lugar*
+
+- **Dado que** la distancia es 100 m y Carlos está a 33 m de Sucursal Sopocachi
+- **Cuando** toca «Entrada»
+- **Entonces** ve «Está en su lugar · Sucursal Sopocachi · a 33 m» y puede marcar
+
+*Está lejos*
+
+- **Dado que** Carlos está a 640 m, con una ubicación precisa
+- **Cuando** toca «Entrada»
+- **Entonces** ve «Está fuera de su lugar» y solo puede volver a intentar; no queda ninguna marca
+
+*No dio permiso*
+
+- **Dado que** Carlos bloqueó la ubicación en su navegador
+- **Cuando** toca «Entrada»
+- **Entonces** ve cómo activarla y no puede marcar
+
+**3. Condiciones y excepciones**
+
+- La distancia es una sola para toda la empresa: 100 m de fábrica. Cambiarla vale desde la próxima marca; lo ya marcado no cambia.
+- No se exige con trabajo remoto aprobado ese día (BR‑ASP‑039).
+- No se exige si la sucursal del colaborador todavía no tiene su punto en el mapa.
+- No vale para los biométricos de pared.
+- La búsqueda se hace en cada marca. Si la primera lectura es gruesa, se espera hasta 3 segundos por una mejor; a los 12 segundos sin respuesta se da por no encontrada.
+
+**4. Trazabilidad**
+
+- **Requisitos:** RF‑ASP‑151, RF‑ASP‑095, RF‑ASP‑161, RF‑ASP‑162
+- **Historia de usuario:** HU‑ASP‑17
+- **Pantalla:** W‑ASP‑22 Marcar; W‑ASP‑25 Puntos de marcación
+- **Diseño:** Prototipado
+
+#### 4.42 · BR-ASP-042 · Una ubicación aproximada no bloquea: se revisa
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-042
+- **Grupo:** Marcar y pedir
+- **Qué gobierna:** Marcación desde el celular y la web
+- **Antes:** Nueva
+- **Estado:** Borrador
+
+*Descripción general*
+
+Muchas computadoras no tienen GPS y pueden fallar por cientos de metros. Si el **margen de error** que da el equipo es mayor que la distancia para marcar (o que 100 m, lo que sea más), no se puede saber si está en su lugar: la persona marca con su rostro y la marca queda **«Por revisar»**.
+
+**2. Escenarios ágiles de ejecución**
+
+*Desde una computadora*
+
+- **Dado que** la computadora de María da su ubicación con 3 km de margen
+- **Cuando** marca su entrada
+- **Entonces** la marca entra, cuenta en el cálculo y dice «Por revisar»
+
+*RR.HH. la valida*
+
+- **Dado que** una marca dice «Por revisar» por su ubicación
+- **Cuando** RR.HH. elige «Sí estaba en su lugar» y confirma
+- **Entonces** queda «Vigente», con quién lo dijo y cuándo
+
+**3. Condiciones y excepciones**
+
+- El margen se revisa antes que la distancia: con una ubicación aproximada no se bloquea aunque parezca lejos.
+- Una computadora que no encuentra ninguna ubicación se trata igual que una aproximada. Un celular, no: tiene que encender su ubicación.
+- No haber dado el permiso no es una ubicación aproximada: bloquea.
+- Si no estaba en su lugar, RR.HH. anula la marca con motivo.
+- En un período cerrado no se valida ni se anula.
+
+**4. Trazabilidad**
+
+- **Requisitos:** RF‑ASP‑152, RF‑ASP‑160
+- **Historia de usuario:** HU‑ASP‑17, HU‑ASP‑19
+- **Pantalla:** W‑ASP‑22 Marcar; W‑ASP‑06 Registro de marcaciones
+- **Diseño:** Prototipado
+
+#### 4.43 · BR-ASP-043 · Cada uno marca en su sucursal, y en las que se le asignan
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-043
+- **Grupo:** Marcar y pedir
+- **Qué gobierna:** Marcación desde el celular y la web
+- **Antes:** Nueva
+- **Estado:** Borrador
+
+*Descripción general*
+
+La sucursal del colaborador es la de su ficha: ahí marca siempre. RR.HH. puede asignarle otras —algunas o todas—, siempre o entre dos fechas. Al marcar, el sistema reconoce solo en cuál está: cuenta la que tenga más cerca.
+
+**2. Escenarios ágiles de ejecución**
+
+*Un gerente que recorre varias*
+
+- **Dado que** Ricardo tiene «Todas las sucursales · Siempre»
+- **Cuando** entra en Equipetrol y sale en Montero
+- **Entonces** las dos marcas valen, son del mismo día y cada una dice en qué sucursal se hizo
+
+*Un día en otra sucursal*
+
+- **Dado que** Juan tiene Equipetrol solo el 8 de enero
+- **Cuando** ese día marca en Equipetrol
+- **Entonces** puede; el 9 de enero, ahí mismo, ve «Está fuera de su lugar»
+
+*Se abre una sucursal*
+
+- **Dado que** Ricardo tiene «Todas»
+- **Cuando** se crea una sucursal y se pone su punto en el mapa
+- **Entonces** ya puede marcar ahí, sin tocar su asignación
+
+**3. Condiciones y excepciones**
+
+- Las fechas incluyen el primer y el último día.
+- Un colaborador tiene una sola asignación de sucursales; editarla reemplaza la anterior.
+- No cambia su horario, su regional ni su período de cierre.
+- En una sucursal asignada que no tiene su punto en el mapa no podrá marcar; la ventana lo avisa.
+- Solo RR.HH. la asigna. Quitarla no toca lo que ya se marcó.
+
+**4. Trazabilidad**
+
+- **Requisitos:** RF‑ASP‑156, RF‑ASP‑157
+- **Historia de usuario:** HU‑ASP‑18
+- **Pantalla:** W‑ASP‑04 Grupos y asignación; W‑ASP‑22 Marcar
+- **Diseño:** Prototipado
+
+#### 4.44 · BR-ASP-044 · Las fotos del rostro se ven una vez y se borran
+
+*Estado: Borrador*
+
+**1. Información básica**
+
+- **Código:** BR-ASP-044
+- **Grupo:** Marcar y pedir
+- **Qué gobierna:** Registro del rostro
+- **Antes:** Nueva
+- **Estado:** Borrador
+
+*Descripción general*
+
+Antes de registrar su rostro, el colaborador acepta el consentimiento. Si la empresa revisa los rostros, las tres fotos se guardan **solo hasta que RR.HH. decide**; al aprobar o rechazar se borran y queda la huella en números. Al marcar no se comparan fotos: se compara esa huella.
+
+**2. Escenarios ágiles de ejecución**
+
+*RR.HH. decide*
+
+- **Dado que** el rostro de Sofía espera aprobación con sus tres fotos
+- **Cuando** RR.HH. lo aprueba o lo rechaza
+- **Entonces** las tres fotos se borran
+
+*No acepta*
+
+- **Dado que** Carlos está por registrar su rostro
+- **Cuando** toca «Ahora no» en el consentimiento
+- **Entonces** vuelve al aviso, no se guarda nada y no puede marcar con la app
+
+**3. Condiciones y excepciones**
+
+- Si la empresa no revisa los rostros, las fotos no se guardan.
+- Si se apaga la revisión con rostros esperando, quedan aprobados y sus fotos se borran.
+- La selfie de cada marcación es evidencia y se borra a los días de Privacidad (90 de fábrica).
+- El consentimiento guarda su versión y su fecha; si el texto cambia, se vuelve a pedir.
+- El colaborador puede pedir a RR.HH. que borre su rostro.
+
+**4. Trazabilidad**
+
+- **Requisitos:** RF‑ASP‑155, RF‑ASP‑158
+- **Historia de usuario:** HU‑ASP‑20
+- **Pantalla:** W‑ASP‑26 Rostros; W‑ASP‑27 Registro del rostro
+- **Diseño:** Prototipado
 
 ## 05 · Modelo de datos
 
@@ -1837,7 +2080,10 @@ Sin rostro registrado no se marca desde el celular ni la web. Si la empresa elig
 | **Período** | El mes de la planilla | id, nombre, inicio, fin |
 | **Feriado** | Un día sin trabajo | fijo (día-mes) u ocasional (fecha, naturaleza, regionales) |
 | **Marcador** | De dónde llegan las marcas | nombre, código, tipo (biométrico o virtual), sucursal, regional, estado |
-| **Marcación** | Un momento | colaborador, ts al segundo, tipo, origen, marcador, por, cuándo, anulada (motivo, por, cuándo) |
+| **Marcación** | Un momento | colaborador, ts al segundo, tipo, origen, marcador, por, cuándo, remoto, **ubicación** (latitud, longitud, precisión en metros, distancia en metros, sucursal), **por revisar** (`ubicacion` o `rostro`), **por confirmar**, validada (por, cuándo), anulada (motivo, por, cuándo) |
+| **Punto de la sucursal** | Dónde está en el mapa | sucursal, latitud, longitud |
+| **Sucursales del colaborador** | Las otras donde también marca | colaborador, todas (sí o no), sucursales, desde, hasta (vacíos = siempre) |
+| **Rostro** | El registro de cada colaborador | consentimiento (versión, fecha), registrado, por aprobar (fecha, hora, parecido, teléfono, en su lugar, lo repite, tres fotos hasta decidir), aprobado (por, fecha), rechazado (motivo, texto, por, fecha), pedido de nuevo (por, fecha) |
 | **Solicitud** | Permiso, vacación, HE, compensación o cambio | tipo, colaborador, solicitante, desde, hasta, por hora (hora inicio y fin), motivo, minutos, días, horario, adjunto, observación, estado, historial |
 | **Motivo** | El tipo de permiso | código, grupo, nombre, adjunto, goce, días máximos, compensa, estado |
 | **Proceso** | Un período en una regional | estado, procesado, cerrado, resumen congelado, historial |
@@ -1849,18 +2095,41 @@ Sin rostro registrado no se marca desde el celular ni la web. Si la empresa elig
 - El **resultado CAL** de cada jornada (BR‑ASP‑009 a 013).
 - Los **saldos** de vacaciones y por compensar.
 - La **marca que sigue** del colaborador (BR‑ASP‑029).
+- **Dónde puede marcar** hoy: su sucursal más las asignadas que estén vigentes (BR‑ASP‑043).
+
+### 5.3 La cuenta de la ubicación
+
+En este orden. `límite` es la distancia de Parámetros; `precisión`, el margen de error que da el equipo, en metros.
+
+1. Si hoy tiene trabajo remoto aprobado, o su sucursal no tiene punto: **no se exige**.
+2. Si negó el permiso: **no marca**.
+3. Si no se encontró la ubicación: en una computadora, **marca y queda «Por revisar»**; en un celular, **no marca**.
+4. Se mide la distancia a cada sucursal donde puede marcar hoy y se toma la más cercana.
+5. Si `precisión > máx(límite, 100)`: **marca y queda «Por revisar»**.
+6. Si `distancia ≤ límite`: **marca**. Si no: **no marca**.
+
+### 5.4 Lo que tiene que hacer el servidor
+
+El prototipo resuelve todo en el navegador. En el producto:
+
+- **La hora y la distancia las calcula el servidor.** El equipo manda latitud, longitud y precisión; el servidor repite la cuenta de 5.3 y decide. Nunca se confía en un «está en su lugar» que mande el equipo.
+- **El parecido del rostro se calcula en el servidor** contra la huella registrada, con el mínimo de Rostros › Reglas.
+- **La huella y las fotos son datos sensibles**: cifradas, visibles solo para RR.HH., y las fotos con su borrado automático.
+- **Queda registro** de quién cambió el punto de una sucursal, quién asignó sucursales, quién aprobó un rostro y quién validó una marca.
+- **Una ubicación se puede falsear** con otras aplicaciones. El rostro prueba quién marcó; qué hacer si se detecta una ubicación falsa está por definir.
 
 ## 06 · Roadmap
 
 *Cómo se llegó a esta versión y qué sigue.*
 
-### 6.1 Tres partes
+### 6.1 Cuatro partes
 
 | Parte | Qué incluye | Estado |
 | --- | --- | --- |
 | **1 · Base** | Parámetros, horarios, grupos, programación, marcaciones, motor CAL/EFE, procesamiento y cierre | Hecha · 15 dic 2026 |
 | **2 · Novedades** | Permisos, vacaciones, horas extra, compensaciones, cambios de horario y Por aprobar | Hecha · 15 dic 2026 |
 | **3 · Reportes y colaborador** | Seis reportes; marcar y pedir desde la app | Hecha · 15 dic 2026 |
+| **4 · Rostro, ubicación y jefe** | Registro y aprobación del rostro, trabajo remoto, el jefe desde su celular, ubicación al marcar y sucursales por persona | Hecha · 31 dic 2026 |
 
 ### 6.2 Lo que sigue
 
@@ -1868,6 +2137,9 @@ Sin rostro registrado no se marca desde el celular ni la web. Si la empresa elig
 | --- | --- |
 | Remuneración | Que la planilla lea sola el resumen del período cerrado |
 | Avisos | El recordatorio al aprobador a los 3 días y el aviso al colaborador cuando se decide |
+| Ubicación | Una distancia distinta por sucursal; un interruptor para no exigirla; y elegir que una ubicación aproximada no deje marcar. Hoy la distancia es una para todas, se exige si la sucursal tiene su punto y la aproximada se revisa |
+| Sucursales por persona | Que lo pida el jefe. Hoy solo lo asigna RR.HH. |
+| Ubicación falsa | Detectarla y decidir qué hacer |
 | Motivos | Un motivo propio para «Trámite personal» y «Asunto familiar» del teléfono |
 
 ## 07 · Flujos de usuario
@@ -1886,9 +2158,34 @@ Sin rostro registrado no se marca desde el celular ni la web. Si la empresa elig
 
 ### 7.2 Corregir una marcación
 
-1. Marcaciones › buscar al colaborador.
+1. Registro de marcaciones › buscar al colaborador.
 2. Anular la que sobra con motivo, o registrar la que falta.
 3. Volver a procesar el período.
+
+### 7.5 Aprobar los rostros nuevos
+
+1. Inicio › «Rostros por aprobar» › «Revisar», o Marcaciones › Rostros › Por aprobar.
+2. Comparar la foto de la ficha con las tres que se tomó.
+3. «Sí, es Sofía · Aprobar» o «Rechazar» con su motivo, y confirmar. Pasa al siguiente.
+4. El colaborador lo ve en su Inicio. Si se rechazó, lo registra de nuevo en su próxima marca.
+
+### 7.6 Que alguien marque en otra sucursal
+
+1. Grupos y asignación › Sucursales por persona › «Agregar colaborador».
+2. Elegir al colaborador, las sucursales (algunas o todas) y hasta cuándo.
+3. Guardar y confirmar. Vale desde la fecha de inicio y termina solo.
+
+### 7.7 Poner una sucursal en el mapa
+
+1. Puntos de marcación › Ubicación de las sucursales › la sucursal.
+2. Tocar el mapa donde está, o arrastrar el punto. El círculo es la distancia para marcar.
+3. Guardar y confirmar. Desde ahí se comprueba a su gente.
+
+### 7.8 Revisar una marca con ubicación aproximada
+
+1. Registro de marcaciones › Estado: «Por revisar».
+2. ⋯ › «Ver dónde marcó».
+3. «Sí estaba en su lugar», o «Anular» con motivo.
 
 ### Para El colaborador
 
@@ -1917,9 +2214,9 @@ Sin rostro registrado no se marca desde el celular ni la web. Si la empresa elig
 | W‑ASP‑01 | Inicio | /asistencia-pro |
 | W‑ASP‑02 | Horarios | /asistencia-pro/horarios |
 | W‑ASP‑03 | Editar horario | /asistencia-pro/horarios/:id |
-| W‑ASP‑04 | Grupos y asignación | /asistencia-pro/grupos |
+| W‑ASP‑04 | Grupos y asignación | /asistencia-pro/grupos · `?ver=individual` · `?ver=sucursales` |
 | W‑ASP‑05 | Programación | /asistencia-pro/programacion |
-| W‑ASP‑06 | Marcaciones | /asistencia-pro/marcaciones |
+| W‑ASP‑06 | Registro de marcaciones | /asistencia-pro/marcaciones |
 | W‑ASP‑07 | Por aprobar | /asistencia-pro/bandeja |
 | W‑ASP‑08 | Permisos | /asistencia-pro/permisos |
 | W‑ASP‑09 | Vacaciones | /asistencia-pro/vacaciones |
@@ -1931,8 +2228,8 @@ Sin rostro registrado no se marca desde el celular ni la web. Si la empresa elig
 | W‑ASP‑15 | Reportes | /asistencia-pro/reportes |
 | W‑ASP‑16 | Parámetros | /asistencia-pro/parametros |
 | W‑ASP‑17 | Períodos y feriados | /asistencia-pro/calendario |
-| W‑ASP‑25 | Puntos de marcación | /asistencia-pro/marcadores |
-| W‑ASP‑26 | Rostros | /asistencia-pro/rostros |
+| W‑ASP‑25 | Puntos de marcación | /asistencia-pro/marcadores · `?ver=ubicacion` |
+| W‑ASP‑26 | Rostros | /asistencia-pro/rostros · `?ver=aprobar` · `?ver=gente` · `?ver=reglas` |
 | W‑ASP‑18 | Configuración › Módulos | /configuracion/modulos |
 
 ### Para El colaborador
@@ -1944,7 +2241,7 @@ Sin rostro registrado no se marca desde el celular ni la web. Si la empresa elig
 | W‑ASP‑19 | Inicio · franja Hoy | Teléfono › Inicio |
 | W‑ASP‑20 | Mi asistencia (hoy, semana) | Zona HR › Mi asistencia · web /mi-espacio/mi-asistencia |
 | W‑ASP‑21 | Mi mes | Mi asistencia › Ver el mes |
-| W‑ASP‑22 | Marcar (confirmar, ubicación, rostro, listo) | Desde Inicio o Mi asistencia |
+| W‑ASP‑22 | Marcar: la terminal (ubicación, rostro, listo) | Desde Inicio o Mi asistencia |
 | W‑ASP‑23 | Pedir: horas extra, cambio de horario, trabajo por compensar, corregir | El «+» de Mi asistencia y «¿Qué necesita?» |
 | W‑ASP‑24 | Mis solicitudes | Zona HR › Mis solicitudes |
 | W‑ASP‑27 | Registro del rostro | La primera vez que marca |
@@ -1974,6 +2271,9 @@ Sin rostro registrado no se marca desde el celular ni la web. Si la empresa elig
 | HU‑ASP‑09 | **Como** Recursos Humanos, **quiero** procesar por regional **para** que cada una avance a su ritmo | Estados · Historial |
 | HU‑ASP‑10 | **Como** Recursos Humanos, **quiero** ajustar lo que va a planilla sin perder lo calculado **para** poder explicarlo | CAL y EFE · Motivo · Azul |
 | HU‑ASP‑11 | **Como** Recursos Humanos, **quiero** cerrar el período **para** que no se mueva después de pagar | Solo lectura · Reabrir con motivo · Resumen |
+| HU‑ASP‑18 | **Como** Recursos Humanos, **quiero** que un gerente marque en varias sucursales, o alguien en otra por unos días, **para** no corregir sus marcas a mano | Algunas o todas · Siempre o con fechas · Termina solo |
+| HU‑ASP‑19 | **Como** Recursos Humanos, **quiero** ver desde dónde marcó cada uno **para** resolver las marcas dudosas | Mapa · Distancia y margen · Validar o anular |
+| HU‑ASP‑20 | **Como** Recursos Humanos, **quiero** revisar los rostros nuevos uno tras otro **para** que nadie registre uno que no es el suyo | Ficha al lado · Primera vez o lo repite · Aviso en el Inicio |
 
 ### Para El colaborador
 
@@ -1986,12 +2286,13 @@ Sin rostro registrado no se marca desde el celular ni la web. Si la empresa elig
 | HU‑ASP‑14 | **Como** colaborador, **quiero** pedir un cambio de horario o registrar horas por compensar desde el teléfono **para** no ir a RR.HH. | Formularios del teléfono · Saldo · Mis solicitudes |
 | HU‑ASP‑15 | **Como** jefe, **quiero** aprobar lo de mi equipo desde el celular **para** no hacerlo esperar | Por aprobar · Motivo al rechazar |
 | HU‑ASP‑16 | **Como** colaborador, **quiero** marcar desde casa el día que trabajo remoto **para** que cuente mi jornada | Rostro · Sin revisar la oficina |
+| HU‑ASP‑17 | **Como** colaborador, **quiero** saber si estoy en mi lugar antes de marcar **para** no fallar sin entender por qué | Radar · Metros · Qué hacer si no puede |
 
 ## 10 · Pruebas para QA
 
-Las pruebas del módulo están en un documento aparte, para que QA las vaya marcando: **[Pruebas de Asistencia Pro](pruebas-asistencia-pro.html)** (fuente: `pruebas-asistencia-pro.md`). Son **283 casos**: RR.HH. en la web y el colaborador en el teléfono y la web.
+Las pruebas del módulo están en un documento aparte, para que QA las vaya marcando: **[Pruebas de Asistencia Pro](pruebas-asistencia-pro.html)** (fuente: `pruebas-asistencia-pro.md`). Son **318 casos**: RR.HH. en la web y el colaborador en el teléfono y la web.
 
-Para desarrollo, cada situación del módulo está en fichas con capturas de la demo: **[Casos de Asistencia Pro](casos-asistencia-pro.html)** (fuente: `casos-asistencia-pro.md`). Son **38 casos**, con lo que calcula el motor y dónde está en el código del prototipo.
+Para desarrollo, cada situación del módulo está en fichas con capturas de la demo: **[Casos de Asistencia Pro](casos-asistencia-pro.html)** (fuente: `casos-asistencia-pro.md`). Son **41 casos**, con lo que calcula el motor y dónde está en el código del prototipo.
 
 ## Cómo se mantiene este documento
 
@@ -2009,7 +2310,7 @@ Para desarrollo, cada situación del módulo está en fichas con capturas de la 
 | **1.1** | 17 dic 2026 | **Revisión pantalla por pantalla.** **Jornada** pasa a ser el día y sus partes, **tramos** (Mañana y Tarde; nunca H1/H2); «Si falta, cuenta como: Medio día / Un día». **Marca faltante**: sin marcas es falta siempre; con una, «Falta una marca» para corregir, y en Parámetros «¿Se descuenta…?» con «¿Cuánto?» (se conservan las tres de SALAR); sale «Cuándo hay falta» del horario. **Parámetros**: un «?» con ejemplo en los 32 ajustes; quién aprueba por tipo, con «Su jefe y después RR.HH.». **Horas extra como acuerdo**: el jefe propone y el colaborador acepta, el colaborador pide después hasta el cierre, línea de aviso en su Inicio. **Períodos y feriados**: años separados con línea, meses con viñeta y solo lo que falta, feriados en una tabla con filtros y 10 por página, eliminar un feriado fijo solo un año o desde un año. **En todo el módulo**: filtros siempre en lista desplegable en la barra de siempre, fechas con el calendario del sistema, el «+» verde en los botones de crear y un selector para revisar el módulo por partes. **Revisar asistencia**: la HE potencial de un día sin horas extra pedidas se convierte en horas extra desde «Ajustar jornada». Reglas nuevas BR‑ASP‑031 a 034; requisitos RF‑ASP‑059 a 074. **Marcador virtual**: se quita «Días previos visibles» de SALAR; el colaborador ve todo su historial y nunca marca un día pasado. |
 | **1.2** | 28 dic 2026 | **Parámetros por tema.** Pestañas nuevas **Horas extra**, **Domingos** y **Feriados**, y «Lo que pasa del tope» en Recargo nocturno. Cuánto se paga cada hora se define solo en Remuneración. **El cálculo**: horas extra separadas por tipo, dominical por semana, tope de noche aplicado y recargo solo dentro del horario. Sale el multiplicador único de horas extra. **Valor de falta en número**, como en SALAR: en el horario se escribe (0,5) y en Parámetros se ve el resultado de cada opción. Columnas nuevas en Procesamiento, Resultados y el resumen para planilla. Reglas BR‑ASP‑035 y 036; requisitos RF‑ASP‑080 a 084. **Quién asume las horas extra**: la empresa, un cliente o compartido entre varios, con su lista de clientes y el reporte «Por cliente» (BR‑ASP‑037; RF‑ASP‑085 a 088). **Atrasos**: sus ajustes ya calculan el descuento del mes; «Atraso a disminuir» sale de Resultados porque lo reemplaza la tolerancia del mes (BR‑ASP‑038; RF‑ASP‑089 a 091). **Generales y Faltas** ordenadas: la marcación que falta pasa a Faltas y todos los ajustes tienen efecto; salen «¿De qué sueldo sale el descuento?» y «Si hay permiso, no hay falta», que ya pasa siempre con goce (RF‑ASP‑092 a 096). **Plazo para pedir permisos** y **aviso por muchas horas extra** (RF‑ASP‑097 a 099). **Máximo de días que se descuentan** y **permiso por horas dentro del horario**, como SALAR (RF‑ASP‑100 a 102). **Fecha límite del período**, **redondeo**, **clasificaciones de horas extra**, **papeleta de permiso para firmar** y **columnas del resumen para planilla** (RF‑ASP‑103 a 108). **Grupos** con buscador, y sus colaboradores en una tabla con páginas (RF‑ASP‑109); tocar un grupo solo lo muestra (RF‑ASP‑110), y en Programación, tocar un día también (RF‑ASP‑111). **Ajustes › Puntos de marcación** (antes, una pestaña de Marcaciones): se registran, editan y desactivan (RF‑ASP‑112 a 114). **Cerrar** exige haber respondido las solicitudes del período (RF‑ASP‑115). **Inicio › Indicadores**: tablero para decidir, con filtros demográficos, comparaciones, cruces y quiénes son. **Procesamiento con las columnas completas**: aviso y lista de marcaciones por revisar, ventana de cierre con lo que falta, la tolerancia a la vista, el porqué de cada descuento y la licencia sin goce aparte en el archivo para planilla (RF‑ASP‑125 a 131). |
 | **1.3** | 30 dic 2026 | **Lo que faltaba del colaborador y su jefe.** **Rostros**: registro con consentimiento y tres tomas, aprobación de RR.HH. y reglas, sin salir de Asistencia Pro (BR‑ASP‑040; RF‑ASP‑140 a 142). **Trabajo remoto** (BR‑ASP‑039; RF‑ASP‑143 y 144). **El jefe** aprueba desde su celular y propone horas extra a su equipo (RF‑ASP‑145 y 146). **Correcciones**: el saldo de vacaciones del Inicio es el de Pro, no se envía una vacación en días ya pedidos y un permiso de días sueltos ya no justifica los días del medio (RF‑ASP‑147). **La terminal**: el escaneo se ve como un biométrico de pared y la cámara se enciende solo al tocar «Marcar…» (RF‑ASP‑148 a 150). |
-| **1.4** | 31 dic 2026 | **Dónde se marca.** La terminal busca la **ubicación real** con un radar, en el celular y en la web (RF‑ASP‑151). Ubicación imprecisa: marca y queda «Por revisar» (RF‑ASP‑152). RR.HH. ve **dónde se marcó** (RF‑ASP‑153) y ubica cada sucursal en el mapa (RF‑ASP‑154). La distancia de fábrica pasa de 50 a **100 m**. **Rostros**: RR.HH. ve las tres fotos reales (RF‑ASP‑155) y el rechazo dice «RR.HH. no aprobó su rostro». **Más de una sucursal** en Grupos y asignación (RF‑ASP‑156 y 157). **Rostros › Por aprobar** y su aviso en el Inicio (RF‑ASP‑158 y 159). Asistencia usa la misma terminal. |
+| **1.4** | 31 dic 2026 | **Dónde se marca.** La terminal busca la **ubicación** con un radar, en el celular y la web (BR‑ASP‑041; RF‑ASP‑151, 161 y 162). Ubicación aproximada: marca y queda «Por revisar» (BR‑ASP‑042; RF‑ASP‑152 y 160). RR.HH. ve **dónde se marcó** (RF‑ASP‑153) y ubica cada sucursal (RF‑ASP‑154). La distancia de fábrica pasa de 50 a **100 m**. **Sucursales por persona** (BR‑ASP‑043; RF‑ASP‑156 y 157); las otras pestañas de Grupos y asignación pasan a llamarse **Horario por grupo** y **Horario por persona**. **Rostros**: pestaña Por aprobar, revisión seguida, las tres fotos reales, aviso en el Inicio y el rechazo con su motivo (BR‑ASP‑044; RF‑ASP‑155, 158 y 159). Se suman la cuenta de la ubicación (5.3) y lo que hace el servidor (5.4). Los nombres del menú y los conteos de este documento quedan al día. Asistencia usa la misma terminal. |
 
 ## Anexo · Por qué decidimos así
 
@@ -2057,9 +2358,21 @@ Dos tablas seguidas no escalan: cada año suma ocasionales y la segunda tabla se
 
 SALAR tiene «Días previos visibles» (2 días) en el marcador virtual. Lo quitamos. Ver sus marcas no hace daño: en Mi asistencia el colaborador ve la semana y, en «Ver el mes», todos los meses, sin límite. Lo que sí importa es que desde el celular o la web **solo se marca el momento**: una marca puesta días después no distingue a quien olvidó marcar de quien no vino. Lo que esté mal de un día pasado se pide con «Corregir una marca» y lo decide su jefe.
 
+#### Por qué la ubicación aproximada no bloquea
+
+Con un límite de 100 m y una computadora que falla por un kilómetro, bloquear dejaría sin marcar a quien sí está en su oficina. Dejar pasar sin decir nada abriría la puerta a marcar desde cualquier lado. Marcar y revisar cuida las dos cosas.
+
+#### Por qué dónde marca va en Grupos y asignación
+
+Se decide sobre una persona y por un tiempo, igual que su horario. Puntos de marcación queda para los lugares: los equipos y el mapa.
+
+#### Por qué no hay «aprobar todos» en Rostros
+
+La revisión existe para que nadie registre un rostro que no es el suyo. Aprobar sin mirar la deja sin sentido.
+
 ## Anexo · El módulo en el prototipo, hoy
 
-*Cómo está construido Asistencia Pro en el prototipo al 30 de diciembre de 2026. Todo sale del código de este repositorio.*
+*Cómo está construido Asistencia Pro en el prototipo al 31 de diciembre de 2026. Todo sale del código de este repositorio.*
 
 ### Las pantallas y sus archivos
 
@@ -2078,6 +2391,7 @@ SALAR tiene «Días previos visibles» (2 días) en el marcador virtual. Lo quit
 | `/asistencia-pro/reportes` | `Reportes.jsx`, `Ranking.jsx`, `useHechos.js`, `ReporteClientes.jsx`, `BotonExportar.jsx`, `reportePdf.js` | Reportes |
 | `/asistencia-pro/parametros`, `/calendario`, `/marcadores` | `Parametros.jsx`, `Calendario.jsx`, `Marcadores.jsx` | Configurar |
 | Mi espacio | `components/asistenciaPro/MarcadorPro.jsx`, `PedidosPro.jsx` | Lo del colaborador (y desde 1.1: «Ya las trabajé», responder una propuesta y la línea de aviso) |
+| Mi espacio | `components/asistenciaPro/Terminal.jsx`, `TerminalPro.jsx`, `EquipoPro.jsx`, `terminal.css` | La terminal: ubicación, lectura y despedida. La comparte Asistencia (`components/asistencia/FlujoMarca.jsx`) |
 | Mi espacio | `components/asistenciaPro/RostroPro.jsx`, `PorAprobarPro.jsx` | Registro del rostro y lo que aprueba el jefe |
 | Barra superior | `components/layout/EncabezadoPropuesta.jsx`, `components/asistenciaPro/partes.js` | Selector «Todo el módulo / Parte 1 / Parte 2 / Parte 3» para revisar el módulo por partes (solo filtra el menú; herramienta de revisión) |
 
@@ -2091,11 +2405,16 @@ SALAR tiene «Días previos visibles» (2 días) en el marcador virtual. Lo quit
 | `data/asistenciaPro/semilla.js` | Lo de fábrica: parámetros, horarios, períodos, feriados, marcadores y grupos de la demo |
 | `data/asistenciaPro/solicitudes.js` | Tipos, estados, motivos, parámetros de solicitudes y saldos |
 | `data/asistenciaPro/colaborador.js` | El día del colaborador, la marca que sigue y sus pedidos |
+| `hooks/useUbicacion.js` | Pide la ubicación y aplica la cuenta de 5.3 (`comparar`) |
+| `data/asistenciaPro/sucursalesExtra.js` | En qué sucursales puede marcar hoy (`dondeMarca`) |
 | `hooks/useRostroPro.js`, `hooks/useEquipoPro.js` | Cómo está su rostro; el equipo del jefe y lo que le toca aprobar |
 | `hooks/useProColaborador.js` | Decide si el colaborador usa Pro (Configuración › Módulos) |
 
 ### En qué se aparta de este documento
 
 - Las marcaciones de la demo se generan solas (deterministas) para cada colaborador y día pasado; solo se guardan las manuales, las de la app y las del Excel.
-- Todo se guarda en el navegador con llaves `ap_*`, aparte de Asistencia.
+- Todo se guarda en el navegador con llaves `ap_*`, aparte de Asistencia, salvo lo que sigue.
+- Los puntos de las sucursales (`at_geocercas`) y los rostros (`at_biometria`) se comparten con Asistencia.
+- El parecido con la foto de la ficha y «desde qué teléfono» son de ejemplo.
+- Los usuarios de la demo empiezan sin rostro, para que la primera marca lo registre.
 - La demo simula que está en su lugar, para no pedir la ubicación; «Demo: ubicación real» usa la del navegador. El reconocimiento del rostro sigue simulado.

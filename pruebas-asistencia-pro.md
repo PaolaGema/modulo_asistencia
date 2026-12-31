@@ -109,7 +109,7 @@ El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué 
 
 | ID | Qué se prueba | Pasos | Resultado esperado | Requisito y regla | Resultado |
 | --- | --- | --- | --- | --- | --- |
-| QA‑ASP‑27 | La lista | Abrir Capturar › Marcaciones | De fábrica, la última semana hasta hoy; columnas Colaborador, Día, Hora (al segundo), Tipo, Origen, Marcador y Estado | BR‑ASP‑005 |   |
+| QA‑ASP‑27 | La lista | Abrir Marcaciones › Registro de marcaciones | De fábrica, la última semana hasta hoy; columnas Colaborador, Día, Hora (al segundo), Tipo, Origen, Marcador y Estado | BR‑ASP‑005 |   |
 | QA‑ASP‑28 | Filtros | Filtrar por regional, origen, estado y fechas, y buscar un nombre | La lista y su número cambian | — |   |
 | QA‑ASP‑29 | Registrar a mano | «Registrar» › colaborador, fecha, hora, sin motivo y con motivo | Sin motivo no se guarda; con motivo, confirmación y queda con origen «Manual» | RF‑ASP‑014 |   |
 | QA‑ASP‑30 | No a futuro | Registrar con una fecha de mañana | No deja guardar | RF‑ASP‑014 |   |
@@ -129,7 +129,7 @@ El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué 
 
 | ID | Qué se prueba | Pasos | Resultado esperado | Requisito y regla | Resultado |
 | --- | --- | --- | --- | --- | --- |
-| QA‑ASP‑37 | Una bandeja para todo | Abrir Justificar › Por aprobar | Lo pendiente de los cinco tipos, de lo más viejo a lo más nuevo, con colaborador, tipo, fechas, detalle y días esperando | RF‑ASP‑019 · BR‑ASP‑017 |   |
+| QA‑ASP‑37 | Una bandeja para todo | Abrir Solicitudes › Por aprobar | Lo pendiente de los cinco tipos, de lo más viejo a lo más nuevo, con colaborador, tipo, fechas, detalle y días esperando | RF‑ASP‑019 · BR‑ASP‑017 |   |
 | QA‑ASP‑38 | La cuenta en el menú | Mirar «Por aprobar» en el menú | Muestra cuántas hay; baja al aprobar una | RF‑ASP‑022 |   |
 | QA‑ASP‑39 | Aprobar | Abrir una › Aprobar | Confirmación; sale de la bandeja y su pantalla la muestra «Aprobado» | BR‑ASP‑017 |   |
 | QA‑ASP‑40 | Rechazar con motivo | Abrir otra › Rechazar sin motivo y con motivo | Sin motivo no se rechaza; con motivo queda «Rechazado» | RF‑ASP‑020 · BR‑ASP‑017 |   |
@@ -196,7 +196,7 @@ El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué 
 
 | ID | Qué se prueba | Pasos | Resultado esperado | Requisito y regla | Resultado |
 | --- | --- | --- | --- | --- | --- |
-| QA‑ASP‑68 | Procesar | Liquidar › Procesamiento › Noviembre 2026 · Occidente › Procesar | La ventana revisa horarios, marcadores y pendientes; «Sí, procesar» deja «En revisión» con un colaborador por fila | RF‑ASP‑038 · BR‑ASP‑026 |   |
+| QA‑ASP‑68 | Procesar | Cierre del mes › Procesamiento › Noviembre 2026 · Occidente › Procesar | La ventana revisa horarios, marcadores y pendientes; «Sí, procesar» deja «En revisión» con un colaborador por fila | RF‑ASP‑038 · BR‑ASP‑026 |   |
 | QA‑ASP‑69 | Las fechas del período | Mirar las fechas junto a los filtros | 01/10/2026 – 31/10/2026 | BR‑ASP‑026 |   |
 | QA‑ASP‑70 | Cada regional por su lado | Procesar Occidente y mirar Oriente | Oriente sigue «Sin procesar» | BR‑ASP‑026 |   |
 | QA‑ASP‑71 | Volver a procesar conserva ajustes | Ajustar una jornada (QA‑ASP‑78), «Volver a procesar» | El ajuste sigue en azul | RF‑ASP‑039 · BR‑ASP‑025 |   |
@@ -243,7 +243,7 @@ El plan de pruebas de Asistencia Pro, para quien lo testea. Cada caso dice qué 
 
 | ID | Qué se prueba | Pasos | Resultado esperado | Requisito y regla | Resultado |
 | --- | --- | --- | --- | --- | --- |
-| QA‑ASP‑83 | Ocho pestañas | Abrir Liquidar › Reportes | Abre en Ranking; siguen Control, Marcaciones faltantes, Atrasos, Ausencias, Horas extra, Por cliente y Resultados | — |   |
+| QA‑ASP‑83 | Ocho pestañas | Abrir Cierre del mes › Reportes | Abre en Ranking; siguen Control, Marcaciones faltantes, Atrasos, Ausencias, Horas extra, Por cliente y Resultados | — |   |
 | QA‑ASP‑261 | Ranking: las preguntas | Tocar las ocho preguntas | Cambian el título, el color, las barras y la lista, de más a menos. «Vacaciones sin tomar» es a hoy y muestra la última vacación | RF‑ASP‑139 |   |
 | QA‑ASP‑262 | Ranking: por grupo | «Por área» › elegir Sexo, Edad y Cargo; tocar una barra | Promedio por colaborador de cada grupo; al tocarla queda solo ese grupo y arriba se puede quitar | RF‑ASP‑139 |   |
 | QA‑ASP‑263 | Ranking: igual que Indicadores | El mismo mes en «Quiénes faltan más» y en Indicadores › Faltas sin permiso › Todos los colaboradores | Los mismos días por colaborador | RF‑ASP‑139 |   |
@@ -398,7 +398,7 @@ El jefe se prueba como **Ana Martínez Ruiz** (Líder de Área Mobile — Market
 | QA‑ASP‑290 | Las fotos no salen solas | En la primera foto, esperar 10 segundos sin tocar nada; después «Tomar foto» tres veces › «Tomarlas de nuevo» | No se toma ninguna hasta tocar el botón; se ven las tres para revisarlas y, al repetir, empieza de cero | RF‑ASP‑150 |   |
 | QA‑ASP‑291 | La demo empieza por el registro | Datos de la demo › Resetear demo; después Entrada, como Carlos y como Juan | Los dos ven «Primero registraremos su rostro»; tras registrarlo, la siguiente marca ya no lo pide | RF‑ASP‑142 |   |
 | QA‑ASP‑292 | «Ahora no» vuelve un paso | Registrar mi rostro › «Ahora no» | Vuelve a «Primero registraremos su rostro», sin salir del equipo. La «×» sí lo cierra | RF‑ASP‑142 |   |
-| QA‑ASP‑293 | Permiso de ubicación | En una ventana nueva, con el rostro ya registrado, abrir la terminal › «Demo: ubicación real» | El navegador pregunta y la terminal dice «Necesitamos su ubicación». Al permitir, sigue sola | RF‑ASP‑151 |   |
+| QA‑ASP‑293 | Permiso de ubicación | En una ventana nueva, con el rostro ya registrado, abrir la terminal › «Demo: ubicación real» | El navegador pregunta y la terminal dice «Necesitamos su ubicación». Al permitir, sigue sola | RF‑ASP‑162 · BR‑ASP‑041 |   |
 | QA‑ASP‑294 | Sin permiso | «Demo: sin permiso» (o «ubicación real» con la ubicación bloqueada en el navegador) | «No podemos ver su ubicación», cómo activarla y solo «Volver a intentar» | RF‑ASP‑151 |   |
 | QA‑ASP‑295 | Ubicación aproximada | «Demo: aproximada» › Marcar entrada | Deja marcar; en Registro de marcaciones queda «Por revisar» en ámbar y cuenta | RF‑ASP‑152 |   |
 | QA‑ASP‑296 | Sí estaba en su lugar | En esa marca › ⋯ › Sí estaba en su lugar | Pide confirmar y queda «Vigente» | RF‑ASP‑152 |   |
@@ -408,13 +408,22 @@ El jefe se prueba como **Ana Martínez Ruiz** (Líder de Área Mobile — Market
 | QA‑ASP‑300 | Las tres fotos reales | Registrar un rostro con la cámara › como Juan, Rostros › revisar | Se ven las tres fotos que se tomó; al aprobar o rechazar se borran | RF‑ASP‑155 |   |
 | QA‑ASP‑301 | Aviso del rechazo | Rechazar un rostro › como el colaborador, tocar la marca que sigue | «RR.HH. no aprobó su rostro», con el motivo, y «Registrar mi rostro» | RF‑ASP‑142 |   |
 | QA‑ASP‑302 | Asistencia usa la misma terminal | Configuración › Módulos › Asistencia; como Carlos, marcar entrada, salida antes de hora y descanso | Se abre la misma terminal; al salir antes ofrece «Mejor, iniciar su descanso» | RF‑ASP‑151 |   |
-| QA‑ASP‑303 | Asignar otra sucursal por un día | Grupos y asignación › Más de una sucursal › Agregar colaborador › Carlos › Casa Matriz Equipetrol › Solo unos días, hoy › Guardar | Pide confirmar; queda en la lista con «Solo el …» | RF‑ASP‑156 |   |
+| QA‑ASP‑303 | Asignar otra sucursal por un día | Grupos y asignación › Sucursales por persona › Agregar colaborador › Carlos › Casa Matriz Equipetrol › Solo unos días, hoy › Guardar | Pide confirmar; queda en la lista con «Solo el …» | RF‑ASP‑156 |   |
 | QA‑ASP‑304 | Marcar en la otra sucursal | Como Carlos, Entrada › «Demo: en otra sucursal» › Marcar entrada | «Está en su lugar · Casa Matriz Equipetrol»; en Registro de marcaciones dice a cuántos metros de cuál | RF‑ASP‑157 |   |
 | QA‑ASP‑305 | Al vencer se quita sola | Asignar con fechas que ya pasaron mañana, o cambiar el día del equipo | Sale de la lista y vuelve a marcar solo en la suya | RF‑ASP‑156 |   |
-| QA‑ASP‑306 | Todas las sucursales | Asignación individual › ⋯ › Dónde puede marcar › Todas | Avisa qué sucursales no tienen su punto en el mapa | RF‑ASP‑156 |   |
+| QA‑ASP‑306 | Todas las sucursales | Horario por persona › ⋯ › Dónde puede marcar › Todas | Avisa qué sucursales no tienen su punto en el mapa | RF‑ASP‑156 |   |
 | QA‑ASP‑307 | Rostros por aprobar | Rostros › Por aprobar | Foto de la ficha junto a la registrada, «Primera vez» o «Lo repite»; en rojo solo lo que se parece poco | RF‑ASP‑158 |   |
 | QA‑ASP‑308 | Uno detrás de otro | Revisar › Después; y aprobar los demás | Pasa solo al siguiente («2 de 3»); el dejado para después sigue en la lista | RF‑ASP‑158 |   |
 | QA‑ASP‑309 | Aviso en el Inicio | Inicio, con y sin rostros por aprobar | Con alguno, la tarjeta «Rostros por aprobar»; sin ninguno, no aparece | RF‑ASP‑159 |   |
+| QA‑ASP‑310 | Justo en el límite | Parámetros › Generales: distancia 50 m; marcar con «Demo: ubicación real» a 50 m y a 51 m del punto | A 50 m marca; a 51 m, «Está fuera de su lugar» | RF‑ASP‑095 · BR‑ASP‑041 |   |
+| QA‑ASP‑311 | Celular sin ubicación | Con «Demo: ubicación real», apagar la ubicación del celular | «No encontramos su ubicación» y no deja marcar | RF‑ASP‑151 · BR‑ASP‑042 |   |
+| QA‑ASP‑312 | Computadora sin ubicación | Lo mismo en una computadora que no da ninguna ubicación | Dice «Ubicación aproximada», deja marcar y queda «Por revisar» | RF‑ASP‑152 · BR‑ASP‑042 |   |
+| QA‑ASP‑313 | Remoto sin exigir ubicación | Con remoto aprobado hoy, abrir la terminal | «Hoy trabaja en remoto»; marca sin comprobar la distancia | RF‑ASP‑161 · BR‑ASP‑039 |   |
+| QA‑ASP‑314 | Asignación que todavía no empieza | Sucursales por persona › Carlos › desde mañana | La lista dice «Todavía no empieza»; hoy no marca en la otra | RF‑ASP‑156 · BR‑ASP‑043 |   |
+| QA‑ASP‑315 | Quitar las otras sucursales | ⋯ › Que marque solo en la suya | Pide confirmar; sale de la lista y sus marcas anteriores se conservan | RF‑ASP‑156 · BR‑ASP‑043 |   |
+| QA‑ASP‑316 | Fecha de fin antes del inicio | En la ventana, intentar «Hasta» antes de «Desde» | No se deja elegir o guardar | RF‑ASP‑156 |   |
+| QA‑ASP‑317 | Revisión apagada | Rostros › Reglas › «Queda activo enseguida» con rostros esperando | Pide confirmar; quedan aprobados, la pestaña Por aprobar y la tarjeta del Inicio desaparecen | RF‑ASP‑158 · BR‑ASP‑044 |   |
+| QA‑ASP‑318 | Los nombres de las pestañas | Abrir Grupos y asignación | Horario por grupo, Horario por persona y Sucursales por persona | RF‑ASP‑156 |   |
 
 ## 18 · El colaborador en la web y con Asistencia
 

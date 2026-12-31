@@ -2,8 +2,8 @@ Souly HR · Módulo Asistencia Pro · Casos para desarrollo
 
 # Casos de Asistencia Pro
 
-- **Versión del módulo:** 1.3
-- **Fecha:** 30 de diciembre de 2026
+- **Versión del módulo:** 1.4
+- **Fecha:** 31 de diciembre de 2026
 - **Documento del módulo:** modulo-asistencia-pro.html
 
 Cada situación real de Asistencia Pro en una ficha, para construirla igual que en el prototipo. La ficha dice la situación («Dado que · Cuando · Entonces»), los datos, lo que calcula el sistema, cómo verlo en la maqueta, dónde está en el código del prototipo y las capturas de la web de RR.HH. y del teléfono. Las reglas no se repiten aquí: cada ficha nombra las suyas (BR‑ASP) y su pantalla (W‑ASP) del documento del módulo.
@@ -11,7 +11,7 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 ## Antes de empezar
 
 - **Dónde:** el prototipo publicado (Vercel) o `npm run dev`, con **Asistencia Pro** elegida en Configuración › Módulos. Las pantallas de RR.HH. se ven como **Juan Pérez Gómez · Administrador HR**; las del teléfono, como **Carlos Mendoza Ríos** (menú lateral › «Ver la demo como» › Colaborador Mobile — Tecnología).
-- **Datos:** los de la demo de Pro, que nacen solos: 70 colaboradores en Oriente, Occidente y Valles; marcaciones de cada día desde el 1 de septiembre de 2026 hasta ayer, generadas siempre iguales para la misma persona y fecha; unas 30 solicitudes. Las capturas son del 15 de diciembre de 2026.
+- **Datos:** los de la demo de Pro, que nacen solos: 70 colaboradores en Oriente, Occidente y Valles; marcaciones de cada día desde el 1 de septiembre de 2026 hasta ayer, generadas siempre iguales para la misma persona y fecha; unas 30 solicitudes. Las capturas son de diciembre de 2026.
 - **Cómo se leen los tiempos:** todo se calcula **al segundo**. Atraso y abandono se muestran mm:ss; horas extra y tiempos, hh:mm.
 - **Los casos del motor** (sección 4) son los cinco casos reales del relevamiento de SALAR, con el horario administrativo de 48 h. Se prueban con `node herramientas/probar-motor-pro.mjs`.
 - **Las capturas:** salen de la maqueta con `node herramientas/capturas-casos-pro.cjs` (necesita `npm run dev`; otro puerto con `URL=`). Cuando cambia una pantalla, se corre de nuevo y se regenera esta página con `node herramientas/doc-casos.cjs casos-asistencia-pro.md public/casos-asistencia-pro.html`.
@@ -32,7 +32,7 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - ![Web · Configuración › Módulos](public/assets/casos-pro/01-modulos.png)
 - ![Web · Asistencia Pro › Inicio](public/assets/casos-pro/02-inicio.png)
 
-## 2 · Planificar
+## 2 · Turnos
 
 ### CASO-ASP-02 · Una jornada partida en mañana y tarde
 
@@ -41,7 +41,7 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - **Datos:** Administrativo 48 h (`h-adm48`) · ventana 180 min antes y después · la última salida del día busca hasta 300 min después · cada tramo vale medio día; el sábado, un día.
 - **Calcula:** `horas por semana = (4 + 4,5) × 5 + 5,5 = 48 h`
   `nombres: 2 tramos → Mañana / Tarde (según la hora); 1 tramo → sin nombre`
-- **Para probarlo:** Planificar › Horarios › Administrativo 48 h.
+- **Para probarlo:** Turnos › Horarios › Administrativo 48 h.
 - **En el código:** `pages/asistenciaPro/HorarioEditor.jsx`, `data/asistenciaPro/util.js › nombresTramos()`, `data/asistenciaPro/semilla.js › HORARIOS_FABRICA`, `data/asistenciaPro/motor.js › jornadasDelDia()`.
 - **Qué mirar:** nunca «H1» ni «H2» en pantalla; el botón «Agregar tramo (después del almuerzo)»; el editor ya no tiene «Cuándo hay falta».
 - ![Web · Editar horario Administrativo 48 h](public/assets/casos-pro/03-horario.png)
@@ -52,12 +52,12 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - **Situación:** **Dado que** un colaborador está en un grupo · **Cuando** RR.HH. le reprograma un día o se le aprueba un cambio de horario · **Entonces** ese día manda lo reprogramado o el cambio, sobre su horario individual y el del grupo.
 - **Datos:** orden: cambio aprobado › reprogramación › individual › grupo vigente en la fecha.
 - **Calcula:** `programacionDe(colab, fecha) → { horario, origen: cambio | reprogramado | individual | grupo, libre }`
-- **Para probarlo:** Planificar › Programación; tocar un día › Reprogramar este día.
+- **Para probarlo:** Turnos › Programación; tocar un día › Reprogramar este día.
 - **En el código:** `context/AsistenciaProContext.jsx › programacionDe()`, `pages/asistenciaPro/Programacion.jsx`.
 - **Qué mirar:** lo reprogramado en violeta; el día libre dice «Libre».
 - ![Web · Programación de la semana](public/assets/casos-pro/04-programacion.png)
 
-## 3 · Capturar
+## 3 · Marcaciones
 
 ### CASO-ASP-04 · Anular una marcación sin borrarla
 
@@ -66,7 +66,7 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - **Datos:** cualquier marcación vigente de la última semana.
 - **Calcula:** `anulada = { motivo, por, cuando } → no entra en marcacionesDe()`
   `fecha en período cerrado → Anular y Restaurar apagados`
-- **Para probarlo:** Capturar › Marcaciones › menú de una fila › Anular.
+- **Para probarlo:** Marcaciones › Registro de marcaciones › menú de una fila › Anular.
 - **En el código:** `pages/asistenciaPro/Marcaciones.jsx › Anular`, `context/AsistenciaProContext.jsx › anularMarcacion()`.
 - **Qué mirar:** sin motivo el botón no se activa; después, la ventana de confirmar.
 - ![Web · Marcaciones](public/assets/casos-pro/10-marcaciones.png)
@@ -158,7 +158,7 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - ![Web · Parámetros › Faltas](public/assets/casos-pro/35-param-marca.png)
 - ![Web · El «?» de la marca faltante](public/assets/casos-pro/35-param-ayuda.png)
 
-## 5 · Justificar
+## 5 · Solicitudes
 
 ### CASO-ASP-12 · Una bandeja para los cinco tipos
 
@@ -166,7 +166,7 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - **Situación:** **Dado que** hay permisos, vacaciones, HE, compensaciones y cambios pendientes · **Cuando** RR.HH. abre Por aprobar · **Entonces** ve todo junto, de lo más viejo a lo más nuevo, y lo que pasó el plazo de recordatorio contado aparte.
 - **Datos:** recordatorio = 3 días (Parámetros › Solicitudes).
 - **Calcula:** `con recordatorio = pendientes con días esperando ≥ 3`
-- **Para probarlo:** Justificar › Por aprobar.
+- **Para probarlo:** Solicitudes › Por aprobar.
 - **En el código:** `pages/asistenciaPro/Bandeja.jsx`, `solicitudesComunes.jsx`, `data/asistenciaPro/textos.js › diasEsperando()`.
 - **Qué mirar:** la cifra «Con recordatorio» en ámbar; cada fila abre el detalle para aprobar o rechazar con motivo.
 - ![Web · Por aprobar](public/assets/casos-pro/13-bandeja.png)
@@ -190,7 +190,7 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - **Datos:** Martín Solano · Casa Matriz Equipetrol · 5 días · «Plan anual.» · vencimiento de la programación: 30 días.
 - **Calcula:** `programada → confirmar → pendiente → aprobado (descuenta del saldo por gestión)`
   `días por gestión: 15 (1–4 años) · 20 (5–9) · 30 (10 o más)`
-- **Para probarlo:** Justificar › Vacaciones › la fila programada.
+- **Para probarlo:** Solicitudes › Vacaciones › la fila programada.
 - **En el código:** `pages/asistenciaPro/Vacaciones.jsx`, `context/AsistenciaProContext.jsx › saldoVacaciones()`, `data/asistenciaPro/solicitudes.js › diasPorAntiguedad()`.
 - **Qué mirar:** el historial «Pidió · Martín Solano» y los dos botones.
 - ![Web · Vacaciones](public/assets/casos-pro/15-vacaciones.png)
@@ -217,7 +217,7 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - **Datos:** coeficientes de fábrica: regular 1 · domingo 1 · feriado 1.
 - **Calcula:** `saldo = Σ compensaciones aprobadas (min × coef) − Σ permisos «Compensación de horas»`
   `permiso por día = 8 h por día`
-- **Para probarlo:** Justificar › Trabajos por compensar.
+- **Para probarlo:** Solicitudes › Trabajos por compensar.
 - **En el código:** `pages/asistenciaPro/Compensaciones.jsx`, `context/AsistenciaProContext.jsx › saldoCompensacion()`.
 - **Qué mirar:** el saldo de cada colaborador.
 - ![Web · Trabajos por compensar](public/assets/casos-pro/17-compensaciones.png)
@@ -228,12 +228,12 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - **Situación:** **Dado que** alguien pide trabajar una fecha con otro horario · **Cuando** se aprueba · **Entonces** ese día su programación y su cálculo usan el horario nuevo.
 - **Datos:** horarios ofrecidos: activos y no restringidos (el turno noche no).
 - **Calcula:** `aprobado → programacionDe(colab, fecha).origen = 'cambio'`
-- **Para probarlo:** Justificar › Cambios de horario.
+- **Para probarlo:** Solicitudes › Cambios de horario.
 - **En el código:** `pages/asistenciaPro/Cambios.jsx`, `context/AsistenciaProContext.jsx › programacionDe()`.
 - **Qué mirar:** el horario de antes y el nuevo en cada fila.
 - ![Web · Cambios de horario](public/assets/casos-pro/18-cambios.png)
 
-## 6 · Liquidar
+## 6 · Cierre del mes
 
 ### CASO-ASP-18 · Procesar un período en una regional
 
@@ -242,7 +242,7 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - **Datos:** Noviembre 2026 = 01/10/2026 – 31/10/2026 · Occidente · 19 colaboradores.
 - **Calcula:** `por colaborador y jornada: CAL = motor(horario del día, marcaciones vigentes, feriado, justificaciones)`
   `EFE = CAL (o el ajuste de RR.HH., si lo hay)`
-- **Para probarlo:** Liquidar › Procesamiento › Noviembre 2026 › Occidente › Procesar.
+- **Para probarlo:** Cierre del mes › Procesamiento › Noviembre 2026 › Occidente › Procesar.
 - **En el código:** `pages/asistenciaPro/Procesamiento.jsx`, `context/AsistenciaProContext.jsx › procesar()` y `resultadoDe()`.
 - **Qué mirar:** «Antes de procesar» con sus marcas verdes; después, «Cerrar período» con lo que falta a su lado, y la tabla, con los totales en la primera fila.
 - ![Web · Procesar asistencia](public/assets/casos-pro/05-procesar-confirmar.png)
@@ -297,7 +297,7 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - **Datos:** tramos: hasta 5 · 6 a 15 · 16 a 30 · más de 30 min.
 - **Calcula:** `seguimiento (control, faltantes, atrasos, ausencias, HE) = CAL sobre el rango`
   `Resultados por período = EFE del período, con el estado de cada regional`
-- **Para probarlo:** Liquidar › Reportes.
+- **Para probarlo:** Cierre del mes › Reportes.
 - **En el código:** `pages/asistenciaPro/Reportes.jsx`.
 - **Qué mirar:** el filtro de fechas (últimos 7, últimos 30, un período o un rango) y «Exportar».
 - **Ranking:** **Dado que** gerencia pide los colaboradores que más faltaron en el año · **Cuando** RR.HH. abre Reportes y toca «Quiénes faltan más sin permiso» · **Entonces** ve el promedio de cada área y la lista de más a menos, la filtra por sexo o edad y la baja en PDF. En el código: `pages/asistenciaPro/Ranking.jsx`.
@@ -320,20 +320,11 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - **En el código:** `data/asistenciaPro/colaborador.js › diaDe()` y `siguienteDe()`, `components/asistenciaPro/MarcadorPro.jsx › HoyCompactoPro` y `FlujoPro`, `components/asistenciaPro/TerminalPro.jsx` y `EquipoPro.jsx`.
 - **Qué mirar:** la terminal abre en reposo, con si llega a tiempo o tarde, y la cámara se enciende solo al tocar el botón; el flujo recuerda la marca con la que empezó, aunque al guardarla cambie la que sigue.
 - ![Teléfono · Inicio con dos jornadas](public/assets/casos-pro/21-cel-inicio.png)
-- **Ubicación:** `distancia = metros entre la persona y el punto de su sucursal; precisa si error ≤ máx(100, distancia de Parámetros)` · precisa y dentro: marca; precisa y lejos: no marca; imprecisa: marca y queda «Por revisar». En el código: `hooks/useUbicacion.js › comparar`, `components/asistenciaPro/Terminal.jsx`.
-- ![Teléfono · Busca su ubicación](public/assets/casos-pro/22-cel-buscando.png)
 - ![Teléfono · Está en su lugar](public/assets/casos-pro/22-cel-confirmar.png)
-- ![Teléfono · Está lejos](public/assets/casos-pro/22-cel-lejos.png)
 - ![Teléfono · Lee](public/assets/casos-pro/22-cel-leyendo.png)
 - ![Teléfono · Lo reconoce](public/assets/casos-pro/22-cel-reconocido.png)
 - ![Teléfono · No lo reconoce](public/assets/casos-pro/22-cel-no-reconocido.png)
 - ![Web · Está en su lugar](public/assets/casos-pro/22-web-terminal.png)
-- ![Web · Ubicación aproximada](public/assets/casos-pro/22-web-aproximada.png)
-- ![Web · Dónde marcó](public/assets/casos-pro/52-donde-marco.png)
-- ![Web · Ubicación de las sucursales](public/assets/casos-pro/52-ubicaciones.png)
-- **Más de una sucursal:** `puede marcar en = su sucursal + (todas o las elegidas, si hoy está entre desde y hasta)`; cuenta la más cercana. En el código: `data/asistenciaPro/sucursalesExtra.js › dondeMarca`.
-- ![Web · Más de una sucursal](public/assets/casos-pro/52-mas-sucursales.png)
-- ![Web · Dónde puede marcar](public/assets/casos-pro/52-mas-sucursales-ventana.png)
 - ![Teléfono · Salida registrada](public/assets/casos-pro/23-cel-listo.png)
 - ![Teléfono · Almuerzo: Entrada de la tarde](public/assets/casos-pro/24-cel-almuerzo.png)
 
@@ -358,7 +349,7 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - ![Teléfono · Mis solicitudes](public/assets/casos-pro/32-cel-solicitudes.png)
 - ![Web · Por aprobar con lo de Carlos](public/assets/casos-pro/33-bandeja-carlos.png)
 
-## 8 · Versión 1.1
+## 8 · Desde la versión 1.1
 
 ### CASO-ASP-25 · El jefe propone horas extra y el colaborador acepta
 
@@ -404,7 +395,7 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - **Situación:** **Dado que** Año Nuevo y Navidad son de todos los años · **Cuando** se elimina Año Nuevo «Solo en 2026» · **Entonces** 2025 y 2027 lo siguen teniendo y 2026 no; con «Desde 2027 en adelante», 2025 y 2026 lo conservan.
 - **Datos:** un feriado fijo guarda desde qué año vale, hasta cuál y los años quitados; `fijoVale(f, año)`.
 - **Calcula:** `vale = año ≥ desde && (!hasta || año ≤ hasta) && !quitados.includes(año)`
-- **Para probarlo:** Configurar › Períodos y feriados › Feriados › «···» › Eliminar.
+- **Para probarlo:** Ajustes › Períodos y feriados › Feriados › «···» › Eliminar.
 - **En el código:** `pages/asistenciaPro/Calendario.jsx`, `data/asistenciaPro/util.js (fijoVale, claveFijo)`, `context/AsistenciaProContext.jsx (feriadoDe)`, `components/layout/ConfirmarAccionModal.jsx` (opciones dentro de la confirmación).
 - **Qué mirar:** Períodos con los años separados por una línea y solo lo pendiente con «1 de 3»; Feriados en una tabla con filtros, abierta en la página del próximo y lo pasado con la cajita gris.
 - ![Web · Períodos](public/assets/casos-pro/37-periodos.png)
@@ -522,15 +513,12 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - **Para probarlo:** Asistencia Pro › Rostros y el teléfono como Carlos.
 - **En el código:** `hooks/useRostroPro.js`, `components/asistenciaPro/RostroPro.jsx`, `pages/asistenciaPro/Rostros.jsx`, `context/AsistenciaProContext.jsx (validarMarcacion)`.
 - **Qué mirar:** «Por confirmar» y «Por revisar» cuentan en el cálculo hasta que se anulen.
-- ![Web · Rostros › Por aprobar](public/assets/casos-pro/50-rostros-aprobar.png)
-- ![Web · Inicio con rostros por aprobar](public/assets/casos-pro/50-rostros-inicio.png)
 - ![Web · Rostros](public/assets/casos-pro/50-rostros.png)
 - ![Web · Rostros › Reglas](public/assets/casos-pro/50-rostros-reglas.png)
 - ![Teléfono · Antes de marcar](public/assets/casos-pro/51-cel-rostro-antes.png)
 - ![Teléfono · Las tres fotos](public/assets/casos-pro/51-cel-rostro-tomas.png)
 - ![Teléfono · Revisar las tres](public/assets/casos-pro/51-cel-rostro-trio.png)
 - ![Teléfono · En revisión](public/assets/casos-pro/51-cel-rostro-revision.png)
-- ![Web · Revisar un rostro](public/assets/casos-pro/50-rostros-revisar.png)
 
 ### CASO-ASP-37 · Un día de trabajo remoto
 
@@ -552,3 +540,48 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - ![Teléfono · El detalle](public/assets/casos-pro/53-cel-jefe-detalle.png)
 - ![Teléfono · Rechazar](public/assets/casos-pro/53-cel-jefe-rechazar.png)
 - ![Teléfono · Horas extra para mi equipo](public/assets/casos-pro/53-cel-jefe-equipo.png)
+
+### CASO-ASP-39 · Está o no está en su sucursal
+
+- **Reglas:** BR‑ASP‑041, BR‑ASP‑042 · RF‑ASP‑151 a 154, 160 a 162
+- **Situación:** **Dado que** la distancia para marcar es 100 m · **Cuando** Carlos abre la terminal · **Entonces** a 33 m puede marcar, a 640 m no, y con una ubicación aproximada marca y queda «Por revisar».
+- **Datos:** `ubicacion: { lat, lng, precision, distancia, lugarId }`; `porRevisar: 'ubicacion'`; punto de la sucursal `{ lat, lng }`.
+- **Calcula:** `distancia = metros en línea recta hasta el punto más cercano donde puede marcar`
+  `precision > máx(límite, 100) → marca, «Por revisar»`
+  `si no: distancia ≤ límite → marca · distancia > límite → no marca`
+  `33 m, precisión 15 → marca · 640 m, precisión 12 → no · 1 785 m, precisión 3 000 → marca, «Por revisar»`
+- **Para probarlo:** teléfono como Carlos › Entrada, con «Demo: desde lejos», «aproximada» y «sin permiso». «Ubicación real» usa la del navegador.
+- **En el código:** `hooks/useUbicacion.js › comparar`, `components/asistenciaPro/Terminal.jsx`, `pages/asistenciaPro/Marcaciones.jsx › DondeMarco`, `Marcadores.jsx › Ubicaciones`.
+- **Qué mirar:** la precisión se revisa antes que la distancia. En el producto, esta cuenta la repite el servidor.
+- ![Teléfono · Busca su ubicación](public/assets/casos-pro/22-cel-buscando.png)
+- ![Teléfono · Está lejos](public/assets/casos-pro/22-cel-lejos.png)
+- ![Web · Ubicación aproximada](public/assets/casos-pro/22-web-aproximada.png)
+- ![Web · Dónde marcó](public/assets/casos-pro/52-donde-marco.png)
+- ![Web · Ubicación de las sucursales](public/assets/casos-pro/52-ubicaciones.png)
+
+### CASO-ASP-40 · Marca en otra sucursal
+
+- **Reglas:** BR‑ASP‑043 · RF‑ASP‑156 y 157
+- **Situación:** **Dado que** Carlos es de Sucursal Sopocachi y le asignaron Casa Matriz Equipetrol solo por hoy · **Cuando** marca en Equipetrol · **Entonces** ve «Está en su lugar · Casa Matriz Equipetrol» y RR.HH. lo ve en el registro; mañana, ahí mismo, ya no puede.
+- **Datos:** `{ [colaborador]: { todas, sucursales: [id], desde, hasta } }`; `desde` y `hasta` vacíos = siempre.
+- **Calcula:** `vigente = (sin desde o desde ≤ hoy) y (sin hasta o hasta ≥ hoy)`
+  `puede marcar en = la suya + (vigente ? todas o las elegidas : ninguna)`
+- **Para probarlo:** Grupos y asignación › Sucursales por persona › Agregar colaborador; después, como Carlos, «Demo: en otra sucursal».
+- **En el código:** `data/asistenciaPro/sucursalesExtra.js › dondeMarca`, `pages/asistenciaPro/MasDeUnaSucursal.jsx`, `components/asistenciaPro/MarcadorPro.jsx`.
+- **Qué mirar:** con «Todas» entran también las sucursales nuevas. Si una asignada no tiene punto en el mapa, ahí no se puede marcar.
+- ![Web · Sucursales por persona](public/assets/casos-pro/52-mas-sucursales.png)
+- ![Web · Dónde puede marcar](public/assets/casos-pro/52-mas-sucursales-ventana.png)
+
+### CASO-ASP-41 · RR.HH. revisa los rostros nuevos
+
+- **Reglas:** BR‑ASP‑040, BR‑ASP‑044 · RF‑ASP‑155, 158 y 159
+- **Situación:** **Dado que** hay tres rostros por aprobar · **Cuando** RR.HH. abre Rostros · **Entonces** ve la foto de cada ficha junto a la registrada, los revisa uno tras otro y, al decidir, las fotos se borran.
+- **Datos:** `porAprobar: { fecha, hora, parecido, telefono, dentro, repite, fotos: [3] }`.
+- **Calcula:** `repite = lo rechazaron o le pidieron registrarlo de nuevo`
+  `parecido < mínimo de Reglas (78 % de fábrica) → en rojo, «Se parece poco»`
+- **Para probarlo:** Inicio › Rostros por aprobar › Revisar; «Después» y luego aprobar los demás.
+- **En el código:** `pages/asistenciaPro/Rostros.jsx › PorAprobar`, `components/asistencia/RevisarRostro.jsx`, `InicioPro.jsx › RostrosPorAprobar`.
+- **Qué mirar:** el dejado para después sigue en la lista; sin rostros esperando, la tarjeta del Inicio no aparece.
+- ![Web · Rostros › Por aprobar](public/assets/casos-pro/50-rostros-aprobar.png)
+- ![Web · Revisar un rostro](public/assets/casos-pro/50-rostros-revisar.png)
+- ![Web · Inicio con rostros por aprobar](public/assets/casos-pro/50-rostros-inicio.png)

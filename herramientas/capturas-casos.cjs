@@ -196,6 +196,14 @@ const DIAS = [
     await p.locator('button', { hasText: 'Carlos' }).first().click(); await espera(1500)
     await p.getByRole('button', { name: 'Descartar aviso' }).click().catch(() => {})
   }
+  /* Las tres fotos del registro, dentro de la terminal. `fotos`: nombre de la captura de cada toma. */
+  const registrar = async (fotos = []) => {
+    await tel.getByRole('button', { name: /Registrar mi rostro/ }).click(); await espera(500)
+    const acepta = tel.getByRole('button', { name: 'Acepto y continúo' }); if (await acepta.count()) await acepta.click()
+    await espera(900)
+    for (let i = 0; i < 3; i++) { if (fotos[i]) await foto(tel, fotos[i]); await tel.getByRole('button', { name: 'Tomar foto' }).click(); await espera(600) }
+    await tel.getByRole('button', { name: 'Usar estas fotos' }).click(); await espera(500)
+  }
   const asistenciaCel = async () => { await comoCarlos(); await p.locator('svg.lucide-layout-grid').last().locator('..').click(); await espera(900); await tel.getByText(/Mi asistencia/).first().click(); await espera(1000) }
   const inicioCel = async () => { await p.locator('svg.lucide-house').last().locator('..').click(); await espera(900) }
   if (!solo || solo.some(s => /^(01|15|21|24)/.test(s))) {
@@ -205,8 +213,8 @@ const DIAS = [
     await intentar('01-marca', async () => {
       await inicioCel()
       await tel.getByRole('button', { name: /Marcar entrada/ }).first().click(); await espera(600)
-      await foto(tel, '01-confirmar-cel')
-      await tel.getByRole('button', { name: /Escanear rostro|Marcar ahora|Marcar igual|Continuar/ }).last().click(); await espera(5000)
+      await espera(1500); await foto(tel, '01-confirmar-cel')
+      await tel.locator('.tm-btn').last().click(); await espera(3800)
       await foto(tel, '01-listo-cel')
       await tel.getByRole('button', { name: /Volver al inicio|Listo|Cerrar/ }).first().click().catch(() => {}); await espera(600)
     })
@@ -327,7 +335,7 @@ const DIAS = [
       await p.getByRole('button', { name: 'Borrar su rostro' }).click(); await espera(600)
       await comoCarlos(); await inicioCel()
       await tel.getByText('Registre su rostro de nuevo').click(); await espera(600)
-      await tel.getByRole('button', { name: /Registrar mi rostro/ }).click(); await espera(9500)
+      await registrar()
       await foto(tel, '39-en-revision')
       await comoCarlos(); await inicioCel()
       await foto(tel, '39-inicio-cel')
@@ -360,11 +368,8 @@ const DIAS = [
       await foto(tel, '33-ventana-cel')
     })
     await intentar('32-registro', async () => {
-      /* Sigue de la ventana del caso 33: «Registrar mi rostro» abre las tres tomas (2,4 s cada una). */
-      await tel.getByRole('button', { name: /Registrar mi rostro/ }).click(); await espera(900)
-      await foto(tel, '32-registro-derecha')
-      await espera(2400); await foto(tel, '32-registro-izquierda')
-      await espera(5600); await foto(tel, '32-registrado')
+      /* Sigue de la ventana del caso 33: «Registrar mi rostro» abre las tres fotos. */
+      await registrar(['32-registro-derecha', '32-registro-izquierda']); await foto(tel, '32-registrado')
     })
     await intentar('34-sin-horario', async () => {
       await comoCarlos()

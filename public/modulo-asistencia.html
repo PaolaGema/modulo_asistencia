@@ -972,8 +972,8 @@ td.rg{color:var(--tinta-3);font-weight:700}
       </figure>
     </div>
     <dl class="ficha">
-      <div><dt>Versión</dt><dd>1.4</dd></div>
-      <div><dt>Fecha</dt><dd>10 de diciembre de 2026</dd></div>
+      <div><dt>Versión</dt><dd>1.5</dd></div>
+      <div><dt>Fecha</dt><dd>31 de diciembre de 2026</dd></div>
       <div><dt>Autoría</dt><dd>Paola Gema — Diseñadora UX</dd></div>
       <div><dt>Revisa y aprueba</dt><dd>Por definir</dd></div>
       <div><dt>Estado</dt><dd>Borrador</dd></div>
@@ -986,10 +986,10 @@ td.rg{color:var(--tinta-3);font-weight:700}
     <div><b>3</b><span>roles con su vista</span></div>
     <div><b>13</b><span>estados de un día</span></div>
     <div><b>64</b><span>reglas de negocio</span></div>
-    <div><b>104</b><span>requisitos funcionales</span></div>
+    <div><b>107</b><span>requisitos funcionales</span></div>
     <div><b>21</b><span>historias de usuario</span></div>
-    <div><b>163</b><span>pruebas para QA (documento aparte)</span></div>
-    <div><b>23</b><span>pantallas</span></div>
+    <div><b>166</b><span>pruebas para QA (documento aparte)</span></div>
+    <div><b>26</b><span>pantallas</span></div>
     <div><b>14</b><span>decisiones abiertas</span></div>
   </div>
 </div>
@@ -1988,24 +1988,28 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <h3 id="p3-17">3.17 Marcar desde el celular</h3>
 <ul>
 <li><strong>Inicio</strong> muestra la franja del día: su turno, cómo va («Entraste 08:27 · 3 h 10») y el botón menta con la <strong>próxima marca</strong>: Marcar entrada, Iniciar descanso, Volver del descanso o Marcar salida. Al terminar, «Listo por hoy».</li>
-<li>Un toque <strong>no marca</strong>: abre una ventana que dice qué va a marcar y a qué hora, y cómo le queda («Llega 12 min tarde», «Le faltan 2 h de jornada»). Recién <strong>«Escanear rostro»</strong> empieza.</li>
-<li><strong>Sin rostro registrado</strong> (la primera vez, o porque RR.HH. lo borró): Inicio muestra la línea violeta <strong>«Registre su rostro»</strong> o <strong>«Registre su rostro de nuevo · RR.HH. lo pidió»</strong>, que abre la ventana de marcar. La ventana avisa «Antes, registre su rostro · tres fotos» y el botón dice <strong>«Registrar mi rostro»</strong>.</li>
+<li>Un toque <strong>no marca</strong>: abre <strong>la terminal</strong> (1.5), un equipo negro como el biométrico de la pared, con la cámara apagada. Primero busca su ubicación y después dice cómo le queda («12 min tarde», «Le faltan 2 h de jornada»). Recién <strong>«Marcar entrada»</strong> enciende la cámara. Es la misma terminal de Asistencia Pro.</li>
+<li><strong>Sin rostro registrado</strong> (la primera vez, o porque RR.HH. lo borró): Inicio muestra la línea violeta <strong>«Registre su rostro»</strong> o <strong>«Registre su rostro de nuevo · RR.HH. lo pidió»</strong>, que abre la terminal. La terminal dice «Primero registraremos su rostro» y el botón, <strong>«Registrar mi rostro»</strong>.</li>
 <li><strong>Sin horario asignado</strong>: la franja dice «Sin horario asignado · Todavía no puede marcar», sin botón, y la línea ámbar <strong>«RR.HH. aún no le asignó horario · Cuando lo haga, aquí aparece «Marcar entrada»»</strong>.</li>
-<li><strong>Rostro en revisión</strong> (1.4, con la aprobación prendida): al terminar el registro, la pantalla dice <strong>«Su rostro está en revisión»</strong> con sus tres fotos y tres pasos (Registró su rostro · RR.HH. lo revisa · Le avisamos). Después, Inicio muestra la línea azul <strong>«Su rostro está en revisión · RR.HH. lo confirma · puede marcar»</strong> y sus marcas quedan <strong>«Por confirmar»</strong>; si la empresa eligió que espere, la línea es ámbar, <strong>«RR.HH. revisa su rostro · Cuando lo apruebe, podrá marcar»</strong>, la franja dice «Todavía no puede marcar» y no hay botón.</li>
-<li><strong>Rostro rechazado</strong>: la línea roja <strong>«Registre su rostro de nuevo · RR.HH.: (motivo)»</strong>; la próxima marca vuelve a pedir el registro.</li>
+<li><strong>Rostro en revisión</strong> (1.4, con la aprobación prendida): al terminar el registro, la terminal dice <strong>«Su rostro está en revisión»</strong> y ofrece «Seguir con mi entrada». Después, Inicio muestra la línea azul <strong>«Su rostro está en revisión · RR.HH. lo confirma · puede marcar»</strong> y sus marcas quedan <strong>«Por confirmar»</strong>; si la empresa eligió que espere, la línea es ámbar, <strong>«RR.HH. revisa su rostro · Cuando lo apruebe, podrá marcar»</strong>, la franja dice «Todavía no puede marcar» y no hay botón.</li>
+<li><strong>Rostro rechazado</strong>: la línea roja <strong>«Registre su rostro de nuevo · RR.HH.: (motivo)»</strong>; la terminal dice <strong>«RR.HH. no aprobó su rostro»</strong> con el motivo y vuelve a pedir el registro.</li>
 <li>Estas líneas van antes que la tardanza, el permiso y las solicitudes y las reemplazan: Inicio muestra una sola línea.</li>
-<li><strong>Ubicación</strong>: busca dónde está y dice «Está en su lugar · a 24 m»; fuera de la geocerca, «Está fuera de su lugar», con «Volver a intentar». En remoto: «Hoy es día remoto: vale cualquier lugar».</li>
-<li><strong>Registro del rostro</strong> (la primera vez, después del <strong>consentimiento</strong> y antes de la ubicación): tres tomas guiadas —«Mire un poco a su derecha», «Ahora, un poco a su izquierda», «Ahora mire al frente»— con un <strong>aro de tres tramos</strong> alrededor del óvalo: las flechas laten del lado hacia donde girar y el tramo se llena en menta cuando sale la toma; abajo, Derecha · Izquierda · Frente con su check. Cada toma sale sola, sin botón. Al terminar, «Su rostro quedó registrado» y <strong>«Seguir con mi entrada»</strong>. Si cierra antes, no queda nada registrado.</li>
-<li><strong>Rostro</strong>: «Mire la cámara».</li>
-<li><strong>Listo</strong>: «Entrada registrada» con la hora y cómo llegó; una despedida distinta en cada marca.</li>
+<li><strong>Ubicación</strong>: un radar late mientras la busca; después, el círculo es su lugar y el punto azul, la persona: «Está en su lugar · a 24 m». Fuera de la geocerca, «Está fuera de su lugar», con «Volver a intentar». Sin el permiso, dice cómo activarlo y no marca. En remoto: «Hoy trabaja en remoto · Puede marcar desde cualquier lugar».</li>
+<li><strong>Ubicación aproximada</strong> (1.5): si el equipo no da una ubicación exacta (muchas computadoras), puede marcar y la marca queda <strong>«Por revisar · ubicación»</strong> para RR.HH.</li>
+<li><strong>Registro del rostro</strong> (la primera vez, después del <strong>consentimiento</strong> y antes de la ubicación), dentro de la terminal: tres fotos —«Mire un poco a su derecha», «Ahora, un poco a su izquierda», «Ahora mire al frente»—. La persona se acomoda y toca <strong>«Tomar foto»</strong> en cada una; nada sale por tiempo. Al final las ve y elige «Usar estas fotos» o «Tomarlas de nuevo». Después, «Su rostro quedó registrado» (o «está en revisión») y <strong>«Seguir con mi entrada»</strong>. Si cierra antes, no queda nada registrado.</li>
+<li><strong>Rostro</strong>: «Leyendo… Quédese quieto un segundo». Si no lo reconoce, «No reconocido», con «Intentar otra vez», y no se marca.</li>
+<li><strong>Listo</strong>, en la misma terminal: «Entrada registrada» con la hora, cómo llegó y una despedida distinta en cada marca.</li>
 <li><strong>Deshacer la salida</strong> durante 10 minutos: la marca se anula y queda a la vista de RR.HH.</li>
 </ul>
 <div class="tbl"><table>
 <thead><tr><th>Código</th><th>Requisito</th><th>Prioridad</th><th>Criterio</th></tr></thead>
 <tbody>
 <tr><td class="id" id="RF-ASI-059">RF‑ASI‑059</td><td>La hora de la marca la pone el servidor</td><td>Oblig.</td><td>Cambiar la hora del celular no cambia la marca</td></tr>
-<tr><td class="id" id="RF-ASI-060">RF‑ASI‑060</td><td>Marcar pide confirmar antes de escanear</td><td>Oblig.</td><td>Un roce en el bolsillo solo abre la ventana</td></tr>
+<tr><td class="id" id="RF-ASI-060">RF‑ASI‑060</td><td>Marcar pide confirmar antes de escanear</td><td>Oblig.</td><td>Un roce en el bolsillo solo abre la terminal</td></tr>
 <tr><td class="id" id="RF-ASI-061">RF‑ASI‑061</td><td>Fuera de la geocerca no se marca</td><td>Oblig.</td><td>A 640 m con un radio de 150 m: «Está fuera de su lugar»</td></tr>
+<tr><td class="id" id="RF-ASI-105">RF‑ASI‑105</td><td>Si el equipo no da una ubicación exacta, se puede marcar y la marca queda «Por revisar · ubicación»</td><td>Oblig.</td><td>Margen de error mayor que el radio del lugar (y que 100 m)</td></tr>
+<tr><td class="id" id="RF-ASI-106">RF‑ASI‑106</td><td>La cámara no se enciende hasta que la persona toca «Marcar…»</td><td>Oblig.</td><td>Abrir la terminal no pide la cámara</td></tr>
+<tr><td class="id" id="RF-ASI-107">RF‑ASI‑107</td><td>Si no lo reconoce, no se marca y puede intentar otra vez</td><td>Oblig.</td><td>«No reconocido» en rojo</td></tr>
 <tr><td class="id" id="RF-ASI-062">RF‑ASI‑062</td><td>La salida se puede deshacer 10 minutos</td><td>Import.</td><td>A los 11 minutos ya no aparece «Deshacer»</td></tr>
 <tr><td class="id" id="RF-ASI-096">RF‑ASI‑096</td><td>El rostro se registra en tres tomas guiadas antes de la primera marca</td><td>Oblig.</td><td>Derecha, izquierda y frente con el aro; si cierra a la mitad, no queda registrado</td></tr>
 <tr><td class="id" id="RF-ASI-097">RF‑ASI‑097</td><td>Quien no tiene rostro registrado lo sabe antes de marcar</td><td>Oblig.</td><td>Inicio: «Registre su rostro de nuevo · RR.HH. lo pidió»; la ventana: «Registrar mi rostro»</td></tr>
@@ -2304,11 +2308,11 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <p>Antes de la primera marca con rostro, la persona lee <strong>«Antes de usar su rostro»</strong>: su teléfono convierte su cara en un código, se envía una selfie reducida que se borra a los N días, se guarda dónde marcó y puede pedir que se borre su rostro. «Acepto y continúo» guarda la versión del consentimiento.</p>
 <h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
 <div class="escenarios">
-<div class="esc ok"><div class="esc-t"><i></i>La primera marca</div><ul><li><b>Dado que</b>alguien no aceptó el consentimiento</li><li><b>Cuando</b>toca «Escanear rostro»</li><li><b>Entonces</b>ve el consentimiento y, si acepta, registra su rostro en tres tomas (derecha, izquierda, frente) antes de seguir con su marca</li></ul></div>
+<div class="esc ok"><div class="esc-t"><i></i>La primera marca</div><ul><li><b>Dado que</b>alguien no aceptó el consentimiento</li><li><b>Cuando</b>toca «Registrar mi rostro»</li><li><b>Entonces</b>ve el consentimiento y, si acepta, registra su rostro en tres tomas (derecha, izquierda, frente) antes de seguir con su marca</li></ul></div>
 </div>
 <h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
 <ul class="br-cond">
-<li>«Ahora no» cierra sin marcar.</li>
+<li>«Ahora no» vuelve un paso, sin marcar; la «×» cierra.</li>
 <li>Un cambio del texto del consentimiento cambia su versión y se vuelve a pedir.</li>
 </ul>
 <h4 class="br-h"><em>4</em>Trazabilidad</h4>
@@ -2335,15 +2339,15 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <div><dt>Estado</dt><dd>Borrador</dd></div>
 </dl>
 <p class="br-dg-t">Descripción general</p>
-<p>La primera vez que alguien marca con rostro, o después de que RR.HH. se lo borró, registra su cara en <strong>tres tomas</strong>: un poco a la derecha, un poco a la izquierda y de frente. Cada marcación se compara después contra esas tres. Una sola toma de frente fallaba cuando la persona marcaba con la cabeza un poco girada o con otra luz. La guía es un <strong>aro de tres tramos</strong> alrededor del óvalo (opción A de «Registro de rostro · Propuestas»).</p>
+<p>La primera vez que alguien marca con rostro, o después de que RR.HH. se lo borró, registra su rostro en <strong>tres fotos</strong>: un poco a la derecha, un poco a la izquierda y de frente. Cada marcación se compara después contra esas tres. Una sola toma de frente fallaba cuando la persona marcaba con la cabeza un poco girada o con otra luz. Desde la 1.5 las toma la persona, una por una, y las revisa antes de enviarlas.</p>
 <h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
 <div class="escenarios">
-<div class="esc ok"><div class="esc-t"><i></i>Registra su rostro</div><ul><li><b>Dado que</b>Carlos aceptó el consentimiento y no tiene rostro registrado</li><li><b>Cuando</b>toca «Registrar mi rostro»</li><li><b>Entonces</b>ve «Registro de su rostro · 1 de 3 · Mire un poco a su derecha», las flechas laten a la derecha y el tramo de ese lado se llena en menta con la toma; sigue la izquierda y al final el frente; después, «Su rostro quedó registrado» y «Seguir con mi entrada» lo lleva a la ubicación</li></ul></div>
+<div class="esc ok"><div class="esc-t"><i></i>Registra su rostro</div><ul><li><b>Dado que</b>Carlos aceptó el consentimiento y no tiene rostro registrado</li><li><b>Cuando</b>toca «Registrar mi rostro»</li><li><b>Entonces</b>ve «Mire un poco a su derecha» con una flecha hacia ese lado y toca «Tomar foto»; sigue la izquierda y al final el frente; ve las tres, toca «Usar estas fotos» y «Seguir con mi entrada» lo lleva a la ubicación</li></ul></div>
 <div class="esc ok"><div class="esc-t"><i></i>Cierra a la mitad</div><ul><li><b>Dado que</b>Carlos lleva dos tomas</li><li><b>Cuando</b>toca la X</li><li><b>Entonces</b>no se guarda nada y la próxima marca vuelve a empezar el registro</li></ul></div>
 </div>
 <h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
 <ul class="br-cond">
-<li>Cada toma sale sola cuando la cara está en el ángulo: no hay botón de foto.</li>
+<li>Ninguna foto sale por tiempo: cada una se toma con «Tomar foto» (cambió en la 1.5; antes salían solas).</li>
 <li>El orden es derecha, izquierda y frente; la última es la de mejor calidad.</li>
 <li>Al registrarlo se borra la marca de «Debe registrarlo de nuevo» de Asignaciones.</li>
 <li>Qué pasa si no logra registrarse (poca luz, cámara) está abierto: ABIERTA‑ASI‑13.</li>
@@ -2480,15 +2484,16 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <div><dt>Estado</dt><dd>Borrador</dd></div>
 </dl>
 <p class="br-dg-t">Descripción general</p>
-<p>Un toque en el botón de marcar <strong>no marca</strong>: abre una ventana que dice qué va a marcar, a qué hora y cómo le queda —«Llega 12 min tarde», «Le faltan 2 h de jornada»—. El escaneo empieza recién con <strong>«Escanear rostro»</strong>. Encontrada la ubicación, tampoco avanza solo.</p>
+<p>Un toque en el botón de marcar <strong>no marca</strong>: abre la terminal, con la cámara apagada, que busca la ubicación y dice cómo le queda —«12 min tarde», «Le faltan 2 h de jornada»—. La marca empieza recién con <strong>«Marcar entrada»</strong>. Encontrada la ubicación, tampoco avanza sola.</p>
 <h4 class="br-h"><em>2</em>Escenarios ágiles de ejecución</h4>
 <div class="escenarios">
-<div class="esc ok"><div class="esc-t"><i></i>Un roce en el bolsillo</div><ul><li><b>Dado que</b>el celular está desbloqueado en el bolsillo</li><li><b>Cuando</b>se toca el botón sin querer</li><li><b>Entonces</b>solo se abre la ventana; cancelar no deja ninguna marca</li></ul></div>
+<div class="esc ok"><div class="esc-t"><i></i>Un roce en el bolsillo</div><ul><li><b>Dado que</b>el celular está desbloqueado en el bolsillo</li><li><b>Cuando</b>se toca el botón sin querer</li><li><b>Entonces</b>solo se abre la terminal; cerrarla no deja ninguna marca</li></ul></div>
 </div>
 <h4 class="br-h"><em>3</em>Condiciones y excepciones</h4>
 <ul class="br-cond">
 <li>Una salida temprana ofrece «Mejor, iniciar su descanso» si el descanso está pendiente.</li>
-<li>Una entrada después de su salida dice «Fuera de su horario» y pide «Marcar igual».</li>
+<li>Una entrada después de su salida dice «Fuera de su horario» y avisa que RR.HH. la va a revisar.</li>
+<li>Una ubicación aproximada no bloquea: la marca queda «Por revisar · ubicación» (igual que BR‑ASP‑042 de Asistencia Pro).</li>
 </ul>
 <h4 class="br-h"><em>4</em>Trazabilidad</h4>
 <dl class="br-traza">
@@ -4666,6 +4671,7 @@ td.rg{color:var(--tinta-3);font-weight:700}
 <div class="tbl"><table>
 <thead><tr><th>Versión</th><th>Fecha</th><th>Qué cambió</th></tr></thead>
 <tbody>
+<tr><td><strong>1.5</strong></td><td>31 dic 2026</td><td><strong>La terminal.</strong> Marcar pasa en un solo equipo, el mismo de Asistencia Pro: ubicación con radar, rostro y despedida; reemplaza la ventana de confirmar y los tres pasos (BR‑ASI‑007). Las tres fotos del registro las toma la persona y las revisa (BR‑ASI‑061). Ubicación aproximada: marca y queda «Por revisar · ubicación» (RF‑ASI‑105 a 107). RR.HH. ve las tres fotos reales al aprobar un rostro.</td></tr>
 <tr><td><strong>1.4</strong></td><td>10 dic 2026</td><td><strong>RR.HH. aprueba el rostro.</strong> Nueva sección <strong>Configuración › Rostro</strong> (parecido mínimo, aprobación y privacidad, que salen de Modalidades). Cada empresa elige qué pasa cuando alguien registra su rostro: <strong>queda activo enseguida, RR.HH. lo revisa y puede marcar, o RR.HH. lo revisa y espera</strong> (BR‑ASI‑063), con un teléfono en vivo de lo que verá el colaborador. En Asignaciones, <strong>«Rostro por aprobar»</strong> y la ventana <strong>Revisar</strong>: foto de la ficha contra las tres tomas, parecido, teléfono y lugar; aprobar o <strong>rechazar con motivo</strong>. Hoy avisa «N rostros por aprobar». El colaborador ve «Su rostro está en revisión» y sus marcas quedan «Por confirmar», o «Registre su rostro de nuevo» con el motivo. Las decisiones se confirman en la ventana centrada <strong>con el teléfono</strong> de lo que verá la persona (BR‑ASI‑064). En los textos se dice siempre <strong>rostro</strong>, nunca «cara».</td></tr>
 <tr><td><strong>1.3</strong></td><td>11 nov 2026</td><td><strong>El rostro y el horario, sin sorpresas.</strong> <strong>Registro del rostro en tres tomas</strong> —derecha, izquierda y frente— con un aro que se completa alrededor del óvalo, y la pantalla «Su rostro quedó registrado» (BR‑ASI‑061). Quien no tiene rostro registrado <strong>lo sabe antes de marcar</strong>: una línea en Inicio y «Registrar mi rostro» en la ventana. Quien <strong>no tiene horario</strong> no marca y se le dice por qué (BR‑ASI‑062). <strong>Asignaciones</strong>: la columna Rostro distingue «Debe registrarlo de nuevo» (RR.HH. lo borró) de «Sin registrar»; tocar la fila ya no selecciona; «Asignar» o «Cambiar horario y lugar» según la persona; con personas elegidas, la acción va junto a los filtros y no en una barra abajo. Tres decisiones abiertas nuevas (ABIERTA‑ASI‑13 a 15).</td></tr>
 <tr><td><strong>1.2</strong></td><td>5 nov 2026</td><td><strong>Pedir y aprobar más claro.</strong> <strong>Días sueltos</strong> en vacaciones, permisos, licencia médica y trabajo remoto: un toque marca, otro desmarca (BR‑ASI‑060). <strong>Horas extra</strong>: «Revisar» con su papeleta y su día; <strong>el jefe pide</strong> para su equipo y la persona acepta (BR‑ASI‑059); la tabla pasa a <strong>Solicitante · Para</strong>. <strong>Correcciones en lote</strong> desde su propia pantalla. <strong>Lugares</strong> sin ubicación se avisan y se ubican desde Asistencia. <strong>El descanso</strong> se escribe libre, sin atajos de 1 h. El celular y el PDF dicen los mismos «días a tiempo». <strong>Mi asistencia web</strong> es la pantalla del celular. <strong>Días libres</strong> sale del menú por ahora. Las ventanas de revisar hablan de usted. Nuevo documento <strong>Casos de Asistencia</strong> para desarrollo.</td></tr>
@@ -4777,7 +4783,7 @@ td.rg{color:var(--tinta-3);font-weight:700}
 </div>
 
 <footer class="pie">
-  <div>Documentación del módulo de asistencia — versión 1.4, 10 de diciembre de 2026. Souly HR. Documenta el módulo tal como está en el prototipo, con los mismos capítulos que los documentos de <a href="reglas-de-negocio.html">Organización</a>, <a href="gestion-de-personas.html">Gestión de personas</a> y <a href="onboarding.html">Onboarding</a>. La versión en Markdown dice lo mismo.</div>
+  <div>Documentación del módulo de asistencia — versión 1.5, 31 de diciembre de 2026. Souly HR. Documenta el módulo tal como está en el prototipo, con los mismos capítulos que los documentos de <a href="reglas-de-negocio.html">Organización</a>, <a href="gestion-de-personas.html">Gestión de personas</a> y <a href="onboarding.html">Onboarding</a>. La versión en Markdown dice lo mismo.</div>
 </footer>
 
 <script>
