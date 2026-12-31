@@ -11,6 +11,7 @@ import { PedirExtraPro, CambioHorarioPro, CompensarPro, CorregirPro, ResponderPr
 import { RegistroRostroPro, EsperaRostroPro } from './RostroPro'
 import TerminalPro from './TerminalPro'
 import { AvisoEquipo } from './EquipoPro'
+import { dondeMarca } from '../../data/asistenciaPro/sucursalesExtra'
 import { useAsistencia } from '../../context/AsistenciaContext'
 import { useRostroPro } from '../../hooks/useRostroPro'
 import { useEquipoPro } from '../../hooks/useEquipoPro'
@@ -62,9 +63,10 @@ export default function MarcadorPro({ onVolver, volverA = 'Zona HR', iniciar = f
   const apagado = ap.marcadores.find(m => m.id === `mv-${yo.regionalId}`)?.estado === 'inactivo'
   if (flujo && apagado) return <div className="at-marcador"><SinVirtual lugar={yo.sucursalNombre} onCerrar={cerrarFlujo} /></div>
   /* Mientras RR.HH. revisa su rostro, la marca vale pero queda «Por confirmar»; un día remoto, lo dice. */
-  /* Su sucursal en el mapa (Puntos de marcación › Ubicación de las sucursales). Sin punto, no se le puede exigir. */
-  const geo = geocercas[yo.sucursalId]
-  const puntos = geo ? [{ nombre: yo.sucursalNombre, geo, radio: +ap.parametros.generales.virtualDistancia || 100 }] : []
+  /* Su sucursal en el mapa (Puntos de marcación) y las otras donde puede marcar hoy (Grupos y asignación › Más de una
+     sucursal). Si la suya no tiene punto, no se le puede exigir ninguna. */
+  const donde = dondeMarca(yo, ap.sucursalesExtra[yo.id], ap.sucursales, hoy)
+  const puntos = geocercas[yo.sucursalId] ? donde.filter(id => geocercas[id]).map(id => ({ id, nombre: ap.sucursalPorId.get(id)?.nombre || yo.sucursalNombre, geo: geocercas[id], radio: +ap.parametros.generales.virtualDistancia || 100 })) : []
   if (flujo) return <div className="at-marcador"><FlujoConRostro sig={sig} d={d} yo={yo} rostro={rostro} remoto={d.remoto} puntos={puntos} onMarcar={({ ubicacion, revisar, enSuLugar }) => { rostro.ubicar(enSuLugar); return ap.marcarApp(yo.id, { ubicacion, ...(revisar ? { porRevisar: 'ubicacion' } : {}), ...(rostro.revision ? { porConfirmar: true } : {}), ...(d.remoto ? { remoto: true } : {}) }) }} onCerrar={cerrarFlujo} /></div>
 
   const enviada = texto => { setEncima(null); setVerMes(false); setAviso(texto) }

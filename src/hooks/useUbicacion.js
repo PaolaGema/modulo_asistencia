@@ -6,7 +6,7 @@ import { distanciaM } from '../data/asistenciaData'
    en la web, en Asistencia y en Asistencia Pro.
    `estado`: busca · pide (el navegador está preguntando) · ok · fuera · aprox (el equipo no da una ubicación precisa:
    puede marcar y queda «Por revisar») · permiso (la negó) · falla (no se encontró) · libre (hoy no se le exige).
-   `puntos`: [{ nombre, geo: { lat, lng }, radio }]; cuenta el más cercano. */
+   `puntos`: [{ id, nombre, geo: { lat, lng }, radio }]; cuenta el más cercano. */
 const MIN_VISIBLE = 1200 // que se alcance a ver que la busca
 const AFINA = 3000 // la primera lectura suele ser gruesa: se espera un poco por una mejor
 const LIMITE = 12000
@@ -43,7 +43,7 @@ export function comparar(u, puntos, computadora) {
   const cerca = puntos.map(p => ({ p, d: Math.round(distanciaM(u, p.geo)) })).sort((a, b) => (a.d - a.p.radio) - (b.d - b.p.radio))[0]
   if (!cerca) return { estado: 'libre', pos: u }
   const { p, d } = cerca
-  const pos = { ...u, distancia: d, lugar: p.nombre, radio: p.radio, dx: (u.lng - p.geo.lng) * Math.cos(p.geo.lat * Math.PI / 180), dy: p.geo.lat - u.lat }
+  const pos = { ...u, distancia: d, lugar: p.nombre, lugarId: p.id, radio: p.radio, dx: (u.lng - p.geo.lng) * Math.cos(p.geo.lat * Math.PI / 180), dy: p.geo.lat - u.lat }
   return { estado: u.precision > Math.max(p.radio, 100) ? 'aprox' : d <= p.radio ? 'ok' : 'fuera', pos }
 }
 
@@ -61,7 +61,7 @@ export function useUbicacion({ puntos, exige, activa }) {
     const real = demo === 'real'
     if (!real && !revisa) return // nada que comprobar ni que simular
     if (real) navigator.permissions?.query({ name: 'geolocation' }).then(p => { if (vivo && p.state === 'prompt') setR(x => (x.estado === 'busca' ? { estado: 'pide' } : x)) }).catch(() => {})
-    const lectura = !real ? Promise.resolve(simular(demo, puntos[0])) : leer(Math.min(50, ...puntos.map(p => p.radio)))
+    const lectura = !real ? Promise.resolve(simular(demo, (demo === 'otra' && puntos[1]) || puntos[0])) : leer(Math.min(50, ...puntos.map(p => p.radio)))
     lectura.then(u => setTimeout(() => {
       if (!vivo) return
       const res = comparar(u, puntos, !window.matchMedia?.('(pointer: coarse)').matches)
@@ -79,4 +79,4 @@ export function useUbicacion({ puntos, exige, activa }) {
 }
 
 /* Lo que se guarda con la marca, para que RR.HH. vea desde dónde se marcó. */
-export const ubicacionDeMarca = u => (u.pos ? { lat: +u.pos.lat.toFixed(6), lng: +u.pos.lng.toFixed(6), precision: u.pos.precision, ...(u.pos.distancia != null ? { distancia: u.pos.distancia } : {}) } : null)
+export const ubicacionDeMarca = u => (u.pos ? { lat: +u.pos.lat.toFixed(6), lng: +u.pos.lng.toFixed(6), precision: u.pos.precision, ...(u.pos.distancia != null ? { distancia: u.pos.distancia, lugarId: u.pos.lugarId } : {}) } : null)

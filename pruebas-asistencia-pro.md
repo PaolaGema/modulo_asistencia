@@ -408,6 +408,13 @@ El jefe se prueba como **Ana Martínez Ruiz** (Líder de Área Mobile — Market
 | QA‑ASP‑300 | Las tres fotos reales | Registrar un rostro con la cámara › como Juan, Rostros › revisar | Se ven las tres fotos que se tomó; al aprobar o rechazar se borran | RF‑ASP‑155 |   |
 | QA‑ASP‑301 | Aviso del rechazo | Rechazar un rostro › como el colaborador, tocar la marca que sigue | «RR.HH. no aprobó su rostro», con el motivo, y «Registrar mi rostro» | RF‑ASP‑142 |   |
 | QA‑ASP‑302 | Asistencia usa la misma terminal | Configuración › Módulos › Asistencia; como Carlos, marcar entrada, salida antes de hora y descanso | Se abre la misma terminal; al salir antes ofrece «Mejor, iniciar su descanso» | RF‑ASP‑151 |   |
+| QA‑ASP‑303 | Asignar otra sucursal por un día | Grupos y asignación › Más de una sucursal › Agregar colaborador › Carlos › Casa Matriz Equipetrol › Solo unos días, hoy › Guardar | Pide confirmar; queda en la lista con «Solo el …» | RF‑ASP‑156 |   |
+| QA‑ASP‑304 | Marcar en la otra sucursal | Como Carlos, Entrada › «Demo: en otra sucursal» › Marcar entrada | «Está en su lugar · Casa Matriz Equipetrol»; en Registro de marcaciones dice a cuántos metros de cuál | RF‑ASP‑157 |   |
+| QA‑ASP‑305 | Al vencer se quita sola | Asignar con fechas que ya pasaron mañana, o cambiar el día del equipo | Sale de la lista y vuelve a marcar solo en la suya | RF‑ASP‑156 |   |
+| QA‑ASP‑306 | Todas las sucursales | Asignación individual › ⋯ › Dónde puede marcar › Todas | Avisa qué sucursales no tienen su punto en el mapa | RF‑ASP‑156 |   |
+| QA‑ASP‑307 | Rostros por aprobar | Rostros › Por aprobar | Foto de la ficha junto a la registrada, «Primera vez» o «Lo repite»; en rojo solo lo que se parece poco | RF‑ASP‑158 |   |
+| QA‑ASP‑308 | Uno detrás de otro | Revisar › Después; y aprobar los demás | Pasa solo al siguiente («2 de 3»); el dejado para después sigue en la lista | RF‑ASP‑158 |   |
+| QA‑ASP‑309 | Aviso en el Inicio | Inicio, con y sin rostros por aprobar | Con alguno, la tarjeta «Rostros por aprobar»; sin ninguno, no aparece | RF‑ASP‑159 |   |
 
 ## 18 · El colaborador en la web y con Asistencia
 

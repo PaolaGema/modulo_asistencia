@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
-import { Plus, Pencil, Users, UserCog, X, CalendarClock, Undo2, Eye } from 'lucide-react'
+import { Plus, Pencil, Users, UserCog, X, CalendarClock, Undo2, Eye, MapPin } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
+import MasDeUnaSucursal, { DondePuedeMarcar } from './MasDeUnaSucursal'
 import Desplegable from '../../components/layout/Desplegable'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { horariosPara, valeEn, textoPasan } from '../../data/asistenciaPro/horarios'
@@ -14,16 +16,19 @@ import { Cabecera, Buscador, Filtro, Carpeta, Modal, Campo, PersonaCelda, MenuAc
        regional). Se le asigna un horario desde una fecha; cambiarlo es agregar una asignación
        nueva, así lo anterior queda para los períodos pasados;
      · INDIVIDUAL: un horario solo para una persona, que manda sobre el de su grupo.
+   Y MÁS DE UNA SUCURSAL: quiénes marcan también en otra (MasDeUnaSucursal.jsx).
    Lo de un solo día (cambiar un turno, dar el día libre) va en Programación. */
 
 export default function Grupos() {
-  const [vista, setVista] = useState('grupos')
+  const [params, setParams] = useSearchParams()
+  const vista = ['individual', 'sucursales'].includes(params.get('ver')) ? params.get('ver') : 'grupos'
+  const setVista = v => setParams(v === 'grupos' ? {} : { ver: v }, { replace: true })
   return (
     <div className="content-scroll">
       <div className="ap-pagina">
-        <Cabecera titulo="Grupos y asignación" sub="Quién trabaja con qué horario, desde cuándo." />
-        <Carpeta valor={vista} onCambio={setVista} items={[['grupos', 'Grupos'], ['individual', 'Asignación individual']]} aria="Grupos o asignación individual">
-          {vista === 'grupos' ? <VistaGrupos /> : <VistaIndividual />}
+        <Cabecera titulo="Grupos y asignación" sub="Quién trabaja con qué horario y dónde marca." />
+        <Carpeta valor={vista} onCambio={setVista} items={[['grupos', 'Grupos'], ['individual', 'Asignación individual'], ['sucursales', 'Más de una sucursal']]} aria="Sección de grupos y asignación">
+          {vista === 'grupos' ? <VistaGrupos /> : vista === 'individual' ? <VistaIndividual /> : <MasDeUnaSucursal />}
         </Carpeta>
       </div>
     </div>
@@ -214,6 +219,7 @@ function VistaIndividual() {
   const [origen, setOrigen] = useState('')
   const [asignar, setAsignar] = useState(null)
   const [quitar, setQuitar] = useState(null)
+  const [donde, setDonde] = useState(null)
 
   const filas = useMemo(() => ap.personas.map(p => ({ p, prog: ap.programacionDe(p.id, hoy) }))
     .filter(({ p, prog }) => (!regional || p.regionalId === regional) && (!origen || (origen === 'sin' ? !prog.origen : prog.origen === origen)) && coincide(`${p.name} ${p.codigo}`, busca)), [ap, hoy, busca, regional, origen])
@@ -242,6 +248,7 @@ function VistaIndividual() {
                   <td style={{ width: 44 }}>
                     <MenuAcciones items={[
                       { label: 'Asignar horario individual', Icono: UserCog, onClick: () => setAsignar(p) },
+                      { label: 'Dónde puede marcar', Icono: MapPin, onClick: () => setDonde(p) },
                       ind && { label: 'Volver al horario del grupo', Icono: Undo2, onClick: () => setQuitar(p), disabled: !ap.grupoDe.get(p.id), titulo: ap.grupoDe.get(p.id) ? undefined : 'No está en ningún grupo' },
                     ]} />
                   </td>
@@ -252,6 +259,7 @@ function VistaIndividual() {
         </table>}
       </TablaPaginada>
       </section>
+      {donde && <DondePuedeMarcar persona={donde} onCerrar={() => setDonde(null)} />}
       {asignar && <AsignarIndividual persona={asignar} onCerrar={() => setAsignar(null)} />}
       {quitar && (
         <ConfirmarAccionModal tono="normal" icono={Undo2}

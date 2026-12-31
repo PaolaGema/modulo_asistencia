@@ -9,7 +9,7 @@ import { CLIENTES_DEMO } from './clientes.js'
 export const LLAVES = {
   parametros: 'ap_parametros', horarios: 'ap_horarios', grupos: 'ap_grupos', individuales: 'ap_asig_individual',
   reprog: 'ap_reprogramacion', periodos: 'ap_periodos', feriados: 'ap_feriados', marcadores: 'ap_marcadores',
-  marcaciones: 'ap_marcaciones', anuladas: 'ap_marcaciones_anuladas', procesos: 'ap_procesos', resultados: 'ap_resultados',
+  marcaciones: 'ap_marcaciones', anuladas: 'ap_marcaciones_anuladas', procesos: 'ap_procesos', resultados: 'ap_resultados', sucursalesExtra: 'ap_sucursales_extra',
 }
 
 /* Lo guardado antes del 28 dic no tenía `domingos`: el dominical iba dentro de «Falta sin licencia» (2 días =

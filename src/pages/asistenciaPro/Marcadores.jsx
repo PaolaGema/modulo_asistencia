@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Plus, Pencil, Eye, Power, Fingerprint, MonitorSmartphone, MapPin } from 'lucide-react'
 import { useAsistencia } from '../../context/AsistenciaContext'
 import MapaGeocerca from '../../components/asistencia/MapaGeocerca'
@@ -37,6 +37,7 @@ export default function Marcadores() {
 function Ubicaciones() {
   const ap = useAsistenciaPro()
   const { geocercas } = useAsistencia()
+  const navegar = useNavigate()
   const [busca, setBusca] = useState('')
   const [regional, setRegional] = useState('')
   const [estado, setEstado] = useState('')
@@ -70,6 +71,7 @@ function Ubicaciones() {
           })}</tbody>
         </table>}
       </TablaPaginada>
+      <p className="ap-resultado" style={{ marginTop: 0 }}>¿Alguien marca en varias sucursales? Se asigna en <button type="button" className="ap-enlace" onClick={() => navegar('/asistencia-pro/grupos?ver=sucursales')}>Grupos y asignación</button>.</p>
       {ubicar && <UbicarSucursal s={ubicar} onCerrar={() => setUbicar(null)} />}
     </section>
   )

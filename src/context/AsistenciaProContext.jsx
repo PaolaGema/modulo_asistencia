@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo } from 'react'
+import { extrasDemo } from '../data/asistenciaPro/sucursalesExtra'
 import { detalle, porRevisar } from '../data/asistenciaPro/cierre'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { useOnboardingData } from './OnboardingDataContext'
@@ -116,6 +117,10 @@ export function AsistenciaProProvider({ children }) {
   const grupos = useMemo(() => gruposGuardados || gruposDemo(personas, regionales), [gruposGuardados, personas, regionales])
   const [individuales, setIndividuales] = useLocalStorage(LLAVES.individuales, {})
   const [reprog, setReprog] = useLocalStorage(LLAVES.reprog, {})
+  /* Quiénes marcan en más de una sucursal. Hasta que RR.HH. toque algo, los ejemplos de la demo. */
+  const [extraGuardado, setSucursalesExtra] = useLocalStorage(LLAVES.sucursalesExtra, null)
+  const sucursalesExtra = useMemo(() => extraGuardado || extrasDemo(personas, sucursales), [extraGuardado, personas, sucursales])
+  const asignarSucursales = useCallback((id, datos) => { const n = { ...sucursalesExtra }; if (datos) n[id] = datos; else delete n[id]; setSucursalesExtra(n) }, [sucursalesExtra, setSucursalesExtra])
 
   /* ── JUSTIFICAR (Parte 2): un solo modelo de solicitud para todos los tipos ── */
   const [motivos, setMotivos] = useLocalStorage('ap_motivos', MOTIVOS_FABRICA)
@@ -499,13 +504,13 @@ export function AsistenciaProProvider({ children }) {
   /* Volver todo a como vino de fábrica (Datos de la demo). */
   const reiniciar = useCallback(() => {
     setParametros(PARAMETROS_FABRICA); setPeriodos(PERIODOS_FABRICA); setFeriados(FERIADOS_FABRICA); setHorarios(HORARIOS_FABRICA)
-    setGrupos(null); setIndividuales({}); setReprog({}); setManuales([]); setAnuladas({}); setMarcadoresGuardados({}); setProcesos({}); setEdiciones({}); setSolicitudes(null); setLibro(prev => prev.filter(m => m.origen !== 'asistencia_pro')); setMotivos(MOTIVOS_FABRICA)
-  }, [setSolicitudes, setLibro, setMotivos, setParametros, setPeriodos, setFeriados, setHorarios, setGrupos, setIndividuales, setReprog, setManuales, setAnuladas, setMarcadoresGuardados, setProcesos, setEdiciones])
+    setGrupos(null); setIndividuales({}); setReprog({}); setSucursalesExtra(null); setManuales([]); setAnuladas({}); setMarcadoresGuardados({}); setProcesos({}); setEdiciones({}); setSolicitudes(null); setLibro(prev => prev.filter(m => m.origen !== 'asistencia_pro')); setMotivos(MOTIVOS_FABRICA)
+  }, [setSolicitudes, setLibro, setMotivos, setParametros, setPeriodos, setFeriados, setHorarios, setGrupos, setIndividuales, setReprog, setSucursalesExtra, setManuales, setAnuladas, setMarcadoresGuardados, setProcesos, setEdiciones])
 
   const valor = {
     regionales, sucursales, regionalPorId, sucursalPorId, personas, personaPorId,
     parametros, setParametros, periodos, setPeriodos, feriados, setFeriados, feriadoDe,
-    horarios, horarioPorId, guardarHorario, setHorarios, grupos, guardarGrupos, grupoDe, individuales, setIndividuales, reprog, setReprog, programacionDe,
+    horarios, horarioPorId, guardarHorario, setHorarios, grupos, guardarGrupos, grupoDe, individuales, setIndividuales, reprog, setReprog, programacionDe, sucursalesExtra, asignarSucursales,
     marcadores, guardarMarcador, marcacionesDe, registrarMarcacion, importarMarcaciones, anularMarcacion, restaurarMarcacion, validarMarcacion, manuales,
     procesos, procesoDe, procesar, cerrar, reabrir, ediciones, editarEfe, revisarFalta, resultadoDe, fechaCerrada,
     pasoLimite,

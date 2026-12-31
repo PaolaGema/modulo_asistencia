@@ -16,7 +16,8 @@ import { fechaCorta, hoyISO, sumarDias, MOTIVOS_RECHAZO_ROSTRO } from '../../dat
 const TOMAS = [['Derecha', 'der'], ['Izquierda', 'izq'], ['Frente', 'fre']]
 const cuando = f => (f === hoyISO() ? 'Hoy' : f === sumarDias(hoyISO(), -1) ? 'Ayer' : fechaCorta(f))
 
-export default function RevisarRostro({ persona, onCerrar }) {
+/* `cola`: { i, n } y `onSiguiente`, para revisar uno detrás de otro (Asistencia Pro › Rostros › Por aprobar). */
+export default function RevisarRostro({ persona, onCerrar, cola = null, onSiguiente = null, lugar = persona.lugar?.nombre }) {
   const at = useAsistencia()
   const pa = persona.bio?.porAprobar || {}
   const umbral = at.ajustesGenerales.marcacion.umbral
@@ -31,16 +32,17 @@ export default function RevisarRostro({ persona, onCerrar }) {
   const [texto, setTexto] = useState('')
   const alto = pa.parecido != null && pa.parecido >= umbral
 
-  const decidir = datos => { at.resolverRostro(persona.id, { ...datos, por }); onCerrar() }
+  const decidir = datos => { at.resolverRostro(persona.id, { ...datos, por }); (onSiguiente || onCerrar)() }
 
   return (
     <>
-      <Modal titulo={`Rostro de ${persona.name}`} Icono={ScanFace} onCerrar={onCerrar} ancho={680}
+      <Modal titulo={`Rostro de ${persona.name}${cola?.n > 1 ? ` · ${cola.i} de ${cola.n}` : ''}`} Icono={ScanFace} onCerrar={onCerrar} ancho={680}
         pie={<>
+          {cola && cola.i < cola.n && <button type="button" className="pl-btn-cancel" style={{ marginRight: 'auto' }} onClick={onSiguiente}>Después</button>}
           <button type="button" className="pl-btn-cancel at-rr-rechazar" onClick={() => setPaso('rechazar')}><X size={15} /> Rechazar</button>
           <button type="button" className="pl-btn-save" onClick={() => setPaso('aprobar')}><Check size={15} /> Sí, es {nombre} · Aprobar</button>
         </>}>
-        <p className="at-rr-sub">{persona.cargo} · {persona.lugar?.nombre || persona.unidad}</p>
+        <p className="at-rr-sub">{persona.cargo} · {lugar || persona.unidad} · {pa.repite ? 'Lo repite' : 'Primera vez'}</p>
 
         {!ficha ? (
           <div className="at-rr-par gris"><ScanFace size={16} /> Sin foto en su ficha para comparar <span>· revise las tomas con cuidado</span></div>
@@ -71,7 +73,7 @@ export default function RevisarRostro({ persona, onCerrar }) {
         <div className="at-rr-datos">
           <div><Clock size={14} /><span><small>Registró</small>{pa.fecha ? `${cuando(pa.fecha)}, ${pa.hora || ''}` : '—'}</span></div>
           <div className={pa.telefono === 'nuevo' ? 'ojo' : ''}><Smartphone size={14} /><span><small>Desde</small>{pa.telefono === 'nuevo' ? 'Un teléfono nuevo' : 'Su teléfono de siempre'}</span></div>
-          <div className={pa.dentro === false ? 'ojo' : ''}><MapPin size={14} /><span><small>Dónde</small>{pa.dentro === false ? 'Fuera de su lugar' : pa.dentro === null ? 'Sin comprobar' : persona.lugar?.nombre || 'En su lugar'}</span></div>
+          <div className={pa.dentro === false ? 'ojo' : ''}><MapPin size={14} /><span><small>Dónde</small>{pa.dentro === false ? 'Fuera de su lugar' : pa.dentro === null ? 'Sin comprobar' : lugar || 'En su lugar'}</span></div>
         </div>
         <p className="at-rr-priv">Las tres fotos se guardan solo hasta que usted decida. Después queda solo la huella en números.</p>
       </Modal>

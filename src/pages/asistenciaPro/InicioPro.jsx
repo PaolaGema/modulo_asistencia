@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Check, ArrowRight, Inbox, PartyPopper } from 'lucide-react'
+import { Check, ArrowRight, Inbox, PartyPopper, ScanFace } from 'lucide-react'
+import { useAsistencia } from '../../context/AsistenciaContext'
+import { rostroPorAprobar } from '../../data/asistenciaData'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
 import { useUser } from '../../context/UserContext'
 import { fmtFecha, fmtDia, fmtCuando, hoyPro, fijoVale } from '../../data/asistenciaPro/util'
@@ -42,6 +44,36 @@ export default function InicioPro() {
         {ver === 'mes' ? <ElMes /> : <Indicadores />}
       </Carpeta>
     </div>
+  )
+}
+
+/* LOS ROSTROS QUE ESPERAN A RR.HH. (31 dic 2026): sin ninguno, la tarjeta no aparece. */
+function RostrosPorAprobar() {
+  const ap = useAsistenciaPro()
+  const at = useAsistencia()
+  const navegar = useNavigate()
+  const abrir = () => navegar('/asistencia-pro/rostros?ver=aprobar')
+  const lista = ap.personas.map(p => ({ p, bio: at.personaPorId.get(String(p.id))?.bio })).filter(x => rostroPorAprobar(x.bio, at.ajustesGenerales))
+    .sort((a, b) => a.bio.porAprobar.fecha.localeCompare(b.bio.porAprobar.fecha))
+  if (!lista.length) return null
+  return (
+    <section className="sec-card">
+      <div className="sc-hd">
+        <span className="ap-inicio-mini t-ambar"><ScanFace size={14} aria-hidden="true" /></span>
+        <h3>Rostros por aprobar <span className="sc-hd-count">{lista.length}</span></h3>
+        <button type="button" className="chip-link" onClick={abrir}>Revisar</button>
+      </div>
+      <div className="sc-body at-q-lista">
+        {lista.slice(0, 3).map(({ p, bio: { porAprobar: pa } }) => (
+          <button key={p.id} type="button" className="at-q-fila ap-inicio-fila" onClick={abrir}>
+            <Avatar persona={p} size={34} />
+            <span className="txt"><b>{p.name}</b><span>{pa.repite ? 'Lo repite' : 'Primera vez'} · {corto(pa.fecha)}</span></span>
+            {pa.parecido < at.ajustesGenerales.marcacion.umbral ? <Etiqueta tono="rojo">Se parece poco</Etiqueta> : <span />}
+          </button>
+        ))}
+        {lista.length > 3 && <div className="at-q-truncado">Mostrando 3 de {lista.length} · el resto está en Rostros</div>}
+      </div>
+    </section>
   )
 }
 
@@ -177,6 +209,7 @@ function ElMes() {
         </div>
 
         <aside className="at-q-rail" aria-label="Lo que espera y lo que viene">
+          <RostrosPorAprobar />
           <section className="sec-card">
             <div className="sc-hd">
               <span className="ap-inicio-mini t-ambar"><Inbox size={14} aria-hidden="true" /></span>

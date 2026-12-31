@@ -331,6 +331,9 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - ![Web · Ubicación aproximada](public/assets/casos-pro/22-web-aproximada.png)
 - ![Web · Dónde marcó](public/assets/casos-pro/52-donde-marco.png)
 - ![Web · Ubicación de las sucursales](public/assets/casos-pro/52-ubicaciones.png)
+- **Más de una sucursal:** `puede marcar en = su sucursal + (todas o las elegidas, si hoy está entre desde y hasta)`; cuenta la más cercana. En el código: `data/asistenciaPro/sucursalesExtra.js › dondeMarca`.
+- ![Web · Más de una sucursal](public/assets/casos-pro/52-mas-sucursales.png)
+- ![Web · Dónde puede marcar](public/assets/casos-pro/52-mas-sucursales-ventana.png)
 - ![Teléfono · Salida registrada](public/assets/casos-pro/23-cel-listo.png)
 - ![Teléfono · Almuerzo: Entrada de la tarde](public/assets/casos-pro/24-cel-almuerzo.png)
 
@@ -519,6 +522,8 @@ Cada situación real de Asistencia Pro en una ficha, para construirla igual que 
 - **Para probarlo:** Asistencia Pro › Rostros y el teléfono como Carlos.
 - **En el código:** `hooks/useRostroPro.js`, `components/asistenciaPro/RostroPro.jsx`, `pages/asistenciaPro/Rostros.jsx`, `context/AsistenciaProContext.jsx (validarMarcacion)`.
 - **Qué mirar:** «Por confirmar» y «Por revisar» cuentan en el cálculo hasta que se anulen.
+- ![Web · Rostros › Por aprobar](public/assets/casos-pro/50-rostros-aprobar.png)
+- ![Web · Inicio con rostros por aprobar](public/assets/casos-pro/50-rostros-inicio.png)
 - ![Web · Rostros](public/assets/casos-pro/50-rostros.png)
 - ![Web · Rostros › Reglas](public/assets/casos-pro/50-rostros-reglas.png)
 - ![Teléfono · Antes de marcar](public/assets/casos-pro/51-cel-rostro-antes.png)

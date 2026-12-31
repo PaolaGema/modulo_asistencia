@@ -61,7 +61,7 @@ export default function Terminal({ marca, yo, puntos, exige = true, remoto, conR
   const demo = reposo && !falta && (
     <div className="tm-demo">Demo: {[
       onPrimeraVez && enlace('primera vez', onPrimeraVez),
-      ...(exige && !remoto && puntos.length ? [simula('desde lejos', 'lejos'), simula('aproximada', 'aprox'), simula('sin permiso', 'permiso'), simula('ubicación real', 'real')] : []),
+      ...(exige && !remoto && puntos.length ? [...(puntos.length > 1 ? [simula('en otra sucursal', 'otra')] : []), simula('desde lejos', 'lejos'), simula('aproximada', 'aprox'), simula('sin permiso', 'permiso'), simula('ubicación real', 'real')] : []),
       conRostro && enlace('no lo reconoce', () => setFalla(v => !v), falla),
     ].filter(Boolean).flatMap((x, i) => (i ? [' · ', x] : [x]))}</div>
   )

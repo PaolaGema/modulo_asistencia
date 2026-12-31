@@ -596,3 +596,11 @@
 .ap-sol-estado { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-muted); } .ap-sol-que strong { display: block; font-size: 18px; font-weight: 700; line-height: 1.35; } .ap-sol-que span { color: var(--text-muted); }
 .ap-sol-efecto { display: flex; gap: 10px; padding: 13px 16px; border-radius: 16px; background: var(--dc-verde-bg); line-height: 1.5; } .ap-sol-efecto svg { flex: none; margin-top: 2px; color: var(--dc-verde); } .ap-sol-acc { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 900px) { .ap-sol { grid-template-columns: 1fr; } .ap-sol-lado { position: static; order: -1; } }
+
+/* Más de una sucursal: las elegidas. Rostros › Por aprobar: la foto de la ficha y la registrada, del mismo tamaño. */
+.ap-suc-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ap-suc-chips span { display: inline-flex; align-items: center; gap: 6px; padding: 5px 7px 5px 12px; border-radius: 99px; background: var(--green-tint); color: var(--text-heading); font-size: 13px; font-weight: 600; }
+.ap-suc-chips button { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: none; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.ap-suc-chips button:hover { background: rgba(12,45,64,.1); }
+.ap-rostro-mini { display: grid; place-items: center; width: 52px; height: 62px; border-radius: 10px; overflow: hidden; background: var(--surface-hover); color: var(--text-muted); font-size: 11px; text-align: center; }
+.ap-rostro-mini img { width: 100%; height: 100%; object-fit: cover; }

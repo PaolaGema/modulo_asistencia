@@ -23,18 +23,20 @@ const ORIGENES = {
   app: { label: 'App', tono: 'verde', Icono: Smartphone },
 }
 const enMetros = m => (m >= 1000 ? `${(m / 1000).toLocaleString('es-BO', { maximumFractionDigits: 1 })} km` : `${m} m`)
+/* Si marcó en otra sucursal donde tiene permiso (Grupos y asignación › Más de una sucursal), cuál. */
+const otraSucursal = (ap, m) => (m.ubicacion?.lugarId && m.ubicacion.lugarId !== m.p.sucursalId ? ap.sucursalPorId.get(m.ubicacion.lugarId)?.nombre : null)
 /* Desde dónde marcó con el celular o la web: su sucursal en verde y la persona en azul. El círculo azul es cuánto
    puede fallar la ubicación de su equipo. */
 function DondeMarco({ m, onCerrar }) {
   const ap = useAsistenciaPro()
   const { geocercas } = useAsistencia()
-  const u = m.ubicacion, geo = geocercas[m.p.sucursalId]
+  const u = m.ubicacion, otra = otraSucursal(ap, m), geo = geocercas[otra ? u.lugarId : m.p.sucursalId]
   return (
     <Modal titulo={`Dónde marcó ${m.p.name}`} Icono={MapPin} onCerrar={onCerrar} pie={<button type="button" className="pl-btn-cancel" onClick={onCerrar}>Cerrar</button>}>
       <MapaGeocerca geo={geo ? { ...geo, radio: ap.parametros.generales.virtualDistancia } : null} persona={u} />
       <dl className="ap-ficha" style={{ marginTop: 12 }}>
         <div><dt>Marcación</dt><dd>{fmtFecha(fechaDeTs(m.ts))}, {horaDeTs(m.ts)}</dd></div>
-        <div><dt>Distancia</dt><dd>{m.remoto ? 'Trabajo remoto: vale cualquier lugar' : u.distancia != null ? `A ${enMetros(u.distancia)} de ${m.p.sucursalNombre}` : 'Su sucursal no tiene su punto en el mapa'}</dd></div>
+        <div><dt>Distancia</dt><dd>{m.remoto ? 'Trabajo remoto: vale cualquier lugar' : u.distancia != null ? `A ${enMetros(u.distancia)} de ${otra || m.p.sucursalNombre}` : 'Su sucursal no tiene su punto en el mapa'}</dd></div>
         <div><dt>Puede fallar por</dt><dd>{enMetros(u.precision)}</dd></div>
       </dl>
     </Modal>
@@ -125,7 +127,7 @@ function Consulta() {
                     <td className="num"><strong>{horaDeTs(m.ts)}</strong></td>
                     <td><TipoMarca m={m} /></td>
                     <td><Etiqueta tono={o.tono}>{o.label}</Etiqueta></td>
-                    <td className="dc-muted" style={{ fontSize: 12 }}>{m.remoto ? 'Trabajo remoto' : marcadorPorId.get(m.marcadorId)?.nombre || '—'}{!m.remoto && m.ubicacion?.distancia != null && <small style={{ display: 'block' }}>A {enMetros(m.ubicacion.distancia)} de su sucursal</small>}</td>
+                    <td className="dc-muted" style={{ fontSize: 12 }}>{m.remoto ? 'Trabajo remoto' : marcadorPorId.get(m.marcadorId)?.nombre || '—'}{!m.remoto && m.ubicacion?.distancia != null && <small style={{ display: 'block' }}>A {enMetros(m.ubicacion.distancia)} de {otraSucursal(ap, m) || 'su sucursal'}</small>}</td>
                     <td>{m.anulada ? <Etiqueta tono="rojo" titulo={`${m.anulada.motivo} · ${m.anulada.por}`}>Anulada</Etiqueta> : marcadorPorId.get(m.marcadorId)?.cuenta === false ? <Etiqueta tono="ambar" titulo="Su marcador no se toma en cuenta">No cuenta</Etiqueta> : m.porRevisar === 'ubicacion' ? <Etiqueta tono="ambar" titulo="Marcó desde un equipo que no da su ubicación exacta. La marca cuenta.">Por revisar</Etiqueta> : m.porRevisar ? <Etiqueta tono="rojo" titulo="RR.HH. rechazó el rostro con el que marcó: dijo que no era la persona">Por revisar</Etiqueta> : m.porConfirmar ? <Etiqueta tono="azul" titulo="RR.HH. todavía revisa su rostro. La marca cuenta.">Por confirmar</Etiqueta> : <Etiqueta tono="verde">Vigente</Etiqueta>}</td>
                     <td style={{ width: 44 }}>
                       <MenuAcciones items={[

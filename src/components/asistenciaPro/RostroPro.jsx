@@ -26,7 +26,7 @@ export function RegistroRostroPro({ yo, rostro, tipo, onSeguir, onVolver, onCerr
   const enviar = () => {
     const hora = ahora()
     rostro.guardar({ enrolado: hoyISO(), pedidoRegistro: null, rechazado: null, aprobado: null,
-      porAprobar: aprueba ? { fecha: hoyISO(), hora: hhmm(hora.getHours() * 60 + hora.getMinutes()), parecido: +(0.86 + Math.random() * 0.09).toFixed(2), telefono: 'mismo', dentro: null, fotos: fotos.map(f => f.chica || f.src) } : null })
+      porAprobar: aprueba ? { fecha: hoyISO(), hora: hhmm(hora.getHours() * 60 + hora.getMinutes()), parecido: +(0.86 + Math.random() * 0.09).toFixed(2), telefono: 'mismo', dentro: null, repite: !!(rostro.bio?.rechazado || rostro.bio?.pedidoRegistro), fotos: fotos.map(f => f.chica || f.src) } : null })
     setPaso('registrado')
   }
   const cerrar = { etiqueta: 'Registro de su rostro', onCerrar }

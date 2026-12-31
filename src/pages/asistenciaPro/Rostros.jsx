@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { ScanFace, RotateCcw, Check, Zap, Eye, Lock, UserCheck, ShieldCheck } from 'lucide-react'
 import { useAsistencia } from '../../context/AsistenciaContext'
 import { useAsistenciaPro } from '../../context/AsistenciaProContext'
+import { fotoDe } from '../personas/colaboradoresData'
 import Avatar from '../../components/personas/Avatar'
 import RevisarRostro from '../../components/asistencia/RevisarRostro'
 import ConfirmarRostro from '../../components/asistencia/ConfirmarRostro'
@@ -37,17 +38,71 @@ function estadoDe(b, g) {
 export default function Rostros() {
   const at = useAsistencia()
   const [params, setParams] = useSearchParams()
-  const vista = params.get('ver') === 'reglas' ? 'reglas' : 'gente'
-  const ver = v => setParams(v === 'reglas' ? { ver: 'reglas' } : {}, { replace: true })
+  const g = at.ajustesGenerales
+  const n = useAsistenciaPro().personas.filter(p => rostroPorAprobar(at.personaPorId.get(String(p.id))?.bio, g)).length
+  /* Se abre en lo que espera respuesta; si no hay nada, en la lista. No cambia sola al aprobar el último. */
+  const [alAbrir] = useState(n ? 'aprobar' : 'gente')
+  const pedida = params.get('ver') || alAbrir
+  const vista = pedida === 'reglas' ? 'reglas' : pedida === 'aprobar' && g.aprobarRostro.on ? 'aprobar' : 'gente'
+  const ver = v => setParams({ ver: v }, { replace: true })
   return (
     <div className="content-scroll">
       <div className="ap-pagina">
         <Cabecera titulo="Rostros" sub="Para marcar desde el celular o la web, cada colaborador registra su rostro una vez." />
-        <Carpeta valor={vista} onCambio={ver} aria="Sección de rostros" items={[['gente', 'Colaboradores'], ['reglas', 'Reglas']]}>
-          {vista === 'gente' ? <Gente at={at} /> : <Reglas at={at} onRevisar={() => ver('gente')} />}
+        <Carpeta valor={vista} onCambio={ver} aria="Sección de rostros" items={[...(g.aprobarRostro.on ? [['aprobar', n ? `Por aprobar · ${n}` : 'Por aprobar']] : []), ['gente', 'Colaboradores'], ['reglas', 'Reglas']]}>
+          {vista === 'aprobar' ? <PorAprobar at={at} /> : vista === 'gente' ? <Gente at={at} /> : <Reglas at={at} onRevisar={() => ver('aprobar')} />}
         </Carpeta>
       </div>
     </div>
+  )
+}
+
+/* POR APROBAR (31 dic 2026): la foto de su ficha junto a la que registró, para comparar sin abrir nada. Solo va en rojo
+   lo que se parece poco. Se revisan uno detrás de otro; no hay «aprobar todos»: cada rostro se mira. */
+function PorAprobar({ at }) {
+  const ap = useAsistenciaPro()
+  const g = at.ajustesGenerales
+  const [busca, setBusca] = useState('')
+  const [regional, setRegional] = useState('')
+  const [cola, setCola] = useState(null) // { ids, i }
+  const lista = ap.personas.filter(p => (!regional || p.regionalId === regional) && coincide(`${p.name} ${p.codigo}`, busca))
+    .map(p => ({ p, q: at.personaPorId.get(String(p.id)) })).filter(({ q }) => rostroPorAprobar(q?.bio, g))
+    .sort((a, b) => `${a.q.bio.porAprobar.fecha}${a.q.bio.porAprobar.hora}`.localeCompare(`${b.q.bio.porAprobar.fecha}${b.q.bio.porAprobar.hora}`))
+  /* Empieza por el que tocó y sigue con los demás. */
+  const revisar = id => { const ids = lista.map(x => x.p.id), k = ids.indexOf(id); setCola({ ids: [...ids.slice(k), ...ids.slice(0, k)], i: 0 }) }
+  const actual = cola && at.personaPorId.get(String(cola.ids[cola.i]))
+  const siguiente = () => setCola(c => (c.i + 1 < c.ids.length ? { ...c, i: c.i + 1 } : null))
+  const foto = (src, alt) => <span className="ap-rostro-mini">{src ? <img src={src} alt={alt} /> : 'Sin foto'}</span>
+  return (
+    <section className="ap-lista">
+      <div className="ap-barra">
+        <Buscador valor={busca} onCambio={setBusca} />
+        <Filtro valor={regional} onCambio={setRegional} ph="Regional" ancho={190} opciones={[{ valor: '', etiqueta: 'Todas las regionales' }, ...ap.regionales.map(r => ({ valor: r.id, etiqueta: r.nombre }))]} />
+      </div>
+      <TablaPaginada lista={lista} clave={`${busca}|${regional}`} nombre="rostros por aprobar" nombreUno="rostro por aprobar"
+        vacio={<Vacio Icono={ScanFace} titulo={busca || regional ? 'Nadie coincide' : 'No hay rostros por aprobar'} texto={busca || regional ? 'Prueba con otro nombre u otra regional.' : 'Todos los rostros nuevos ya fueron revisados.'} />}>
+        {visibles => (
+          <table className="as-table ap-tabla">
+            <thead><tr><th>Colaborador</th><th>Su ficha</th><th>Lo que registró</th><th>Parecido</th><th>Cuándo</th><th /></tr></thead>
+            <tbody>{visibles.map(({ p, q }) => {
+              const pa = q.bio.porAprobar, ficha = fotoDe(q)
+              const pct = Math.round((pa.parecido || 0) * 100)
+              return (
+                <tr key={p.id} className="ap-clic" onClick={() => revisar(p.id)}>
+                  <td><PersonaCelda persona={p} sub={`${p.codigo} · ${p.cargo}`} size={32} /></td>
+                  <td>{foto(ficha, `Ficha de ${p.name}`)}</td>
+                  <td>{foto(pa.fotos?.[2] || pa.foto || ficha, `Lo que registró ${p.name}`)}</td>
+                  <td>{!ficha ? <span className="dc-muted">Sin foto para comparar</span> : pa.parecido >= g.marcacion.umbral ? `${pct} %` : <Etiqueta tono="rojo">Se parece poco · {pct} %</Etiqueta>}</td>
+                  <td>{pa.repite ? 'Lo repite' : 'Primera vez'}<small style={{ display: 'block' }}>{fechaCorta(pa.fecha)}, {pa.hora}</small></td>
+                  <td style={{ textAlign: 'right' }} onClick={e => e.stopPropagation()}><button type="button" className="dc-btn" onClick={() => revisar(p.id)}>Revisar</button></td>
+                </tr>
+              )
+            })}</tbody>
+          </table>
+        )}
+      </TablaPaginada>
+      {actual && <RevisarRostro key={actual.id} persona={actual} lugar={ap.personaPorId.get(actual.id)?.sucursalNombre} cola={{ i: cola.i + 1, n: cola.ids.length }} onSiguiente={siguiente} onCerrar={() => setCola(null)} />}
+    </section>
   )
 }
 
@@ -96,7 +151,7 @@ function Gente({ at }) {
         )}
       </TablaPaginada>
 
-      {enRevision && <RevisarRostro persona={enRevision} onCerrar={() => setRevisar(null)} />}
+      {enRevision && <RevisarRostro persona={enRevision} lugar={ap.personaPorId.get(enRevision.id)?.sucursalNombre} onCerrar={() => setRevisar(null)} />}
       {/* Borrar un rostro tiene consecuencias: la misma ventana de Asistencia. */}
       {borrar && (
         <ConfirmarEliminar
